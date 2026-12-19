@@ -5,28 +5,45 @@ using static BayMesh;
 
 public sealed partial class Fernwake
 {
-    const float RoomBase=250;
-    int room=-1;
+    Vector3 lastRoomCheck=Vector3.positiveInfinity;
+    int lastRoom=-1;
+    int room
+    {
+        get
+        {
+            if(bay==null || !body || sailing || ride!=null)return -1;
+            var p=Here;
+            if(lastRoomCheck!=p)
+            {
+                lastRoomCheck=p;
+                lastRoom=bay.OccupiedShop(p);
+            }
+            return lastRoom;
+        }
+    }
+    bool Inside=>room>=0;
     bool seated;
     Vector3 riseAt;
-    bool BySofa => (room==5 || room==6) && Abs(Here.x+4.06f)<1.6f && Abs(Here.z+.25f)<1.86f;
+    Vector3 RoomLocal=>bay.stock[room].InverseTransformPoint(Here);
+    bool BySofa => (room==5 || room==6) && Abs(RoomLocal.x+4.06f)<1.6f && Abs(RoomLocal.z+.25f)<1.86f;
     void Sit()
     {
+        var floor=bay.stock[room];
         riseAt=Here;
         seated=true;
         velocity=Vector3.zero;
         body.enabled=false;
-        body.transform.SetPositionAndRotation(V(-4.06f,RoomBase+.048f,-.62f),Yaw(180));
+        body.transform.SetPositionAndRotation(floor.TransformPoint(V(-4.06f,.048f,-.62f)),floor.rotation*Yaw(180));
     }
     void Stand()
     {
         if(!seated)return;
         seated=false;
-        Place(riseAt,0);
-        pitch=26;
+        body.transform.position=riseAt;
+        body.enabled=true;
+        body.Move(Vector3.down*.13f);
+        vertical=-1;
     }
-    Transform interior;
-    bool Inside=>room>=0;
     readonly List<Transform> fruit=new();
     readonly List<Vector3> orchards=new();
     static readonly string[] goods={"Milk bread","Wild bouquet","Field guide","Jasmine tea","Oak bench"};
@@ -97,7 +114,6 @@ public sealed partial class Fernwake
     {
         Dismount();
         Show(Page.Explore);
-        if(Inside) ExitRoom();
         Place(BayIsland.Stops[stop],BayIsland.Headings[stop]);
         if(stop==8) pitch=-11;
         if(stop==6) pitch=-10;
@@ -118,14 +134,16 @@ public sealed partial class Fernwake
     }
     bool Open(int i)=>Day>=BayIsland.Opens[i] && Day<BayIsland.Closes[i];
     static string Hours(int i)=>BayIsland.Closes[i]==24?"Always open":$"{BayIsland.Opens[i]:00}:00  –  {BayIsland.Closes[i]:00}:00";
-    bool NearCounter => Abs(Here.x)<2.42f && Here.z>-.61f;
+    bool NearCounter => Inside && Abs(RoomLocal.x)<2.42f && RoomLocal.z>-.61f;
     string Prompt()
     {
         if(Inside)
         {
+            if(flying)return Words.Pair("Landing","正在降落");
             if(seated)return "E    Stand up";
             if(BySofa)return "E    Sit on the sofa";
-            if(Here.z< -2.48f && Abs(Here.x)<2.4f) return "E    Step outside";
+            if(!Open(room))return "Market closed    /    "+Hours(room);
+            if(RoomLocal.z< -3.15f)return Words.Pair("Walk inside or turn back to the street","向里走，或转身回到街上");
             if(NearCounter) return room switch {
                 5 or 6=>"E    Rest or furnish the house", 7=>"E    Examine the skeleton",
                 8=>"E    Visit the baths", _=>"E    Talk to "+hosts[room]};
@@ -145,7 +163,7 @@ public sealed partial class Fernwake
         local=FieldPrompt(false);
         if(local!="")return local;
         int i=Door();
-        if(i>=0) return "E    "+BayIsland.Shops[i]+(Open(i)?"":"   /   Closed   "+Hours(i));
+        if(i>=0)return ShopWelcome(i);
         int animal=bay.NearbyAnimal;
         if(animal>=0) return bay.Eating(animal,time)?"Enjoying a mandarin":progress.fruit>0?"E    Feed a hornback":"E    Greet a hornback";
         if(Orchard()>=0) return "E    Pick mandarins";
@@ -161,9 +179,10 @@ public sealed partial class Fernwake
     {
         if(Inside)
         {
+            if(flying){descending=true;return;}
             if(seated) Stand();
             else if(BySofa) Sit();
-            else if(Here.z< -2.48f && Abs(Here.x)<2.4f) ExitRoom();
+            else if(!Open(room))Notice(Prompt());
             else if(NearCounter) {shopNote="";Show(Page.Shop);}
             else Notice(Prompt());
             return;
@@ -181,7 +200,7 @@ public sealed partial class Fernwake
             bay.OfferFruit(animal,time);Chime();Save();
             Notice("The hornback takes a mandarin.");
         }
-        else if(door>=0) EnterRoom(door);
+        else if(door>=0) Notice(ShopWelcome(door));
         else if(tree>=0)
         {
             progress.harvested.Add(tree);
@@ -192,36 +211,11 @@ public sealed partial class Fernwake
         else if(ParkedNearby()>=0)Mount(ParkedNearby());
     }
 
-    void EnterRoom(int id)
+    string ShopWelcome(int id)
     {
-        if(!Open(id)){Notice(BayIsland.Shops[id]+"    /    "+Hours(id));return;}
-        room=id;
-        bay.root.gameObject.SetActive(false);
-        interior=bay.MakeRoom(id);
-        interior.position=Vector3.up*RoomBase;
-        Furnish();
-        Place(V(0,RoomBase,-3.05f),0);
-        pitch=26;
-        messageUntil=0;
-        Physics.SyncTransforms();
-        Chime();
-    }
-    void ExitRoom()
-    {
-        if(!Inside)return;
-        Stand();
-        int id=room;
-        room=-1;
-        interior.gameObject.SetActive(false);
-        Destroy(interior.gameObject);
-        bay.root.gameObject.SetActive(true);
-        Physics.SyncTransforms();
-        if(remoteDoor.HasValue)Place(remoteDoor.Value,exitYaw);
-        else Place(bay.doors[id],bay.facingDoor[id]+180);
-        remoteDoor=null;
-        Physics.SyncTransforms();
-        Show(Page.Explore);Save();
-        messageUntil=0;
+        string name=BayIsland.Shops[id];
+        return Open(id)?Words.Pair("Walk in    /    "+name,"走进"+Words.Zh(name)):
+            Words.Pair(name+"   /   Closed   "+Hours(id),Words.Zh(name)+"   /   已打烊   "+Hours(id));
     }
     int Count(int id)=>id switch {0=>progress.loaves,1=>progress.bouquets,2=>progress.books,3=>progress.tea,_=>progress.lumber};
     void AddItem(int id,int delta)
@@ -235,15 +229,16 @@ public sealed partial class Fernwake
             case 4: progress.lumber+=delta;break;
         }
     }
-    void Trade(bool buy)
+    void Trade(bool buy)=>Trade(buy,room);
+    void Trade(bool buy,int item)
     {
-        if(room<0 || room>4) return;
-        if(!Open(room)){shopNote="Closed for the day. Come back tomorrow.";return;}
+        if(item<0 || item>4) return;
+        if(!Open(item)){shopNote="Closed for the day. Come back tomorrow.";return;}
         if(buy)
         {
-            if(progress.coins<price[room]){shopNote="You can sell mandarins here for coins.";return;}
-            progress.coins-=price[room]; AddItem(room,1);
-            shopNote=goods[room]+" added to your bag.";
+            if(progress.coins<price[item]){shopNote="You can sell mandarins here for coins.";return;}
+            progress.coins-=price[item]; AddItem(item,1);
+            shopNote=goods[item]+" added to your bag.";
         }
         else
         {
@@ -260,8 +255,9 @@ public sealed partial class Fernwake
         if(id==2){shopNote="Longnecks wade on the sandbank under the arch.";return;}
         if(id==1 || id==4)
         {
-            if(room!=5 && room!=6){shopNote="Take this to Seaglass House or the cottage.";return;}
-            int bit=DecorBit(id);
+            int lodge=LodgeAt(out _);
+            if(room!=5 && room!=6 && lodge<0){shopNote="Take this to Seaglass House or the cottage.";return;}
+            int bit=DecorBit(id,lodge>=0?BayIsland.LodgePlan(lodge):room);
             if((progress.decor&bit)!=0){shopNote="The house already has one.";return;}
             progress.decor|=bit; Furnish();
             shopNote="Your "+goods[id].ToLower()+" is in place.";
@@ -269,16 +265,23 @@ public sealed partial class Fernwake
         else {restedUntil=time+120;shopNote="Refreshed! Run faster for two minutes.";}
         AddItem(id,-1); Save();Chime();
     }
-    int DecorBit(int id)=>1<<((room-5)*2+(id==4?1:0));
+    static int DecorBit(int id,int plan)=>1<<((plan-5)*2+(id==4?1:0));
     void Furnish()
     {
-        if(room!=5 && room!=6)return;
+        for(int i=5;i<=6;i++)FurnishPlan(i,bay.stock[i]);
+        // The two historical guest-room plans already share their decoration
+        // bits with the bay. Keep them consistent on both old and new saves.
+        for(int i=0;i<bay.SnowLodges.Length;i++)
+            FurnishPlan(BayIsland.LodgePlan(i),bay.SnowLodges[i]);
+    }
+    void FurnishPlan(int plan,Transform floor)
+    {
         foreach(int id in new[]{1,4})
         {
             string key="Decoration "+id;
-            if((progress.decor&DecorBit(id))==0 || interior.Find(key)!=null) continue;
+            if((progress.decor&DecorBit(id,plan))==0 || floor.Find(key)!=null) continue;
             int kind=id==1?2:0;
-            var obj=Instantiate(prefabs[kind],interior);
+            var obj=Instantiate(prefabs[kind],floor);
             obj.name=key;
             obj.localPosition=V(id==1?-1.75f:1.93f,0,-.97f);
             obj.localRotation=Yaw(id==1?0:90);

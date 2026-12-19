@@ -16,7 +16,7 @@ public sealed partial class Fernwake
         6=>progress.bargains==1?"Kos erased the price. In the space it left he wrote the names of the children sleeping over the vents. His youngest was one of them.\n\nInside the folded receipt you find a rubbing of the Board's seal. Its seven lines match the scars in your clasp.":"The coin slipped from his hand. A second coin rang out beneath the counter. The shop was wired to the Board's listening engine.\n\nKos put a finger to his lips and wrapped the stone in a drawing of the old generators.",
         7=>progress.gridCut?"For seven minutes the city saw the stars. On the ward roofs the nurses took turns pumping air by hand. The Board called it a fault. Sen signed her own name and yours.\n\nUnder the dead dynamo, the stone kept singing.":"The canal gates opened. From the garden terraces to the coast, a hundred wheels began to turn. The hospital lights never flickered.\n\nSen sent the design to every harbour. The Board lost its monopoly before dawn.",
         8=>"The beam made the air remember its own shape. Dust gathered along its seams until there were mountains. For a million years the ocean fell as rain.\n\nWe did not vanish. We were the shape the dust gathered around. We are your ground. We are still here.",
-        _=>progress.ending==1?"Send the reply. It was the book that lit the sky. The Sounders left us one last gift. Its plans are here, engraved across the ten backs of the leaves.\n\nA light crosses the dark. Another answers. Through the clasp, Asha laughs. ‘Did you see it too?’":"Keep the line open. Asha counts to three. This time another voice counts with her. It takes a long time to finish the last note.\n\nThe same pages that once lit our sky join into the hull of a ship. There will be time to build it together."
+        _=>!Revealed?"":progress.ending==1?"Send the reply. It was the book that lit the sky. The Sounders left us one last gift. Its plans are here, engraved across the ten backs of the leaves.\n\nA light crosses the dark. Another answers. Through the clasp, Asha laughs. ‘Did you see it too?’":"Keep the line open. Asha counts to three. This time another voice counts with her. It takes a long time to finish the last note.\n\nThe same pages that once lit our sky join into the hull of a ship. There will be time to build it together."
     };
     string Lesson(int i)=>i switch
     {
@@ -29,11 +29,12 @@ public sealed partial class Fernwake
         6=>"A witness from Seven Wells",
         7=>progress.gridCut?"The Board has your name":"Meridian has an independent grid",
         8=>"The guardian's testimony",
-        _=>progress.ending==1?"A reply has left Neral":"Asha's line remains open"
+        _=>!Revealed?Words.Pair("A blank page","空白的石页"):progress.ending==1?"A reply has left Neral":"Asha's line remains open"
     };
     string Conversation()
     {
         if(response.Length>0)return response;
+        if(NewSpeech() is string speech)return speech;
         if(ReadLeaf(encounter))return encounter switch{
             2=>"The houses are singing again. Ring the clasp with G to hear the flowers answer.",
             3=>"The great ray has stopped circling. I think she was looking for a way home.",
@@ -62,6 +63,7 @@ public sealed partial class Fernwake
     string[] Options()
     {
         int id=encounter;
+        if(NewOptions() is string[] options)return options;
         if(ReadLeaf(id))return new[]{"Read again"};
         return id switch
         {

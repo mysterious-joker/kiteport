@@ -1,0 +1,160 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+using static BayMesh;
+
+public sealed partial class Fernwake
+{
+    // Role numbers are shared with the routines in town. This factory has no
+    // fixed collision proxy. The baker, in particular, has a delivery route.
+    Figure Neighbor(int role,string name,Vector3 at,float yaw,float scale=1)
+    {
+        var p=new Figure(6,bay,lightInk,Cameo,role);
+        p.actor.name=name;
+        p.actor.SetPositionAndRotation(at,Yaw(yaw));
+        p.actor.localScale=Vector3.one*scale;
+        return p;
+    }
+
+    sealed partial class Figure
+    {
+        static readonly int[] Aprons={0x3a625f,0xf0e1bf,0x69976c,0x813955,0x458693,0x705497,0x27355d,0x396180,0x686444};
+        static readonly int[] Styles={0xeee1c8,0x6a3027,0x96382e,0x352431,0x402326,0x573d4c,0x16182a,0x786660,0xd4d0cf};
+        static readonly int[] Tones={0xc28e68,0xbb7a53,0xf4b296,0xb37154,0x8e5237,0xe2a786,0x9c5937,0xcb8355,0xe6af92};
+        Transform leftHip,rightHip;
+        float stepCycle;
+
+        void Stroll(float dt,float walking)
+        {
+            float stride=Clamp01(walking);
+            stepCycle+=dt*5.7f*stride;
+            float swing=Sin(stepCycle)*stride;
+            leftHip.localRotation=Quaternion.Euler(21*swing,0,0);
+            rightHip.localRotation=Quaternion.Euler(-21*swing,0,0);
+            leftHip.localPosition=V(-.109f,.907f-.057f*swing*swing+.045f*Max(0,Cos(stepCycle))*stride,0);
+            rightHip.localPosition=V(.109f,.907f-.057f*swing*swing+.045f*Max(0,-Cos(stepCycle))*stride,0);
+            gesture.localRotation*=Quaternion.Euler(-13*swing,0,0);
+            body.localPosition+=V(0,.021f*Sin(stepCycle*2)*stride,0);
+            body.localRotation=Quaternion.Euler(stride*4,swing*6,stride*2*Cos(stepCycle));
+        }
+
+        void TownLocks(BayMesh m)
+        {
+            bool longHair=role==2||role==5||role==8;
+            m.Oval(V(0,.052f,-.031f),V(.105f,.11f,.116f),hair,22,13);
+            m.Oval(V(0,.09f,-.016f),V(.108f,.074f,.124f),hair,24,11);
+            foreach(int s in both)
+            {
+                for(int j=0;j<12;j++)
+                {
+                    float u=j/11f;
+                    var start=V(role%2==0?.034f:-.035f,.082f+.057f*u,.092f-.069f*u);
+                    var end=V(.088f*s,-.082f+.048f*u,-.078f-.017f*u);
+                    Strand(m,hair*(1+.161f*Sin(j*3)),.024f,.002f,start,
+                        V(.054f*s,.04f+.137f*u,.116f-.018f*u),V(.14f*s,.059f,.023f-.104f*u),end,10);
+                }
+                if(longHair)
+                {
+                    for(int j=0;j<9;j++)
+                    {
+                        float u=j/8f;
+                        var p=V(.104f*s*u,.027f,-.116f+.057f*u);
+                        Strand(m,hair*(.9f+.16f*Sin(7*j)),.031f,.003f,p,p+V(.016f*s,-.069f,-.109f),
+                            V(u*.111f*s,-.212f,-.146f),V(s*.103f*u,-.352f+.061f*Sin(j),-.189f),12);
+                    }
+                }
+                if(role==0||role==7)
+                {
+                    Strand(m,hair,.012f,.002f,V(.003f*s,-.054f,.108f),V(.021f*s,-.056f,.116f),
+                        V(.04f*s,-.069f,.101f),V(.053f*s,-.044f,.083f),10);
+                    for(int j=0;j<6;j++)
+                    {
+                        float u=j/5f;
+                        Strand(m,hair*(.93f+.09f*Cos(j)),.014f,.002f,
+                            V(.062f*u*s,-.092f+.028f*u,.095f-.029f*u),
+                            V(.073f*u*s,-.115f,.083f),V(.043f*u*s,-.138f,.076f),V(.042f*u*s,-.177f+.041f*u,.101f),9);
+                    }
+                }
+                if(role==2||role==4||role==5||role==6)
+                {
+                    for(int i=0;i<8;i++)
+                    {
+                        float a=PI*i/8;
+                        m.Oval(V(s*.079f*Sin(a),.116f+.024f*Cos(13*a),.094f*Cos(a)-.052f),Vector3.one*.054f,
+                            hair*(.96f+.15f*Sin(i)),10,7,.059f);
+                    }
+                }
+            }
+            if(role==1||role==7)
+            {
+                var cap=role==1?snow:deep;
+                Loft(m,cap,0,26,.02f,Level(.078f,.123f,.137f),Level(.119f,.123f,.139f),Level(.157f,.111f,.119f));
+                m.Oval(V(0,.149f,-.014f),V(.123f,.051f,.124f),cap,19,11);
+                if(role==1)for(int j=0;j<10;j++)
+                {
+                    var d=Ring(j*PI/5);
+                    m.Oval(d*.082f+V(0,.189f,.012f),V(.062f,.067f,.064f),cap,10,7);
+                }
+                else m.Oval(V(0,.078f,.106f),V(.123f,.017f,.089f),deep,19,8);
+            }
+            if(role==2||role==8)
+            {
+                for(int j=0;j<7;j++)
+                {
+                    float a=j*2*PI/7;
+                    m.Oval(V(-.094f+.019f*Sin(a),.092f+.02f*Cos(a),.084f),V(.013f,.012f,.011f),
+                        role==2?C(0xe94062):lilac,8,5);
+                }
+                m.Oval(V(-.094f,.092f,.087f),Vector3.one*.013f,gold,9,6);
+            }
+            if(role==5)m.Oval(V(0,.147f,-.12f),Vector3.one*.084f,hair,17,10);
+        }
+        void AtWork(BayMesh m)
+        {
+            Color leather=C(0x753a2b);
+            if(role==1||role==2||role==4)
+            {
+                var linen=role==1?leather:role==2?C(0xe1cf8b):snow;
+                Loft(m,linen,0,30,.023f,Level(.722f,.243f,.226f),
+                    Level(.941f,.221f,.163f),Level(1.012f,.174f,.151f));
+                m.Face(V(-.111f,1.007f,.168f),V(.111f,1.007f,.168f),V(.108f,1.383f,.164f),V(-.108f,1.383f,.164f),linen);
+                foreach(int s in both)Strand(m,linen,.014f,.014f,V(.109f*s,1.364f,.169f),V(.133f*s,1.399f,.139f),
+                    V(.104f*s,1.497f,.087f),V(.111f*s,1.509f,-.044f));
+                m.Box(V(-.035f,1.161f,.172f),V(.12f,.096f,.004f),Color.Lerp(linen,ink,.21f));
+                if(role==2)for(int j=0;j<4;j++)
+                {
+                    var tip=V(-.095f+.033f*j,1.256f+.034f*Cos(j*13),.182f);
+                    m.Pole(V(-.041f,1.213f,.168f),tip,.004f,.003f,cloth,5);
+                    m.Oval(tip,Vector3.one*.021f,j%2==0?port:lilac,8,5);
+                }
+            }
+            if(role==0||role==6)
+            {
+                // A brass clock with two separate hands, or a calibrated globe.
+                var p=V(-.087f,1.263f,.155f);
+                m.Pole(p,p+V(0,0,.029f),.062f,.061f,gold,24);
+                m.Pole(p+V(0,0,.029f),p+V(0,0,.032f),.052f,.051f,role==0?snow:deep,24);
+                for(int i=0;i<12;i++)
+                {
+                    float a=PI*i/6;
+                    m.Oval(p+V(.043f*Sin(a),.043f*Cos(a),.034f),Vector3.one*.0031f,role==0?ink:gold,6,4);
+                }
+                if(role==0)
+                {
+                    m.Pole(p+V(0,0,.034f),p+V(-.029f,.018f,.034f),.004f,.002f,ink,5);
+                    m.Pole(p+V(0,0,.034f),p+V(.025f,.027f,.034f),.003f,.002f,ink,5);
+                }
+                else Jewel(m,p+V(0,0,.032f),Vector3.one*.024f,lake);
+                Strand(m,gold,.0037f,.003f,p,V(-.093f,1.11f,.199f),V(.113f,1.093f,.184f),V(.128f,1.33f,.146f));
+            }
+            if(role==3||role==5||role==8)
+            {
+                Strand(m,leather,.021f,.023f,V(.166f,1.451f,.009f),
+                    V(.122f,1.34f,.244f),V(-.133f,1.045f,.239f),V(-.187f,.946f,.129f));
+                m.Box(V(-.175f,.912f,.147f),V(.172f,.208f,.064f),leather);
+                m.Box(V(-.174f,.912f,.182f),V(.152f,.184f,.007f),C(0x8b5235));
+                Jewel(m,V(-.172f,.921f,.183f),V(.019f,.038f,.009f),gold);
+            }
+            if(role==7)Loft(m,rust,0,24,.062f,Level(1.464f,.144f,.124f),Level(1.537f,.081f,.087f));
+        }
+    }
+}

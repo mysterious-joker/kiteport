@@ -141,7 +141,7 @@ public sealed partial class Fernwake
         float a0=x+52, a1=x+546;
         Text(a0,y+51,413,21,$"THE SECOND SKY     /     LEAF   {i+1:00}",13,sea,true);
         Text(a0,y+79,418,36,margin?"A debt of eighteen seconds":Titles[i],27,ink,true);
-        Diagram(a0+207,y+210,margin?10:i,open);
+        if(i!=9 || !open || Revealed) Diagram(a0+207,y+210,margin?10:i,open);
         string note=progress.frost?"The return wheel turns backwards. Asha put my hand to the axle once. I remember the cold. She was smiling.\n\nIru has finished her inscription. Press G while swimming at the surface to borrow a raft of ice. In eighteen seconds the river takes its heat back.":"Iru writes in salt. Warm the margin with your hand and another map appears.\n\nWhere the glacier meets the western end of the ice wall, the tide pilots built a wheel. Its paddles turn even when the river freezes. What turns them?";
         Paragraph(a0,y+307,414,187,margin?note:open?Inscription(i):"The edge of this page survives. Its pattern points to "+Stations[i].place+".\n\nFind the missing stone to reveal the engraving.",17,ink);
         if(i==3 && open)
@@ -164,8 +164,8 @@ public sealed partial class Fernwake
         if(!ReadLeaf(0))lead=0;
         if(margin)lead=3;
         Text(a1,y+192,410,27,margin?progress.frost?"Borrowed ice   /   G":"Iru’s second lesson":open?Lesson(i):"Asha's field notes",17,gilt,true);
-        Text(a1,y+247,420,31,!margin && LeafCount==10?"The listening vessel":Destination(lead),21,paper,true);
-        string clue=LeafCount==10?"All ten leaves are home. The last drawing is a vessel. The sky remains yours to explore.":"";
+        Text(a1,y+247,420,31,!margin && LeafCount==10?HomeTitle:Destination(lead),21,paper,true);
+        string clue=LeafCount==10?HomeClue:"";
         if(margin)clue=progress.frost?"You can stand, jump or launch into flight from the ice. Cast again in open water when it melts.":"Follow the river north past the last road bridge between the Hanging Gardens and the desert. Swim up to the great wheel and press G.";
         Paragraph(a1,y+285,410,130,clue==""?Lead(lead):clue,18,paper);
         if(margin)
@@ -179,9 +179,10 @@ public sealed partial class Fernwake
         }
         else
         {
-            if(Button(a1,y+436,195,42,Answered?"Watch the reply":"Listen to the Choir",true)){WatchReply();return;}
-            if(Button(a1+205,y+436,205,42,"The other shore")){BeginFilm(ReturnCut);return;}
+            if(Button(a1,y+436,195,42,"Follow bearing",true)){Track(9,false);return;}
+            if(Button(a1+205,y+436,205,42,"Aurelia")){Track(9,true);return;}
         }
+        if(!margin && Stage==5 && Button(a1,y+481,410,30,Answered?"Watch the reply":"Listen to the Choir")){WatchReply();return;}
         if(Button(a1,y+518,114,37,"‹   Previous"))OpenBook((i+9)%10);
         if(Button(a1+127,y+518,114,37,"Next   ›"))OpenBook((i+1)%10);
         if(Button(a1+252,y+518,158,37,"J   Close"))Show(Page.Explore);
@@ -220,7 +221,7 @@ public sealed partial class Fernwake
 
     void BookHud()
     {
-        if(Inside || building || sailing)return;
+        if(building || sailing)return;
         Plate(24,98,190,39,tint,14);
         Text(39,98,166,39,ReadLeaf(0)?$"J   Stone book    {LeafCount}/10":"J   The Second Sky",15,gilt,true);
         if(GUI.Button(new Rect(24,98,190,39),GUIContent.none,GUIStyle.none))Journal();

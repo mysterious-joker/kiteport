@@ -193,12 +193,17 @@ public sealed partial class BayIsland
             Color glass=C(MFacade[style]);
             Color trim=homes ? C(MHome[(j+i+n)%5]) : style%2==0 ? MStone : MSteel;
             var podium=V(44,10,46);
-            m.Box(basePos+Vector3.up*5,podium,trim);
+            bool concession=n==3 && (i==4 && j==7 || i==3 && j==3);
+            if(concession)Arcade(i==4?0:1,basePos,trim,m,lights);
+            else
+            {
+                m.Box(basePos+Vector3.up*5,podium,trim);
+                Block(root,basePos+Vector3.up*5,podium);
+            }
             m.Box(basePos+Vector3.up*9.75f,podium+V(.7f,-9.3f,.7f),MStone);
-            Block(root,basePos+Vector3.up*5,podium);
             MTower(m,lights,glazing,basePos+Vector3.up*10,h,style,glass,trim,accent,homes);
             Color sign=nightlife ? accent : luxury ? MGold : MFrost;
-            MShop(street,lights,glazing,basePos,Vector3.forward*sz,23,sign,luxury,nightlife,homes,n+i+j);
+            if(!concession)MShop(street,lights,glazing,basePos,Vector3.forward*sz,23,sign,luxury,nightlife,homes,n+i+j);
             MShop(street,lights,glazing,basePos,Vector3.right*sx,22,sign,luxury,nightlife,homes,n+i+j+1);
             if(nightlife)
             {
@@ -356,8 +361,11 @@ public sealed partial class BayIsland
         ['Y']="062346 2320",['H']="0006 0333 4640",['K']="0006 0346 0340",
         ['G']="460600404323",['J']="01304146",['Z']="06460040"
     };
+    internal static BayMesh letterforms;
     static void MWord(BayMesh m,Vector3 p,Vector3 normal,string word,Color ink,float scale)
     {
+        m=letterforms;
+        Words.RoadName(p,normal,scale*6,word);
         var right=Vector3.Cross(normal,Vector3.up);
         p-=right*((word.Length*6-2)*.5f*scale)+Vector3.up*3*scale;
         foreach(char letter in word)

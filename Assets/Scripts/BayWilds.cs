@@ -14,6 +14,9 @@ public sealed partial class BayIsland
     public static string Region(Vector3 p)
     {
         float x=p.x,z=p.z;
+        if(Abs(x-238)<66 && Abs(z+458)<63)return "Rowanweald";
+        if(Abs(x-335)<27 && Abs(z-537)<62)return "Saffron Court";
+        if(Abs(x)<162 && z< -220 && z> -461)return "Aurelia";
         if((p-Mill).sqrMagnitude<46*46)return "Counterflow Falls";
         if(p.y< -4)return x< -580 && z>188 && z<320?"Midnight Trench":"Pearl Sanctuary";
         if(z>848)return "Winterglass";
@@ -154,15 +157,25 @@ public sealed partial class BayIsland
                 {
                     float x=a+51*(Next()-Next()),z=b+51*(Next()-Next());
                     if(Reserved(x,z))continue;
-                    var p=Ground(x,z);
-                    if(p.y<1.4f || Abs(Height(x+3,z)-p.y)>4.5f)continue;
+                    // Consume the original forest seed even for newly graded plots.
+                    // Otherwise building one cottage would shift every later tree.
+                    var p=V(x,Elevation(x,z,false),z);
+                    if(p.y<1.4f || Abs(Elevation(x+3,z,false)-p.y)>4.5f)continue;
                     bool snow=z>850;
                     float h=(6+Next()*13)*(snow?1.18f:1);
                     var fir=snow || Next()<.35f;
                     var crown=p+V(Next()-.5f,.64f*h,Next()-.5f);
                     var trunk=C(0x634431);
-                    bark.Pole(p-Vector3.up*3,crown,h*.052f,h*.017f,trunk,5);
                     Color leaf=Color.Lerp(C(0x115452),C(0x9bb533),Next()*.86f);
+                    if((Abs(z-537)<7 && x>=157 && x<=318) || (Abs(x-238)<52 && Abs(z+458)<48) ||
+                       (z< -206 && z> -455 && x> -169 && x<148) ||
+                       (z< -440 && z> -550 && Abs(x)<14))continue;
+                    if(z< -184 && z> -725 && x> -189 && x<411)
+                    {
+                        float rise=Height(x,z)-p.y;
+                        p.y+=rise;crown.y+=rise;
+                    }
+                    bark.Pole(p-Vector3.up*3,crown,h*.052f,h*.017f,trunk,5);
                     if(fir)Needles(leaves,p,h,snow?C(0x205372):leaf,snow,5);
                     else for(int arm=0;arm<4;arm++)
                     {

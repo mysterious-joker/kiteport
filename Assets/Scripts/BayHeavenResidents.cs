@@ -32,7 +32,7 @@ public sealed partial class Fernwake
                     Color c=colors[i];
                     if(template==4 && c.r>c.g*1.94f && c.b>c.g*.9f)
                         colors[i]=dye*(c.r*1.22f);
-                    if(template==8 && c.b>c.r*1.2f && c.r>.37f)
+                    if(template==5 && c.b>.5f && c.g>.5f && c.r>.7f)
                         colors[i]=dye*c.b;
                 }
                 mesh.colors32=colors;
@@ -54,9 +54,9 @@ public sealed partial class Fernwake
         }
         PlaceResident(0,4,"En • tea keeper",BayIsland.TeaHouse+V(-1.84f,.263f,1.08f),140,1.29f,C(0x218975),true);
         for(int i=0;i<3;i++)
-            PlaceResident(i+1,i==0?4:i==1?5:8,"Court archivist",V(1040.52f+26*i,215,-1106.56f),-90,1.32f,
+            PlaceResident(i+1,i==0?4:i==1?5:4,"Court archivist",V(1040.52f+26*i,215,-1106.56f),-90,1.32f,
                 i==0?C(0x645490):C(0x355581));
-        PlaceResident(4,8,"The regent",V(1165,221.11f,-1160),-90,1.44f,C(0xb52f19));
+        PlaceResident(4,5,"The regent",V(1165,221.11f,-1160),-90,1.44f,C(0xb52f19));
     }
 
     void ResidentTick()

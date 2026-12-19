@@ -7,7 +7,7 @@ using static BayMesh;
 // The scene has one persistent camera, sun and volume. Runtime art is seeded per island.
 public sealed partial class Fernwake : MonoBehaviour
 {
-    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag, Book, Talk, Coda, Codex }
+    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag, Book, Talk, Coda, Codex, Inquiry }
     Page page;
     Camera eye;
     Light sun;
@@ -53,6 +53,7 @@ public sealed partial class Fernwake : MonoBehaviour
         RenderSettings.fogMode=FogMode.Exponential;
         RenderSettings.fogDensity=.00145f;
         SetLight();
+        Words.Start(testRun,transform);
         bay=new BayIsland(transform);
         var player=new GameObject("Explorer");
         player.layer=2;
@@ -66,16 +67,18 @@ public sealed partial class Fernwake : MonoBehaviour
         avatar=ExplorerArt.Create(player.transform);
 
         PreparePlots();
-        Place(BayIsland.Spawn,0);
+        Place(Stage==5?BayIsland.AureliaBed:BayIsland.AureliaSpawn,Stage==5?90:0);
         pitch=3; zoom=desiredZoom=4.35f;
         SetupSounds();
         StartGestures();
         PrepareLife();
+        Furnish();
         SetUpStory();
+        PrepareAurelia();
         for(int i=0;i<2;i++)bay.wavePlots[i].gameObject.SetActive((progress.samples&(1<<i))!=0);
         SetLight();
-        if (testRun) StartCoroutine(CheckBay());
-        else if(!progress.watched) BeginFilm(1);
+        if (testRun) StartCoroutine(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayPerf")>=0 ? Benchmark() : CheckBay());
+        else {Follow(.1f);welcome=true;}
     }
 
     void OnApplicationFocus(bool focus)
@@ -87,7 +90,7 @@ public sealed partial class Fernwake : MonoBehaviour
 
     void SetLight()
     {
-        float a=PI*((Inside?10.5f:Day)-6)/12;
+        float a=PI*(Day-6)/12;
         float sunUp=SmoothStep(0,1,InverseLerp(-.18f,.32f,Sin(a)));
         daylight=sunUp;
         float dusk=sunUp*(1-SmoothStep(0,1,InverseLerp(.13f,.59f,Sin(a))));
@@ -107,9 +110,10 @@ public sealed partial class Fernwake : MonoBehaviour
 
     void Place(Vector3 p, float heading)
     {
+        seated=false;
         body.enabled=false;
         body.transform.SetPositionAndRotation(p+Vector3.up*.07f,Yaw(heading));
-        velocity=Vector3.zero; vertical=-1;
+        velocity=Vector3.zero; vertical=-1;messageUntil=0;
         body.enabled=true;
         body.Move(Vector3.down*.22f);
         swimming=wading=climbing=gripping=flying=false;

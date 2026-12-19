@@ -22,18 +22,20 @@ Shader "Kiteport/Coachwork"
             CBUFFER_START(UnityPerMaterial)
             float _Finish, _Power;
             CBUFFER_END
-            float4 _Daylight;
+            float4 _Daylight, _Storm;
             float _LightLevel;
             struct Varyings {
                 float4 position : SV_POSITION;
                 float3 world : TEXCOORD0;
                 half3 n : TEXCOORD1;
+                float3 local : TEXCOORD2;
                 half3 color : COLOR;
             };
             Varyings vert(float4 pos:POSITION,half3 normal:NORMAL,half4 paint:COLOR)
             {
                 Varyings o;
                 o.world=TransformObjectToWorld(pos.xyz);
+                o.local=pos.xyz;
                 o.position=TransformWorldToHClip(o.world);
                 o.n=TransformObjectToWorldNormal(normal);
                 o.color=SRGBToLinear(paint.rgb);
@@ -54,11 +56,27 @@ Shader "Kiteport/Coachwork"
                 bounce+=half3(.9,.94,1.)*(_LightLevel*.25*pow(1.-saturate(abs(r.y-.17)),14.));
                 half3 lamps=half3(.96,.52,.32)*(1.-_LightLevel);
                 bounce+=lamps*(.1+.53*pow(abs(sin(dot(r.xz,half2(7.,11.)))),26.))*smoothstep(.74,1.,1.-abs(r.y-.25));
-                half3 color=i.color*(.26+.22*n.y)*_LightLevel;
-                color+=sun.color*i.color*(.63*saturate(dot(n,sun.direction))*sun.shadowAttenuation);
                 half glass=step(.5,_Finish);
-                color=lerp(color,bounce,(.19+.43*fresnel)+glass*.16);
-                color+=sun.color*(pow(sunward,185.)*1.8+.27*pow(sunward,25.))*sun.shadowAttenuation;
+                half clearcoat=(1.-glass)*saturate((i.color.r-i.color.g)*2.15)*saturate((i.color.g-i.color.b)*7.);
+                half wet=saturate(_Storm.x*(1.-_Storm.y));
+                // Keep the papaya pigment in the diffuse layer and the sky
+                // in the clear coat. Broad warm bounce remains after sunset.
+                half3 diffuse=(.29+.18*n.y)*_LightLevel+sun.color*(.69*saturate(dot(n,sun.direction))*sun.shadowAttenuation);
+                diffuse+=clearcoat*(half3(.27,.23,.16)+lamps*.6);
+                half3 color=i.color*diffuse;
+                color=lerp(color,bounce,(.184-.117*clearcoat+.056*wet+.46*fresnel)+glass*.12);
+                color+=sun.color*(pow(sunward,222.)*1.94+(.21-.12*clearcoat)*pow(sunward,25.))*sun.shadowAttenuation;
+                // Beads are attached to the bonnet in object space. Avoid
+                // subpixel sparkle when the car is farther from the camera.
+                if(wet>.04 && n.y>.18)
+                {
+                    float2 uv=(i.local.xz+i.local.y*float2(.63,.21))*29.;
+                    float2 cell=floor(uv);
+                    float2 seed=frac(sin(float2(dot(cell,float2(12.3,89.1)),dot(cell,float2(-13.3,8.2))))*243.7);
+                    float2 d=frac(uv)-seed*.71-.145;
+                    float bead=(1.-smoothstep(.002,.025,dot(d,d)))*(1.-smoothstep(2.1,5.2,length(view)));
+                    color+=bead*wet*(.18+.33*sunward)*sky;
+                }
                 if(_Finish>1.5) color=i.color*_Power;
                 return half4(lerp(color,unity_FogColor.rgb,1.-exp(-max(0.,length(view)-24.)*.00135)),1.);
             }

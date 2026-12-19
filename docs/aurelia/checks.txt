@@ -1,0 +1,443 @@
+WORDS 727 PingFang SC True True True
+BAY PASS CJK font covers royal names
+BAY PASS live language switch during film
+BAY PASS Island shader
+BAY PASS Lagoon shader
+BAY PASS BaySky shader
+BAY PASS Aurora shader
+BAY PASS Spray shader
+BAY PASS SkyVeil shader
+BAY PASS Coachwork shader
+BAY PASS Meridian shader
+BAY PASS Lucent shader
+BAY PASS Mistral shader
+BAY PASS Impressions shader
+BAY PASS Siderite shader
+BAY PASS AmberTide shader
+BAY PASS Parallax shader
+BAY PASS MeridianReflection shader
+BAY PASS avatar height 1.505263
+BAY PASS the reverse angle is sealed on a new save
+BAY PASS a memory cannot give flight before training
+BAY PASS walk from overlook to pier
+BAY PASS clear view of explorer aboard
+BAY PASS ferry arrival
+BAY PASS clear view on the far dock
+BAY PASS return trip
+BAY PASS Mac gesture reader initialized
+BAY PASS right swipe turns the rendered view right
+BAY PASS up swipe raises view and pinch zooms
+BAY PASS immediate reversal and no drift after release
+BAY PASS nearly horizontal gesture holds horizon
+BAY PASS independent swipe direction controls
+BAY PASS ground clearance keeps skyward aim
+BAY PASS swipe cancels recenter immediately
+BAY PASS camera eases back after obstruction
+BAY PASS smooth waterline crossing
+BAY PASS shore boulder blocks explorer
+BAY PASS wade into deep water and float
+BAY PASS swim back to shore
+BAY PASS place bench
+BAY PASS block overlap
+BAY PASS protected panorama
+BAY PASS disk save round trip
+BAY PASS remove bench
+BAY PASS harvest once per day
+BAY PASS doorstep 0
+BAY PASS walk to service in Sunloaf Bakery (26.81, 2.37, 3.00)
+BAY PASS action 0
+BAY PASS sell fruit
+BAY PASS purchase 0
+BAY PASS return to door 0 (22.06, 2.19, 3.00)
+BAY PASS doorstep 1
+BAY PASS walk to service in Wildflower (26.83, 2.37, 11.10)
+BAY PASS action 1
+BAY PASS purchase 1
+BAY PASS return to door 1 (22.06, 2.19, 11.10)
+BAY PASS doorstep 2
+BAY PASS walk to service in Tidepool Books (26.81, 2.37, 19.00)
+BAY PASS action 2
+BAY PASS purchase 2
+BAY PASS return to door 2 (22.06, 2.19, 19.00)
+BAY PASS doorstep 3
+BAY PASS walk to service in Juniper Tea (26.83, 2.37, 28.80)
+BAY PASS action 3
+BAY PASS purchase 3
+BAY PASS return to door 3 (22.06, 2.19, 28.80)
+BAY PASS doorstep 4
+BAY PASS walk to service in Oak & Brass (37.11, 2.37, 9.00)
+BAY PASS action 4
+BAY PASS purchase 4
+BAY PASS return to door 4 (32.36, 2.19, 9.00)
+BAY PASS doorstep 5
+BAY PASS walk to service in Seaglass House (37.13, 2.37, 19.00)
+BAY PASS action 5
+BAY PASS decorate home
+BAY PASS return to door 5 (32.36, 2.19, 19.00)
+BAY PASS doorstep 6
+BAY PASS walk to service in Woodland Cottage (-23.11, 6.72, -36.00)
+BAY PASS action 6
+BAY PASS rest on sofa
+BAY PASS stand from sofa
+BAY PASS return to door 6 (-18.36, 6.54, -36.00)
+BAY PASS doorstep 7
+BAY PASS walk to service in Bay Museum (34.00, 8.56, 45.93)
+BAY PASS action 7
+BAY PASS return to door 7 (34.00, 8.39, 37.32)
+BAY PASS doorstep 8
+BAY PASS walk to service in Cedar Springs Inn (-95.00, 1.64, -12.11)
+BAY PASS action 8
+BAY PASS return to door 8 (-95.00, 1.49, -7.36)
+BAY PASS closed shop
+BAY PASS next morning and harvest reset
+BAY PASS persistent purchases and day
+BAY PASS walk across Blossom River
+BAY PASS feed hornback
+BAY PASS walk up museum steps
+BAY PASS ferry landing to museum lane
+BAY PASS atlas Suns (519.00, 38.01, 413.00)
+BAY PASS atlas Winter (620.00, 32.04, 1050.00)
+BAY PASS atlas Gardens (-37.00, 5.04, 437.00)
+BAY PASS atlas Bronze (-490.00, -0.87, 158.00)
+BAY PASS atlas Pearl (-490.00, -22.00, 173.00)
+BAY PASS atlas Meridian (-740.00, 5.09, -20.00)
+BAY PASS atlas Neon (-1020.00, 5.07, -560.00)
+BAY PASS atlas Court (918.00, 214.95, -1160.00)
+BAY PASS atlas Climb (285.00, 12.05, -1160.00)
+BAY PASS atlas Petal (-435.00, 9.04, -850.00)
+BAY PASS atlas Grove (453.00, 12.04, -873.00)
+BAY PASS atlas Wells (1250.00, 9.04, 51.00)
+BAY PASS atlas Keep (-1330.00, 14.04, 505.00)
+BAY PASS atlas Elephants (-1270.00, 16.04, -1410.00)
+BAY PASS atlas Pass (935.00, 5.09, -560.00)
+BAY PASS atlas BridgeView (0.00, 4.11, -380.00)
+BAY PASS atlas RowanLane (238.00, 7.04, -477.00)
+BAY PASS atlas Canals (335.00, 8.04, 511.00)
+BAY PASS Saloon drives on main avenue (-740.00, 5.04, -170.73)
+BAY PASS steering
+BAY PASS driver keeps chosen view beyond old timer
+BAY PASS R returns to driving direction
+BAY PASS exit driver's seat
+BAY PASS through Kestrel tunnel (-740.00, 8.70, 336.94)
+BAY PASS bridge from city to desert (678.92, 9.00, 365.00)
+BAY PASS drive through ice wall (935.00, 32.20, 1164.97)
+BAY PASS home bay to Meridian (-715.94, 5.04, -20.00)
+BAY PASS east causeway (774.94, 5.06, -20.00)
+BAY PASS Glassback road to (1100.00, 24.00, -670.00) reached (1099.45, 23.96, -669.63)
+BAY PASS Glassback road to (1320.00, 44.00, -615.00) reached (1318.98, 43.91, -615.24)
+BAY PASS Glassback road to (1520.00, 76.00, -763.00) reached (1520.18, 76.03, -763.15)
+BAY PASS Glassback road to (1550.00, 105.00, -937.00) reached (1550.09, 105.04, -937.61)
+BAY PASS Glassback road to (1440.00, 126.00, -1040.00) reached (1440.67, 125.87, -1039.40)
+BAY PASS Glassback road to (1288.00, 152.00, -1058.00) reached (1288.37, 151.97, -1057.93)
+BAY PASS Glassback road to (1260.00, 183.00, -1230.00) reached (1259.93, 183.17, -1230.64)
+BAY PASS Glassback road to (1230.00, 215.00, -1335.00) reached (1230.13, 215.00, -1334.60)
+BAY PASS Glassback road to (835.00, 215.00, -1335.00) reached (834.80, 215.00, -1334.94)
+BAY PASS Glassback road to (835.00, 215.00, -1160.00) reached (834.99, 215.00, -1159.87)
+BAY PASS cross celestial bridge to bell (1075.00, 215.04, -924.88)
+BAY PASS sailing towards the guardian (-490.45, 0.54, 356.47)
+BAY PASS sail under the guardian (-490.45, 0.52, 420.47)
+BAY PASS dive to the reefs (-490.00, -23.18, 158.00)
+BAY PASS hover at depth
+BAY PASS resurface
+BAY PASS behind the waterfall (-1160.00, 3.13, 293.29)
+BAY PASS strait to western ocean (-1809.45, 0.50, 201.54)
+BAY PASS climb hanging gardens (30.00, 65.04, 576.18)
+BAY PASS parked car blocks foot travel at top of stairs (833.63, 215.04, -1160.00)
+BAY PASS walk around car and finish incense steps (918.58, 214.97, -1152.87)
+BAY PASS grip steep terrain
+BAY PASS walk inside pyramid (620.00, 7.04, 588.72)
+BAY PASS walk through shop door 0 round 0 (-925.00, 5.16, -47.70)
+BAY PASS in-place service 0
+BAY PASS buy in the real city 0
+BAY PASS return to the original street 0 (-925.00, 5.16, -34.94)
+BAY PASS walk through shop door 0 round 1 (-925.00, 5.16, -47.70)
+BAY PASS return to the original street 0 (-925.00, 5.16, -34.94)
+BAY PASS walk through shop door 1 round 0 (-1052.00, 5.16, -587.70)
+BAY PASS in-place service 1
+BAY PASS buy in the real city 1
+BAY PASS return to the original street 1 (-1052.00, 5.16, -574.94)
+BAY PASS walk through shop door 1 round 1 (-1052.00, 5.16, -587.70)
+BAY PASS return to the original street 1 (-1052.00, 5.16, -574.94)
+BAY PASS lodge 0 (580.37, 32.18, 1090.00)
+BAY PASS bed access 0
+BAY PASS walk back to village 0
+BAY PASS lodge 1 (572.48, 32.18, 1128.00)
+BAY PASS bed access 1
+BAY PASS walk back to village 1
+BAY PASS lodge 2 (570.37, 32.18, 1166.00)
+BAY PASS bed access 2
+BAY PASS walk back to village 2
+BAY PASS lodge 3 (565.37, 32.18, 1204.00)
+BAY PASS bed access 3
+BAY PASS walk back to village 3
+BAY PASS lodge 4 (529.48, 32.18, 1100.00)
+BAY PASS bed access 4
+BAY PASS walk back to village 4
+BAY PASS lodge 5 (524.37, 32.18, 1143.00)
+BAY PASS bed access 5
+BAY PASS walk back to village 5
+BAY PASS lodge 6 (519.37, 32.18, 1186.00)
+BAY PASS bed access 6
+BAY PASS walk back to village 6
+BAY PASS lodge 7 (659.52, 32.18, 1090.00)
+BAY PASS bed access 7
+BAY PASS walk back to village 7
+BAY PASS lodge 8 (667.63, 32.18, 1128.00)
+BAY PASS bed access 8
+BAY PASS walk back to village 8
+BAY PASS lodge 9 (669.63, 32.18, 1166.00)
+BAY PASS bed access 9
+BAY PASS walk back to village 9
+BAY PASS lodge 10 (674.52, 32.18, 1204.00)
+BAY PASS bed access 10
+BAY PASS walk back to village 10
+BAY PASS lodge 11 (710.63, 32.18, 1100.00)
+BAY PASS bed access 11
+BAY PASS walk back to village 11
+BAY PASS lodge 12 (715.63, 32.18, 1143.00)
+BAY PASS bed access 12
+BAY PASS walk back to village 12
+BAY PASS lodge 13 (720.52, 32.18, 1186.00)
+BAY PASS bed access 13
+BAY PASS walk back to village 13
+BAY PASS open market trade (15.00, 5.00, 458.00)
+BAY PASS open market trade (45.00, 5.00, 458.00)
+BAY PASS open market trade (65.00, 5.00, 458.00)
+BAY PASS open market trade (-15.00, 5.00, 458.00)
+BAY PASS open market trade (1240.00, 9.00, 78.00)
+BAY PASS open market trade (1260.00, 9.00, 92.00)
+BAY PASS open market trade (1240.00, 9.00, 120.00)
+BAY PASS open market trade (1260.00, 9.00, 134.00)
+BAY PASS discovery once Open the sun seal
+BAY PASS discovery once Read the garden tablets
+BAY PASS discovery once Turn the orrery
+BAY PASS discovery once Lift the pearl
+BAY PASS discovery once Touch the ice throne
+BAY PASS discovery once Read the jade altar
+BAY PASS discovery once Ring the cloud bell
+BAY PASS discovery once Grasp the sword
+BAY PASS discovery once Examine the totem
+BAY PASS discovery once Search the fountain
+BAY PASS discovery once Sound the temple bell
+BAY PASS discovery once Listen to the crystal
+BAY PASS discovery once Inspect the star core
+BAY PASS discovery once Strike the tuning stone
+BAY PASS discovery persistence
+BAY PASS intersection phases include amber and clearance
+BAY PASS signal queues while cross streets flow 30/94
+BAY PASS wheels rest on Meridian asphalt (-740.00, 5.04, -21.00)
+BAY PASS papaya pigment on the exterior mesh
+BAY PASS garage changes cars at rest
+BAY PASS driver viewpoint and near clip
+BAY PASS park beside a solid car
+BAY PASS re-enter parked car
+BAY PASS existing sandbox can start the story
+BAY PASS flight locked before training
+BAY PASS discover clasp from bridge (-2.04, 4.11, -373.21)
+BAY PASS bind The clasp
+BAY PASS meet The lock of three tides at (620.00, 7.04, 578.00)
+BAY PASS tomb needs translation
+BAY PASS wrong seal can be retried
+BAY PASS bind The first rain
+BAY PASS meet Tavi   ·   Keeper of the vents at (453.00, 12.04, -850.00)
+BAY PASS wake flower 0
+BAY PASS wake flower 1
+BAY PASS wake flower 2
+BAY PASS meet Tavi   ·   Keeper of the vents at (453.00, 12.04, -850.00)
+BAY PASS flowers alone do not complete Sporelight
+BAY PASS bind A house with roots
+BAY PASS walk into mushroom 0 depth 4.440007
+BAY PASS back wall holds 0
+BAY PASS leave mushroom 0
+BAY PASS walk into mushroom 1 depth 4.440014
+BAY PASS back wall holds 1
+BAY PASS leave mushroom 1
+BAY PASS walk into mushroom 2 depth 4.440007
+BAY PASS back wall holds 2
+BAY PASS leave mushroom 2
+BAY PASS walk into mushroom 3 depth 4.440014
+BAY PASS back wall holds 3
+BAY PASS leave mushroom 3
+BAY PASS walk into mushroom 4 depth 4.440007
+BAY PASS back wall holds 4
+BAY PASS leave mushroom 4
+BAY PASS walk into mushroom 5 depth 4.440014
+BAY PASS back wall holds 5
+BAY PASS leave mushroom 5
+BAY PASS meet Iru   ·   Tide pilot at (-490.00, -22.15, 194.00)
+BAY PASS swim through ring 0 at (-490.00, -23.00, 206.71)
+BAY PASS swim through ring 1 at (-483.34, -26.00, 228.03)
+BAY PASS swim through ring 2 at (-488.94, -30.00, 252.06)
+BAY PASS meet Iru   ·   Tide pilot at (-490.00, -22.15, 194.00)
+BAY PASS bind The drowned road
+BAY PASS salt map points to the headwater
+BAY PASS swim to the wheel and learn borrowed ice
+BAY PASS land on a frozen crest (265.00, 0.22, 806.30)
+BAY PASS return to swimming when the floe thaws
+BAY PASS meet Master Jian   ·   Weigher of clouds at (937.00, 215.04, -1156.00)
+BAY PASS Jian points to the missing fifth leaf
+BAY PASS Jian gives a bearing to Petalfall
+BAY PASS meet Sayo   ·   Bell founder at (-433.20, 9.04, -795.00)
+BAY PASS first gate matches three stars
+BAY PASS middle gate plays one strike after first answer
+BAY PASS wrong answer keeps the current gate
+BAY PASS last gate remains readable with muted audio
+BAY PASS bind A bell without a tongue
+BAY PASS meet Master Jian   ·   Weigher of clouds at (937.00, 215.04, -1156.00)
+BAY PASS witness leads to a test before granting flight
+BAY PASS saved sideways current reloads in Chinese
+BAY PASS wind is a reversible wrong answer
+BAY PASS Jian teaches lift
+BAY PASS first flight starts in control facing ring one
+BAY PASS fly through ring 0 at (1075.00, 216.77, -1018.97)
+BAY PASS fly through ring 1 at (1075.00, 227.94, -988.20)
+BAY PASS fly through ring 2 at (1075.00, 235.00, -953.10)
+BAY PASS bind The law of weight
+BAY PASS full flight after last gate
+BAY PASS meet Kos   ·   Dealer in lost things at (1251.00, 9.04, 108.00)
+BAY PASS pay Kos in coin
+BAY PASS meet Kos   ·   Dealer in lost things at (1251.00, 9.04, 108.00)
+BAY PASS bind Eighteen coins
+BAY PASS account of the vents buys the page
+BAY PASS walk to Dr Sen from Neon Mile (-970.00, 5.16, -530.39)
+BAY PASS day shift refuses access
+BAY PASS cut supply branch
+BAY PASS meet Dr Sen   ·   Night engineer at (-970.00, 5.16, -529.00)
+BAY PASS canal power detour
+BAY PASS meet Dr Sen   ·   Night engineer at (-970.00, 5.16, -529.00)
+BAY PASS bind The night shift
+BAY PASS alternate supply keeps lights on
+BAY PASS meet Princess Vey   ·   Warden of the ice at (622.00, 32.04, 1287.00)
+BAY PASS meet Princess Vey   ·   Warden of the ice at (622.00, 32.04, 1287.00)
+BAY PASS footprints first and protect the seal
+BAY PASS meet Princess Vey   ·   Warden of the ice at (622.00, 32.04, 1287.00)
+BAY PASS Vey retains early seam evidence
+BAY PASS meet Princess Vey   ·   Warden of the ice at (622.00, 32.04, 1287.00)
+BAY PASS Vey challenges unproven theory
+BAY PASS language keeps Vey decision intact
+BAY PASS bind Names in the ice
+BAY PASS layered portrait shader
+BAY PASS Vey greets returning visitor
+BAY PASS Vey is framed above text (0.50, 0.66, 1.11)
+BAY PASS portrait switch keeps quest progress
+BAY PASS portrait in chapel interior
+BAY PASS ascend above clouds
+BAY PASS land at high observatory (1263.46, 397.04, -980.28)
+BAY PASS reach Asha from the cloud bell without fast travel
+BAY PASS keep the line open without leaking the ending
+BAY PASS bind A sky for two
+BAY PASS independent local testimony 0
+BAY PASS independent local testimony 1
+BAY PASS independent local testimony 2
+BAY PASS cross shop threshold on foot (10.23, 4.18, -337.00)
+BAY PASS bedroom to watchmaker round trip 0 (-23.77, 4.18, -353.00)
+BAY PASS cross shop threshold on foot (10.23, 4.18, -337.00)
+BAY PASS bedroom to watchmaker round trip 1 (-23.77, 4.18, -353.00)
+BAY PASS failed repair pays nothing
+BAY PASS comparison requires observing the slow hand
+BAY PASS repair once and compare synchronized watches
+BAY PASS thirteenth chime
+BAY PASS walk through royal passage (0.00, 14.18, -245.20)
+BAY PASS place book without auto-turning
+BAY PASS manual final page
+BAY PASS assembly begins at lake
+BAY PASS a quiet last night
+BAY PASS farewell with Oren and Marmalade
+BAY PASS decline departure
+BAY PASS last night preserved before launch
+BAY PASS return after departure
+BAY PASS cross-language choice and farewell save
+BAY PASS Rowanweald evidence before speaking
+BAY PASS Rowanweald walk through open hall (238.00, 7.04, -452.30)
+BAY PASS Rowanweald wrong hypothesis is reversible
+BAY PASS Rowanweald local choice
+BAY PASS Rowanweald saved resolution
+BAY PASS Rowanweald revisit
+BAY PASS Saffron evidence before speaking
+BAY PASS Saffron walk through open hall (335.00, 8.04, 548.70)
+BAY PASS Saffron wrong hypothesis is reversible
+BAY PASS Saffron local choice
+BAY PASS Saffron saved resolution
+BAY PASS Saffron revisit
+BAY PASS Canal quarter to Saffron Court on foot (325.14, 8.04, 537.00)
+BAY PASS all ten leaves, lessons and ending persist
+BAY PASS solid landmark Oasis boulders
+BAY PASS solid landmark Bay Museum rotunda
+BAY PASS solid landmark Harbor guardian • sun crown
+BAY PASS solid landmark Harbor guardian • the beacon
+BAY PASS solid landmark Winterglass • western lip
+BAY PASS solid landmark Hollow mother • twisted heartwood
+BAY PASS solid landmark Vent house • interior
+BAY PASS solid landmark Dappled cap
+BAY PASS solid landmark Coast road and key bridges
+BAY PASS solid landmark Causeway rails
+BAY PASS wheel contact across the graded shoreline (199.19, 4.82, -10.00)
+BAY PASS clear windscreen in the hypercar
+BAY PASS driver door lifts clear when parking
+BAY PASS reject a summon overlapping a parked hypercar
+BAY PASS clear approach to Meridian beach
+BAY PASS summon high-clearance vehicle on sand (-1660.00, 4.65, -270.00)
+BAY PASS tracks form on open sand
+BAY PASS ford shallow surf without losing the car
+BAY PASS swim after water recovery (-1689.61, -0.94, -270.00)
+BAY PASS dry transfer clears swim and flight poses
+BAY PASS alternating boot impressions on Meridian beach
+BAY PASS summon recovered car on dry sand
+BAY PASS find the Jade Oasis cliff near the reported bearing (1154.00, 51.40, 341.10) error 0.5343246
+BAY PASS start beside the Oasis cut
+BAY PASS cut stops the hypercar below the cliff (1154.00, 13.05, 349.61)
+BAY PASS can reverse away from the steep shoulder
+BAY PASS recovery never moves a running car
+BAY PASS no low-speed sideways creep up rock
+BAY PASS unsafe doors stay shut on the Oasis cliff
+BAY PASS recover on an open road with the same car and objective (1154.00, 9.00, 361.20)
+BAY PASS safe exit after recovery
+BAY PASS visit nearby stop releases a stranded driver at Seven Wells
+BAY PASS responsive steering at speed
+BAY PASS self-centre and retain slip under braking
+BAY PASS halt at a thin solid wall (-1878.80, 265.00, 1693.47)
+BAY PASS reverse clear and brake to rest
+BAY PASS reject a clear parking spot with an obstructed departure
+BAY PASS rewind along previously drivable ground (-1879.74, 265.00, 1685.69) to (-1880.00, 265.00, 1675.59)
+BAY PASS saloon handles a 37 degree incline (-1828.00, 268.40, 1664.52)
+BAY PASS Ridgeback climbs 54 degree hillside (-1787.00, 273.96, 1666.51)
+BAY PASS Meridian wet-road shader
+BAY PASS enter Maris Hotel from Neon Mile (-1530.00, 5.17, -525.91)
+BAY PASS board express lift (-1530.00, 5.22, -504.98)
+BAY PASS lift carries rider up (-1530.00, 93.22, -504.98)
+BAY PASS compare basalt and book signals (-1517.43, 93.16, -517.78)
+BAY PASS lift returns rider to lobby (-1530.00, 5.22, -505.00)
+BAY PASS leave hotel on foot (-1530.00, 5.17, -537.00)
+BAY PASS walk into Canna and order coffee (-1483.00, 5.17, -521.43)
+BAY PASS serve and return a beach volley
+BAY PASS The guide sleeps in daylight
+BAY PASS Meet Yoru after sunset
+BAY PASS Accept Yoru's invitation
+BAY PASS Yoru waits for the player
+BAY PASS Yoru leads the player to the teahouse
+BAY PASS Lacquer and lantern shader
+BAY PASS Closed screen blocks the teahouse entrance
+BAY PASS Walk onto veranda and across tatami (-464.00, 9.26, -835.78)
+BAY PASS Hear En's kettle song
+BAY PASS Walk out and let the screens close
+BAY PASS Find the matching kettle seal at the registry
+BAY PASS field journal remembers the laboratory and both ends of the tea correspondence
+BAY PASS shared edges of all 4 transition strips, 2160 faces, 0 unmatched vertices and 0 inverted
+BAY PASS no oversized triangles in Meridian asphalt
+BAY PASS 0 holes in 8988 vertical probes beside tile boundaries
+BAY PASS walk from shore to shelf (-193.43, 4.86, -11.00)
+BAY PASS fly over opposing join (182.34, 16.08, -17.38)
+BAY PASS take off from surface (-490.00, 34.37, 219.77)
+BAY PASS land in the strait (-490.00, -0.91, 224.42)
+BAY PASS skip a lesson replay without moving the player
+BAY PASS no visible source at first light
+BAY PASS skip opening and restore camera
+BAY SHOT below ground 0, near occluders 0, min clearance 6.833474
+BAY PASS opening replay hands back control with choices, time and position intact
+BAY PASS load 0.4 flight save before first viewing
+BAY PASS skip first viewing and keep travel, inventory and home
+BAY PASS retain original save byte for byte across two writes
+BAY PASS 0.6 migration preserves original
+BAY PASS no missing translations on the route
+WORDS ACTIVE 903 MISSING 0
+BAY CHECKS COMPLETE

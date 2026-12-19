@@ -2,18 +2,8 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 using static BayMesh;
 
-public sealed partial class BayIsland
-{
-    // Only the occupied room lives in memory. Its floor, furniture and residents
-    // share a local origin so the room can be placed away from the outdoor map.
-    public Transform MakeRoom(int index)
-    {
-        var room=new GameObject("Interior").AddComponent<BayRooms>();
-        room.Furnish(index,paint);
-        return room.transform;
-    }
-}
-
+// Furniture is anchored to its building and culled with the local
+// stock. Street-facing walls and physical doors live in BayTown.Joinery.
 public sealed class BayRooms : MonoBehaviour
 {
     static readonly Color walnut=C(0x56312d), teak=C(0x995039), maple=C(0xd88a48),
@@ -27,21 +17,10 @@ public sealed class BayRooms : MonoBehaviour
     int room;
     Color accent;
     BayMesh art;
-    Mesh shell, furnishings, host;
-    Transform resident;
+    Mesh furnishings;
     void OnDestroy()
     {
-        if(shell) Destroy(shell);
-        if(furnishings) Destroy(furnishings);
-        if(host) Destroy(host);
-    }
-
-    void LateUpdate()
-    {
-        if(!resident) return;
-        float t=Time.time;
-        resident.localRotation=Quaternion.Euler(2*Sin(t*1.6f),5*Sin(t*.65f),0);
-        resident.localScale=V(1,1+.012f*Sin(t*2.8f),1);
+        if(furnishings)Destroy(furnishings);
     }
 
     public void Furnish(int index,Material paint)
@@ -49,24 +28,14 @@ public sealed class BayRooms : MonoBehaviour
         room=index;
         accent=swatches[index];
         art=new BayMesh();
-        Architecture();
-        shell=art.Finish("Timber, plaster and woven mats",transform,paint,false,false)
-            .GetComponent<MeshFilter>().sharedMesh;
-        art=new BayMesh();
+        Lantern(V(-2.35f,index==7?4.39f:2.877f,1.014f));
+        Lantern(V(2.35f,index==7?4.39f:2.877f,1.014f));
+        if(index!=7)HarbourPrint(index);
         if(index<5) Store();
         else if(index<=6) Home();
         else if(index==7) Museum();
         else Bath();
         furnishings=art.Finish("Furnishings",transform,paint).GetComponent<MeshFilter>().sharedMesh;
-        if(index<5)
-        {
-            art=new BayMesh();
-            Shopkeeper();
-            resident=art.Finish("Shopkeeper",transform,paint);
-            resident.localPosition=V(0,0,3.04f);
-            host=resident.GetComponent<MeshFilter>().sharedMesh;
-            Solid(V(0,.85f,3.04f),V(1.02f,1.7f,.68f));
-        }
         art=null;
     }
 
@@ -76,124 +45,6 @@ public sealed class BayRooms : MonoBehaviour
         art.Oval(p,V(x,y,z),c,sides,sides/2+1);
     void Vase(Vector3 p,float h,float r,float upper,Color c,int sides=12) =>
         art.Pole(p,p+Vector3.up*h,r,upper,c,sides);
-
-    void Architecture()
-    {
-        // A cutaway front wall and dark apron let the camera sit outside the room.
-        var surround=C(0x173043);
-        Box(V(0,-.58f,0),80,.1f,80,surround);
-        Box(V(0,12,6),80,26,.15f,surround);
-        Box(V(0,-.19f,0),12.52f,.34f,10.34f,walnut);
-        Solid(V(0,-.18f,0),V(12.1f,.36f,10.1f));
-        Solid(V(0,2,-5.12f),V(12.3f,4,.24f));
-        Solid(V(0,2,5.12f),V(12.3f,4,.24f));
-        bool stone=room==7 || room==8;
-        for(int j=0;j<20;j++)
-        {
-            float z=j*.5f-4.75f;
-            int n=stone?12:4;
-            for(int i=0;i<n;i++)
-            {
-                var tone=stone?Color.Lerp(C(0x8799a2),C(0xffefc8),room==7?.79f:.22f):
-                    Color.Lerp(maple,paper,room==5?.72f:.26f);
-                Box(V((i+.5f)*12/n-6,-.023f,z),12f/n-.009f,.046f,.491f,tone*(.95f+.05f*Sin(32*i+27*j)));
-            }
-        }
-        Color wall=room==7?accent:Color.Lerp(paper,accent,.16f);
-        Box(V(0,2.44f,5.13f),12.4f,4.88f,.26f,wall);
-        Box(V(0,.61f,4.96f),12,1.22f,.12f,accent);
-        Box(V(0,1.24f,4.91f),12,.11f,.14f,honey);
-        Box(V(0,4.82f,5),12.55f,.22f,.54f,walnut);
-        Box(V(0,4.56f,4.95f),12.44f,.13f,.38f,maple);
-        for(int i=-6;i<=6;i++)
-            Box(V(i,.61f,4.88f),.058f,1.22f,.072f,accent*.77f);
-        for(int s=-1;s<=1;s+=2)
-        {
-            Solid(V(s*6.12f,2,0),V(.24f,4,10));
-            Box(V(s*6.13f,2.44f,0),.26f,4.88f,10.35f,wall);
-            Box(V(s*6,.61f,0),.17f,1.22f,10.35f,accent);
-            Box(V(s*5.94f,1.24f,0),.22f,.11f,10.35f,honey);
-            Box(V(s*6,4.82f,0),.5f,.22f,10.4f,walnut);
-            Box(V(s*6,4.56f,0),.38f,.13f,10.4f,maple);
-            for(int i=0;i<4;i++)
-            {
-                float z=4.82f-i*3.22f;
-                Box(V(s*5.92f,2.42f,z),.34f,4.84f,.31f,teak);
-                Box(V(s*5.92f,.27f,z),.41f,.54f,.42f,walnut);
-                Box(V(s*5.92f,4.19f,z),.43f,.16f,.45f,brass);
-                for(int d=-1;d<=1;d+=2)
-                {
-                    if(i==0 && d==1 || i==3 && d==-1) continue;
-                    art.Pole(V(s*5.92f,3.84f,z),V(s*5.92f,4.7f,z+d*.95f),.12f,.12f,teak,6);
-                }
-            }
-            // Glazed paper screens between the side posts.
-            for(int i=0;i<3;i++)
-            {
-                float z=3.21f-i*3.22f;
-                Box(V(s*5.98f,2.82f,z),.11f,2.43f,2.43f,room==8?silk:sky);
-                for(int j=-2;j<=2;j++)
-                {
-                    Box(V(s*5.91f,2.82f,z+.61f*j),.08f,2.54f,.065f,teak);
-                    if(j%2==0 || room==8) Box(V(s*5.91f,2.82f+j*.61f,z),.08f,.07f,2.54f,teak);
-                }
-            }
-            Box(V(2.12f*s,2.39f,4.91f),.19f,4.78f,.24f,teak);
-            Lantern(V(2.08f*s,3.44f,3.18f));
-        }
-        if(room!=7) PictureWindow();
-        // Entry mat points toward the open edge, even when the interface is hidden.
-        Box(V(0,.011f,-4.26f),2.82f,.022f,1.18f,accent);
-        for(int i=-10;i<=10;i++)
-            Box(V(i*.128f,.012f,-4.89f),.069f,.02f,.12f,paper);
-        for(int s=-1;s<=1;s+=2)
-        {
-            Box(V(s*1.2f,.028f,-4.26f),.064f,.012f,1.18f,brass);
-            art.Box(V(s*.23f,.03f,-4.26f),V(.6f,.016f,.11f),silk,Yaw(-s*30));
-        }
-        // The tall side walls continue down only as far as the floor.
-        Box(V(0,-.13f,-5.12f),12.32f,.29f,.18f,teak);
-    }
-
-    void PictureWindow()
-    {
-        // Framed view of the sea (harbor), conifers (woods) or snow peaks (inn).
-        Box(V(0,2.83f,4.91f),3.86f,2.85f,.13f,teak);
-        Box(V(0,2.83f,4.81f),3.57f,2.56f,.10f,sky);
-        Egg(V(.75f,3.48f,4.73f),.35f,.35f,.037f,C(0xffed86),18);
-        for(int i=0;i<5;i++)
-        {
-            var p=V(-1.29f+i*.62f,2.07f,4.69f-i*.012f);
-            Vase(p,.55f+.66f*(.5f+.5f*Sin(i*4.67f)),.51f,.09f,room==8?silk:C(0x629bba),8);
-        }
-        Box(V(0,1.93f,4.58f),3.58f,.76f,.04f,china);
-        for(int i=0;i<7;i++)
-            Box(V(1.45f*Sin(i*2.57f),1.67f+.09f*i,4.55f),.34f,.033f,.028f,silk);
-        if(room==6 || room==1 || room==8)
-            for(int i=0;i<7;i++)
-            {
-                var p=V(-1.51f+i*.48f,1.6f,4.48f);
-                Vase(p,.74f+.52f*Abs(Cos(i*3.67f)),.27f,.015f,jade,7);
-            }
-        else
-        {
-            var p=V(-.5f,2.16f,4.49f);
-            Box(p,.6f,.12f,.12f,coral);
-            art.Pole(p,p+Vector3.up*.72f,.03f,.03f,walnut);
-            art.Face(p+V(0,.11f,0),p+V(0,.68f,0),p+V(-.34f,.11f,0),p+V(-.34f,.11f,0),silk);
-        }
-        for(int i=-2;i<=2;i++)
-            Box(V(i*.91f,2.84f,4.44f),.076f,2.62f,.079f,silk);
-        for(int i=-1;i<=1;i++)
-            Box(V(0,2.84f+i*1.29f,4.44f),3.72f,.08f,.08f,silk);
-        Box(V(0,1.44f,4.66f),4,.16f,.7f,maple);
-        for(int i=-5;i<=5;i++)
-        {
-            var color=i%2==0?accent:silk;
-            Box(V(i*.34f,3.99f,4.33f),.34f,.34f,.076f,color);
-            Egg(V(i*.34f,3.85f,4.33f),.172f,.13f,.044f,color);
-        }
-    }
 
     void Lantern(Vector3 p)
     {
@@ -226,6 +77,47 @@ public sealed class BayRooms : MonoBehaviour
         Vase(p+Vector3.up*.063f,.016f,.18f,.18f,accent,12);
         // Feet rest on the carpet instead of sinking into the decoration.
         Solid(V(0,.016f,p.z),V(4.9f,.032f,4.61f));
+    }
+
+    // The local print studio supplies a different woodcut to each address.
+    // The fishing boats, tide and sun advance across the series.
+    void HarbourPrint(int index)
+    {
+        var center=V(0,index>=5?2.39f:2.59f,4.99f);
+        float width=index==8?7.25f:3.88f;
+        float height=index>=5?1.41f:1.028f;
+        var skyColor=Color.Lerp(ink,accent,.65f);
+        var water=Color.Lerp(jade,ink,.29f);
+        Box(center,width+.22f,height+.17f,.12f,walnut);
+        Box(center-V(0,0,.06f),width+.097f,height+.074f,.063f,honey);
+        Box(center-V(0,0,.113f),width,height,.055f,skyColor);
+        Vector3 P(float x,float y,float layer)=>center+V(x*width,y*height,-.15f-layer*.027f);
+        var sun=P(.31f-.07f*index,.157f+.055f*Cos(index),0);
+        float radius=.146f*width/3.98f;
+        Egg(sun,radius/transform.localScale.x,radius,.016f,brass,20);
+        for(int layer=0;layer<2;layer++)
+        {
+            float Ridge(float x)=>-.048f+.089f*Sin(x*16+index+layer*2)
+                +.084f*Cos(x*33+layer*3)+.034f*Cos(x*73)-layer*.123f;
+            for(int j=0;j<35;j++)
+            {
+                float x=j/35f-.5f,b=x+1/35f;
+                art.Face(P(x,-.312f,1+layer),P(x,Ridge(x),1+layer),
+                    P(b,Ridge(b),1+layer),P(b,-.312f,1+layer),layer==0?sage:water);
+            }
+        }
+        Box(P(0,-.364f,3),width,.272f*height,.031f,ink);
+        for(int j=0;j<22;j++)
+            Box(P(.39f*Sin(j*6.019f+index),-.364f+.101f*Cos(j*7.218f),4),.069f+.217f*Abs(Sin(j)),.012f,.013f,j%4==0?honey:china);
+        float x0=-.29f+.065f*index;
+        art.Face(P(x0-.084f,-.17f,5),P(x0-.012f,.13f,5),P(x0,-.17f,5),P(x0,-.17f,5),silk);
+        art.Face(P(x0+.007f,-.17f,5),P(x0+.011f,.056f,5),P(x0+.061f,-.17f,5),P(x0+.061f,-.17f,5),honey);
+        Box(P(x0,-.224f,5),width*.201f,.083f,.017f,coral);
+        for(int s=-1;s<=1;s+=2)
+        {
+            var pin=P(s*.463f,.419f,5);
+            Egg(pin,.038f,.026f,.038f,brass);
+        }
     }
 
     void Store()
@@ -489,6 +381,18 @@ public sealed class BayRooms : MonoBehaviour
         art.Pole(clock,clock+V(.23f,.12f,0),.035f,.024f,ink);
     }
 
+    public void LodgeInterior(int index,Material paint)
+    {
+        room=index;
+        accent=swatches[room];
+        art=new BayMesh();
+        Home();
+        Lantern(V(-2.2f,3.51f,2.32f));
+        Lantern(V(2.2f,3.51f,2.32f));
+        furnishings=art.Finish("Winterglass • furnishings",transform,paint).GetComponent<MeshFilter>().sharedMesh;
+        art=null;
+    }
+
     void Home()
     {
         Carpet();
@@ -633,73 +537,5 @@ public sealed class BayRooms : MonoBehaviour
                 Vase(shard+Vector3.up*h,.24f,.195f,.003f,silk,6);
             }
         }
-    }
-
-    void Shopkeeper()
-    {
-        // The baker, florist, bookseller, tea host and carpenter each have a
-        // different silhouette. All face the aisle, toward local negative Z.
-        bool bear=room==0, rabbit=room==1, raccoon=room==2, cat=room==3, panda=room==4;
-        Color fur=bear?C(0xb5693b):raccoon?C(0x988274):cat?C(0xe88c36):silk;
-        Color dark=C(0x372731);
-        Egg(V(0,.78f,0),.43f,.56f,.32f,fur,16);
-        Vase(V(0,.42f,-.015f),.64f,.456f,.364f,accent,18);
-        Vase(V(0,1.016f,-.015f),.052f,.383f,.38f,brass,18);
-        Egg(V(0,1.43f,0),.554f,.469f,.408f,fur,22);
-        for(int s=-1;s<=1;s+=2)
-        {
-            Egg(V(s*.19f,.24f,.04f),.143f,.271f,.17f,fur);
-            Egg(V(s*.21f,.105f,-.084f),.157f,.11f,.224f,dark);
-            art.Pole(V(s*.317f,.946f,0),V(s*.53f,1.016f,-.388f),.149f,.115f,accent);
-            Egg(V(s*.53f,1.063f,-.414f),.132f,.117f,.139f,panda?dark:fur,12);
-            if(rabbit)
-            {
-                Egg(V(s*.233f,1.91f,0),.145f,.479f,.106f,fur,14);
-                Egg(V(s*.233f,1.985f,-.075f),.081f,.316f,.058f,blossom,12);
-            }
-            else if(cat || raccoon)
-            {
-                var low=V(s*.328f,1.667f,0);
-                var top=V(s*.476f,2.045f,0);
-                art.Pole(low,top,.193f,.036f,fur);
-                art.Pole(low+V(0,.03f,-.091f),top+V(0,-.071f,-.067f),.122f,.024f,blossom);
-            }
-            else
-            {
-                Egg(V(s*.398f,1.756f,0),.19f,.182f,.106f,panda?dark:fur,14);
-                Egg(V(s*.398f,1.756f,-.085f),.127f,.123f,.051f,panda?walnut:blossom,10);
-            }
-            if(panda || raccoon)
-                Egg(V(s*.219f,1.455f,-.34f),raccoon?.232f:.147f,.152f,.06f,dark,12);
-            Egg(V(s*.203f,1.457f,-.385f),.062f,.081f,.048f,ink,12);
-            Egg(V(s*.203f-.018f,1.481f,-.43f),.019f,.021f,.013f,Color.white);
-            Egg(V(s*.338f,1.334f,-.315f),.077f,.041f,.024f,blossom,10);
-            Egg(V(s*.083f,1.292f,-.383f),.131f,.094f,.072f,silk,14);
-            if(raccoon)
-            {
-                var center=V(s*.207f,1.454f,-.457f);
-                for(int i=0;i<20;i++)
-                {
-                    Vector3 Rim(int k)=>center+V(.159f*Cos(k*PI/10),.142f*Sin(k*PI/10),0);
-                    art.Pole(Rim(i),Rim(i+1),.014f,.014f,brass,5);
-                }
-            }
-            if(cat)
-                for(int k=-1;k<=1;k++)
-                    art.Pole(V(s*.27f,1.29f+.027f*k,-.357f),V(s*.57f,1.29f+.075f*k,-.383f),.008f,.006f,walnut,5);
-        }
-        Egg(V(0,1.354f,-.459f),.079f,.054f,.049f,rabbit?coral:dark,12);
-        if(raccoon) art.Pole(V(-.06f,1.46f,-.46f),V(.06f,1.46f,-.46f),.015f,.015f,brass);
-        if(bear)
-        {
-            Vase(V(0,1.793f,0),.171f,.363f,.39f,silk,16);
-            for(int i=0;i<5;i++)
-                Egg(Ring(i*1.2566f)*.226f+Vector3.up*2.02f,.239f,.183f,.246f,silk,14);
-        }
-        if(rabbit)
-            for(int i=0;i<6;i++)
-                Egg(V(.314f+.109f*Sin(PI*i/3),1.794f+.109f*Cos(PI*i/3),-.21f),.075f,.075f,.067f,coral);
-        if(rabbit) Egg(V(.314f,1.794f,-.24f),.071f,.071f,.067f,brass);
-        if(panda) Vase(V(0,1.756f,0),.085f,.461f,.429f,coral,16);
     }
 }

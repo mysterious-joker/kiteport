@@ -130,7 +130,6 @@ public sealed partial class Fernwake
     IEnumerator CityChecks(System.Action<bool,string> expect,System.Func<string,IEnumerator> photo)
     {
         if(ride!=null)Dismount();
-        if(Inside)ExitRoom();
         if(building)SetBuild(false);
         var p=BayIsland.Maris;
         var origin=Here;

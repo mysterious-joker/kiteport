@@ -1,0 +1,61 @@
+Kiteport 0.6.0 · Apple M4 Pro · Metal · 1152 x 648 · capped 30 Hz · one Unity job worker
+ROUTE lap site median_ms p95_ms max_ms Unity_allocated_MiB
+Sites 0 Fernwake Bay, 6 Port Meridian, 8 Court of Lanterns, 2 Winterglass
+14 warm-up frames followed by 60 measured frames per site, camera turns two degrees per frame.
+TOWN lap frames median_ms p95_ms max_ms Unity_allocated_MiB
+Two laps on foot, bedroom to Fine Time and back, 0.6.0 only.
+Process peaks from /usr/bin/time -l include initialization and all tests in the run.
+
+84ee064 · 0.5.1 with timing instrumentation
+ROUTE 0 0 33.4 37.5 92.0 546
+ROUTE 0 6 33.4 34.5 35.1 551
+ROUTE 0 8 33.4 34.2 35.5 561
+ROUTE 0 2 33.3 35.4 45.3 562
+ROUTE 1 0 33.3 35.3 37.4 555
+ROUTE 1 6 33.3 35.4 53.1 555
+ROUTE 1 8 33.4 34.4 35.2 554
+ROUTE 1 2 33.3 34.2 35.3 554
+ROUTE 2 0 33.3 34.0 44.7 554
+ROUTE 2 6 33.3 35.6 37.4 554
+ROUTE 2 8 33.4 34.3 44.1 554
+ROUTE 2 2 33.3 35.0 41.1 554
+maximum resident set size 828686336 bytes (790.3 MiB)
+peak memory footprint 1376700240 bytes (1312.9 MiB)
+
+0.6.0 with additional walking test
+ROUTE 0 0 33.4 35.3 69.4 596
+ROUTE 0 6 33.3 35.1 45.4 597
+ROUTE 0 8 33.3 35.6 42.0 607
+ROUTE 0 2 33.3 35.5 43.1 608
+ROUTE 1 0 33.4 34.2 58.2 608
+ROUTE 1 6 33.4 35.2 46.6 608
+ROUTE 1 8 33.4 34.4 50.0 608
+ROUTE 1 2 33.4 34.6 50.7 608
+ROUTE 2 0 33.3 36.1 43.6 608
+ROUTE 2 6 33.3 35.0 43.5 608
+ROUTE 2 8 33.3 36.6 39.9 608
+ROUTE 2 2 33.4 34.7 45.3 608
+WALK PASS cross shop threshold on foot (10.23, 4.18, -337.00)
+WALK PASS bedroom to watchmaker round trip 0 (-23.77, 4.18, -353.00)
+TOWN 0 938 33.4 35.6 59.3 602
+WALK PASS cross shop threshold on foot (10.23, 4.18, -337.00)
+WALK PASS bedroom to watchmaker round trip 1 (-23.77, 4.18, -353.00)
+TOWN 1 942 33.4 35.1 49.4 602
+maximum resident set size 884768768 bytes (843.8 MiB)
+peak memory footprint 1473775512 bytes (1405.5 MiB)
+
+0.6.0 matched circuit · no additional walks
+ROUTE 0 0 33.3 34.5 66.9 596
+ROUTE 0 6 33.4 35.0 43.8 597
+ROUTE 0 8 33.5 36.7 42.3 607
+ROUTE 0 2 33.3 35.3 41.9 608
+ROUTE 1 0 33.4 35.6 43.6 608
+ROUTE 1 6 33.4 35.4 47.1 608
+ROUTE 1 8 33.5 35.5 41.9 608
+ROUTE 1 2 33.4 35.0 36.4 608
+ROUTE 2 0 33.4 34.3 34.9 608
+ROUTE 2 6 33.3 34.8 47.9 608
+ROUTE 2 8 33.4 34.7 35.8 608
+ROUTE 2 2 33.3 34.7 50.7 608
+maximum resident set size 851771392 bytes (812.3 MiB)
+peak memory footprint 1523730304 bytes (1453.1 MiB)

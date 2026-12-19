@@ -9,20 +9,7 @@ public sealed partial class BayIsland
 
     void Sign(string message,Vector3 p,Quaternion q,float scale)
     {
-        var label=new GameObject(message);
-        label.transform.SetParent(root,false);
-        label.transform.SetPositionAndRotation(p,q);
-        var text=label.AddComponent<TextMesh>();
-        text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        var face=new Material( Resources.Load<Shader>("SignPaint") );
-        face.mainTexture=text.font.material.mainTexture;
-        text.GetComponent<MeshRenderer>().sharedMaterial=face;
-        text.characterSize=scale;
-        text.fontSize=80;
-        text.anchor=TextAnchor.MiddleCenter;
-        text.alignment=TextAlignment.Center;
-        text.color=C(0xffefc4);
-        text.text=message;
+        Words.Label(root,p,q,scale*8,message,false);
     }
 
     void MuseumGardens(BayMesh b)
@@ -46,21 +33,23 @@ public sealed partial class BayIsland
                 b.Box(edge-Vector3.up*1.38f,V(.44f,3.81f,.5f),plaster);
                 b.Box(edge+Vector3.up*.57f,V(.59f,.15f,.55f),trim);
                 if(j%8==0)Lamp(b,edge+Vector3.up*.66f);
-                var hedge=edge+Vector3.right*side*.91f;
-                b.Box(hedge-Vector3.up*1.8f,V(1.67f,4.35f,.55f),timber);
-                b.Oval(hedge+Vector3.up*.78f,V(1.02f,.69f,1.01f),j%3==0?C(0x538c32):C(0x347948),9,6,.14f);
-                for(int k=0;k<5;k++) b.Oval(hedge+V(Scatter(-.73f,.73f),Scatter(1.11f,1.37f),Scatter(-.36f,.36f)),
+                // The west verge narrows beside Juniper's extended kitchen.
+                float size=side<0?.39f:1;
+                var hedge=edge+Vector3.right*side*(side<0?.424f:.91f);
+                b.Box(hedge-Vector3.up*1.8f,V(1.67f*size,4.35f,.55f),timber);
+                b.Oval(hedge+Vector3.up*.78f,V(1.02f*size,.69f,1.01f),j%3==0?C(0x538c32):C(0x347948),9,6,.14f);
+                for(int k=0;k<5;k++) b.Oval(hedge+V(size*Scatter(-.73f,.73f),Scatter(1.11f,1.37f),Scatter(-.36f,.36f)),
                     Vector3.one*.15f,k%2==1?C(0xe75387):gold,7,4);
             }
         }
         for(int s=-1;s<=1;s+=2)
         {
-            Block(root,ramp+V(s*3.5f,0,0),V(2,2.6f,14),q);
+            Block(root,ramp+V(s*(s<0?3:3.5f),0,0),V(s<0?1.04f:2,2.6f,14),q);
             for(int j=0;j<6;j++)
             {
                 float x=34+s*Scatter(5.9f,8.3f),z=27+j*2;
                 var p=Ground(x,z);
-                if(x<29 && z<33)continue;
+                if(x<29 && z<34)continue;
                 b.Pole(p-Vector3.up*.63f,p+Vector3.up*2,.19f,.13f,timber);
                 b.Oval(p+Vector3.up*2.8f,V(1.12f,2.29f,1.18f),C(0x438142),10,8,.18f,.36f);
                 Block(root,p+Vector3.up*1.76f,V(.6f,3.72f,.6f));

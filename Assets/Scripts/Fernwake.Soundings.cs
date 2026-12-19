@@ -173,5 +173,8 @@ public sealed partial class Fernwake
         string backup=saveFile+".pre-0.5";
         expect(File.Exists(backup) && File.ReadAllText(backup)==legacy,"retain original save byte for byte across two writes");
         if(File.Exists(backup))File.Delete(backup);
+        string previous=saveFile+".pre-0.6";
+        expect(File.Exists(previous) && File.ReadAllText(previous)==legacy,"0.6 migration preserves original");
+        if(File.Exists(previous))File.Delete(previous);
     }
 }

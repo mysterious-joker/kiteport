@@ -250,10 +250,7 @@ public sealed partial class BayIsland
             void Board(float x,float y,float z,float w,float h,float d,Color color)
                 => detail.Box(P(x,y,z),V(w,h,d),color,q);
             var wood=Color.Lerp(C(0x583040),C(0x8f513d),Rand());
-            body.Box(P(0,4,0),V(16,8,12),wood,q);
-            Board(0,.61f,0,16.6f,1.27f,12.45f,stone);
-            for(int j=0;j<10;j++)
-                Board(0,1.5f+j*.64f,0,16.52f,.50f,12.13f,wood*1.2f);
+            Lodge(center,q,wood);
             foreach(int s in sides)
             {
                 var rot=q*Quaternion.Euler(0,0,-s*32);
@@ -261,18 +258,12 @@ public sealed partial class BayIsland
                 detail.Box(P(s*4.73f,10.99f,0),V(11.73f,.73f,15.32f),snow,rot);
                 float z=s*6.09f;
                 detail.Face(P(-8,7.84f,z),P(8,7.84f,z),P(0,13.4f,z),P(0,13.4f,z),wood);
-                Board(s*4.9f,4.75f,-6.15f,4.3f,3.7f,.33f,light);
-                Board(s*4.9f,4.75f,-6.35f,4.8f,.22f,.27f,wood);
-                Board(s*4.9f,4.75f,-6.35f,.21f,4.2f,.27f,wood);
-                Board(s*4.9f,2.88f,-6.52f,5,.32f,.87f,snow);
                 Board(s*7.76f,4,-6.1f,.61f,8.2f,.63f,copper);
             }
-            Board(0,2.6f,-6.31f,3.3f,5.16f,.46f,green);
-            Board(0,4.02f,-6.58f,2,.92f,.15f,light);
             Board(0,5.63f,-6.75f,4.72f,.33f,2,snow);
             Board(-4.3f,13,-2,1.68f,6.7f,1.79f,copper);
             Board(-4.3f,16.5f,-2,2.32f,.58f,2.27f,snow);
-            detail.Oval(P(.92f,1.97f,-6.68f),Vector3.one*.18f,gold,6,4);
+
         }
 
         void SnowVillage()

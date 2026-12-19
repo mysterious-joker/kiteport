@@ -8,6 +8,7 @@ Shader "Kiteport/Spray"
         Pass
         {
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -15,7 +16,8 @@ Shader "Kiteport/Spray"
             CBUFFER_START(UnityPerMaterial)
             float _Mode;
             CBUFFER_END
-            float4 _Storm;
+            float4 _Storm,_RoofMin[12],_RoofMax[12];
+            float _RoofCount;
             float _LightLevel;
             struct Vertex { float4 pos:SV_POSITION; float3 world:TEXCOORD0; float fade:TEXCOORD1; };
             Vertex vert(float4 position:POSITION, float3 normal:NORMAL)
@@ -33,6 +35,9 @@ Shader "Kiteport/Spray"
                     at+=float3(time*.67,-time*lerp(15.,2.6,snow),sin(phase+time)*.72);
                     at=frac(at/28+.5)*28-14;
                     o.fade=(1-smoothstep(10.,14.,length(at)))*smoothstep(.5,2.,length(at))*_Storm.x;
+                    float3 center=at+_WorldSpaceCameraPos;
+                    for(int k=0;k<(int)_RoofCount;k++)
+                        if(all(center>=_RoofMin[k].xyz)&&all(center<=_RoofMax[k].xyz))o.fade=0;
                     delta.y*=lerp(.39,.045,snow);
                     delta.x*=lerp(.007,.035,snow);
                     p=at+_WorldSpaceCameraPos+mul((float3x3)UNITY_MATRIX_I_V,delta);

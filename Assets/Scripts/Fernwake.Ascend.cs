@@ -68,6 +68,8 @@ public sealed partial class Fernwake
         {
             if(Here.y< -.65f){swimming=true;Burst();Splash();}
             else Imprint();
+            if(descending)messageUntil=0;
+            descending=false;
             flying=false;vertical=-1;launchVertical=0;
             velocity=Vector3.ClampMagnitude(velocity,6);
         }

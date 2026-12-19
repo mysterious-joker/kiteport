@@ -140,14 +140,13 @@ public sealed partial class Fernwake
 
     void StoryWorld(float dt)
     {
-        if(Inside)return;
         MotionEffects(dt);
         Melt();
         bay.WheelTime(dt,progress.frost);
         bay.OrchardTick(time,progress.blooms==7);
-        meteorShower.gameObject.SetActive(!ReadLeaf(0) && Vector3.Distance(Here,BayIsland.Spawn)<138);
+        meteorShower.gameObject.SetActive(!ReadLeaf(0) && Vector3.Distance(Here,BayIsland.AureliaSpawn)<138);
         float rain=Repeat(time*.18f,1);
-        meteorShower.position=V(16-rain*39,9-rain*28,-13-rain*38);
+        meteorShower.position=Stations[0].at+V(16-rain*39,18-rain*28,11-rain*38);
         actors[0].gameObject.SetActive(!ReadLeaf(0));
         actors[0].SetPositionAndRotation(Stations[0].at+V(0,.62f+.1f*Sin(3*time),0),Yaw(203+25*Sin(time*1.35f)));
         glyphs.gameObject.SetActive(progress.translated && !ReadLeaf(1));
@@ -171,12 +170,6 @@ public sealed partial class Fernwake
                 flowersToWake[i].localScale=Vector3.Lerp(flowersToWake[i].localScale,V(s,awake?1:.54f,s),1-Exp(-4*dt));
                 flowersToWake[i].rotation=Yaw(time*22+i*123);
             }
-        }
-        replyVessel.gameObject.SetActive(progress.ending==1);
-        if(progress.ending==1)
-        {
-            float t=CodaTime;
-            replyVessel.SetPositionAndRotation(Stations[9].at+V(36*Sin(t*PI),18+180*t*t+Sin(time),50+71*t),Quaternion.Euler(-74*t,48-92*t,-21*Sin(t*PI)));
         }
     }
 }

@@ -12,7 +12,8 @@ public sealed partial class BayIsland
     static float Patch(float x,float z,float a,float b,float c,float d,float w)=>
         Range(x,a,b,w)*Range(z,c,d,w);
     static float Tide(float x,float z)=>Max(Abs(x),Abs(z));
-    public static float Height(float x,float z)
+    public static float Height(float x,float z)=>Elevation(x,z,true);
+    static float Elevation(float x,float z,bool settled)
     {
         float r=Tide(x,z);
         if(r<108)return HomeHeight(x,z);
@@ -20,6 +21,8 @@ public sealed partial class BayIsland
         // Keep the last ten metres of each launch level.
         if(r<=Extent && Abs(z+20)<34)
             local=Lerp(local,5,Line(Abs(x),107,118)*Range(z,-30,-10,10));
+        if(r<=Extent && settled && z< -98 && Abs(x-65)<16)
+            local=Lerp(local,4,Patch(x,z,58,72,-119,-107,9));
         if(r<=Extent)return local;
         float n=PerlinNoise(x*.0041f+22,z*.0041f+12);
         float k=PerlinNoise(x*.019f+8,z*.019f+12);
@@ -83,6 +86,7 @@ public sealed partial class BayIsland
             h=Lerp(h,28+10*knoll,Line(knoll,0,.98f));
         }
         h=Coastline(x,z,h);
+        if(settled)h=CrossingGrade(x,z,AureliaGrade(x,z,h));
         RouteGrade(ref h,x,z);
         return h;
     }
@@ -190,5 +194,6 @@ public sealed partial class BayIsland
         Highways();
         Empires(); Realms(); Metro();
         Crossroads();
+        aurelia=new BellTown(root,paint);
     }
 }

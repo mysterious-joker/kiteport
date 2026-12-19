@@ -73,22 +73,23 @@ public sealed partial class BayIsland
             b.Box(W(x,y,z),V(a,height,c),col,q);
         doors[id]=W(0,0,-3.64f);
         facingDoor[id]=yaw;
-        const float depth=4.8f;
-        Box(0,h*.5f-1,0,w,h+2,depth,plaster);
-        Block(root,W(0,h*.5f-1,0),V(w,h+2,depth),q);
+        // Extend only the rear of the building. The awnings and doors
+        // continue to face the same paths and occupy the same pavement.
+        ShopRoom(id,W(0,.148f,1.1f),q,w);
+        Box(0,(h+3.7f)*.5f,1.1f,w,h-3.7f,7,plaster);
         for(int side=-1;side<=1;side+=2)
         {
-            Vector3 a=W(-w*.57f,h-.1f,side*2.95f), d=W(w*.57f,h-.1f,side*2.95f);
-            Vector3 r=W(-w*.57f,h+1.52f,0),t=W(w*.57f,h+1.52f,0);
-            Block(root,(a+d+r+t)*.25f,V(w*1.14f,.24f,3.37f),q*Quaternion.Euler(side*28.77f,0,0));
+            Vector3 a=W(-w*.57f,h-.1f,1.1f+side*4.05f), d=W(w*.57f,h-.1f,1.1f+side*4.05f);
+            Vector3 r=W(-w*.57f,h+1.52f,1.1f),t=W(w*.57f,h+1.52f,1.1f);
+            Block(root,(a+d+r+t)*.25f,V(w*1.14f,.24f,4.37f),q*Quaternion.Euler(side*21.8f,0,0));
             if(side<0) b.Face(a,r,t,d,roof); else b.Face(d,t,r,a,roof);
             for(int k=0;k<=18;k++)
             {
                 float u=k/18f;
                 b.Pole(Vector3.Lerp(a,d,u),Vector3.Lerp(r,t,u),.113f,.106f,roof*R(.96f,1.12f),7);
             }
-            Box(0,h-.17f,side*2.85f,w*1.15f,.25f,.16f,trim);
-            b.Face(W(side*w*.5f,h,2.44f),W(side*w*.5f,h,-2.44f),W(side*w*.5f,h+1.55f,0),W(side*w*.5f,h+1.55f,0),plaster);
+            Box(0,h-.17f,1.1f+side*3.95f,w*1.15f,.25f,.16f,trim);
+            b.Face(W(side*w*.5f,h,4.62f),W(side*w*.5f,h,-2.44f),W(side*w*.5f,h+1.55f,1.1f),W(side*w*.5f,h+1.55f,1.1f),plaster);
             Box(side*(w*.49f),h/2,-2.42f,.18f,h,.19f,trim);
         }
         Box(-w*.30f,h+.93f,.6f,.72f,2.3f,.74f,plaster);
@@ -110,13 +111,10 @@ public sealed partial class BayIsland
         }
         Box(w*.27f,h+.77f,.77f,.68f,1.97f,.79f,plaster);
         Box(w*.27f,h+1.76f,.77f,.85f,.19f,.88f,timber);
-        Box(0,1,-2.44f,1.16f,2.4f,.13f,lagoon);
-        Box(0,1.5f,-2.54f,.77f,.76f,.08f,glass);
-        b.Oval(W(.39f,.93f,-2.61f),Vector3.one*.077f,gold);
         for(int k=0;k<2;k++)
         {
             float x=(k*2-1)*w*.304f;
-            for(int level=0;level<(h>5 ? 2:1);level++)
+            for(int level=1;level<(h>5 ? 2:1);level++)
             {
                 float y=1.52f+level*2.55f;
                 Box(x,y,-2.45f,1.22f,1.4f,.18f,trim);
@@ -151,7 +149,7 @@ public sealed partial class BayIsland
         House(5,town,Ground(36,19),90,6.9f,6.22f,tile);
         House(6,town,Ground(-22,-36),-90,5.7f,4.05f,tile);
         House(8,town,Ground(-95,-11),180,8.4f,6.1f,C(0x344069));
-        var museum=Ground(34,46);
+        var museum=Ground(34,46)+Vector3.up*.136f;
         doors[7]=museum+V(0,0,-8.68f);
         facingDoor[7]=0;
         Waterfront(town);
@@ -162,14 +160,56 @@ public sealed partial class BayIsland
             shell.Pole(museum+Vector3.up*y,museum+Vector3.up*next,r,end,c,36);
         }
         Drum(-9,0,8,8,C(0x958271));
-        Drum(0,7,7.5f,7.5f,plaster);
+        ShopRoom(7,museum,Quaternion.identity,15);
+        for(int j=0;j<48;j++)
+        {
+            float angle=j*PI/24,finish=(j+1)*PI/24;
+            var x=Ring(angle);var y=Ring(finish);
+            // Thin brass tide scale inlaid into the stone of the rotunda.
+            var edge=museum+Vector3.up*.011f;
+            foreach(float r in new[]{6.43f,6.84f})
+                town.Pole(edge+x*r,edge+y*r,.022f,.022f,gold,5);
+            town.Pole(edge+x*(j%4==0?6.31f:6.54f),edge+x*6.85f,.027f,.027f,j%4==0?trim:gold,5);
+        }
+        // Only the upper dome is solid. The old full sphere protruded
+        // beneath the cornice into the skeleton gallery.
+        for(int i=0;i<40;i++)
+        {
+            float a=(i+.5f)*PI/20;
+            var q=Yaw(a*Rad2Deg);
+            bool door=i==19||i==20;
+            var panel=museum+Ring(a)*7.485f;
+            shell.Box(panel+Vector3.up*(door?5.12f:3.447f),V(1.212f,door?3.39f:6.91f,.24f),plaster,q);
+            Vector3 Dome(float angle,float height)=>museum+Ring(angle)*(7.32f*Cos(height))+V(0,7.5f+6*Sin(height),0);
+            for(int j=0;j<12;j++)
+            {
+                float b=i*PI/20,c=(i+1)*PI/20,u=j*PI/24,v=(j+1)*PI/24;
+                shell.Face(Dome(b,u),Dome(c,u),Dome(c,v),Dome(b,v),tile);
+            }
+        }
+        foreach(int s in new[]{-1,1})
+            shell.Box(museum+V(s*1.425f,1.721f,-7.39f),V(.23f,3.45f,.46f),timber);
         Drum(6.8f,7.6f,7.98f,7.81f,gold);
         for(int i=0;i<20;i++)
         {
             float a=2*PI*i/20;
-            var w=museum+Ring(a)*7.45f;
-            town.Box(w+Vector3.up*3.72f,V(1.43f,4.65f,.22f),glass,Yaw(a*Rad2Deg));
-            town.Oval(w+Vector3.up*6,V(.7f,.74f,.7f),glass);
+            var w=museum+Ring(a)*7.678f;
+            if(i!=10)town.Box(w+Vector3.up*3.72f,V(1.43f,4.65f,.151f),glass,Yaw(a*Rad2Deg));
+            var n=Ring(a);
+            var rose=w+Vector3.up*6;
+            town.Pole(rose-n*.073f,rose+n*.109f,.749f,.749f,gold,18);
+            town.Pole(rose+n*.095f,rose+n*.118f,.644f,.644f,glass,18);
+            // The high clerestory has a bronze sun on the gallery side.
+            var medallion=museum+Vector3.up*4.84f+n*7.31f;
+            town.Pole(medallion+n*.181f,medallion-n*.116f,.65f,.637f,oak,20);
+            town.Pole(medallion-n*.116f,medallion-n*.152f,.56f,.56f,lagoon,20);
+            for(int petal=0;petal<8;petal++)
+            {
+                float b=petal*PI*.25f;
+                var arm=Yaw(a*Rad2Deg)*V(.462f*Cos(b),.462f*Sin(b),0);
+                var hub=medallion-n*.18f;
+                town.Pole(hub,hub+arm,.092f,.025f,gold,5);
+            }
             var column=museum+Ring(a+PI/20)*7.62f;
             town.Pole(column,column+Vector3.up*6.84f,.27f,.21f,trim,8);
             for(int j=0;j<8;j++)
@@ -178,15 +218,7 @@ public sealed partial class BayIsland
                 town.Pole(Dome(j*PI/16),Dome((j+1)*PI/16),.095f,.095f,gold,6);
             }
         }
-        shell.Oval(museum+Vector3.up*7.5f,V(7.3f,6,7.3f),tile,40,22);
-        shell.Finish("Bay Museum rotunda",root,paint,true);
-        town.Box(museum+V(0,1.8f,-7.61f),V(4.3f,3.65f,.46f),lagoon);
-        for(int i=-1;i<=1;i+=2)
-        {
-            town.Box(museum+V(i*.8f,1.53f,-7.93f),V(1.5f,3.04f,.32f),timber);
-            town.Box(museum+V(i*.8f,2,-8.11f),V(1.1f,1.67f,.12f),glass);
-            town.Oval(museum+V(i*.19f,1.29f,-8.17f),Vector3.one*.09f,gold);
-        }
+        town.Box(museum+V(0,3.44f,-7.61f),V(4.3f,.41f,.46f),lagoon);
         town.Box(museum+V(0,3.71f,-7.86f),V(5.33f,.96f,.56f),tile);
         Sign(Shops[7],museum+V(0,3.72f,-8.17f),Quaternion.identity,.055f);
         for(int s=0;s<24;s++)
@@ -199,6 +231,7 @@ public sealed partial class BayIsland
         Drum(13,14.8f,1.35f,1.35f,trim);
         Drum(14.8f,15.9f,1.8f,.2f,copper);
         Drum(15.5f,18,.12f,.05f,gold);
+        shell.Finish("Bay Museum rotunda",root,paint,true);
         var clock=museum+V(7,0,-5);
         Block(root,clock+Vector3.up*8,V(4.08f,23,4.08f));
         town.Box(clock+Vector3.up*8,V(4.05f,23,4.05f),plaster);
@@ -219,7 +252,10 @@ public sealed partial class BayIsland
         town.Pole(clock+Vector3.up*19.8f,clock+Vector3.up*25.8f,3.48f,.17f,tile,4);
         town.Pole(clock+Vector3.up*25,clock+Vector3.up*27,.11f,.06f,timber);
         town.Box(clock+V(.84f,26.44f,0),V(1.63f,.8f,.1f),copper);
-        for(int i=0;i<5;i++)
+        // End the viaduct on the bank, before the gallery wall.
+        Block(root,V(25.79f,2.75f,52),V(1.29f,11,3));
+        town.Box(V(25.79f,2.75f,52),V(1.29f,11,3),plaster);
+        for(int i=0;i<3;i++)
         {
             var mid=V(10.5f+6.1f*i,0,52);
             Block(root,mid+Vector3.up*9,V(6.18f,1.04f,3.2f));

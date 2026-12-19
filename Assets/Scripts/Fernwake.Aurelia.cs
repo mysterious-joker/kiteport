@@ -1,0 +1,191 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.Mathf;
+using static BayMesh;
+using static BayIsland;
+using static Words;
+
+public sealed partial class Fernwake
+{
+    string subject="",account="";
+    string[] replies;
+    System.Action<int> choice;
+    int talkingTo=-1;
+    void Ask(string who,string line,System.Action<int> decide,params string[] answers)
+    {
+        subject=who;account=line;choice=decide;
+        replies=answers.Length>0?answers:new[]{Pair("Back","返回")};
+        Show(Page.Inquiry);
+    }
+    void Decide(int index)
+    {
+        if(page!=Page.Inquiry || index<0 || index>=replies.Length)return;
+        var next=choice;choice=null;
+        Show(Page.Explore);
+        next?.Invoke(index);
+    }
+    void InquiryKey(Keyboard k)
+    {
+        if(k.escapeKey.wasPressedThisFrame)Show(Page.Explore);
+        else if(k.eKey.wasPressedThisFrame || k.digit1Key.wasPressedThisFrame)Decide(0);
+        else if(k.digit2Key.wasPressedThisFrame)Decide(1);
+        else if(k.digit3Key.wasPressedThisFrame)Decide(2);
+    }
+    void InquiryCard()
+    {
+        if(choice==CompareHands)TwinWatches();
+        float x=width*.5f-425,y=height-298;
+        Plate(x,y,850,256,basalt,15);
+        Text(x+30,y+20,670,32,subject,22,gilt,true);
+        if(Button(x+730,y+18,92,30,"Esc")){Show(Page.Explore);return;}
+        Paragraph(x+32,y+60,782,110,account,20,paper);
+        float w=800f/replies.Length;
+        for(int i=0;i<replies.Length;i++)
+            if(Button(x+31+i*w,y+185,w-12,45,(i+1)+"    "+T(replies[i]),replies.Length==1)){Decide(i);return;}
+    }
+    readonly Figure[] townfolk=new Figure[8];
+    static readonly Vector3[] jobs={AureliaWatch,AureliaBaker,AureliaHerbalist,AureliaBooks,AureliaCafe,AureliaLibrary,AureliaLens,AureliaShore};
+    static readonly string[] names={Pair("Oren   /   Watchmaker","奥伦   /   钟表匠"),Pair("Ada   /   Daybreak","艾达   /   晨光面包房"),
+        Pair("Rue   /   Herbalist & florist","芸香   /   花草师"),Pair("Lin   /   Dog Ear","林   /   折页书店"),
+        Pair("Sol   /   Little Spoon","索尔   /   小勺咖啡馆"),Pair("Edda   /   Librarian","埃达   /   图书管理员"),
+        Pair("Ivo   /   Astronomer","伊沃   /   天文学家"),Pair("Kes   /   Lake fisher","凯斯   /   湖畔渔人")};
+    bool At(Vector3 p,float r=2.72f)=>(Here-p).sqrMagnitude<r*r;
+    int noon=-1;
+    float bellsAt=-100;
+    int bells;
+    void PrepareAurelia()
+    {
+        PrepareStudents();
+        for(int i=0;i<jobs.Length;i++)
+            townfolk[i]=Neighbor(i,names[i],jobs[i],jobs[i].x>0?-90:90,.94f+i%3*.046f);
+        MakeTraces();
+        MakeHomecoming();
+        MakeCrossings();
+        if(LeafCount==10)tracked=9;
+        AureliaTime(0);
+    }
+    void AureliaTime(float dt)
+    {
+        bay.AureliaTick(Here,dt,time,Day,daylight,Stage>=1,Stage>=2,LeafCount);
+        bay.ClockRepaired(progress.clockRepair==2);
+        TraceTime(dt);CrossingTick(dt);
+        FinaleTime();
+        StudentsHome(dt);
+        if(!At(AureliaFountain,255))return;
+        if(Day>=12 && Day<12.03f && noon!=DayNumber && Stage==0)
+        {
+            noon=DayNumber;bellsAt=time;bells=12;
+        }
+        if(bells>0 && time>=bellsAt){bellsAt=time+1.15f;bells--;Chime();}
+        for(int i=0;i<townfolk.Length;i++)
+        {
+            var actor=townfolk[i].actor;
+            bool baker=i==1 && Day>=5 && Day<8;
+            bool gathering=film==AssemblyCut || Stage==5 && i==6;
+            Vector3 place=jobs[i];
+            if(gathering)place=AureliaShore+V(i%2*1.5f,0,(i-3)*1.58f);
+            else if(baker)
+            {
+                // Return along the same street after bringing the first loaves to the bookshop.
+                float t=1-Abs((Day-5)/1.5f-1);
+                place=t<.32f?Vector3.Lerp(jobs[1],V(1,4.1f,-363),t/.32f):
+                    t<.8f?Vector3.Lerp(V(1,4.1f,-363),V(1,4.1f,-337),(t-.32f)/.48f):
+                    Vector3.Lerp(V(1,4.1f,-337),V(-6,4.1f,-337),(t-.8f)/.2f);
+            }
+            Vector3 walk=place-actor.position;
+            bool active=At(place,78) || gathering;
+            if(actor.gameObject.activeSelf!=active)actor.gameObject.SetActive(active);
+            actor.position=place;
+            if(!active)continue;
+            bool speaking=page==Page.Inquiry && talkingTo==i;
+            Vector3 face=gathering?AureliaLake-place:speaking || At(place,4)?Here-place:baker?walk:(place.x>0?Vector3.left:Vector3.right);
+            face.y=0;
+            if(face.sqrMagnitude>.000001f)actor.rotation=Quaternion.Slerp(actor.rotation,Quaternion.LookRotation(face),dt==0?1:1-Exp(-dt*7));
+            townfolk[i].Perform(dt,speaking,baker?1:0);
+        }
+    }
+    string InquiryPrompt(bool use)
+    {
+        if(use)talkingTo=-1;
+        string Offer(string en,string zh,System.Action action)
+        {
+            if(use)action();
+            return Pair("E    "+en,"E    "+zh);
+        }
+        if(At(WindStone,4) && !CanLift)return Offer("Turn the carved stone","转动石刻",Vane);
+        if(ReadLeaf(0) && !ReadLeaf(8))
+        {
+            if(At(Tracks,4))return Offer("Examine the split heel","查看裂开的鞋跟",()=>IceTrace(1));
+            if(At(IceSeam,4))return Offer("Listen under the ice    /    G","听冰下的声音    /    G",()=>IceTrace(2));
+        }
+        if(!At(AureliaFountain,145))return CrossingPrompt(use);
+        if(At(V(-12,4,-363),2.7f))return Offer("Garage    /    Driving notes","车库    /    驾驶手记",()=>{Notes();TurnNotes(4);});
+        if(At(AureliaBed,3.3f))return Offer("My bed","我的床",SleepAtHome);
+        if(At(AureliaStudy,3.5f))return Offer("Read Asha’s journal","阅读阿莎的手记",Notes);
+        if(At(AureliaDisplay,3.5f))return Offer("My collection","我的收藏",()=>Ask(Pair("The shelf we built","一起做的架子"),
+            LeafCount==0?Pair("Asha left one shelf empty. “For the things you bring back yourself.”","阿莎留了一层空架子。「留给你亲手带回来的东西。」"):
+            Pair($"{LeafCount} keepsakes. The last one still smells of the journey. Each is paired with a stone page.",$"已经有 {LeafCount} 件纪念品了。最近的一件还带着旅途的气息。每一件都对应一张石页。"),_=>OpenBook(FirstDisplayed()),Pair("Read the stone book","翻阅石书")));
+        if(At(AureliaCat))return Offer("Pet Marmalade","摸摸橘酱",()=>{progress.goodbye|=256;Save();Notice(Pair("Marmalade leans against your shin. The same old rumbling purr.","橘酱蹭了蹭你的小腿。还是那熟悉的呼噜声。"));});
+        if(At(AureliaClock,3.8f))return Offer("Inspect the escapement","检查擒纵机构",Clockwork);
+        if(At(AureliaFountain,4) && LeafCount==10)return Offer("Hold the binding above the fountain","在喷泉上方托起书脊",Fountain);
+        if(At(AureliaVault,4) && Stage>=2)return Offer("The book-shaped recess","石书形状的凹槽",Vault);
+        if(At(AureliaShore,5) && Stage==4)return Offer("Join the builders","和大家一起造船",LaunchWorks);
+        for(int i=0;i<townfolk.Length;i++)if(At(townfolk[i].actor.position,3.4f))
+        {
+            if(use){talkingTo=i;NeighborTalk(i);}
+            return "E    "+names[i];
+        }
+        return "";
+    }
+    int FirstDisplayed(){for(int i=9;i>0;i--)if(ReadLeaf(i))return i;return 0;}
+    void NeighborTalk(int id)
+    {
+        if(Stage==5)
+        {
+            progress.goodbye|=1<<id;Save();
+            Ask(names[id],id switch{
+                0=>Pair("Keep this watch. It runs a little slow. If I set it right, you’d have no reason to bring it back.","这块表你带走。它走得慢一点儿。要是修准了，你就没理由再拿回来了。"),
+                1=>Pair("Two loaves. One for the flight. The other is the heel you always stole before the bread cooled.","给你两条面包。一条路上吃，另一条的面包跟儿，趁热掰吧。小时候你总偷偷掰走。"),
+                2=>Pair("Your windowsill will be green when you come back. I have the spare key.","等你回来，窗台还会是绿的。备用钥匙在我这儿。"),
+                3=>Pair("I left the next volume uncut. Come back and open it with me.","下册的书页我还没裁。等你回来一起拆。"),
+                4=>Pair("Your table stays by the window. I’ll tell the regulars it’s reserved.","靠窗那张桌子给你留着。有人问，我就说有客人订了。"),
+                5=>Pair("No return date on this loan. You can add the next chapter yourself.","这次借书没有归还期限。下一章，留给你来写。"),
+                6=>Pair("When the sky goes dark, look behind you. The whole lake will be lit.","等天色暗下来，记得回头看。我们会把湖面点亮。"),
+                _=>Pair("Knock on the hull if you hear us. Sound carries a long way over water.","听见我们就敲敲船壳。水面上，声音传得远。")},null);
+            return;
+        }
+        if(id==0 || id==2 || id==7)
+        {
+            int lead=id==0?1:id==2?2:4;
+            progress.windLeads|=lead;Save();
+            string witness=id==0?Pair("A stranger once asked me to engrave a falling arrow upside down. Said it was Jian’s seal. Look by the bell bridge at the Court.","有个生客让我把下落的箭头倒着刻。说是简师父的印记。去天灯宫的钟桥看看。"):
+                id==2?Pair("See the silver veins? Only grows under a ledge at the Court. This sprig floated up into my basket. Up!","看这银色的叶脉。它只长在天灯宫悬崖下。这一枝自己飘进我的篮子，往上飘的！"):
+                Pair("A light crawled up the mountain above the Incense Steps. Even the spray went uphill. Ask Jian about his waterfall.","香云天阶上方的山里，有道光往上爬。连水花都在上山。去问问简师父那道瀑布吧。");
+            if(id==0)
+            {
+                Ask(names[0],progress.clockRepair==0?Pair("A fraction of a second lost every day. My grandfather tried to repair that clock. So did his grandfather. Perhaps it was never broken.","每天都慢那么一丁点儿。我的祖父曾经尝试修好那座钟，他的祖父也是。也许它从来就没有坏过。"):
+                    progress.clockRepair==1?Pair("The tower is northeast of the fountain. Check the brass wheel under the face.","钟楼在喷泉东北边。看看钟面下的黄铜轮。"):
+                    Pair("One tooth fixed, still a twelfth of a beat short. Take my pocket watch into the tower once you can fly. I’ll keep its twin here.","轮齿修好了，还是少了十二分之一拍。学会飞行后，带上我的怀表去钟楼。另一只我留着。"),p=>{
+                    if(p==1){Ask("The Wind Has No Direction",witness,null);return;}
+                    if(progress.clockRepair==0)progress.clockRepair=1;
+                    if(progress.clockRepair==2 && HaveFlight)progress.watchSet=true;
+                    Save();Notice(Pair("Old clock tower    /    Northeast of the fountain","古钟楼    /    喷泉东北方向"));
+                },progress.clockRepair==2 && HaveFlight?Pair("Synchronize watches","校准两只表"):Pair("Inspect the tower","去钟楼看看"),Pair("Ask about the stranger","打听陌生人"));
+            }
+            else Ask(names[id],witness,_=>Track(5,false),Pair("Follow the lead","追查线索"));
+            return;
+        }
+        int item=id==1?0:id==3?2:3;
+        string speech=id switch{
+            1=>Pair("You still eat the crust first? Your mother always saved it for you. I take the first batch down the lane at five.","还爱先吃面包皮吗？你妈妈总留给你。每天五点，我就把第一炉送到街那头。"),
+            3=>Pair("Your atlas still opens at the same place. A bridge between winter and sand. You drew that in the margin when you were six.","你的地图册摊开还是那一页，冰雪与黄沙间架了一座桥。六岁那年你把它画在页边上。"),
+            4=>Pair("Same little spoon as always? We kept it behind the till for you.","还是用以前那把小勺子？一直给你收在柜台后面呢。"),
+            5=>Pair("Thirteen marks on the clock, twelve strokes in the noon register. Even the oldest copy skips a leaf.","钟面十三道刻度，正午只记了十二响。最早的抄本也缺了一页。"),
+            _=>Pair("The lake reflects one more star than I see through the lens. The last time that happened, Asha came running.","湖里比镜筒里多一颗星。上一次这样的时候，阿莎一路跑来找我。")};
+        if(id==5 || id==6){Ask(names[id],speech,_=>Notes(),Pair("Compare notes","对照手记"));return;}
+        Ask(names[id],speech,_=>{
+            if(progress.coins<price[item]){Notice(Pair("Not enough coins","金币不足"));return;}
+            progress.coins-=price[item];AddItem(item,1);Save();Chime();Notice(goods[item]+" added to your bag");
+        },Pair($"Buy {goods[item]}   ·   {price[item]} coins",$"购买{Zh(goods[item])}   ·   {price[item]} 金币"));
+    }
+}

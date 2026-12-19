@@ -20,7 +20,10 @@ public sealed partial class Fernwake
         ("Seven Wells",V(1250,9.2f,51),0,-9),
         ("Lionwind Keep",V(-1330,14.2f,505),0,-9),
         ("Copper Plains",V(-1270,16.2f,-1410),0,-6),
-        ("Glassback Pass",V(935,5.3f,-560),123,-6)
+        ("Glassback Pass",V(935,5.3f,-560),123,-6),
+        ("Aurelia",BayIsland.AureliaSpawn,0,3),
+        ("Rowanweald",V(238,7.2f,-477),0,-7),
+        ("Saffron Court",V(335,8.25f,511),0,-8)
     };
     static readonly (Vector3 p,string thing,string story)[] Relics={
         (V(620,7,587),"Open the sun seal","Under the ships, five cuts cross the unworked bedrock."),
@@ -38,8 +41,6 @@ public sealed partial class Fernwake
         (V(1440,43,-255),"Inspect the star core","The stone holds the last light of an extinct star."),
         (V(-1160,4,315),"Strike the tuning stone","The cascade falls silent for a heartbeat. The vault hums.")
     };
-    Vector3? remoteDoor;
-    float exitYaw;
     bool localChart,marking;
     int pin=-1;
     Texture2D atlas;
@@ -48,7 +49,6 @@ public sealed partial class Fernwake
     {
         if(i==0){Travel(0);return;}
         Dismount();
-        if(Inside)ExitRoom();
         Show(Page.Explore);
         var port=Ports[i];
         Place(port.spot,port.yaw);
@@ -92,34 +92,7 @@ public sealed partial class Fernwake
             }
             return "E    Buy "+goods[item]+"    /    "+price[item]+" coins";
         }
-        string Enter(Vector3 pos,int id,float facing)
-        {
-            if((Here-pos).sqrMagnitude>18)return "";
-            if(use)
-            {
-                if(Open(id)){remoteDoor=pos;exitYaw=facing;}
-                EnterRoom(id);
-            }
-            return "E    "+BayIsland.Shops[id]+"    /    "+Hours(id);
-        }
-        if(Here.x< -800)
-        {
-            string shop=Enter(V(-925,5.12f,-36),1,0);
-            if(shop!="")return shop;
-            return Enter(V(-1045,5.12f,-576),3,0);
-        }
-        if(Here.z>1075 && Here.z<1250)
-        {
-            for(int i=0;i<7;i++)
-            {
-                float z=i<4?1090+38*i:1100+43*(i-4);
-                float dx=i<4?(i==1?39:31+i*5):82+(i-4)*5;
-                int s=Here.x<620?-1:1;
-                string door=Enter(V(620+s*dx,32,z),i%2==1?6:5,-90*s);
-                if(door!="")return door;
-            }
-        }
-        return "";
+        return Here.x< -800?BoutiquePrompt(use):LodgePrompt(use);
     }
 
     void Wayfinder()
@@ -168,13 +141,13 @@ public sealed partial class Fernwake
             if(i==5)p+=new Vector2(-14,10);
             if(i==2)p+=new Vector2(0,-5);
             var r=new Rect(p.x-9,p.y-9,18,18);
-            var row=new Rect(x+435,y+26.3f*i,238,24);
+            var row=new Rect(x+435,y+(421f/Ports.Length)*i,238,21);
             bool over=r.Contains(Event.current.mousePosition)||row.Contains(Event.current.mousePosition);
             Fill(r,over||pin==i?amber:ink,9);
             Fill(row,over||pin==i?amber:C(0xebe4d3),8);
             Text(r.x,r.y,18,18,(i+1).ToString(),11,over||pin==i?ink:paper,true,TextAnchor.MiddleCenter);
-            Text(row.x+9,row.y,30,24,(i+1).ToString("00"),12,sea,true);
-            Text(row.x+39,row.y,195,24,dest.name,15,ink,true);
+            Text(row.x+9,row.y,30,21,(i+1).ToString("00"),12,sea,true);
+            Text(row.x+39,row.y,195,21,dest.name,15,ink,true);
             if(GUI.Button(row,GUIContent.none,GUIStyle.none)||GUI.Button(r,GUIContent.none,GUIStyle.none))
             {
                 tracked=-1;

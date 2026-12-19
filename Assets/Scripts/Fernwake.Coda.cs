@@ -9,7 +9,7 @@ public sealed partial class Fernwake
     bool Answered=>progress.ending==1;
     void WatchReply()
     {
-        if(progress.ending==0)return;
+        if(!Revealed || Stage<5)return;
         finaleAt=time;
         soundscape?.Refrain(Answered);
         Show(Page.Coda);
@@ -40,7 +40,7 @@ public sealed partial class Fernwake
     {
         float f=CodaTime;
         string line=Answered?
-            f<.34f?"For two million years, the last ship of the sounders waited for an answer.":
+            f<.34f?"A signal travels out beyond the stars.":
             f<.69f?"It came from a child on a hill above the sea.":"On the far side of the dark, a light blinked twice.":
             f<.34f?"I kept the line open. I had forgotten the sound of her laugh.":
             f<.69f?"We counted to three together, the way we used to.":"On the fourth beat, the mountain sang.";

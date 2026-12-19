@@ -52,7 +52,7 @@ sealed partial class BayCars
     {
         bool sport=Sport=kind==1;
         Trail=kind==3;
-        name=Trail?"Ridgeback   /   Alpine bronze":sport?"McLaren   /   Star silver":"Rolls-Royce   /   Midnight blue";
+        name=Trail?"Ridgeback   /   Alpine bronze":sport?"McLaren   /   Papaya orange":"Rolls-Royce   /   Midnight blue";
         root=Child(island.root,name);
         chassis=Child(root,"Coachwork");
         tyreRadius=Trail?.483f:sport?.352f:.405f;
@@ -60,7 +60,7 @@ sealed partial class BayCars
         axle=Trail?1.539f:sport?1.358f:1.654f;
         halfWidth=Trail?1.08f:sport?1.072f:1.012f;
         driver=Trail?V(-.456f,1.654f,.028f):sport?V(-.402f,.984f,-.11f):V(-.431f,1.342f,.071f);
-        shell=C(Trail?0xb97a43:sport?0xb9cce9:0x192d55);
+        shell=C(Trail?0xb97a43:sport?0xff7411:0x192d55);
         paint=island.paint;
         var shader=Resources.Load<Shader>("Coachwork");
         Material Finish(float kind,float power=1)
@@ -162,7 +162,7 @@ sealed partial class BayCars
                 float rad=tyreRadius+(Trail?.124f:.029f);
                 for(int j=0;j<21;j++)
                 {
-                    Vector3 Edge(int n)=>V(side*(Trail?1.047f:Sport?1.045f:.992f),tyreRadius+rad*Sin(n*PI/21),a*axle+rad*Cos(n*PI/21));
+                    Vector3 Edge(int n)=>V(side*(Trail?1.047f:Sport?1.045f:1.004f),tyreRadius+rad*Sin(n*PI/21),a*axle+rad*Cos(n*PI/21));
                     detail.Pole(Edge(j),Edge(j+1),Trail?.074f:.02f,Trail?.074f:.02f,graphite,8);
                 }
             }
@@ -182,16 +182,46 @@ sealed partial class BayCars
         Color roof=Trail||Sport?carbon:C(0x899eb3);
         Vector3 RoofPoint(float u,float v)=>V(top*u,cap+.042f*(1-u*u)+.015f*Sin(PI*v),
             Lerp(zA,zC,v)+.038f*(1-u*u)*(1-2*v));
-        for(int i=0;i<16;i++)
+        // A cambered screen with continuous normals prevents the long
+        // streak of sun over the windscreen from breaking into facets.
+        void Glass(bool front)
         {
-            float a=i/8f-1,b=(i+1)/8f-1;
-            for(int j=0;j<9;j++)
+            float h=front?y:y+.025f;
+            float z=front?zFront:zBack;
+            float back=front?0:1;
+            float sign=front?1:-1;
+            Vector3 Point(float u,float t)
             {
-                float t=j/9f,next=(j+1)/9f;
-                metal.Face(RoofPoint(a,t),RoofPoint(b,t),RoofPoint(b,next),RoofPoint(a,next),roof);
+                var p=Vector3.Lerp(V(w*u,h,z),RoofPoint(u,back),t);
+                p.z+=sign*(1-u*u)*(.044f*(1-t)+.024f*Sin(PI*t));
+                return p;
             }
-            windows.Face(V(w*a,y,zFront),V(w*b,y,zFront),RoofPoint(b,0),RoofPoint(a,0),glass);
-            windows.Face(V(w*b,y+.025f,zBack),V(w*a,y+.025f,zBack),RoofPoint(a,1),RoofPoint(b,1),glass);
+            const int n=24;
+            for(int j=0;j<=5;j++)
+            for(int i=0;i<=n;i++)
+            {
+                float t=j*.2f,u=i/12f-1;
+                var nrm=Vector3.Cross(Point(u+.01f,t)-Point(u-.01f,t),
+                    Point(u,t+.01f)-Point(u,t-.01f)).normalized*sign;
+                int k=windows.Point(Point(u,t),nrm,glass);
+                if(i>0 && j>0)windows.Quad(k-n-2,k-n-1,k,k-1);
+                if(j==0 && i>0)
+                {
+                    var a=Point(u-1f/12,0);var b=Point(u,0);
+                    Beam(metal,a,b,.014f,Sport?carbon:steel);
+                    detail.Face(a,b,b-V(0,.134f,.058f*sign),a-V(0,.134f,.058f*sign),carbon);
+                }
+            }
+        }
+        Glass(true);Glass(false);
+        for(int j=0;j<=9;j++)
+        for(int i=0;i<=16;i++)
+        {
+            float u=i/8f-1,v=j/9f;
+            var normal=Vector3.Cross(RoofPoint(u+.01f,v)-RoofPoint(u-.01f,v),
+                RoofPoint(u,v+.01f)-RoofPoint(u,v-.01f)).normalized;
+            int k=metal.Point(RoofPoint(u,v),normal,roof);
+            if(i>0 && j>0)metal.Quad(k-18,k-17,k,k-1);
         }
         foreach(int s in sides)
         {
@@ -373,10 +403,23 @@ sealed partial class BayCars
         for(int i=-8;i<=8;i++)
         {
             float x=.048f*i;
-            detail.Box(V(x,.606f,2.819f),V(.014f,.626f,.025f),graphite);
-            metal.Box(V(x,.606f,2.833f),V(.013f,.626f,.004f),chrome);
+            float depth=2.832f-.014f*Pow(i/8f,2);
+            detail.Box(V(x,.606f,2.808f),V(.017f,.626f,.02f),graphite);
+            // Each rib has a bright rolled lip and a recessed sidewall.
+            for(int j=0;j<5;j++)
+            {
+                Vector3 Reed(float a,float h)=>V(x+.009f*Sin(a),h,depth+.008f*Cos(a));
+                float a=(j-2.5f)*PI/5,b=a+PI/5;
+                metal.Face(Reed(a,.303f),Reed(b,.303f),Reed(b,.91f),Reed(a,.91f),j==0?steel:chrome);
+            }
         }
         metal.Box(V(0,.944f,2.782f),V(.907f,.085f,.127f),chrome);
+        for(int j=0;j<14;j++)
+        {
+            Vector3 Brow(float u)=>V(u*.4535f,.978f+.023f*(1-u*u),2.832f);
+            float a=j/7f-1;
+            Beam(metal,Brow(a),Brow(a+1f/7),.016f,chrome);
+        }
         metal.Box(V(0,.277f,2.788f),V(.902f,.048f,.114f),chrome);
         detail.Box(V(0,.944f,2.851f),V(.082f,.084f,.014f),graphite);
         metal.Box(V(0,.944f,2.861f),V(.028f,.053f,.006f),gilt);
@@ -401,10 +444,20 @@ sealed partial class BayCars
             metal.Pole(V(.433f*s,.295f,2.818f),V(.433f*s,.933f,2.811f),.024f,.026f,chrome,10);
             Beam(metal,V(0,1.045f,2.637f),V(.042f*s,1.115f,2.613f),.012f,chrome);
             var light=V(s*.712f,.83f,2.767f);
-            detail.Box(light,V(.444f,.154f,.083f),graphite);
-            leds.Box(light+V(0,.047f,.045f),V(.405f,.028f,.013f),ice);
-            for(int i=-1;i<=1;i++)
-                leds.Box(light+V(i*.109f,-.017f,.045f),V(.076f,.043f,.009f),Color.white);
+            metal.Box(light,V(.463f,.172f,.089f),shell);
+            detail.Box(light+V(0,0,.021f),V(.439f,.148f,.057f),black);
+            for(int k=0;k<4;k++)
+            {
+                float x=(k-1.5f)*.1f;
+                var lens=light+V(x,-.015f,.053f);
+                metal.Pole(lens,lens+V(0,0,.011f),.041f,.039f,steel,12);
+                leds.Pole(lens+V(0,0,.012f),lens+V(0,0,.014f),.028f,.026f,ice,12);
+                leds.Oval(lens+V(0,0,.018f),V(.019f,.019f,.008f),Color.white,8,6);
+            }
+            Beam(leds,light+V(-.2f*s,.045f,.054f),light+V(.179f*s,.052f,.055f),.01f,ice);
+            Beam(leds,light+V(.179f*s,.052f,.055f),light+V(.203f*s,.024f,.05f),.01f,ice);
+            Beam(metal,light+V(-.213f*s,.078f,.049f),light+V(.219f*s,.08f,.048f),.007f,chrome);
+            Beam(metal,light+V(.219f*s,.08f,.048f),V(.991f*s,.921f,2.469f),.008f,chrome);
             detail.Box(light-V(0,.371f,0),V(.413f,.178f,.061f),carbon);
             metal.Box(light-V(0,.398f,-.037f),V(.405f,.022f,.019f),steel);
             for(int k=-1;k<=1;k++)
@@ -476,6 +529,20 @@ sealed partial class BayCars
                 m.Oval(Spoke(.497f,u+k*.069f),V(.008f,.011f,.011f),black,5,3);
         }
         Disc(.148f,.024f,.089f,black);Disc(.172f,.006f,.052f,Sport?orange:gilt);
+        if(!Trail && !Sport)
+        {
+            for(int i=0;i<42;i++)
+            {
+                Vector3 Rim(float t,float d)=>V(s*.146f,r*d*Cos(t*PI/21),r*d*Sin(t*PI/21));
+                Beam(alloy,Rim(i,.77f),Rim(i+1,.77f),.011f,chrome);
+                Beam(alloy,Rim(i,.272f),Rim(i+1,.272f),.008f,steel);
+            }
+            for(int i=0;i<6;i++)
+            {
+                var p=V(.17f*s,.072f*Cos(i*PI/3),.072f*Sin(i*PI/3));
+                alloy.Pole(p,p+V(.008f*s,0,0),.008f,.008f,chrome,6);
+            }
+        }
         var hub=m.Finish("Wheel"+index,root,paint);
         hub.localPosition=V(track*s,r,axle*(index<2?1:-1));
         alloy.Finish("Forged spokes",hub,coat);

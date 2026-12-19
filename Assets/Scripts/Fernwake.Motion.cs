@@ -41,6 +41,16 @@ public sealed partial class Fernwake
         float dt=Min(Time.deltaTime,.067f);
         if(nativeGestures) KitepadRead(out gesture.x,out gesture.y,out gesture.z);
         var k=Keyboard.current;
+        if(!testRun && k!=null && (k.f2Key.wasPressedThisFrame || k.backquoteKey.wasPressedThisFrame))
+        {
+            Words.Set(!Words.Chinese);
+            return;
+        }
+        if(welcome)
+        {
+            if(k!=null && k.enterKey.wasPressedThisFrame)StartJourney();
+            return;
+        }
         if(film!=0)
         {
             if(!testRun)
@@ -54,13 +64,13 @@ public sealed partial class Fernwake
         if(film!=0)return;
         MuteMotors(muted || page!=Page.Explore);
         if(page==Page.Codex){PositionCover();return;}
-        if(!Inside && page!=Page.Menu)PersonTick(dt);
+        if(page!=Page.Menu){PersonTick(dt);AureliaTime(dt);}
         if((page==Page.Menu || InStory) && !testRun) return;
         time+=dt;
-        Advance(dt/68);
+        if(Stage!=5)Advance(dt/68);
         SetLight();
         bay.Greeting(Here);
-        if(!Inside) bay.Tick(time);
+        bay.Tick(time);
         if(sailing)
         {
             FerryRide(dt);
@@ -75,7 +85,7 @@ public sealed partial class Fernwake
 
         CheckPassages();
         StoryWorld(dt);
-        if(!Inside){CityTick(dt);bay.PetalfallDoors(Here,dt);SpiritTick(dt);}
+        MarketTime(dt);CityTick(dt);BoutiqueTick(dt);bay.LodgeTick(Here,dt);bay.PetalfallDoors(Here,dt);SpiritTick(dt);
         float speed=new Vector2(velocity.x,velocity.z).magnitude;
         bool grounded=sailing || body.isGrounded || swimming || !body.enabled;
         swimAmount=MoveTowards(swimAmount,swimming?1:0,dt*4);
@@ -85,7 +95,7 @@ public sealed partial class Fernwake
         falls=Min(falls,(Here-BayIsland.Mill).magnitude*.41f);
         float coast=Max(0,Here.y)*3.2f;
         if(Max(Abs(Here.x),Abs(Here.z))>184 && !swimming && !Afloat)coast*=2;
-        UpdateSound(dt,Inside,swimming||wading,speed,coast,falls,daylight);
+        UpdateSound(dt,Inside || InLodge || InBoutique || bay.InAureliaRoom(Here),swimming||wading,speed,coast,falls,daylight);
         Shader.SetGlobalVector("_ExplorerFoot",new Vector4(Here.x,Here.y,Here.z,grounded && !swimming?1:0));
         Shader.SetGlobalVector("_Swimmer",new Vector4(Here.x,Here.z,swimming||wading||Afloat?1:0,Afloat?Abs(mph):speed));
         Shader.SetGlobalVector("_Headlights",ride!=null && !Afloat ?
@@ -107,16 +117,17 @@ public sealed partial class Fernwake
             return;
         }
         if(page==Page.Codex){NotesKeys(k);return;}
+        if(page==Page.Inquiry){InquiryKey(k);return;}
         if(InStory){ReadStoryKeys(k);return;}
-        if(page==Page.Explore && !Inside && !building && k.lKey.wasPressedThisFrame){Notes();return;}
-        if(k.jKey.wasPressedThisFrame && !Inside && !building){Journal();return;}
+        if(page==Page.Explore && !building && k.lKey.wasPressedThisFrame){Notes();return;}
+        if(k.jKey.wasPressedThisFrame && !building){Journal();return;}
         if(k.escapeKey.wasPressedThisFrame)
         {
             if(building) SetBuild(false);
             else Show(page==Page.Explore?Page.Menu:Page.Explore);
             return;
         }
-        if(k.mKey.wasPressedThisFrame && !Inside) Show(page==Page.Map?Page.Explore:Page.Map);
+        if(k.mKey.wasPressedThisFrame) Show(page==Page.Map?Page.Explore:Page.Map);
         if(k.iKey.wasPressedThisFrame) {shopNote=""; Show(page==Page.Bag?Page.Explore:Page.Bag);}
         if(page==Page.Ferryman && k.eKey.wasPressedThisFrame) {Board();return;}
         if(page!=Page.Explore) return;
@@ -126,13 +137,13 @@ public sealed partial class Fernwake
             Advance(Repeat(goal-Day,24));Save();Notice(goal>15?"Nightfall":"Morning");
         }
         if(k.tabKey.wasPressedThisFrame) hud=!hud;
-        if(k.hKey.wasPressedThisFrame && !Inside) Travel(2);
+        if(k.hKey.wasPressedThisFrame) Travel(2);
         if(!Inside && ride==null && !building)
         {
             if(k.gKey.wasPressedThisFrame)Pulse();
             if(k.tKey.wasPressedThisFrame)ToggleLift();
         }
-        if(!flying && TransportKeys(k))return;
+        if(!flying && !seated && TransportKeys(k))return;
         if(k.bKey.wasPressedThisFrame && !Inside && !swimming && !flying) SetBuild(!building);
         if(!building && k.eKey.wasPressedThisFrame) Interact();
     }
@@ -162,7 +173,7 @@ public sealed partial class Fernwake
 
     void Move(Vector3 direction,bool fast,bool jump,float dt)
     {
-        float speed=swimming?(fast?(ReadLeaf(3)?13.2f:8.3f):3.6f):Inside?3.2f:wading?2.6f:fast?(Energized?9.3f:7.2f):3.9f;
+        float speed=swimming?(fast?(ReadLeaf(3)?13.2f:8.3f):3.6f):wading?2.6f:fast?(Energized?9.3f:7.2f):3.9f;
         if(swimming)velocity=Vector3.Lerp(velocity,direction*speed,1-Exp(-(direction.sqrMagnitude>.02f?5.4f:3.7f)*dt));
         else velocity=Vector3.MoveTowards(velocity,direction*speed,(body.isGrounded?30:13)*dt);
         if(velocity.sqrMagnitude>.03f)
@@ -214,7 +225,7 @@ public sealed partial class Fernwake
         if(body.isGrounded && !swimming && !climbing)
         {
             stride+=new Vector2(moved.x,moved.z).magnitude;
-            bool wood=Inside || (Abs(Here.y-1.02f)<.13f && (distanceToPier<8||distanceToFar<8));
+            bool wood=Inside || InLodge || InBoutique || bay.InAureliaRoom(Here) || (Abs(Here.y-1.02f)<.13f && (distanceToPier<8||distanceToFar<8));
             if(stride>(fast?1.48f:1.10f)){ stride=0;StepSound(wood);if(!wood)Footfall(); }
         }
     }

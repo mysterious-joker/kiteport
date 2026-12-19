@@ -7,6 +7,8 @@ public sealed partial class Fernwake
     readonly Color ink=C(0x173c43), paper=C(0xfff8e6), amber=C(0xffcd63), mint=C(0x91e2c8), sea=C(0x226961);
     readonly Color tint=new(.038f,.156f,.185f,.90f);
     GUIStyle letters;
+    Font western;
+    readonly GUIContent measure=new();
     float width,height;
     static void Fill(Rect r,Color color,float radius=0)
     {
@@ -19,9 +21,19 @@ public sealed partial class Fernwake
     }
     void Text(float x,float y,float w,float h,string value,int size,Color color,bool bold=false,TextAnchor align=TextAnchor.MiddleLeft)
     {
+        if(testRun && !Words.Chinese)Words.Zh(value);
+        value=Words.T(value);
+        if(string.IsNullOrEmpty(value))return;
+        letters.font=Words.Chinese || value.Contains("中文") ? Words.Face:western;
         letters.fontSize=size; letters.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
         letters.normal.textColor=color; letters.alignment=align;
-        GUI.Label(new Rect(x,y,w,h),value,letters);
+        measure.text=value;
+        bool wrap=letters.wordWrap;
+        if(h>=2.5f*size)letters.wordWrap=true;
+        while(letters.fontSize>11 && (letters.wordWrap?letters.CalcHeight(measure,w)>h+1:letters.CalcSize(measure).x>w-2))
+            letters.fontSize--;
+        GUI.Label(new Rect(x,y,w,h),measure,letters);
+        letters.wordWrap=wrap;
     }
     void Line(Vector2 a, Vector2 b,float thick,Color col)
     {
@@ -52,6 +64,7 @@ public sealed partial class Fernwake
     }
     void Hint(string str,float y,float w,Color accent)
     {
+        w=Min(width-40,w);
         float x=(width-w)*.5f;
         Plate(x,y,w,43,tint,21);
         Text(x+5,y,w-10,43,str,16,accent,true,TextAnchor.MiddleCenter);
@@ -64,19 +77,23 @@ public sealed partial class Fernwake
         {
             letters=new GUIStyle(GUI.skin.label) { padding=new RectOffset(), clipping=TextClipping.Clip, wordWrap=false };
             var font=Font.CreateDynamicFontFromOSFont(new[]{"Avenir Next","Helvetica Neue","Arial"},18);
-            if(font!=null) letters.font=font;
+            western=font;
         }
         var previous=GUI.matrix;
         float scale=Max(.4f,Min(Screen.width/1200f,Screen.height/690f));
         GUI.matrix=Matrix4x4.Scale(V(scale,scale,1));
         width=Screen.width/scale; height=Screen.height/scale;
-        if(film!=0)FilmCaption();
+        if(welcome)TitleCard();
+        else if(film!=0)FilmCaption();
         else if(page==Page.Codex)FieldNotes();
         else if(page==Page.Coda)CodaCaption();
         else if(page==Page.Book)StoneBook();
+        else if(page==Page.Inquiry)InquiryCard();
         else if(page==Page.Talk)Talking();
         else if(page!=Page.Explore) Panel();
         else if(hud || building) HeadsUp();
+        if(!welcome && (film!=0 || page==Page.Talk || page==Page.Book || page==Page.Codex || page==Page.Inquiry || page==Page.Coda))
+            SwitchLabel();
         GUI.matrix=previous;
     }
 
@@ -92,10 +109,10 @@ public sealed partial class Fernwake
         if(sailing) {Hint("Crossing to "+(outbound?"Harbour market":"Otter Pier"),height-75,314,paper);return;}
         float rx=width-267;
         Plate(rx,22,243,49,tint,18);
-        Text(rx+15,22,81,49,Inside?"Exit":"M  Map",15,paper,true);
+        Text(rx+15,22,81,49,"M  Map",15,paper,true);
         if(GUI.Button(new Rect(rx,22,80,49),GUIContent.none,GUIStyle.none))
         {
-            if(Inside)ExitRoom();else Show(Page.Map);
+            Show(Page.Map);
         }
         Text(rx+94,22,72,49,"I  Bag",15,paper,true);
         if(GUI.Button(new Rect(rx+80,22,71,49),GUIContent.none,GUIStyle.none)){shopNote="";Show(Page.Bag);}
@@ -174,10 +191,11 @@ public sealed partial class Fernwake
         float x=(width-w)*.5f,y=(height-h)*.5f;
         Plate(x,y,w,h,paper,26);
         x+=30;y+=22;
-        Text(x,y,308,24,"K I T E P O R T      /      M E R I D I A N",12,sea,true);
+        Text(x,y,page==Page.Menu?248:308,24,"K I T E P O R T      /      M E R I D I A N",12,sea,true);
+        if(page==Page.Menu && Button(x+255,y-3,137,32,Words.Pick("F2   简体中文","F2   English"),true))Words.Set(!Words.Chinese);
         if(Button(x+w-124,y-3,64,32,"Esc")){Show(Page.Explore);return;}
         y+=33;
-        string title=page switch {Page.Map=>localChart?"Fernwake Bay":"World atlas",Page.Bag=>"Backpack",Page.Ferryman=>"Pip’s ferry",Page.Shop=>BayIsland.Shops[room],_=>"Fernwake Bay"};
+        string title=page switch {Page.Map=>localChart?"Fernwake Bay":"World atlas",Page.Bag=>"Backpack",Page.Ferryman=>"Pip’s ferry",Page.Shop=>BayIsland.Shops[room],_=>Words.Pair("Settings","设置")};
         Text(x,y,w-63,44,title,30,ink,true);
         if(page==Page.Bag || page==Page.Shop)
             Text(x+332,y,134,44,progress.coins+" coins",17,sea,true,TextAnchor.MiddleRight);
@@ -251,7 +269,7 @@ public sealed partial class Fernwake
             Text(x+145,y+4,88,26,"Music",16,ink,true);
             SetMusicVolume(GUI.HorizontalSlider(new Rect(x+215,y+11,237,22),musicVolume,0,1));
             y+=53;
-            if(Button(x,y,224,41,Inside?"Leave building":"Back to overlook")){if(Inside)ExitRoom();else Travel(0);}
+            if(Button(x,y,224,41,"Back to overlook")){Travel(0);}
             if(ride!=null && !Afloat)
             {
                 if(Button(x+235,y,231,41,"U    Recover car")){Show(Page.Explore);RecoverCar();}

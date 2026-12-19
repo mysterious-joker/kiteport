@@ -7,7 +7,7 @@ public sealed partial class Fernwake
     readonly Figure[] castRig=new Figure[10];
     Transform MakePerson(int id)
     {
-        var person=castRig[id]=new Figure(id,bay,lightInk);
+        var person=castRig[id]=new Figure(id,bay,lightInk,Cameo);
         return person.actor;
     }
 
@@ -15,6 +15,7 @@ public sealed partial class Fernwake
     // and blinks, even when the rest of the world stops updating.
     void PersonTick(float dt)
     {
+        Shader.SetGlobalFloat("_CameoLantern",Inside||bay.InAureliaRoom(Here)||InLodge||InBoutique?1:0);
         for(int i=2;i<castRig.Length;i++)
         {
             var p=castRig[i];
@@ -23,7 +24,7 @@ public sealed partial class Fernwake
         }
     }
 
-    sealed class Figure
+    sealed partial class Figure
     {
         public readonly Transform actor;
         readonly Transform head,eyes,body,gesture;
@@ -35,10 +36,13 @@ public sealed partial class Fernwake
         static readonly int[] both={-1,1};
         float phase,talking;
 
-        public Figure(int index,BayIsland bay,Material lit)
+        public Figure(int index,BayIsland bay,Material lit,Material surface,int neighbor=-1)
         {
+            role=neighbor;
             id=index;
-            phase=index*1.427f;
+            royal=id==8;
+            finish=surface;
+            phase=index*1.427f+role*.951f;
             elder=id==5;aquatic=id==3;suit=id==7||id==9;robe=id==4||elder||id==8;
             cloth=C(Dyes[id]);
             skin=C(id switch{
@@ -48,32 +52,68 @@ public sealed partial class Fernwake
                 2=>0x1b473e,3=>0x132b55,4=>0x241b2d,5=>0xeae6e1,
                 6=>0x48221d,7=>0x2b191c,8=>0xd1dbff,_=>0x482a33});
             iris=C(id==8?0x5549b7:id==2||id==3?0x15605f:0x533323);
+            if(royal)
+            {
+                skin=C(0xf6c7b1);
+                cloth=C(0x205691);
+                hair=C(0x34305c);
+                iris=C(0x236395);
+            }
+            if(Villager)
+            {
+                elder=role==0||role==8;
+                suit=true;
+                robe=false;
+                cloth=C(Aprons[role]);
+                hair=C(Styles[role]);
+                skin=C(Tones[role]);
+                iris=C(role%3==1?0x36636c:role%3==2?0x724424:0x586e3e);
+            }
             actor=new GameObject(Stations[id].speaker).transform;
             actor.SetParent(bay.root,false);
             actor.position=Stations[id].at;
             actor.rotation=Yaw(id==5||id==4?-90:180);
             float size=id switch {2=>.86f,3=>1.04f,4=>.94f,5=>1.06f,6=>1.01f,7=>.96f,8=>1.11f,_=>.964f};
             actor.localScale=Vector3.one*size;
-            if(!aquatic)BayIsland.Block(bay.root,actor.position+Vector3.up*.855f*size,V(.473f,1.71f,.404f)*size);
+            if(!aquatic && !Villager)BayIsland.Block(bay.root,actor.position+Vector3.up*.855f*size,V(.473f,1.71f,.404f)*size);
             var baseMesh=new BayMesh();var coat=new BayMesh();
             var face=new BayMesh();var light=new BayMesh();var sight=new BayMesh();
             var hand=new BayMesh();
             Face(face,sight,light);
-            Locks(face,light);
-            Tailor(baseMesh,coat,hand);
-            baseMesh.Finish("Hem and boots",actor,bay.paint);
-            body=coat.Finish("Coat",actor,bay.paint);
+            if(royal)
+            {
+                Coronation(face,light);
+                Winter(baseMesh,coat,hand);
+            }
+            else
+            {
+                if(Villager)TownLocks(face);
+                else Locks(face,light);
+                Tailor(baseMesh,coat,hand);
+                if(Villager)
+                {
+                    AtWork(coat);
+                    Loft(baseMesh,navy,0,20,0,Level(.841f,.191f,.136f),Level(.95f,.199f,.138f));
+                }
+            }
+            baseMesh.Finish("Hem and boots",actor,finish);
+            body=coat.Finish("Coat",actor,finish);
             var pivot=V(.225f,1.423f,0);
             gesture=new GameObject("Speaking arm").transform;
             gesture.SetParent(body,false);gesture.localPosition=pivot;
-            hand.Finish("Sleeve",gesture,bay.paint).localPosition=-pivot;
-            head=face.Finish("Portrait",body,bay.paint);
+            hand.Finish("Sleeve",gesture,finish).localPosition=-pivot;
+            head=face.Finish("Portrait",body,finish);
             head.localPosition=V(0,1.68f,.012f);
-            eyes=sight.Finish("Gaze",head,bay.paint,false,false);
-            light.Finish("Jewels",head,lit,false,false);
+            eyes=sight.Finish("Gaze",head,finish,false,false);
+            pupils=pupilMesh.Finish("Iris",eyes,finish,false,false);
+            brows=browMesh.Finish("Brow",head,finish,false,false);
+            mouth=mouthMesh.Finish("Speech",head,finish,false,false);
+            mouth.localPosition=V(0,-.066f,0);
+            if(!Villager)light.Finish("Jewels",head,lit,false,false);
+            if(royal)Drape();
         }
 
-        public void Perform(float dt,bool speaking)
+        public void Perform(float dt,bool speaking,float walking=0)
         {
             phase+=dt;
             talking=MoveTowards(talking,speaking?1:0,dt*3);
@@ -83,7 +123,16 @@ public sealed partial class Fernwake
                 3.4f*Sin(phase*.87f),1.8f*Sin(phase*1.41f));
             float blink=Abs(Repeat(phase,3.46f)-1.73f);
             eyes.localScale=V(1,SmoothStep(.075f,1,Clamp01(blink/.096f)),1);
+            float sentence=SmoothStep(0,1,Clamp01(.75f+Sin(phase*2.87f)));
+            float vowel=sentence*talking*Clamp01(.42f+.46f*Sin(phase*17)+.32f*Cos(phase*11));
+            openness=Lerp(openness,vowel,1-Exp(-23*dt));
+            mouth.localScale=V(1-.13f*openness,1+openness*.82f,1);
+            brows.localPosition=V(0,(.0019f*sentence+.0008f*word)*talking,.0002f);
+            pupils.localPosition=V(.0015f*(Sin(phase*.87f)*-.63f+Sin(phase*3.62f)*.12f+talking*.41f),
+                -.0007f+.00074f*Sin(phase*1.6f),0);
             gesture.localRotation=Quaternion.Euler(-2-breath*2-talking*(18+word*7),-talking*18,talking*7);
+            if(royal)Wind(dt,word);
+            if(Villager)Stroll(dt,walking);
         }
 
         // Each level stores height, two elliptical radii and the fore-aft
@@ -139,91 +188,12 @@ public sealed partial class Fernwake
             }
         }
 
-        void Face(BayMesh m,BayMesh eyes,BayMesh lit)
-        {
-            float jaw=id==6?.074f:elder?.063f:.053f;
-            Loft(m,skin,0,36,0,
-                Level(-.122f,.003f,.008f,.068f),Level(-.115f,.032f,.047f,.038f),
-                Level(-.094f,jaw,.071f,.024f),Level(-.061f,.079f,.088f,.015f),
-                Level(-.042f,.086f,.095f,.012f),Level(-.019f,.094f,.101f,.009f),
-                Level(.001f,.094f,.101f,.005f),Level(.022f,.094f,.109f,.004f),
-                Level(.054f,.095f,.107f),Level(.091f,.088f,.091f,-.005f),
-                Level(.115f,.065f,.072f,-.009f),Level(.133f,.009f,.009f,-.012f));
-            Loft(m,skin,0,16,0,
-                Level(-.046f,.008f,.011f,.103f),Level(-.039f,.014f,.016f,.114f),
-                Level(-.029f,.013f,.022f,.113f),Level(-.008f,.01f,.013f,.106f),
-                Level(.022f,.015f,.008f,.102f));
-            var mark=Color.Lerp(skin,ink,.32f);
-            var brow=elder?C(0xb4a59b):hair;
-            var lips=Color.Lerp(skin,rust,.63f);
-            foreach(int s in both)
-            {
-                Vector3 X(float x,float y,float z)=>V(x*s,y,z);
-                m.Oval(X(.013f,-.04f,.112f),V(.008f,.006f,.009f),skin,10,5);
-                m.Oval(X(.011f,-.043f,.12f),V(.004f,.0017f,.003f),mark,8,4);
-                m.Oval(X(.092f,-.018f,0),V(.016f,.036f,.021f),skin,12,7);
-                m.Oval(X(.101f,-.016f,.01f),V(.007f,.019f,.014f),mark,10,6);
-                if(!elder)
-                {
-                    m.Pole(X(.101f,-.041f,.008f),X(.105f,-.074f,.012f),.0023f,.0018f,gold,5);
-                    lit.Oval(X(.105f,-.074f,.012f),V(.005f,.009f,.005f),cloth,8,5);
-                }
-                // Almond lids conform to the surface around each eye socket.
-                Vector3 Lid(float t,float v)=>X(.018f+.043f*t,.004f*(t-.5f)+
-                    v*Sin(PI*t)*(elder?.0063f:.0084f),.108f-.022f*t*t);
-                for(int j=0;j<14;j++)
-                {
-                    float t=j/14f,u=(j+1)/14f;
-                    eyes.Face(Lid(t,-1),Lid(u,-1),Lid(u,1),Lid(t,1),pearl);
-                    eyes.Pole(Lid(t,1),Lid(u,1),.0023f,.0022f,ink,6);
-                    eyes.Pole(Lid(t,-1),Lid(u,-1),.0014f,.0013f,mark,5);
-                }
-                var pupil=X(.036f,0,.1054f);
-                eyes.Oval(pupil,V(.0086f,.0085f,.003f),iris,14,7);
-                eyes.Oval(pupil+V(0,0,.002f),V(.0045f,.0055f,.002f),ink,12,6);
-                eyes.Oval(pupil+V(-.002f,.002f,.004f),V(.002f,.002f,.001f),Color.white,8,4);
-                Strand(m,brow,elder?.008f:.0057f,.001f,X(.016f,.019f,.114f),X(.033f,.026f,.113f),
-                    X(.059f,.034f,.099f),X(.076f,.018f,.073f));
-                Strand(m,lips,.0047f,.001f,X(.001f,-.066f,.105f),X(.009f,-.061f,.106f),
-                    X(.016f,-.067f,.104f),X(.029f,-.065f,.098f));
-                Strand(m,mark,.002f,.0008f,X(.001f,-.068f,.107f),X(.012f,-.068f,.107f),
-                    X(.024f,-.068f,.103f),X(.03f,-.065f,.098f));
-                if(elder)
-                {
-                    for(int j=0;j<3;j++)
-                    {
-                        float y=.037f+.009f*j;
-                        Strand(m,mark,.0007f,.0001f,X(0,y,.112f-.001f*j),X(.017f,y-.003f,.11f),
-                            X(.036f,y,.103f),X(.05f,y-.002f,.091f));
-                        Strand(m,mark,.0012f,.0003f,X(.024f,-.015f-j*.004f,.107f),
-                            X(.051f,-.024f-j*.004f,.098f),X(.059f,-.012f,.089f),X(.074f,-.009f*j,.07f));
-                    }
-                    Strand(m,mark,.0014f,.0002f,X(.018f,-.044f,.109f),X(.032f,-.046f,.102f),
-                        X(.042f,-.064f,.095f),X(.04f,-.08f,.084f));
-                }
-                if(id==2||aquatic)
-                    for(int j=0;j<4;j++)
-                        lit.Oval(X(.041f+j*.009f,-.031f+j*.004f,.102f-j*.009f),Vector3.one*.003f,jade,7,4);
-                if(id==7)
-                {
-                    for(int k=0;k<24;k++)
-                    {
-                        Vector3 Lens(int i)=>X(.042f+.032f*Cos(PI*i/12),.025f*Sin(PI*i/12),.119f);
-                        m.Pole(Lens(k),Lens(k+1),.0025f,.0025f,navy,5);
-                    }
-                    m.Pole(X(.073f,0,.119f),X(.1f,.018f,-.008f),.003f,.002f,navy,7);
-                    m.Pole(X(.011f,.005f,.118f),X(0,.01f,.123f),.002f,.003f,navy,7);
-                }
-            }
-            m.Oval(V(0,-.073f,.103f),V(.021f,.005f,.004f),lips,16,6);
-        }
-
         void Locks(BayMesh m,BayMesh lit)
         {
             var highlight=Color.Lerp(hair,pearl,.28f);
             m.Oval(V(0,.044f,-.039f),V(.112f,.112f,.12f),hair,28,13);
             m.Oval(V(0,.091f,-.007f),V(.103f,.066f,.114f),hair,24,10);
-            float length=elder||id==8?.558f:aquatic?.359f:id==4?.18f:.102f;
+            float length=elder?.558f:aquatic?.359f:id==4?.18f:.102f;
             // Sweep a hairline from an offset part to each temple. Alternate
             // larger locks with fine highlights following the same comb.
             foreach(int s in both)
@@ -322,17 +292,6 @@ public sealed partial class Fernwake
                 m.Oval(V(0,.101f,.143f),V(.031f,.039f,.012f),gold,14,8);
                 m.Oval(V(0,.101f,.151f),V(.017f,.022f,.01f),jade,14,8);
             }
-            if(id==8)
-            {
-                for(int i=-6;i<=6;i++)
-                {
-                    float a=i*.223f;
-                    var p=Ring(a)*.115f+Vector3.up*.068f;
-                    var top=Ring(a)*.131f+Vector3.up*(.147f+.117f*Pow(Cos(a*3),6));
-                    m.Pole(p,top,.018f,.001f,i%2==0?cloth:pearl,5);
-                    lit.Oval(top,Vector3.one*.005f,jade,7,4);
-                }
-            }
         }
 
         void Tailor(BayMesh baseMesh,BayMesh coat,BayMesh hand)
@@ -355,15 +314,24 @@ public sealed partial class Fernwake
             else foreach(int s in both)
             {
                 float leg=.109f*s,step=.034f*s;
-                Loft(baseMesh,facing,leg,18,.02f,
+                var shoe=Villager?new BayMesh():baseMesh;
+                Loft(shoe,facing,leg,18,.02f,
                     Level(.089f,.058f,.06f,step),Level(.347f,.069f,.082f,step-.012f),
                     Level(.482f,.062f,.073f,step),Level(.538f,.071f,.08f,step+.021f),
                     Level(.798f,.096f,.114f),Level(.923f,.098f,.129f),Level(.99f,.082f,.117f));
-                Loft(baseMesh,ink,leg,18,.015f,
+                Loft(shoe,ink,leg,18,.015f,
                     Level(.004f,.066f,.142f,.063f+step),Level(.036f,.067f,.142f,.063f+step),
                     Level(.079f,.067f,.125f,.043f+step),Level(.127f,.061f,.076f,step),
                     Level(.219f,.064f,.073f,step),Level(.233f,.072f,.081f,step));
-                baseMesh.Pole(V(leg,.213f,step),V(leg,.228f,step),.077f,.078f,gold,18);
+                shoe.Pole(V(leg,.213f,step),V(leg,.228f,step),.077f,.078f,gold,18);
+                if(Villager)
+                {
+                    var hip=new GameObject("Hip").transform;
+                    hip.SetParent(actor,false);
+                    hip.localPosition=V(leg,.907f,0);
+                    shoe.Finish("Foot",hip,finish).localPosition=-hip.localPosition;
+                    if(s<0)leftHip=hip;else rightHip=hip;
+                }
             }
             if(!aquatic && !suit)
             {
@@ -436,7 +404,7 @@ public sealed partial class Fernwake
                     coat.Oval(X(.128f,.684f,.204f),V(.019f,.041f,.019f),jade,10,6);
                 }
             }
-            if(suit)
+            if(suit && !Villager)
             {
                 for(int i=0;i<8;i++)
                     coat.Oval(V(0,1.106f+.04f*i,.139f+.022f*Sin(i*.41f)),Vector3.one*.009f,gold,8,5);

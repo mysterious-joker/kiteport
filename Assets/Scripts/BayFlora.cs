@@ -7,7 +7,7 @@ public sealed partial class BayIsland
     readonly Vector3[] flowers = {
         Ground(-2.4f,-13), Ground(3.4f,-12.3f), Ground(2.21f,-10.4f), Ground(-5,-6),
         Ground(-7.7f,-6), Ground(6.7f,-2), Ground(-22,15), Ground(-23.6f,17),
-        Ground(24,29), Ground(26,33), Ground(11,-30), Ground(15,-34), Ground(-8,-26)
+        Ground(21.7f,29), Ground(26,33), Ground(11,-30), Ground(15,-34), Ground(-8,-26)
     };
     Transform[,] wings;
 
@@ -142,6 +142,10 @@ public sealed partial class BayIsland
             Vector3 p=Ground(x,z);
             if(p.y<1.8f || PathDistance(x,z)<3.6f || (Abs(x)<32 && z> -44 && z< -19) || (x>16 && x<43 && z> -12 && z<49)) continue;
             if(Abs(x)<9 && z>-20) continue;
+            // Trees north of the promenade once grew beneath the
+            // museum dome. Transplant them without changing the seed.
+            if((x-34)*(x-34)+(z-46)*(z-46)<14*14)
+                p=Ground(48+Abs(x-34)*.42f,43+(z-46)*.76f);
             if(z< -35 || Abs(x)>39)
                 Pine(trees,p,R(7,18));
             else Tree(trees,p,R(4,10),R()<.36f);
@@ -196,6 +200,9 @@ public sealed partial class BayIsland
                 continue;
             }
             if(Abs(x)<30 && z< -21 && z> -43 && i%5!=0) continue;
+            // Transfer the cottage's wildflowers to the hedge, retaining
+            // the original scattering sequence for the rest of the bay.
+            if(Abs(x+23.1f)<4.04f && Abs(z+36)<3.39f)p=Ground(x-8.34f,z);
             Color low=C(0x65982a),high=Color.Lerp(C(0x96c92f),C(0xe3ec65),R());
             float height=R(.12f,.37f);
             for(int k=0;k<4;k++)

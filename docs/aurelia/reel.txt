@@ -1,0 +1,12 @@
+WORDS 727 PingFang SC True True True
+BAY MIX 432000 samples, peak 0.09392433, RMS 0.0262983953942885
+BAY SHOT below ground 0, near occluders 0, min clearance 6.870621
+BAY PASS first play of opening returns to unclaimed clasp
+BAY PASS first flight starts in control facing ring one
+BAY PASS full flight after last gate
+BAY PASS manual final page
+BAY PASS last night preserved before launch
+BAY PASS return after departure
+BAY SHOT below ground 0, near occluders 0, min clearance 6.833474
+WORDS ACTIVE 903 MISSING 0
+BAY CHECKS COMPLETE

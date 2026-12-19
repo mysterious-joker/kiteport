@@ -8,7 +8,7 @@ using static BayMesh;
 public sealed partial class Fernwake
 {
     static readonly (string place,string speaker,Vector3 at,int port)[] Stations={
-        ("Fernwake Bay","A voice in amber",BayIsland.Ground(1.36f,-13.64f),0),
+        ("Aurelia","A voice in amber",BayIsland.AureliaClasp,16),
         ("Sun Kings’ tomb","The lock of three tides",V(623.7f,7,578),1),
         ("Sporelight","Tavi   ·   Keeper of the vents",V(455.1f,12,-849),11),
         ("Pearl Sanctuary","Iru   ·   Tide pilot",V(-490,-22,196),5),
@@ -16,7 +16,7 @@ public sealed partial class Fernwake
         ("Court of Lanterns","Master Jian   ·   Weigher of clouds",V(939,215,-1156),8),
         ("Seven Wells","Kos   ·   Dealer in lost things",V(1253,9,109),12),
         ("Neon Mile","Dr Sen   ·   Night engineer",V(-970,5.12f,-526),7),
-        ("Winterglass","Vey   ·   Warden of the ice",V(624,32,1287),2),
+        ("Winterglass","Princess Vey   ·   Warden of the ice",V(624,32,1287),2),
         ("Sky observatory","Asha   ·   The last survey",V(1265,397,-980),8)
     };
     static readonly Vector3[] Roots={V(450.4f,12.8f,-840),V(455.5f,12.8f,-829),V(450.3f,12.8f,-817)};
@@ -38,7 +38,7 @@ public sealed partial class Fernwake
     bool ReadLeaf(int id)=>(progress.leaves&(1<<id))!=0;
     bool HaveFlight=>ReadLeaf(5);
     bool CanLift=>progress.liftLesson || HaveFlight;
-    bool InStory=>page==Page.Codex || page==Page.Book || page==Page.Talk;
+    bool InStory=>page==Page.Inquiry || page==Page.Codex || page==Page.Book || page==Page.Talk;
     int LeafCount
     {
         get{int n=0;for(int i=0;i<10;i++)if(ReadLeaf(i))n++;return n;}
@@ -49,6 +49,9 @@ public sealed partial class Fernwake
     }
     Vector3 Objective(int id)
     {
+        if(id==9 && LeafCount==10)return HomeTarget;
+        if(id==5 && !CanLift && progress.jianSent)return WindStone;
+        if(id==8 && !ReadLeaf(8) && progress.expedition && progress.iceEvidence!=3)return (progress.iceEvidence&1)==0?Tracks:IceSeam;
         if(id==3 && ReadLeaf(3))return BayIsland.Mill;
         if(!ReadLeaf(id))
         {
@@ -63,6 +66,9 @@ public sealed partial class Fernwake
     int RegionStop(int id)=>id==7 && progress.reserveRequested && !progress.backup?3:Stations[id].port;
     string Destination(int id)
     {
+        if(id==9 && LeafCount==10)return HomeTitle;
+        if(id==5 && !CanLift && progress.jianSent)return "The Wind Has No Direction";
+        if(id==8 && !ReadLeaf(8) && progress.expedition && progress.iceEvidence!=3)return Words.Pair("Glass lake","冰镜湖");
         if(id==3 && ReadLeaf(3))return "Counterflow Falls";
         if(!ReadLeaf(id))
         {
@@ -75,10 +81,14 @@ public sealed partial class Fernwake
     }
     string Lead(int id)
     {
+        if(id==9 && LeafCount==10)return HomeClue;
+        if(!ReadLeaf(0))return Words.Pair("Just north of Aurelia’s stone bridge, amber glints on the left of the road. Approach it and press E.","从奥蕾莉亚石桥往北走，路左有琥珀在闪光。靠近后按 E。");
+        if(id==5 && !CanLift && progress.jianSent)return WindClue;
+        if(id==8 && !ReadLeaf(8) && progress.expedition)return IceClue;
         if(ReadLeaf(id))return id==9?"Look for the last signal above the court.":"This stone is back in the binding.";
-        if(id!=0 && !ReadLeaf(0))return "The rain left a piece of amber at the Fernwake overlook. Hold it near your mother's clasp.";
+
         return id switch {
-            0=>"Something fell at the overlook. Approach the gold stone on the path and press E.",
+            0=>"This stone is back in the binding.",
             1=>"Enter the largest pyramid from the south. By the three seals, press G to hear the order, then E.",
             2=>!progress.rootRequest?"Meet Tavi on the village path in Sporelight.":progress.blooms==7?"The three vents are open. Return to Tavi.":"Stand near each of the three dim flowers on the path and press G. Follow the bearing.",
             3=>!progress.divingLesson?"Find the masked tide pilot above the sunken avenue.":progress.currentGate<3?"Swim through the three turquoise rings in order. Q dives, Space rises. Follow the depth marker.":"Return to Iru by the first arch.",
@@ -86,7 +96,7 @@ public sealed partial class Fernwake
             5=>(progress.leaves&31)!=31?"Restore both leaves of the first two chapters and learn the bells of Petalfall first.":!progress.liftLesson?"Meet Master Jian by the gate in the Court of Lanterns.":"Press T to lift off at the cloud bridge. Use Space and Q to fly through all three rings in order.",
             6=>"Seek Kos in the central aisle of the Seven Wells bazaar. A true story is worth more than money here.",
             7=>progress.reserveRequested && !progress.backup?"At the top of the Hanging Gardens, cast G beside the tablets to restart the canal dynamo.":"Visit Dr Sen by the Neon Mile dynamo at night. Press N to change the hour.",
-            8=>"Find Warden Vey at the ice throne. She will need proof of what happened in Meridian and Seven Wells.",
+            8=>Words.Pair("Find Princess Vey at the throne in Winterglass. Bring testimony from Meridian and Seven Wells.","去霜镜王国的王座前找薇雅公主。带上子午港和七井城的证词。"),
             _=>"Restore the nine other leaves. Fly east from the cloud bell to the high observatory, 397 m above the sea."
         };
     }
@@ -98,7 +108,7 @@ public sealed partial class Fernwake
         if(id==5 && (progress.leaves&31)!=31 || id==9 && LeafCount<9)id=NextLeaf;
         if(visit)
         {
-            if(id==0)Travel(0);
+            if(id==0 || id==9 && LeafCount==10)Visit(16);
             else Visit(RegionStop(id));
         }
         pin=-1;tracked=id;Show(Page.Explore);
@@ -146,6 +156,8 @@ public sealed partial class Fernwake
     }
     string StoryPrompt(bool use)
     {
+        string investigation=InquiryPrompt(use);
+        if(investigation.Length>0)return investigation;
         if(NearMill && !progress.frost && ReadLeaf(0))
         {
             if(use)Pulse();
@@ -171,16 +183,17 @@ public sealed partial class Fernwake
     {
         if(ReadLeaf(id))return;
         progress.leaves|=1<<id;
-        tracked=progress.leaves==CompleteBook?-1:NextLeaf;
+        tracked=NextLeaf;
         pin=-1;
         Chime();Save();
         OpenBook(id);
-        if(id==9)BeginFilm(3);
+
     }
 
     void Pulse()
     {
         if(!ReadLeaf(0)){Track(0,false);return;}
+        if((Here-IceSeam).sqrMagnitude<24 && !ReadLeaf(8)){IceTrace(2);return;}
         pulseAt=time;pulseOrigin=Here;
         Chime();
         if(!ReadLeaf(1) && (Here-Stations[1].at).sqrMagnitude<28*28)
@@ -195,7 +208,7 @@ public sealed partial class Fernwake
                 {
                     progress.blooms|=1<<i;
                     tracked=2;Save();
-                    Notice(progress.blooms==7?"The canopy answers    /    Return to Tavi":"A flower opens    /    Follow the next thread");
+                    Notice(FlowerLog(i));
                     return;
                 }
         }
@@ -218,8 +231,9 @@ public sealed partial class Fernwake
     {
         int i=encounter;
         if(i<0 || i>=10 || pick<0 || pick>=Options().Length)return;
-        if(ReadLeaf(i)){OpenBook(i);return;}
+        if(ReadLeaf(i)){if(i==5 && pick==1) {Show(Page.Explore);BeginFilm(LessonCut);} else OpenBook(i);return;}
         response="";
+        if(Investigate(i,pick))return;
         switch(i)
         {
             case 0: Restore(0);break;
@@ -246,9 +260,8 @@ public sealed partial class Fernwake
                 break;
             case 5:
                 if((progress.leaves&31)!=31){Track(NextLeaf,false);return;}
-                bool first=!progress.liftLesson;
-                progress.liftLesson=true;Save();Track(5,false);
-                if(first)BeginFilm(2,true);
+                // Returning pupils resume at their own ring, including pre-0.6 saves.
+                Track(5,false);
                 break;
             case 6:
                 if(pick==0 && !ReadLeaf(2)){response="I can hear a lie, little one. Go and ask the keeper of Sporelight.";return;}
@@ -264,8 +277,7 @@ public sealed partial class Fernwake
                 Restore(7);break;
             case 8:
                 if(!ReadLeaf(6)||!ReadLeaf(7)){Track(!ReadLeaf(6)?6:7,false);return;}
-                if(!progress.listened && pick==0){response="The Board has forged that seal before. Show me the scratch on your clasp.";return;}
-                Restore(8);break;
+                break;
             case 9:
                 if(LeafCount<9){Track(NextLeaf,false);return;}
                 progress.ending=pick+1;finaleAt=time;

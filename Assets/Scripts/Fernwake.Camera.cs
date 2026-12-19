@@ -65,8 +65,8 @@ public sealed partial class Fernwake
             {
                 recentering=true;
                 freeLook=false;
-                homeYaw=Inside?0:body.transform.eulerAngles.y;
-                homePitch=Inside?26:sailing?9:Afloat?14:ride!=null?10:swimming?6:8;
+                homeYaw=body.transform.eulerAngles.y;
+                homePitch=sailing?9:Afloat?14:ride!=null?10:swimming?6:8;
             }
             if(recentering)
             {
@@ -81,8 +81,8 @@ public sealed partial class Fernwake
             else if(ride!=null && !freeLook)
                 yaw=LerpAngle(yaw,heading,1-Exp(-(Afloat?9:14)*dt));
         }
-        yaw=Inside?Clamp(yaw,-38,38):DeltaAngle(0,yaw);
-        pitch=Inside?Clamp(pitch,13,49):Clamp(pitch,-52,68);
+        yaw=DeltaAngle(0,yaw);
+        pitch=Clamp(pitch,-52,68);
         desiredZoom=Clamp(desiredZoom-swipe.z-dt*5*arrows.z,2.25f,10.5f);
         zoom=Lerp(zoom,desiredZoom,1-Exp(-19*dt));
     }
@@ -100,7 +100,7 @@ public sealed partial class Fernwake
         if(person||encounter==0)actor.rotation=Quaternion.LookRotation(to);
         var focus=actor.position+Vector3.up*(person?1.68f*scale:encounter==0?.4f:1.3f);
         Vector3 front=encounter==1?Vector3.back:to.normalized;
-        float distance=person?1.38f*scale:encounter==0?2.53f:5.5f;
+        float distance=person?(encounter==8?1.025f:1.18f)*scale:encounter==0?2.53f:5.5f;
         Vector3 sight=front;
         foreach(float a in new[]{14f,-14,32,-32,0})
         {
@@ -133,11 +133,6 @@ public sealed partial class Fernwake
             pivot=ride.position+Vector3.up*(Afloat?2.24f:Offroad?1.92f:1.45f);
             reach+=(Afloat?5.7f:3.3f)+Abs(mph)*.031f;
         }
-        else if(Inside)
-        {
-            pivot=V(Here.x*.58f,RoomBase+1.15f,Here.z*.54f+.75f);
-            reach=Clamp(zoom+4.5f,7.4f,13);
-        }
         else if(sailing)
         {
             pivot.y+=1.75f;
@@ -159,8 +154,6 @@ public sealed partial class Fernwake
         // The player chooses the orientation. Ground clearance, the waterline
         // and obstacles can reposition the eye without turning it.
         float verticalOffset=Sin(angle*Deg2Rad)*reach;
-        if(Inside)verticalOffset=Max(verticalOffset,RoomBase+2.6f-pivot.y);
-        else
         {
             float floor=flying && Here.y>4?0:ride!=null?(Afloat?.32f:ride.position.y+.42f):Here.y+.33f;
             float above=Max(verticalOffset,Max(.3f,floor)-pivot.y);
@@ -173,7 +166,7 @@ public sealed partial class Fernwake
         float safe=boom.magnitude;
         Vector3 direction=boom/safe;
         var triggers=sailing && !freeLook?QueryTriggerInteraction.Ignore:QueryTriggerInteraction.Collide;
-        if(!Inside && Physics.SphereCast(pivot,.19f,direction,out var hit,safe,WorldMask,triggers))
+        if(Physics.SphereCast(pivot,.19f,direction,out var hit,safe,WorldMask,triggers))
             safe=Max(.08f,hit.distance-.065f);
         // One cast includes the shoulder. It slides toward center as space
         // narrows instead of toggling the entire offset on contact.

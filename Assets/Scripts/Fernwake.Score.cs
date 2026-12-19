@@ -58,7 +58,8 @@ sealed partial class BayAudio
             ApplyBusMute();
             if(cut==1)Genesis();
             else if(cut==2)LeafStudy();
-            else EchoStudy();
+            else if(cut==3) EchoStudy();
+            else ShoreStudy(cut);
             part.Sort((a,b)=>a.at.CompareTo(b.at));
             previousSecond=seconds;
             originDsp=now+.045-seconds;
@@ -389,6 +390,32 @@ sealed partial class BayAudio
         Strike(13.83f,Desk.Flute,78,.11f,.12f);
         Strike(15.01f,Desk.Flute,74,.113f,.08f);
         Strike(15.38f,Desk.Glass,86,.061f,-.45f);
+    }
+
+    void ShoreStudy(int cue)
+    {
+        if(cue==4)
+        {
+            for(int i=0;i<12;i++)Strike(.13f+i*.39f,Desk.Silk,69,.042f,.22f);
+            for(int j=0;j<4;j++)Strike(6.38f+.036f*j,Desk.Glass,38+j*12,.182f/(1+j*.4f));
+            Strike(6.38f,Desk.Drum,43,.157f);
+            Strings(7,6,.11f,38,50,57,64);
+            Strings(13,8,.125f,35,54,62,69);
+            Strike(14,Desk.Choir,66,.118f,-.3f);
+            return;
+        }
+        int[] motif={62,69,74,73,66,64,69,74};
+        for(int i=0;i<24;i++)
+        {
+            float beat=.3f+i*.77f;
+            Strike(beat,cue==5?Desk.Silk:Desk.Glass,motif[i%8]+(i>15?12:0),.072f,.31f*Cos(i));
+            if(i%4==0)Strike(beat,Desk.Flute,motif[i%8]+12,.096f);
+            if(cue==5 && i%3==0)Strike(beat,Desk.Drum,43+i/3,.089f);
+        }
+        Strings(0,5.4f,.119f,38,50,57,66);Strings(5,5.3f,.115f,35,54,62,69);
+        Strings(10,4,.123f,31,50,59,66);Strings(14,7.7f,.14f,38,50,57,64);
+        Strike(14.6f,Desk.Choir,69,.125f);
+        Strike(19.3f,Desk.Glass,74,.1f);
     }
 
     void EchoStudy()

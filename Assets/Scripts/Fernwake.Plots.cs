@@ -19,6 +19,10 @@ public sealed partial class Fernwake
     {
         public int version;
         public int finds;
+        // New fields default to zero for a 0.4/0.5 save. Never derive rewards from locale.
+        public int windLeads, vane, iceEvidence, iceChoice, clockRepair, goodbye, homecoming, waterOath, canopyPact;
+        public bool jianSent, flowRead, expedition, clockProof, airSolved, watchSet;
+
         // Zero is a new story on both fresh and pre-0.4 saves.
         public int leaves, blooms, currentGate, windGate, bargains, ending;
         public bool watched, kettleSong, matchedSeal, metYoru;
@@ -43,7 +47,7 @@ public sealed partial class Fernwake
     string buildHint;
     const int Capacity=128;
 
-    bool snapshotPending;
+    bool snapshotPending, archive06;
     void ReadProgress()
     {
         snapshotPending=false;
@@ -58,6 +62,7 @@ public sealed partial class Fernwake
                     if(p.id<1 || p.kind<0 || p.kind>=prefabs.Length || !IsPlot(p.position) || !ids.Add(p.id))
                         throw new InvalidDataException("Invalid piece");
                 progress=data;
+                archive06=data.version<3 && !File.Exists(saveFile+".pre-0.6");
                 // Only existing, validated, pre-opening saves need a snapshot.
                 // Keep the original bytes until the first successful atomic save.
                 snapshotPending=!data.watched && !File.Exists(saveFile+".pre-0.5");
@@ -79,7 +84,7 @@ public sealed partial class Fernwake
         ReadProgress();
         if(progress.version==0)
         {
-            progress.version=2;
+            progress.version=3;
             progress.coins=42;
             progress.hour=9.5f;
             progress.dayNumber=1;
@@ -112,6 +117,12 @@ public sealed partial class Fernwake
         progress.hour=Day; progress.dayNumber=DayNumber;
         try
         {
+            if(archive06 && File.Exists(saveFile))
+            {
+                if(!File.Exists(saveFile+".pre-0.6"))File.Copy(saveFile,saveFile+".pre-0.6");
+                archive06=false;
+            }
+            progress.version=3;
             string temp=saveFile+".tmp";
             File.WriteAllText(temp,JsonUtility.ToJson(progress));
             if(File.Exists(saveFile))

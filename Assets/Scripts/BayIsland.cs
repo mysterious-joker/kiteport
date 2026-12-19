@@ -78,8 +78,11 @@ public sealed partial class BayIsland
         float level=2.15f+6.2f*Line(z,30,39);
         float ramp=1.03f+1.12f*Line(x,18,21);
         h=Lerp(h,Lerp(level,ramp,(1-Line(Abs(z-24),1.85f,5f))*(1-Line(x,20,23))),town);
+        // Keep the northern tea room level where the museum hill begins.
+        h=Lerp(h,2.15f,(1-Line(Abs(x-26.8f),3.76f,5.11f))*(1-Line(Abs(z-28.8f),3.35f,4.6f)));
         // Level thresholds where the museum and inn meet their approach paths.
         h=Lerp(h,8.35f,(1-Line(Abs(x-34),2.6f,5))*Line(z,33,37)*(1-Line(z,48,54)));
+        h=Lerp(h,1.45f,Patch(x,z,-100,-90,-16.5f,-8,2));
         float lawns=Line(z,-50,-43)*(1-Line(z,-22,-17))*(1-Line(Abs(x),31,44));
         h=Lerp(h,6.5f,lawns);
         // A shallow sandbank under the herd with a deeper channel for the ferry.
@@ -139,7 +142,10 @@ public sealed partial class BayIsland
             for(int x=-1;x<=1;x+=2)
             for(int z=-1;z<=1;z+=2)
                 Block(dino,V(x,1.5f,1.54f*z),V(.91f,3.21f,1.05f));
+        letterforms=new BayMesh();
         Continent();
+        Words.SignsReady(letterforms.Finish("Meridian • lettering",root,metroLights,false,false));
+        letterforms=null;
         Tick(0);
     }
 

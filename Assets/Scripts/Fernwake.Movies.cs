@@ -17,7 +17,7 @@ public sealed partial class Fernwake
     float Duration => film==Prologue?108:film==LessonCut?18:22;
     void BeginFilm(int cut,bool first=false)
     {
-        if(film!=0 || cut==ReturnCut && progress.leaves!=CompleteBook || cut==LessonCut && !CanLift)return;
+        if(film!=0 || cut==ReturnCut && !Revealed || cut==LessonCut && !CanLift)return;
         if(page==Page.Codex)Show(Page.Explore);
         if(!cameraReady)Follow(.1f);
         savedLayers=eye.cullingMask;
@@ -70,10 +70,17 @@ public sealed partial class Fernwake
         SetLight();
         int finished=film;
         film=0;
+        if(finished==AssemblyCut)
+        {
+            worldHours=24*(DayNumber-1)+20.5f;
+            HomeStep(5);SetLight();
+        }
+        if(finished==BellCut)HomeStep(2);
+        if(finished==DepartureCut){AureliaTime(0);welcome=true;}
         if(finished==Prologue)
         {
             if(!progress.watched){progress.watched=true;Save();}
-            if((Here-BayIsland.Spawn).sqrMagnitude<20)
+            if((Here-BayIsland.AureliaSpawn).sqrMagnitude<20)
             {
                 pulseAt=time;
                 pulseOrigin=Stations[0].at;
@@ -101,6 +108,7 @@ public sealed partial class Fernwake
         if(t>=Duration){EndFilm();return;}
         filmTime=t;
         soundscape?.Score(film,t);
+        if(film>=BellCut){FinalFrame(t);return;}
         if(film==LessonCut){LessonFrame(t);return;}
         if(film==ReturnCut || t<47 || t>=74 && t<85)
         {
@@ -245,7 +253,7 @@ public sealed partial class Fernwake
             shoreWave.localScale=Vector3.one*12f*ring;
             Dolly(focus+V(-14,32,-32),focus+V(-2,1,-6),spot+V(0,24*(1-u),0),u,55);
             float ease=Ease(103,108,t);
-            if((Here-BayIsland.Spawn).sqrMagnitude<8)
+            if((Here-BayIsland.AureliaSpawn).sqrMagnitude<8)
             {
                 eye.transform.position=Vector3.Lerp(eye.transform.position,priorEye,ease);
                 eye.transform.rotation=Quaternion.Slerp(eye.transform.rotation,priorLook,ease);
@@ -256,7 +264,7 @@ public sealed partial class Fernwake
     void FilmCaption()
     {
         float t=filmTime,end=Duration;
-        float reveal=film==LessonCut && takeControl || film==Prologue && (Here-BayIsland.Spawn).sqrMagnitude<8 ? 1-Ease(end-2,end,t):1;
+        float reveal=film==LessonCut && takeControl || film==Prologue && (Here-BayIsland.AureliaSpawn).sqrMagnitude<8 ? 1-Ease(end-2,end,t):1;
         float bar=height*.088f*reveal;
         Fill(new Rect(0,0,width,bar),Color.black);
         Fill(new Rect(0,height-bar,width,bar),Color.black);
@@ -278,7 +286,7 @@ public sealed partial class Fernwake
             LineAt(21,28,"Neral, before there was ground",20);
             LineAt(39,46,"In the oldest songs, the rain lasted a million years.");
             LineAt(75,81,"Millions of years later, a lake fell out of the sky.");
-            LineAt(100,105.5f,"Fernwake Bay     /     The morning of the fall",18);
+            LineAt(100,105.5f,Words.Pair("Aurelia     /     The morning of the fall","奥蕾莉亚     /     星陨之晨"),18);
         }
         else if(film==LessonCut)
         {
@@ -286,11 +294,13 @@ public sealed partial class Fernwake
             LineAt(5,9.7f,"Close your eyes. Leave a little room under it.");
             LineAt(12,16,"There. Now look beneath your feet.");
         }
+        else if(film>=BellCut)
+        {
+            foreach(var cue in LastLines(film))LineAt(cue.from,cue.until,cue.text,18);
+        }
         else
         {
-            LineAt(0,5,"Asha     /     All these years we watched the wrong shore.");
-            LineAt(6,10.6f,"Turn the last page towards the light.");
-            LineAt(15,21.6f,"It was the book. The light that made our world came from its pages.");
+            LineAt(16.8f,21.9f,"It was the book. The light that made our world came from its pages.");
         }
         if(t>1.9f && t<end-1)
         {

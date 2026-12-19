@@ -85,7 +85,7 @@ public sealed partial class Fernwake
     }
     void TurnNotes(int i)
     {
-        exhibits=false;
+        exhibits=evidence=false;hintLevel=0;
         section=(i+Sections.Length)%Sections.Length;
         turnTime=Time.unscaledTime;
         soundscape?.Turn(false);
@@ -139,17 +139,31 @@ public sealed partial class Fernwake
         }
         void Entry(int i,string title,string line)
         {
-            float a=y+181+i*106;
+            float a=y+(evidence?161:181)+i*(evidence?98:106);
             Text(p,a,636,28,title,18,patina,true);
             Paragraph(p,a+28,624,64,line,18,paper);
         }
         int id=tracked<0?NextLeaf:tracked;
         string title=section switch{0=>LeafCount==10?"Beyond the observatory":Titles[id],1=>"The lines beneath the water",2=>"Visitors at the edge of day",3=>"Letters in the rock",4=>"Keys to the coast",_=>"Light caught in amber"};
         Text(p,y+95,645,59,title,34,vellum,true);
-        if(section==0)
+        if(section==0 && evidence)
         {
-            Entry(0,LeafCount==10?"The last survey":Destination(id),LeafCount==10?"Every leaf is home. What were the Sounders hoping to find on the far side of the second sky?":Lead(id));
-            Entry(1,"Practice",HaveFlight?"T to lift or land. Hold Shift to surge. Space and Q change altitude. Keep your gaze near the horizon for level flight.":CanLift?$"Jian’s lesson  /  {progress.windGate} of 3 rings. Rise with Space, then glide north along the bridge.":ReadLeaf(0)?"Press G near old inscriptions. Some stones answer only when you carry the right language.":"Where the first stone fell, a voice knows your name. Follow the amber light.");
+            var file=Dossier(id);
+            Entry(0,Words.Pair("Confirmed","已确认"),file.fact);
+            Entry(1,Words.Pair("Suspicion","推测"),file.theory);
+            Entry(2,hintLevel==0?Words.Pair("Open question","待解之谜"):hintLevel==1?Words.Pair("Observation","观察提示"):Words.Pair("Solution","解法"),
+                hintLevel==0?file.question:hintLevel==1?file.nudge:file.solution);
+            if(ActionAt(p,y+460,250,Words.Pair("Back to voyage","返回旅程")))evidence=false;
+            if(ActionAt(p+264,y+460,312,hintLevel==0?Words.Pair("A gentle hint","给点提示"):hintLevel==1?Words.Pair("Show solution","查看解法"):Words.Pair("Hide hints","收起提示")))hintLevel=(hintLevel+1)%3;
+        }
+        else if(section==0)
+        {
+            Entry(0,LeafCount==10?HomeTitle:Destination(id),LeafCount==10?HomeClue:Lead(id));
+            if(progress.windLeads!=0 && !CanLift)
+                Entry(1,"The Wind Has No Direction",progress.jianSent?WindClue:
+                    Words.Pair("Aurelia’s clues point to the bell bridge at the Court. Take the first five leaves to Jian at the southern gate.","奥蕾莉亚的线索指向天灯宫的钟桥。带前五张石页去南门找简师父。"));
+            else Entry(1,"Practice",HaveFlight?"T to lift or land. Hold Shift to surge. Space and Q change altitude. Keep your gaze near the horizon for level flight.":CanLift?$"Jian’s lesson  /  {progress.windGate} of 3 rings. Rise with Space, then glide north along the bridge.":ReadLeaf(0)?"Press G near old inscriptions. Some stones answer only when you carry the right language.":"Where the first stone fell, a voice knows your name. Follow the amber light.");
+            if(ActionAt(p,y+368,530,Words.Pair("Evidence & optional hints","线索与分步提示"))){evidence=true;hintLevel=0;}
             if(ActionAt(p,y+422,270,"J     Open the stone book"))Journal();
             if(ActionAt(p+290,y+422,240,"M     Unfold the map"))Show(Page.Map);
         }
@@ -189,12 +203,12 @@ public sealed partial class Fernwake
         {
             Entry(0,"A geologist’s rubbing",ReadLeaf(1)?"Five small grooves, cut into untouched bedrock. Their spacing is strangely familiar.":"Find the chamber under the Sun Kings’ road. Take a rubbing before the tide turns.");
             Entry(1,"Sen’s laboratory",marisSamples==3?"I tested both samples myself on the 22nd floor of the Maris Hotel. Five crests. No delay between them. How can stone remember a note?":ReadLeaf(7)?"A sliver of the page and a core from the oldest ocean floor resolved into the same lattice. Sen restarted the instrument twice.":"The night engineer has ordered a second reading on a sample. No results yet.");
-            Entry(2,"On the reverse",LeafCount==10?"The pages opened. Light poured out. Even the ground beneath our feet carries that first impression. But who held the binding?":ReadLeaf(8)?"The Choir remembers the light. Nobody on Neral saw where it began.":"A brass catch holds this sheet shut.");
+            Entry(2,"On the reverse",Revealed?"The pages opened. Light poured out. Even the ground beneath our feet carries that first impression. But who held the binding?":ReadLeaf(8)?"The Choir remembers the light. Nobody on Neral saw where it began.":"A brass catch holds this sheet shut.");
         }
         if(section==4)
         {
             Entry(0,"1    /    Rolls-Royce","An effortless coastal drive. Use K for the view over the bonnet. A and D steer, Space brakes and E parks when stationary.");
-            Entry(1,"2    /    Cosmic silver","A low hybrid with active aero. Open up on the long salt road. Brake before a bend, then accelerate through the turn.");
+            Entry(1,"2    /    Papaya orange","A low hybrid with active aero. Open up on the long salt road. Brake before a bend, then accelerate through the turn.");
             Entry(2,"3    /    Ridgeback","Choose the high-clearance four-wheel drive for hills. Deep water returns the car to the garage. Swim to clear ground to call it back.");
         }
         if(section==5)
@@ -202,7 +216,7 @@ public sealed partial class Fernwake
             Entry(0,"The survey reels","Revisit a memory without moving your character. Press Space or Esc at any time to return.");
             if(ActionAt(p,y+297,475,"I      The falling lake     /     1 min 48 s"))BeginFilm(Prologue);
             if(ActionAt(p,y+354,475,CanLift?"II     A maple leaf     /     18 s":"II     Learn from Jian to unlock",CanLift))BeginFilm(LessonCut);
-            if(ActionAt(p,y+411,475,LeafCount==10?"III    The other shore     /     22 s":"III    Restore all ten leaves to unlock",LeafCount==10))BeginFilm(ReturnCut);
+            if(ActionAt(p,y+411,475,Revealed?"III    The other shore     /     22 s":Words.Pair("III    Turn the final page in Aurelia","III    在奥蕾莉亚翻开最后一页"),Revealed))BeginFilm(ReturnCut);
         }
         Fill(new Rect(x+19,y+512,682,1),border);
         if(ActionAt(p,y+538,120,"‹    Back"))TurnNotes(section-1);
