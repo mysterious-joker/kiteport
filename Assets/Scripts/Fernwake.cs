@@ -159,7 +159,11 @@ public sealed partial class Fernwake : MonoBehaviour
     void Show(Page p)
     {
         if (building) SetBuild(false);
-        if(page==Page.Talk && p!=Page.Talk)avatar.gameObject.SetActive(true);
+        if(page==Page.Talk && p!=Page.Talk)
+        {
+            if(encounter==4)soundscape?.GateCall(0);
+            avatar.gameObject.SetActive(true);
+        }
         page=p; GUIUtility.keyboardControl=0;
         if(p==Page.Talk)
         {

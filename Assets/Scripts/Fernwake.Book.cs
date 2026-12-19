@@ -187,11 +187,18 @@ public sealed partial class Fernwake
         Plate(x,y,856,276,basalt,21);
         Text(x+33,y+20,681,34,Stations[encounter].speaker,21,gilt,true);
         if(Button(x+733,y+21,93,31,"Esc")){Show(Page.Explore);return;}
-        Paragraph(x+33,y+70,784,122,Conversation(),19,paper);
+        Paragraph(x+33,y+70,784,GatePuzzle?72:122,Conversation(),19,paper);
+        if(GatePuzzle)
+        {
+            Text(x+33,y+148,145,37,$"GATE  {sequence+1}  OF  3",16,gilt,true);
+            string hint=showGateHint?RequiredMark==1?"1 strike   /   One star":$"{RequiredMark} strikes   /   {RequiredMark} stars":"Count the stars or play the bell";
+            Text(x+188,y+148,390,37,hint,17,patina,true);
+            if(Button(x+602,y+146,222,39,showGateHint?"G   Replay bell":"G   Play bell")){HearGate();return;}
+        }
         var states=Options();
         float w=(792-(states.Length-1)*12)/states.Length;
         for(int k=0;k<states.Length;k++)
-            if(Button(x+32+k*(w+12),y+204,w,45,$"{k+1}    {states[k]}",k==0)){Answer(k);return;}
+            if(Button(x+32+k*(w+12),y+204,w,45,$"{k+1}    {states[k]}",k==0 && !GatePuzzle)){Answer(k);return;}
     }
 
     void BookHud()

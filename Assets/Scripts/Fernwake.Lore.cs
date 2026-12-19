@@ -49,8 +49,10 @@ public sealed partial class Fernwake
             1=>progress.translated?"A channel runs from each seal to the stone. Three sounds still linger in the air. Press the seals in the order the clasp revealed.":"The carvings are worn smooth. Your brass clasp vibrates against your palm. Try an echo beside the lock.",
             2=>progress.blooms==7?"There! My daughter just lit the lamp in the tallest cap. Take this leaf. Asha told us someone would come with the other half of the clasp.":"Our houses breathe through flowers along this path. Since the rain, three have closed. Wake them with an echo. Please. The little ones are still inside.",
             3=>progress.currentGate==3?"You listened to the current, even when it turned away from the shrine. I'll teach you to swim with it. Take the page our young found inside a lens.":"The Board dredged our nurseries for this stone. Before I trust you, follow the three currents in order. Swim through each ring, then return to me.",
-            4=>"You carry a silent bell. The order of its notes is written above the south path. How many stars did you see on each gate, walking north?",
-            5=>(progress.leaves&31)!=31?"A licence to rise costs five pieces of knowledge. Return when the first five leaves fit your clasp.":"The court forbids a child to fly. Fortunately I have retired. Rise beside the bridge to our northern bell and pass through three golden circles. I'll take the blame.",
+            4=>sequence==0?"Walk north from the southern gate. How many stars were on the first arch? Press G for the bell clue, then choose 1, 2 or 3.":
+                sequence==1?"The first gate answers. How many stars were on the middle gate? Choose the matching number below.":"The second gate answers. Choose the number of stars on the last gate, nearest the shrine.",
+            5=>(progress.leaves&31)!=31?NextLeaf==4?"Sayo has the fifth leaf in Petalfall. Count the stars on the three gates from south to north, then speak to her. Bring the leaf back for your first flight.":
+                $"Before I can teach you to fly, bring me the first five leaves. Find leaf {NextLeaf+1} at {Stations[NextLeaf].place} next.":"The court forbids a child to fly. Fortunately I have retired. Rise beside the bridge to our northern bell and pass through three golden circles. I'll take the blame.",
             6=>"Eighteen coins for this stone. Or tell me the truth about Sporelight. The Board says its vents are dead. My daughter lives under one of those roofs.",
             7=>Day>=6 && Day<19?"The Board owns this floor until sunset. Come back on my shift, after the neon comes on.":progress.backup?"The garden dynamo is online. You found my grandmother's design! I can take the page out without cutting the ward lights.":"The page powers the hospital. I could pull it now. The nurses have hand pumps. Or wake the old dynamo with G at the top of the Hanging Gardens.",
             8=>!ReadLeaf(6)||!ReadLeaf(7)?"You sound like Asha. Before I open the ice, bring proof from the dealer at Seven Wells and the engineer in Meridian.":progress.listened?"So you heard her in the Singing Vault. She is beneath us, charting the living sky inside the stone. I tried to stop her.":"I swore to keep that book in pieces. It holds a plan to peel the ground away. Prove that Asha sent you and I will let you see it.",
@@ -68,7 +70,7 @@ public sealed partial class Fernwake
             2=>new[]{progress.blooms==7?"Take the leaf":"Find the flowers"},
             3=>new[]{progress.currentGate==3?"Learn the tide":"Enter the current"},
             4=>new[]{"One star","Two stars","Three stars"},
-            5=>new[]{(progress.leaves&31)==31?"Begin the lesson":"Find the leaves"},
+            5=>new[]{(progress.leaves&31)==31?"Begin the lesson":NextLeaf==4?"Track Sayo in Petalfall":"Track the missing leaf"},
             6=>new[]{"Tell Tavi's story","Pay 18 coins"},
             7=>Day>=6 && Day<19?new[]{"Wait outside"}:progress.backup?new[]{"Switch the supply"}:new[]{"Find the dynamo","Cut power now"},
             8=>!ReadLeaf(6)||!ReadLeaf(7)?new[]{"Seek witnesses"}:progress.listened?new[]{"Play the echo"}:new[]{"Show the seal","Show the clasp"},

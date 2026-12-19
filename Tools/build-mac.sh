@@ -2,20 +2,27 @@
 set -eu
 cd "$(dirname "$0")/.."
 editor="/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity"
-mkdir -p Logs Builds
+method=KiteportBuild.Mac
+app="Builds/Kiteport.app"
+if [ "${1:-}" = "--side-by-side" ]; then
+    version=$(awk '/^  bundleVersion: / {print $2; exit}' ProjectSettings/ProjectSettings.asset)
+    case "$version" in ''|*[!0-9.]*) echo "Invalid project version" >&2; exit 1;; esac
+    method=KiteportBuild.SideBySide
+    app="Builds/$version/Kiteport.app"
+fi
+mkdir -p Logs "$(dirname "$app")"
 export DOTNET_PROCESSOR_COUNT=2
 export BEE_MAX_JOBS=2
 # Run with low-priority scheduling and a small worker pool on the development Mac.
 /usr/bin/nice -n 14 /usr/sbin/taskpolicy -c utility "$editor" -batchmode -quit -nographics -job-worker-count 1 \
     -desiredWorkerCount 1 -standbyWorkerCount 0 -projectPath "$PWD" \
-    -executeMethod KiteportBuild.Mac -logFile "$PWD/Logs/BuildMac.log"
+    -executeMethod "$method" -logFile "$PWD/Logs/BuildMac.log"
 if grep -Eq 'Shader error|error CS[0-9]+' Logs/BuildMac.log; then
     grep -E 'Shader error|error CS[0-9]+' Logs/BuildMac.log >&2
     exit 1
 fi
 # Locally sign the finished Apple silicon player, including its native libraries.
 # Some Unity Mono libraries retain signatures from before architecture thinning.
-app="Builds/Kiteport.app"
 mkdir -p "$app/Contents/PlugIns"
 /usr/bin/xcrun clang -arch arm64 -fobjc-arc -O2 -bundle -framework AppKit Tools/Kitepad.m \
     -o "$app/Contents/PlugIns/Kitepad.bundle"

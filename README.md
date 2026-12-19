@@ -1,6 +1,6 @@
 # Kiteport · The Second Sky
 
-A single-player adventure for Apple silicon Macs. Version 0.4.0.
+A single-player adventure for Apple silicon Macs. Version 0.4.1.
 
 Four years after your mother disappeared on a survey flight, a book falls from the sky. It lands in ten pieces. A fragment hanging over the path at Fernwake Bay fits the brass clasp she left behind.
 
@@ -18,7 +18,7 @@ You can find several leaves out of order. A completed page may read differently 
 
 1. **The falling lake.** Enter the pyramid through its southern face. Cast an echo beside the three seals. Listen to the order of the words before you touch them.
 2. **The breathing wood.** Follow the path through the mushroom workshops and help Tavi revive the vents. Below the Bronze Strait, Iru will teach you to ride three currents. Check the margin of the fourth leaf for a second, optional map.
-3. **A borrowed sky.** Count the stars on Petalfall’s gates from south to north. Bring the first five leaves to Master Jian. The wind rings above the cloud bridge teach lift, gliding and free flight.
+3. **A borrowed sky.** Count the stars on Petalfall’s gates from south to north. With Sayo, press **G** to hear or see the count for the current gate. Answer one gate at a time with **1**, **2** or **3**. Bring the first five leaves to Master Jian. The wind rings above the cloud bridge teach lift, gliding and free flight.
 4. **The price of light.** Bargain with Kos at Seven Wells. Meet Dr Sen beneath the wheel on Neon Mile at night. The hospital depends on her fragment. An older source of power might still work.
 5. **The reply.** Take your evidence to Winterglass and fly over the cloud bell to the high observatory. Your last decision unlocks a short scene in the book. Free exploration continues afterward.
 
@@ -102,7 +102,7 @@ git lfs pull
 ./Tools/build-mac.sh
 ```
 
-Close the Unity Editor before running the script. It looks for Unity in the default Hub location, runs one Unity job worker at low priority and checks the locally signed app. The first build downloads packages and compiles shaders, so it can take a while. See `Logs/BuildMac.log` for progress. Builds, logs and saves stay on your computer.
+Close the Unity Editor before running the script. It looks for Unity in the default Hub location, runs one Unity job worker at low priority and checks the locally signed app. The first build downloads packages and compiles shaders, so it can take a while. For a separate app under `Builds/<version>/`, use `./Tools/build-mac.sh --side-by-side`. See `Logs/BuildMac.log` for progress. Builds, logs and saves stay on your computer.
 
 To run the short self-test, use the following command from the project directory.
 

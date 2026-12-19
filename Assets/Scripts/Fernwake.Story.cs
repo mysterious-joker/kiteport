@@ -24,7 +24,15 @@ public sealed partial class Fernwake
     static readonly Vector3[] Winds={V(1075,222,-1019),V(1075,228,-983),V(1075,235,-948)};
     const int CompleteBook=(1<<10)-1;
     int encounter=-1, sequence, reading, tracked=-1;
-    bool margin;
+    bool margin,showGateHint;
+    bool GatePuzzle=>page==Page.Talk && encounter==4 && !ReadLeaf(4);
+    int RequiredMark=>encounter==4?BayIsland.GateStars(sequence):sequence==0?2:sequence==1?3:1;
+    void HearGate()
+    {
+        if(!GatePuzzle)return;
+        showGateHint=true;
+        soundscape?.GateCall(RequiredMark);
+    }
     string response="";
     float pulseAt=-100, flick, finaleAt=-100;
     bool ReadLeaf(int id)=>(progress.leaves&(1<<id))!=0;
@@ -120,7 +128,8 @@ public sealed partial class Fernwake
         }
         else
         {
-            if(k.digit1Key.wasPressedThisFrame || k.eKey.wasPressedThisFrame)Answer(0);
+            if(GatePuzzle && k.gKey.wasPressedThisFrame)HearGate();
+            else if(k.digit1Key.wasPressedThisFrame || k.eKey.wasPressedThisFrame)Answer(0);
             else if(k.digit2Key.wasPressedThisFrame)Answer(1);
             else if(k.digit3Key.wasPressedThisFrame)Answer(2);
         }
@@ -153,7 +162,7 @@ public sealed partial class Fernwake
         if(id<0)return "";
         if(use)
         {
-            encounter=id; sequence=0; response="";
+            encounter=id; sequence=0; showGateHint=false; response="";
             Show(Page.Talk);
         }
         return id==0?"E   Inspect the fallen amber":"E   "+Stations[id].speaker;
@@ -216,15 +225,15 @@ public sealed partial class Fernwake
             case 1:
             case 4:
                 if(i==1 && !progress.translated){Show(Page.Explore);Notice("Press G to translate the cartouche");return;}
-                int code=i==1?231:312;
-                int part=sequence==0?code/100:sequence==1?code/10%10:code%10;
-                if(pick+1!=part)
+                if(pick+1!=RequiredMark)
                 {
-                    sequence=0;
-                    response=i==1?"Sand hisses. The last stone locks again. Try the sequence you heard.":"A discord. Count the stars under the three gates, starting in the south.";
+                    response=i==1?"That seal stays dark. Try the same position again. The clasp reads Reed, Tide, Star.":
+                        "Try that gate again. Choose the number of stars that matches the bell strikes.";
+                    if(i==4)HearGate();
                 }
                 else if(++sequence==3)Restore(i);
-                else response=sequence==1?"One note holds. Listen for the next.":"Two notes join. One more will make a chord.";
+                else if(i==4)HearGate();
+                else response=sequence==1?"Reed is lit. Choose the second seal in the inscription.":"Reed and Tide are lit. Choose the last seal.";
                 break;
             case 2:
                 if(progress.blooms==7)Restore(2);

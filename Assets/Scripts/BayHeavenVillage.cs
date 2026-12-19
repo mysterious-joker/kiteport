@@ -4,6 +4,9 @@ using static BayMesh;
 
 public sealed partial class BayIsland
 {
+    // Source of truth for the gate carvings, Sayo's notes and her answers.
+    public static int GateStars(int gate)=>gate switch {0=>3,1=>1,2=>2,_=>0};
+
     sealed partial class OutlyingSites
     {
         Petalfall petalfall;
@@ -31,9 +34,7 @@ public sealed partial class BayIsland
                 frame.SetParent(parent,false);
                 frame.localPosition=origin;
                 // The carved stars are the local bellmakers' notation.
-                Torii(-60,3);
-                Torii(-42,1);
-                Torii(-24,2);
+                for(int i=0;i<3;i++)Torii(-60+18*i,GateStars(i));
                 for(int j=0;j<47;j++)
                 for(int s=-1;s<=1;s+=2)
                 {

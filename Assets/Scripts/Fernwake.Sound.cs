@@ -59,6 +59,8 @@ sealed class BayAudio
     readonly AudioSource leaves, waves, falls, wildlife, feet, effects, water;
     readonly System.Random variation=new(4103);
     AudioClip cue,plunge,bird,cricket,replySong,choirSong;
+    readonly AudioSource gateBell;
+    readonly AudioClip[] gateCalls=new AudioClip[3];
     bool muted,indoors,swimming,wet;
     int footprint,stroke,tick;
     float music,room,day=1,speed,untilBird=3.7f,untilStroke;
@@ -68,6 +70,7 @@ sealed class BayAudio
     {
         bus=new GameObject("Fernwake sound");
         bus.transform.SetParent(parent,false);
+        gateBell=Source();
         leaves=Source(); waves=Source(); falls=Source();
         wildlife=Source(); feet=Source(); effects=Source(); water=Source();
     }
@@ -201,6 +204,30 @@ sealed class BayAudio
         feet.pitch=Between(.95f,1.045f)*(indoors?.86f:1);
         float weight=Lerp(.096f,.161f,InverseLerp(1,6.7f,speed))*(indoors?.78f:1);
         if(sample) feet.PlayOneShot(sample,weight*Between(.88f,1));
+    }
+
+    // Each count is one baked phrase so low frame rates cannot swallow a strike.
+    public void GateCall(int count)
+    {
+        gateBell.Stop();
+        if(count<1 || count>3 || muted)return;
+        int index=count-1;
+        if(!gateCalls[index])
+        {
+            var dry=Mono(.96f+.44f*index);
+            for(int j=0;j<count;j++)
+            {
+                float start=j*.44f;
+                Mode(dry,start,440,.63f,.27f,.005f);
+                Mode(dry,start,891,.23f,.18f);
+                Mode(dry,start,1347,.095f,.093f);
+                Mode(dry,start,220,.31f,.32f);
+            }
+            gateCalls[index]=Space("Petalfall • "+count,dry);
+        }
+        gateBell.clip=gateCalls[index];
+        gateBell.volume=.23f;
+        gateBell.Play();
     }
 
     public void Chime()
