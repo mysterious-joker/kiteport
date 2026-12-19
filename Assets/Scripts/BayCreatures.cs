@@ -261,7 +261,17 @@ public static class BayCreatures
             var centre=V(0,v.y,v.x);
             SpineBind(s,t);
             s.Ring(centre,Vector3.right*v.z,top*v.w,0,0,i==0,44,t/22);
-            if(t<2 || t>17.5f) continue;
+        }
+        // Ring joins the preceding 44 vertices. Finish the skin before adding
+        // the little scales so they cannot become part of the next cross section.
+        for(int i=12;i<=105;i++)
+        {
+            float t=i/6f;
+            Vector4 v=CrossSection(t);
+            Vector4 tangent=CrossSection(t+.08f)-CrossSection(t-.08f);
+            var top=V(0,tangent.x,-tangent.y).normalized;
+            var centre=V(0,v.y,v.x);
+            SpineBind(s,t);
             float size=(.063f+.095f*Exp(-.1f*(t-7)*(t-7)))*Clamp01(t-1.5f);
             Quaternion q=Quaternion.LookRotation(V(0,tangent.y,tangent.x),top);
             s.Orb(i%4==0?Sun:0x9FAF4C,centre+top*v.w,size*.78f,size*.72f,size*1.2f,8,q);

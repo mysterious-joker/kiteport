@@ -32,21 +32,39 @@ public sealed partial class Fernwake
         foreach(var renderer in avatar.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(renderer.bounds);
         Expect(bounds.size.y>1.25f && bounds.size.y<1.89f,"avatar height "+bounds.size.y);
         yield return Photo("Outlook");
+        hud=false;
+        yield return Photo("Bay");
         var at=Here;
-        for(int i=0;i<30;i++) body.Move(V(0,-.06f,.13f));
-        Expect(Here.z>at.z+3.4f,"walk on trail");
-        Place(BayIsland.Pier+V(.042f,0,-2.1f),0);
+        for(int i=0;i<150;i++)
+        {
+            float z=at.z+.13f*(i+1);
+            body.Move(V(BayIsland.Trail(z)-Here.x,-.095f,z-Here.z));
+        }
+        Expect(distanceToPier<3 && body.isGrounded && Here.y>.96f,"walk from overlook to pier");
+        cameraReady=false;
         pitch=4;zoom=4.35f; hud=false;
         yield return Photo("Crossing");
         StampNearby();
         Expect((progress.stamps&1)==1,"pier stamp");
+        Show(Page.Ferryman);
+        yield return Photo("Pip");
         Board();
+        for(int i=0;i<46;i++) FerryRide(.1f);
+        yield return Photo("Ferry");
+        bool Visible() => !Physics.Linecast(Here+Vector3.up*1.25f,eye.transform.position,1,QueryTriggerInteraction.Collide);
+        Expect(Visible(),"clear view of explorer aboard");
         for(int i=0;i<105 && sailing;i++) FerryRide(.1f);
         Expect(Vector3.Distance(Here,BayIsland.FarPier)<1 && !sailing,"ferry arrival");
-        Place(BayIsland.Ground(24,29),41);
-        pitch=-6; zoom=5.4f;
+        yield return Photo("Landing");
+        Expect(Visible(),"clear view on the far dock");
+        Place(BayIsland.FarPier,24);
+        yaw=-141; pitch=3; zoom=3.3f;
         yield return Photo("Harbor");
+        Board();
+        for(int i=0;i<105 && sailing;i++) FerryRide(.1f);
+        Expect(Vector3.Distance(Here,BayIsland.Pier)<1 && !sailing,"return trip");
         Place(BayIsland.Stations[3],180);
+        zoom=5.35f;
         var site=BayIsland.Ground(13,-32);
         int before=progress.home.Count;
         net.RequestBuild(0,site,0);
@@ -56,10 +74,17 @@ public sealed partial class Fernwake
         Expect(!IsPlot(BayIsland.Spawn),"protected panorama");
         var copy=JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile));
         Expect(copy.home.Count==1 && copy.home[0].position==site && copy.stamps==1,"disk save round trip");
+        SetBuild(true);
+        if(UnityEngine.InputSystem.Keyboard.current!=null) PlotInput(UnityEngine.InputSystem.Keyboard.current);
+        yield return Photo("Build");
+        SetBuild(false);
         net.RequestRemove(copy.home[0].id);
         Expect(progress.home.Count==0,"remove bench");
         hud=true;Show(Page.Journal);
         yield return Photo("Journal");
+        Show(Page.Crew);
+        yield return Photo("Crew");
+        Show(Page.Explore);
 
         // Exercise the real transport without launching a second copy of the game.
         var guest=gameObject.AddComponent<BayNetwork>();

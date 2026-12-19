@@ -6,6 +6,19 @@ mkdir -p Logs Builds
 export DOTNET_PROCESSOR_COUNT=2
 export BEE_MAX_JOBS=2
 # Run with low-priority scheduling and a small worker pool on the development Mac.
-exec /usr/bin/nice -n 14 /usr/sbin/taskpolicy -c utility "$editor" -batchmode -quit -nographics -job-worker-count 1 \
+/usr/bin/nice -n 14 /usr/sbin/taskpolicy -c utility "$editor" -batchmode -quit -nographics -job-worker-count 1 \
     -desiredWorkerCount 1 -standbyWorkerCount 0 -projectPath "$PWD" \
     -executeMethod KiteportBuild.Mac -logFile "$PWD/Logs/BuildMac.log"
+if grep -Eq 'Shader error|error CS[0-9]+' Logs/BuildMac.log; then
+    grep -E 'Shader error|error CS[0-9]+' Logs/BuildMac.log >&2
+    exit 1
+fi
+# Locally sign the finished Apple silicon player, including its native libraries.
+# Some Unity Mono libraries retain signatures from before architecture thinning.
+app="Builds/Kiteport.app"
+for library in "$app"/Contents/Frameworks/*.dylib "$app"/Contents/PlugIns/*.bundle; do
+    [ -e "$library" ] || continue
+    /usr/bin/codesign --force --sign - --timestamp=none "$library"
+done
+/usr/bin/codesign --force --sign - --timestamp=none "$app"
+/usr/bin/codesign --verify --deep --strict "$app"

@@ -17,7 +17,7 @@ public sealed partial class Fernwake : MonoBehaviour
     CharacterController body;
     ExplorerArt avatar;
     Vector3 velocity;
-    float yaw, pitch=11, zoom=5.35f, vertical, stride, time, boatT;
+    float yaw, pitch, zoom=5.35f, vertical, stride, time, boatT;
     bool sailing, outbound, cameraReady;
     float Day => Repeat(9.5f+time/50,24);
     Vector3 Here => body.transform.position;
@@ -39,7 +39,7 @@ public sealed partial class Fernwake : MonoBehaviour
         Application.targetFrameRate=30;
         Application.runInBackground=true;
         eye=Camera.main;
-        eye.fieldOfView=53;
+        eye.fieldOfView=56;
         eye.nearClipPlane=.075f;
         eye.farClipPlane=365;
         eye.allowMSAA=true;
@@ -84,7 +84,7 @@ public sealed partial class Fernwake : MonoBehaviour
         Vector3 dir=V(Cos(a),Max(.14f,Sin(a)),-.42f).normalized;
         sun.transform.rotation=Quaternion.LookRotation(-dir);
         sun.color=Color.Lerp(C(0xaecaff),Color.Lerp(C(0xfff1d5),C(0xffac70),dusk),sunUp);
-        sun.intensity=Lerp(.22f,1.57f,sunUp);
+        sun.intensity=Lerp(.22f,1.32f,sunUp);
         RenderSettings.ambientSkyColor=Color.Lerp(C(0x7587aa),C(0xcbe9ff),sunUp);
         RenderSettings.ambientEquatorColor=Color.Lerp(C(0x50688a),C(0xb0d1d3),sunUp);
         RenderSettings.ambientGroundColor=C(0xbf9b71);
@@ -101,7 +101,7 @@ public sealed partial class Fernwake : MonoBehaviour
         body.transform.SetPositionAndRotation(p+Vector3.up*.07f,Yaw(heading));
         velocity=Vector3.zero; vertical=-1;
         body.enabled=true;
-        yaw=heading; pitch=11; cameraReady=false;
+        yaw=heading; pitch=6; cameraReady=false;
     }
 
     void Update()
@@ -119,6 +119,7 @@ public sealed partial class Fernwake : MonoBehaviour
             if (building && page==Page.Explore && k!=null) PlotInput(k);
             StampNearby();
         }
+        else body.Move(Vector3.down*.12f);
         float speed=new Vector2(velocity.x,velocity.z).magnitude;
         bool grounded=sailing || body.isGrounded || (!body.enabled);
         avatar.Pose(speed,grounded,dt);
@@ -203,10 +204,11 @@ public sealed partial class Fernwake : MonoBehaviour
     {
         float angle=building ? Max(30,pitch) : pitch;
         Quaternion look=Quaternion.Euler(angle,yaw,0);
-        Vector3 pivot=Here+Vector3.up*(sailing?1.8f:1.45f);
+        Vector3 pivot=Here+Vector3.up*(sailing?1.8f:1.64f);
         float reach=sailing?8.8f:zoom;
         Vector3 back=look*Vector3.back;
-        if(Physics.SphereCast(pivot,.19f,back,out RaycastHit hit,reach,1,QueryTriggerInteraction.Ignore))
+        var triggers=sailing ? QueryTriggerInteraction.Ignore : QueryTriggerInteraction.Collide;
+        if(Physics.SphereCast(pivot,.19f,back,out RaycastHit hit,reach,1,triggers))
             reach=Max(.67f,hit.distance-.1f);
         Vector3 eyePos=pivot+back*reach;
         eyePos.y=Max(eyePos.y, .54f);
@@ -253,18 +255,23 @@ public sealed partial class Fernwake : MonoBehaviour
         float t=SmoothStep(0,1,boatT);
         if(!outbound) t=1-t;
         var a=BayIsland.Mooring; var b=BayIsland.FarMooring;
-        // Bend east around the family's grazing path.
-        var c=V(12,0,7);
-        Vector3 p=Vector3.Lerp(Vector3.Lerp(a,c,t),Vector3.Lerp(c,b,t),t);
-        var heading=Quaternion.LookRotation(Vector3.Lerp(c-a,b-c,t)*(outbound?1:-1));
+        // Both docks face north. Ease out alongside the pier, then follow the
+        // deeper eastern channel with a tangent parallel to the arrival berth.
+        var c=V(a.x,0,12.6f); var d=V(b.x,0,8.8f);
+        var middle=Vector3.Lerp(c,d,t);
+        var near=Vector3.Lerp(Vector3.Lerp(a,c,t),middle,t);
+        var far=Vector3.Lerp(middle,Vector3.Lerp(d,b,t),t);
+        Vector3 p=Vector3.Lerp(near,far,t);
+        var heading=Quaternion.LookRotation((far-near)*(outbound?1:-1));
         bay.ferry.SetPositionAndRotation(p,heading);
-        body.transform.SetPositionAndRotation(p+heading*V(0,.73f,1.26f),heading);
-        yaw=heading.eulerAngles.y+(outbound?-46:40);
-        pitch=15;
+        body.transform.SetPositionAndRotation(p+heading*V(0,.72f,2.58f),heading);
+        yaw=heading.eulerAngles.y+(outbound?-72:72);
+        pitch=9;
         if(boatT<1) return;
         sailing=false;
         bay.ferry.rotation=Quaternion.identity;
-        Place((outbound?BayIsland.FarPier:BayIsland.Pier)+Vector3.right*.48f,outbound?90:180);
+        Place((outbound?BayIsland.FarPier:BayIsland.Pier)+Vector3.right*.48f,outbound?45:180);
+        if(outbound) pitch=-5;
         Notice(outbound?"Clocktower landing":"Otter Pier");
     }
 

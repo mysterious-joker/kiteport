@@ -18,7 +18,7 @@ public sealed partial class BayIsland
     public static readonly Vector3 Pier = V(-2.6f,1.02f,5.6f);
     public static readonly Vector3 FarPier = V(16.9f,1.02f,24.1f);
     public static readonly Vector3 Mooring = V(.95f,0,5.6f);
-    public static readonly Vector3 FarMooring = V(13.35f,0,24.1f);
+    public static readonly Vector3 FarMooring = V(12.04f,0,24.1f);
     public static readonly Vector3[] Stations = {
         Pier, Ground(26,34), Ground(-24,19), Ground(13,-29)
     };
@@ -42,6 +42,9 @@ public sealed partial class BayIsland
         h=Min(h,shoreLimit*.68f);
         float lawns=Line(z,-50,-43)*(1-Line(z,-22,-17))*(1-Line(Abs(x),31,44));
         h=Lerp(h,6.5f,lawns);
+        // A shallow sandbank under the herd with a deeper channel for the ferry.
+        float bank=Sqrt((x+.7f)*(x+.7f)+1.26f*(z-23)*(z-23))+.68f*Sin(.61f*x+.34f*z)+.36f*Cos(.79f*z);
+        h=Max(h,-.62f-3.2f*Line(bank,8.3f,12.12f));
         return Max(-3.8f,h)+.08f*Sin(x*.62f)*Sin(z*.74f)*(1-lawns);
     }
 
@@ -73,6 +76,7 @@ public sealed partial class BayIsland
         Landmarks();
         Village();
         Gardens();
+        MakeButterflies();
         Dockside();
         large=BayCreatures.Dinosaur(root,1);
         small=BayCreatures.Dinosaur(root,.48f);
@@ -84,11 +88,15 @@ public sealed partial class BayIsland
         BayMesh land=new();
         const int n=280;
         float step=156f/n;
+        // Bake the actual seabed while building the land. One byte per vertex
+        // gives the shallows a stable coastline even at grazing camera angles.
+        var depths=new byte[(n+1)*(n+1)];
         for(int j=0;j<=n;j++)
         for(int i=0;i<=n;i++)
         {
             float x=i*step-78,z=j*step-78;
             var p=Ground(x,z);
+            depths[j*(n+1)+i]=(byte)RoundToInt(255*Clamp01((1-p.y)/5));
             Vector3 normal=V(Height(x-.28f,z)-Height(x+.28f,z),.56f,Height(x,z-.28f)-Height(x,z+.28f)).normalized;
             float brush=PerlinNoise(110+x*.37f,70+z*.37f);
             float patch=PerlinNoise(34+x*.104f,14+z*.104f);
@@ -102,7 +110,15 @@ public sealed partial class BayIsland
         land.Finish("Trails and tidal flats",root,paint,true);
         var water=new BayMesh();
         water.Face(V(-390,0,-390),V(-390,0,390),V(390,0,390),V(390,0,-390),Color.white);
-        water.Finish("Lagoon",root,new Material(Resources.Load<Shader>("Lagoon")),false,false);
+        var bed=new Texture2D(n+1,n+1,TextureFormat.R8,false,true) {
+            name="Bay depth", wrapMode=TextureWrapMode.Clamp, filterMode=FilterMode.Bilinear
+        };
+        bed.LoadRawTextureData(depths);
+        bed.Apply(false,true);
+        var lagoon=new Material(Resources.Load<Shader>("Lagoon"));
+        lagoon.SetTexture("_BayDepth",bed);
+        lagoon.SetFloat("_BedScale",1/(step*(n+1)));
+        water.Finish("Lagoon",root,lagoon,false,false);
     }
 
     public static void Block(Transform parent,Vector3 center,Vector3 dim,Quaternion orientation = default)
@@ -173,6 +189,24 @@ public sealed partial class BayIsland
                 rock.Pole(Vector3.Lerp(a,b,.26f)+Vector3.forward*1.05f,b,.22f,.24f,c,6);
             }
         }
+        // Mossy ledges and trailing vines break up the sheer river bluff.
+        for(int i=0;i<10;i++)
+        {
+            float y=i*1.46f;
+            var ledge=V(-7.9f-.28f*i+1.04f*Sin(i*3.72f),y,35.6f+.26f*i);
+            float w=3.51f+.89f*Cos(4*i);
+            rock.Oval(ledge,V(w,2.42f,3.6f),Color.Lerp(C(0x67625d),C(0xbd936d),.5f+.36f*Sin(1.4f*i)),10,5,.23f);
+            if(i!=1 && i!=5 && i!=8) continue;
+            var soil=ledge+Vector3.up*1.8f;
+            rock.Oval(soil,V(w,.84f,3.8f),C(0x69a440),10,6,.15f);
+            for(int j=0;j<13;j++)
+            {
+                var rim=soil+Vector3.Scale(Ring(1.82f+.18f*j),V(w,0,3.72f));
+                float drop=1.66f+1.1f*Sin(j*18+i);
+                forests.Pole(rim,rim+V(.18f,-drop,-.16f),.19f,.033f,C(0x3f8740),6);
+                forests.Oval(rim+Vector3.up*.22f,V(.58f,.5f,.65f),C(0x86be36),8,5,.21f,.39f);
+            }
+        }
         rock.Finish("Sandstone arch and twin falls",root,paint);
         forests.Finish("Hanging gardens",root,paint,false,false);
         var cloud=new BayMesh();
@@ -192,11 +226,14 @@ public sealed partial class BayIsland
 
     public void Tick(float time)
     {
-        float a=time*.051f+.88f;
-        Vector3 herd=V(9.8f*Cos(a),-.65f,20+7.5f*Sin(a));
-        Vector3 facing=V(-9.8f*Sin(a),0,7.5f*Cos(a));
+        Flutter(time);
+        float a=time*.058f+.80f;
+        Vector3 herd=V(-.8f+7.6f*Cos(a),-.65f,24+5.55f*Sin(a));
+        Vector3 facing=V(-7.6f*Sin(a),0,5.55f*Cos(a));
         large.SetPositionAndRotation(herd,Quaternion.LookRotation(facing));
-        small.SetPositionAndRotation(herd*.82f+V(2,.20f,-3.3f)-facing.normalized*4.2f,Quaternion.LookRotation(facing));
+        // Follow on the inside of the loop, clear of the adult's swaying tail.
+        var calf=herd+V(0,.27f,0)-facing.normalized*5.3f-Vector3.Cross(Vector3.up,facing.normalized)*3.75f;
+        small.SetPositionAndRotation(calf,Quaternion.LookRotation(facing));
         airship.position=V(13+36*Sin(.021f*time),24+.65f*Cos(.27f*time),62+18*Cos(.021f*time));
         airship.rotation=Quaternion.Euler(0,74+Sin(time*.021f)*110,Sin(time*.23f)*3);
         for(int i=0;i<birds.Length;i++)
@@ -207,8 +244,8 @@ public sealed partial class BayIsland
         for(int i=0;i<mist.Length;i++)
         {
             float age=Repeat(time*.43f+i*.161f,1);
-            mist[i].position=V(-19.6f+i%2*6.2f+2*Sin(i*5.9f+age),.54f+2.35f*age,30.6f-age*2+Cos(i*2.7f));
-            mist[i].localScale=Vector3.one*(1.45f*Sin(age*PI));
+            mist[i].position=V(-19.6f+i%2*6.2f+2*Sin(i*5.9f+age),.12f+1.38f*age,30.6f-age*2+Cos(i*2.7f));
+            mist[i].localScale=Vector3.one*(1.13f*Sin(age*PI));
         }
     }
 }

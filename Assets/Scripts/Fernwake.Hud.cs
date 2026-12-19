@@ -27,8 +27,9 @@ public sealed partial class Fernwake
     void Line(Vector2 a, Vector2 b,float thick,Color col)
     {
         var prev=GUI.matrix;
-        GUIUtility.RotateAroundPivot(Atan2(b.y-a.y,b.x-a.x)*Rad2Deg,a);
-        Fill(new Rect(a.x,a.y-thick*.5f,(b-a).magnitude,thick),col,thick*.45f);
+        var rotation=Quaternion.Euler(0,0,Atan2(b.y-a.y,b.x-a.x)*Rad2Deg);
+        GUI.matrix=prev*Matrix4x4.TRS(a,rotation,Vector3.one);
+        Fill(new Rect(0,-thick*.5f,(b-a).magnitude,thick),col,thick*.45f);
         GUI.matrix=prev;
     }
     void SunIcon(float x,float y)
@@ -69,10 +70,14 @@ public sealed partial class Fernwake
         if(bay==null || !bay.root || !body) return;
         if(letters==null)
         {
-            letters=new GUIStyle(GUI.skin.label) { padding=new RectOffset(), clipping=TextClipping.Clip };
+            letters=new GUIStyle(GUI.skin.label) { padding=new RectOffset(), clipping=TextClipping.Clip, wordWrap=false };
             var font=Font.CreateDynamicFontFromOSFont(new[]{"Avenir Next","Helvetica Neue","Arial"},18);
             if(font!=null) letters.font=font;
             field=new GUIStyle(GUI.skin.textField){fontSize=17,alignment=TextAnchor.MiddleLeft,padding=new RectOffset(12,12,2,2)};
+            foreach(var style in new[]{field.normal,field.focused,field.hover,field.active})
+            {
+                style.background=null; style.textColor=ink;
+            }
         }
         var previous=GUI.matrix;
         float scale=Max(.4f,Min(Screen.width/1200f,Screen.height/690f));
@@ -85,21 +90,21 @@ public sealed partial class Fernwake
 
     void HeadsUp()
     {
-        Plate(26,24,246,66,tint,22);
+        Plate(26,24,278,66,tint,22);
         SunIcon(58,57);
         string region=sailing?"Fernwake Crossing":BayIsland.District(Here);
-        Text(89,31,179,29,region,18,paper,true);
+        Text(89,31,211,29,region,18,paper,true);
         string session=net.Online ? "   /   "+(net.Remotes.Count+1)+" online" : "   /   Day "+(1+FloorToInt((9.5f+time/50)/24));
         Text(89,57,179,25,$"{(int)Day:00}:{(int)(Day*60)%60:00}"+session,14,mint,true);
 
         if(sailing) { Hint("Crossing to "+(outbound?"Clocktower Gardens":"Otter Pier"),height-72,352,paper); return; }
         int count=0;
         for(int i=0;i<4;i++)count+=(progress.stamps>>i)&1;
-        float bx=width-237;
-        Plate(bx,24,147,53,tint,19);
+        float bx=width-258;
+        Plate(bx,24,168,53,tint,19);
         BookIcon(bx+18,38);
-        Text(bx+49,24,103,53,"Journal    "+count+"/4",15,paper,true);
-        if(GUI.Button(new Rect(bx,24,147,53),GUIContent.none,GUIStyle.none)) Show(Page.Journal);
+        Text(bx+49,24,112,53,"Journal   "+count+"/4",15,paper,true);
+        if(GUI.Button(new Rect(bx,24,168,53),GUIContent.none,GUIStyle.none)) Show(Page.Journal);
         Plate(width-79,24,53,53,tint,19);
         for(int i=-1;i<=1;i++) Fill(new Rect(width-62,49+i*6,19,2),paper,1);
         if(GUI.Button(new Rect(width-79,24,53,53),GUIContent.none,GUIStyle.none)) Show(Page.Menu);
@@ -112,11 +117,10 @@ public sealed partial class Fernwake
             float x=width-26-span;
             Plate(x,88,span,36,tint,17);
             Vector2 c=new Vector2(x+19,106);
-            var matrix=GUI.matrix;
-            GUIUtility.RotateAroundPivot(angle,c);
-            Line(c+new Vector2(-6,4),c+new Vector2(0,-6),3,amber);
-            Line(c+new Vector2(6,4),c+new Vector2(0,-6),3,amber);
-            GUI.matrix=matrix;
+            Vector2 dir=new(Sin(angle*Deg2Rad),-Cos(angle*Deg2Rad));
+            Vector2 side=new(-dir.y,dir.x);
+            Line(c-dir*4-side*6,c+dir*6,3,amber);
+            Line(c-dir*4+side*6,c+dir*6,3,amber);
             Text(x+37,88,span-39,36,way,14,paper,true);
         }
         if(building)
@@ -137,7 +141,7 @@ public sealed partial class Fernwake
         else if(messageUntil>Time.unscaledTime) Hint(message,height-76,Max(270,message.Length*8.8f+44),amber);
         else if(distanceToPier<3.8f || distanceToFar<4.1f)
             Hint(distanceToPier<3.8f?"E    Talk to Pip, the ferryman":"E    Ferry to Otter Pier",height-76,302,paper);
-        else if(time<20) Hint("WASD    Move       /       Drag    Look       /       Space    Jump       /       Esc    Menu",height-70,605,paper);
+        else if(time<20) Hint("WASD  Move    /    Drag  Look    /    Space  Jump    /    Esc  Menu",height-70,605,paper);
         else if(IsPlot(Here)) Hint("B    Build in the meadow",height-70,254,paper);
     }
 
@@ -181,6 +185,7 @@ public sealed partial class Fernwake
             {
                 if(Button(x,y,420,43,"Host on local network",true)) net.Host();
                 y+=60;
+                Fill(new Rect(x,y,294,41),C(0xe3dfc9),10);
                 address=GUI.TextField(new Rect(x,y,294,41),address,32,field);
                 if(Button(x+306,y,114,41,"Join",true)) net.Join(address);
             }

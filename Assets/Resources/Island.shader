@@ -49,7 +49,7 @@ Shader "Kiteport/Island"
                 half3 lit=i.paint*(ambient*_LightLevel+sun.color*(.76*lambert*sun.shadowAttenuation));
                 half edge=1-saturate(dot(n,normalize(_WorldSpaceCameraPos-i.world)));
                 lit+=i.paint*.12*edge*edge;
-                float fog=1-exp(-max(0,dist-16)*.005);
+                float fog=1-exp(-max(0,dist-16)*.0036);
                 lit=lerp(lit,unity_FogColor.rgb,saturate(fog));
                 return half4(lit,1);
             }

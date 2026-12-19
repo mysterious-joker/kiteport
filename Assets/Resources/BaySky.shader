@@ -29,8 +29,8 @@ Shader "Kiteport/BaySky"
                 sky+=half3(1,.78,.43)*(pow(sun,24)*.38+smoothstep(.9991,.9996,sun)*2);
                 float2 p=d.xz/(h+.11)*1.1+float2(_Time.y*.006,0);
                 float f=noise2(p)*.61+noise2(p*2.26)*.23+noise2(p*5.1)*.1+noise2(p*11.2)*.06;
-                float shape=smoothstep(.53,.60,f)*smoothstep(.01,.13,h);
-                half3 clouds=lerp(half3(.64,.8,.93),half3(1.25,1.14,.98),smoothstep(.51,.67,f));
+                float shape=smoothstep(.54,.567,f)*smoothstep(.01,.13,h);
+                half3 clouds=lerp(half3(.55,.79,.99),half3(1.13,1.06,.96),smoothstep(.54,.63,f));
                 return half4(lerp(sky,clouds*_Daylight.a,shape),1);
             }
             ENDHLSL

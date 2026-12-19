@@ -222,5 +222,9 @@ public sealed partial class BayIsland
         ferryman.SetPositionAndRotation(Pier+V(-.68f,.02f,.31f),Yaw(161));
         ferry=BayCreatures.Ferry(root);
         ferry.position=Mooring;
+        var canopy=ferry.gameObject.AddComponent<BoxCollider>();
+        canopy.center=V(0,2.84f,-.19f);
+        canopy.size=V(3.55f,.94f,4.71f);
+        canopy.isTrigger=true;
     }
 }

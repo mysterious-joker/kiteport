@@ -4,6 +4,53 @@ using static BayMesh;
 
 public sealed partial class BayIsland
 {
+    readonly Vector3[] flowers = {
+        Ground(-2.4f,-13), Ground(3.4f,-12.3f), Ground(2.21f,-10.4f), Ground(-5,-6),
+        Ground(-7.7f,-6), Ground(6.7f,-2), Ground(-22,15), Ground(-23.6f,17),
+        Ground(24,29), Ground(26,33), Ground(11,-30), Ground(15,-34), Ground(-8,-26)
+    };
+    Transform[,] wings;
+
+    void MakeButterflies()
+    {
+        wings=new Transform[flowers.Length,2];
+        var patterns=new[]{C(0x1edaff),C(0xff9824),C(0xffdd39)};
+        for(int i=0;i<flowers.Length;i++)
+        {
+            Transform wing;
+            if(i<patterns.Length)
+            {
+                var b=new BayMesh();
+                var tip=V(.16f,.018f,.115f);
+                var rim=C(0x25334e);
+                b.Face(Vector3.zero,V(.088f,.012f,-.029f),V(.167f,.013f,.052f),tip,rim);
+                b.Face(V(.01f,.004f,0),V(.082f,.016f,-.019f),V(.128f,.018f,.038f),V(.11f,.018f,.065f),patterns[i]);
+                b.Oval(V(.067f,0,-.047f),V(.061f,.009f,.051f),patterns[i],7,4);
+                b.Oval(V(.14f,.018f,.067f),Vector3.one*.012f,Color.white,5,3);
+                b.Pole(V(0,0,-.074f),V(0,0,.052f),.008f,.014f,rim,5);
+                wing=b.Finish("Meadow butterfly",root,paint,false,false);
+            }
+            else wing=Object.Instantiate(wings[i%patterns.Length,0],root);
+            wings[i,0]=wing;
+            wings[i,1]=Object.Instantiate(wing,root);
+            wings[i,1].localScale=V(-1,1,1);
+        }
+    }
+
+    void Flutter(float time)
+    {
+        for(int i=0;i<flowers.Length;i++)
+        {
+            float a=time*(.71f+.055f*(i%5))+i*4.31f;
+            float lift=.46f+.48f*(1+Sin(1.4f*a));
+            var p=flowers[i]+V(Sin(a)*.81f,lift+.13f*Cos(6*a),Sin(2*a)*.45f);
+            var turn=Yaw(Atan2(.81f*Cos(a),.9f*Cos(2*a))*Rad2Deg);
+            float flap=26+49*Sin(27*time+4*i);
+            wings[i,0].SetPositionAndRotation(p,turn*Quaternion.Euler(0,0,flap));
+            wings[i,1].SetPositionAndRotation(p,turn*Quaternion.Euler(0,0,-flap));
+        }
+    }
+
     // Leaf ribbons taper to a point. Different wind weights at the crown keep stems anchored.
     static void Blade(BayMesh b,Vector3 from,Vector3 bow,Vector3 to,float width,Color baseColor, Color tip, float wind)
     {
@@ -106,7 +153,7 @@ public sealed partial class BayIsland
         }
         // A canopy frames the approach while leaving the center of the trail open.
         Tree(trees,Ground(-6.9f,-12.6f),8.3f,true);
-        Tree(trees,Ground(6.9f,-10.7f),6.3f,false);
+        Tree(trees,Ground(8.45f,-10.7f),6.3f,false);
         Tree(trees,Ground(-10.2f,-5),6.4f,false);
         Tree(trees,Ground(14.8f,-8),7.6f,true);
         for(int i=0;i<13;i++) Tree(trees,Ground(R(-32,-23),R(22,34)),R(8,17),true);
@@ -115,9 +162,12 @@ public sealed partial class BayIsland
         for(int i=0;i<470;i++)
         {
             float x=R(-45,45),z=R(-54,42);
+            // Keep the dock, approach path and ferry channel clear at both landings.
+            if(x>10 && x<26 && z>19 && z<29) z+=12;
+            if(x> -8 && x<5 && z> -1 && z<11) x-=11;
             Vector3 p=Ground(x,z);
             if(PathDistance(x,z)<1.94f || (Abs(x)<31 && z< -21 && z> -44))continue;
-            if (p.y< -1.65f)continue;
+            if (p.y< -1.65f || (p.y<0 && x> -12 && x<15 && z>5 && z<33))continue;
             if(p.y>1.3f && R()<.64f) {
                 float size=R(.51f,1.55f);
                 var tint=Color.Lerp(C(0x34803e),C(0x8cb934),R());
