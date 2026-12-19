@@ -1,0 +1,10 @@
+{
+  "defaultAvatarId": "fernwake-explorer",
+  "avatars": [
+    {
+      "id": "fernwake-explorer",
+      "species": "human",
+      "conceptArt": "concepts/fernwake-explorer.png"
+    }
+  ]
+}
