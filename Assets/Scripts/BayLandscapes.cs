@@ -269,6 +269,7 @@ public sealed partial class BayIsland
         for(int i=0;i<180;i++)
         {
             var p=Ground(R(-132,-56),R(-56,56));
+            if(p.x< -106 && Abs(p.z+20)<11)continue;
             if(p.y<1.1f || PathDistance(p.x,p.z)<2.7f || (Abs(p.x+95)<12 && Abs(p.z)<21)) continue;
             Pine(b,p,R(9,24));
             if(i%2==0)Fern(b,p+Vector3.right,R(.7f,2.1f),false);
@@ -286,6 +287,7 @@ public sealed partial class BayIsland
         for(int i=0;i<87;i++)
         {
             var p=Ground(R(64,124),R(-42,47));
+            if(p.x>106 && Abs(p.z+20)<12)continue;
             if(p.y<.4f || Abs(p.z+10)<4 || (p-Stops[6]).sqrMagnitude<64 || Abs(p.z-(p.x-89)*.286f)<5.7f)continue;
             float s=R(.6f,3.4f);
             for(int j=0;j<3;j++) stones.Oval(p+Vector3.up*(j*.58f*s),V(s,s*.57f,s*.86f)*(1-.14f*j),

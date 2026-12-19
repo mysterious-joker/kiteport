@@ -1,0 +1,153 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+using static BayMesh;
+
+// All climates share one height field, sea level and coordinate system. The
+// increased sampling density in the home bay preserves existing saved plots.
+public sealed partial class BayIsland
+{
+    public const int Horizon=2024;
+    const int TerrainLayer=3;
+    static float Range(float v,float lo,float hi,float shoulder)=>1-Line(Max(lo-v,v-hi),0,shoulder);
+    static float Patch(float x,float z,float a,float b,float c,float d,float w)=>
+        Range(x,a,b,w)*Range(z,c,d,w);
+    static float Tide(float x,float z)=>Max(Abs(x),Abs(z));
+    public static float Height(float x,float z)
+    {
+        float r=Tide(x,z);
+        if(r<108)return HomeHeight(x,z);
+        float local=r<=Extent?HomeHeight(x,z):-3.8f;
+        // Keep the last ten metres of each launch level.
+        if(r<=Extent && Abs(z+20)<34)
+            local=Lerp(local,5,Line(Abs(x),107,118)*Range(z,-30,-10,10));
+        if(r<=Extent)return local;
+        float n=PerlinNoise(x*.0041f+22,z*.0041f+12);
+        float k=PerlinNoise(x*.019f+8,z*.019f+12);
+        float ridge=1-Abs(PerlinNoise(x*.007f+19,z*.007f+9)*2-1);
+        float w=PerlinNoise(x*.045f+51,z*.045f+12);
+        float rolling=11+36*(n-.5f)+10*(k-.5f)+4*(w-.5f);
+        float peaks=(.32f+.68f*ridge*ridge)*(.57f+.6f*n)+.12f*(k-.5f)+.066f*(w-.5f);
+        float inland=rolling;
+        float snow=Line(z,820,900);
+        float high=Line(-z,495,1175)*Line(x,240,820);
+        float dunes=6+14*Pow(.5f+.5f*Sin(.076f*x+.026f*z+6*n+1.4f*k),1.8f)+5*k;
+        inland=Lerp(inland,dunes,Line(x,270,370)*Line(z,-410,220)*(1-snow));
+        inland+=peaks*(85*Mound(x+410,z+278,205)+142*Mound(x+1160,z-340,240)
+            +84*Mound(x-1180,z-376,198)+90*Mound(x+1490,z-1150,340));
+        inland=Lerp(inland,32+peaks*(22+175*Line(Abs(x-620),214,580)+146*Line(z,1400,1740)),snow);
+        inland=Lerp(inland,45+high*125+peaks*161,high);
+        inland+=peaks*100*Mound(x+109,z+985,315);
+        inland=Lerp(inland,5,Patch(x,z,-1680,-678,-1122,3,43));
+        inland=Lerp(inland,5,Patch(x,z,-700,167,409,740,65));
+        inland=Lerp(inland,7,Patch(x,z,403,878,449,746,54));
+        inland=Lerp(inland,32,Patch(x,z,375,925,1030,1516,74));
+        inland=Lerp(inland,215,Patch(x,z,890,1275,-1305,-1006,98));
+        // Outlying settlements and a hanging valley beneath the celestial bridge.
+        inland=Lerp(inland,14,Patch(x,z,-1510,-1200,490,710,52));
+        inland=Lerp(inland,16,Patch(x,z,-1460,-1100,-1560,-1260,60));
+        inland=Lerp(inland,9,Patch(x,z,1150,1410,24,255,46));
+        inland=Lerp(inland,9,Patch(x,z,-540,-330,-865,-656,64));
+        inland=Lerp(inland,12,Patch(x,z,300,603,-914,-676,52));
+        inland=Lerp(inland,68+38*peaks,Patch(x,z,1000,1220,-966,-812,40));
+        float crater=Sqrt((x-1440)*(x-1440)+(z+255)*(z+255));
+        inland=Lerp(inland,42+peaks*146*Line(crater,28,175),1-Line(crater,165,360));
+        inland=Lerp(inland,4+2*k,Patch(x,z,530,700,752,1040,55)*(1-Line(z,787,1010)));
+        // The meltwater channel runs down into the inland sea.
+        float river=Abs(x-268-14*Sin(z*.016f));
+        inland=Lerp(inland,-10+16*Line(river,23,39),Range(z,175,834,80)*(1-Line(river,40,92)));
+        inland=Lerp(inland,-4+9*Line(Abs(x+72),6,10),Range(z,383,685,25)*Range(x,-86,-58,8));
+        float oasis=Sqrt((x-1026)*(x-1026)+1.76f*(z-523)*(z-523))+5*k;
+        inland=Lerp(inland,-4+9*Line(oasis,31,49),1-Line(oasis,48,93));
+        float west=Patch(x,z,-643,-327,115,406,76);
+        float gulf=Patch(x,z,-624,-355,175,354,52);
+        float depth=Min(1,Line(-x,100,390)+Line(z,195,340));
+        float bed=-5-35*depth*(.72f+.39f*n)-2*w;
+        float estuary=Patch(x,z,-586,323,206,271,77);
+        float coast=Min(1790-Abs(x),1790-Abs(z))+(n-.5f)*202+(k-.5f)*32;
+        float h=Min(inland,Lerp(bed,366,Line(coast,-54,80)));
+        h=Lerp(h,bed,Max(estuary,west));
+        h=Lerp(h,-38,gulf);
+        if(x< -300 && x> -680) h=Lerp(h,-38+43*Line(z,392,470),Range(x,-640,-340,40)*Range(z,390,470,39));
+        // A navigable tidal cut joins Bronze Strait to the western ocean.
+        float cut=Abs(z-202-16*Sin((x+740)*.013f));
+        h=Lerp(h,-21+26*Line(cut,25,39),Range(x,-1790,-642,46)*(1-Line(cut,39,63)));
+        h=Lerp(h,3,Patch(x,z,-1224,-1096,241,329,17));
+        h=Lerp(h,Clamp((z-234)*.41f,-19,3),Patch(x,z,-1183,-1137,202,243,10));
+        h-=45*Mound(x+606,z-245,34);
+        if(x< -1680 && z<0 && z> -1120)h=Lerp(5,bed,Line(-x,1680,1750));
+        h=Lerp(-3.8f,h,Line(r,184,224));
+        // Cut roads into high ground. Leave waterways open below the viaducts.
+        if(x>420 && x<600 && z>366 && z<451)
+        {
+            float knoll=Mound(x-519,(z-413)*2.16f,80);
+            h=Lerp(h,28+10*knoll,Line(knoll,0,.98f));
+        }
+        RouteGrade(ref h,x,z);
+        return h;
+    }
+
+    static Color GroundTone(float x,float z,float h,float steep)
+    {
+        float p=PerlinNoise(x*.032f+12,z*.032f+33);
+        float m=PerlinNoise(x*.0064f+14,z*.0064f+6);
+        float t=.59f*p+.41f*m;
+        Color rock=Color.Lerp(C(0x484251),C(0xa9937e),t);
+        Color dirt=Color.Lerp(C(0x286340),C(0xb0bf59),t);
+        if(z>848) {dirt=Color.Lerp(C(0x84bcdd),C(0xffffff),p+.13f);rock=C(0x6493af);}
+        else if(x>295 && z> -370)
+        {
+            dirt=Color.Lerp(C(0xcd7330),C(0xffde82),p*.48f+.35f*m+.18f*Sin(x*.35f+5*m+z*.1f));
+            rock=C(0x994231);
+            if(Abs(x-268-14*Sin(.016f*z))<67 || (x>968 && x<1088 && z>470 && z<580))
+                dirt=Color.Lerp(C(0x40914a),dirt,Clamp01(h*.12f));
+        }
+        else if(z>395 && x<170 && x> -700) dirt=Color.Lerp(C(0xc59958),C(0xf2cf8e),t);
+        else if(x>790 && z< -700) dirt=Color.Lerp(C(0x236257),C(0xb2dc8c),t);
+        else if(x< -676 && x> -1682 && z<3 && z> -1123)dirt=C(0x717876);
+        else if(z< -1130 && x< -700)dirt=Color.Lerp(C(0xac913d),C(0xffc464),p);
+        if(x>1190 && z< -55 && z> -501)dirt=Color.Lerp(C(0x30283a),C(0x804032),t);
+        if(h<1.8f)dirt=Color.Lerp(C(0xe7bd7d),dirt,Line(h,.5f,1.8f));
+        if(h< -1)dirt=Color.Lerp(C(0x133d59),C(0x63c2a7),p);
+        return Color.Lerp(dirt,rock,Line(steep,.19f,.48f));
+    }
+
+    public Texture2D seaChart;
+    void Continent()
+    {
+        const int rows=40,n=22*rows;
+        const float step=184f/rows;
+        var h=new float[n+3,n+3];
+        var depths=new byte[(n+1)*(n+1)];
+        for(int j=0;j<=n+2;j++)
+        for(int i=0;i<=n+2;i++) h[i,j]=Height((i-1)*step-Horizon,(j-1)*step-Horizon);
+        for(int j=0;j<=n;j++)
+        for(int i=0;i<=n;i++)
+            depths[j*(n+1)+i]=(byte)RoundToInt(255*Clamp01((1-h[i+1,j+1])/9));
+        seaChart=new Texture2D(n+1,n+1,TextureFormat.R8,false,true){wrapMode=TextureWrapMode.Clamp};
+        seaChart.LoadRawTextureData(depths);seaChart.Apply(false,true);
+        Shader.SetGlobalTexture("_ContinentalDepth",seaChart);
+        Shader.SetGlobalFloat("_ContinentalScale",1/(step*(n+1)));
+
+        for(int y=0;y<n;y+=rows)
+        for(int x=0;x<n;x+=rows)
+        {
+            if(x>=400 && x<480 && y>=400 && y<480)continue;
+            var mesh=new BayMesh();
+            bool dry=false;
+            for(int j=y;j<=y+rows;j++)
+            for(int i=x;i<=x+rows;i++)
+            {
+                float px=i*step-Horizon,pz=j*step-Horizon,level=h[i+1,j+1];
+                var normal=V(h[i,j+1]-h[i+2,j+1],2*step,h[i+1,j]-h[i+1,j+2]).normalized;
+                var k=mesh.Point(V(px,level,pz),normal,GroundTone(px,pz,level,1-normal.y));
+                dry|=level> -1;
+                if(i>x && j>y)mesh.Quad(k-rows-2,k-1,k,k-rows-1);
+            }
+            var land=mesh.Finish("Continental shelf",root,paint,true,dry);
+            land.gameObject.layer=TerrainLayer;
+        }
+        Highways();
+        Empires(); Realms(); Metro();
+        Crossroads();
+    }
+}

@@ -20,13 +20,14 @@ public sealed partial class Fernwake
         IEnumerator Photo(string name)
         {
             yield return null;
+            yield return null;
             yield return new WaitForEndOfFrame();
             var image=ScreenCapture.CaptureScreenshotAsTexture();
             File.WriteAllBytes(Path.Combine(folder,name+".png"),image.EncodeToPNG());
             Destroy(image);
         }
         for(int i=0;i<4;i++) yield return null;
-        foreach(var shader in new[]{"Island","Lagoon","BaySky"})
+        foreach(var shader in new[]{"Island","Lagoon","BaySky","Aurora","Spray"})
             Expect(Resources.Load<Shader>(shader).isSupported,shader+" shader");
         var bounds=new Bounds(Here,Vector3.zero);
         foreach(var renderer in avatar.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(renderer.bounds);
@@ -81,8 +82,13 @@ public sealed partial class Fernwake
         Expect(Vector3.Distance(Here,BayIsland.Pier)<1 && !sailing,"return trip");
         Expect(nativeGestures,"Mac gesture reader initialized");
         Place(BayIsland.Spawn,0);
+        float savedRate=sensitivity;
+        bool savedFlip=flipped;
+        sensitivity=1;flipped=false;
         RotateView(26,-8,1.25f);
         Expect(orbit==26 && tilt<6 && desiredZoom<zoom,"pan tilt and pinch");
+        sensitivity=savedRate;
+        flipped=savedFlip;
         desiredZoom=zoom=4.35f;
         var stone=bay.shorelineRock;
         Place(BayIsland.Ground(stone.x+2,stone.z),-90);
@@ -183,6 +189,145 @@ public sealed partial class Fernwake
         Show(Page.Menu);
         yield return Photo("Menu");
         Show(Page.Explore);
+        hud=false;
+        string[] names={"Bay","Suns","Winter","Gardens","Bronze","Pearl","Meridian","Neon","Court","Climb","Petal","Grove","Wells","Keep","Elephants","Pass"};
+        for(int i=1;i<Ports.Length;i++)
+        {
+            worldHours=i==7?20.7f:9.4f;
+            Visit(i);
+            Expect((Here-Ports[i].spot).sqrMagnitude<4 && (body.isGrounded || swimming),"atlas "+names[i]+" "+Here);
+            yield return Photo(names[i]);
+            if(i==2){worldHours=22;yield return Photo("Aurora");}
+        }
+        void RunMotor(float sec,float throttle=1,float angle=0)
+        {
+            if(ride==null)return;
+            for(int i=0;i<sec*30;i++)Drive(throttle,angle,false,1/30f);
+        }
+        void Course(Vector3 p,float h,float sec,Vector3 dest,float radius,string label)
+        {
+            Dismount();Place(p,h);Mount(1);
+            RunMotor(sec);
+            Expect(ride!=null && (Here-dest).magnitude<radius,label+" "+Here);
+            Dismount();
+        }
+        Place(V(-910,5.18f,-560),-90);
+        worldHours=21;Mount(1);RunMotor(1.8f); pitch=1;
+        yield return Photo("Manta");
+        Dismount();
+        worldHours=10;
+        Visit(6);Mount(0);RunMotor(6);
+        Expect(ride!=null && Here.z< -152,"Tern drives on main avenue "+Here);
+        yield return Photo("Drive");
+        RunMotor(.72f,1,1);
+        Expect(heading>188,"steering");
+        Dismount();Expect(body.enabled && avatar.gameObject.activeSelf,"exit driver's seat");
+        Course(V(-740,5.2f,-20),0,8,V(-740,9,337),8,"through Kestrel tunnel");
+        Course(V(-740,9.2f,365),90,26,V(680,9,365),9,"bridge from city to desert");
+        Course(V(935,9.2f,690),0,10,V(935,32,1165),9,"drive through ice wall");
+        Course(V(-123,5.24f,-20),-90,12,V(-715,5,-20),10,"home bay to Meridian");
+        Course(V(123,5.24f,-20),90,13,V(775,5,-20),10,"east causeway");
+        Visit(15);Mount(1);
+        foreach(var leg in BayIsland.Roads)
+        {
+            if(leg.a.x<835 || leg.a.z> -560 || leg.b.z> -600)continue;
+            Vector3 to=leg.b-Here;
+            heading=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;
+            for(int i=0;i<520 && ride!=null && (Here-leg.b).sqrMagnitude>1.7f;i++)Drive(1,0,false,1/30f);
+            Expect(ride!=null && (Here-leg.b).sqrMagnitude<2,"Glassback road to "+leg.b+" reached "+Here);
+        }
+        Dismount();
+        Place(V(620,9.12f,365),0); pitch=-12; cameraReady=false;
+        yield return Photo("Seal");
+        Place(V(1075,215.12f,-1020),0);pitch=4; cameraReady=false;
+        yield return Photo("Bridge");
+        // Resting earlier in the checks changes the running speed. Stop
+        // when we reach the bell, before continuing over the far cliff.
+        for(int i=0;i<480 && Here.z< -925;i++)Move(Vector3.forward,true,false,1/30f);
+        Expect(Here.z>= -925 && body.isGrounded && FieldPrompt(false).Contains("cloud bell"),"cross celestial bridge to bell "+Here);
+        Place(V(935,9.13f,730),0);pitch=-17; cameraReady=false;
+        yield return Photo("Divide");
+        Visit(4);Mount(2);RunMotor(8);
+        pitch=-6; cameraReady=false;
+        yield return Photo("Yacht");
+        RunMotor(6.4f);
+        Expect(Afloat && Here.z>348,"sailing towards the guardian "+Here);
+        yield return Photo("Boat");
+        RunMotor(4);
+        Expect(Afloat && Here.z>409,"sail under the guardian "+Here);
+        Dismount();
+        Visit(4);
+        diveAxis=-1;
+        for(int i=0;i<90;i++)Move(Vector3.zero,true,false,1/30f);
+        Expect(swimming && Here.y< -20,"dive to the reefs "+Here);
+        diveAxis=0;
+        float depth=Here.y;
+        for(int i=0;i<30;i++)Move(Vector3.zero,false,false,1/30f);
+        Expect(Mathf.Abs(Here.y-depth)<1,"hover at depth");
+        diveAxis=1;
+        for(int i=0;i<125;i++)Move(Vector3.zero,true,false,1/30f);
+        Expect(swimming && Here.y> -1.1f && Here.y<0,"resurface");
+        diveAxis=0;
+        Place(V(-1160,-.8f,190),0);swimming=true;
+        pitch=-11; yield return Photo("Veil");
+        for(int i=0;i<362;i++)Move(Vector3.forward,true,false,1/30f);
+        Expect(Here.z>259 && !swimming,"behind the waterfall "+Here);
+        pitch=-4; cameraReady=false;
+        yield return Photo("Vault");
+        Place(V(-490,-.8f,202),-90);swimming=true;Mount(2);
+        RunMotor(85);
+        Expect(Afloat && Here.x< -1770,"strait to western ocean "+Here);
+        Dismount();
+        Place(V(30,5.1f,411),0);
+        for(int i=0;i<840;i++)Move(Vector3.forward,true,false,1/30f);
+        Expect(Here.y>64 && Here.z>557,"climb hanging gardens "+Here);
+        Place(V(286,12.1f,-1160),90);
+        for(int i=0;i<3000;i++)Move(Vector3.right,true,false,1/30f);
+        Expect(Here.x>880 && Here.y>214,"walk up incense steps "+Here);
+        // Probe the landward face of the eastern highlands for a steep
+        // section. The actual terrain collider is used for the handhold.
+        bool foundGrip=false;
+        for(int x=1480;x<1670 && !foundGrip;x+=2)
+        {
+            if(!Physics.Raycast(V(x,410,-910),Vector3.down,out var rock,480,1<<3) || rock.normal.y>.63f)continue;
+            Place(rock.point,90);
+            gripping=true;
+            var uphill=Vector3.ProjectOnPlane(-rock.normal,Vector3.up).normalized;
+            float initialY=Here.y;
+            for(int n=0;n<16;n++)
+            {
+                Move(uphill,true,false,1/30f);
+                foundGrip|=climbing && Here.y>initialY+.2f;
+            }
+        }
+        Expect(foundGrip,"grip steep terrain");
+        Place(V(620,7.1f,493),0);
+        for(int i=0;i<407;i++)Move(Vector3.forward,true,false,1/30f);
+        Expect(Here.z>581,"walk inside pyramid "+Here);
+        yield return Photo("Tomb");
+        worldHours=12;
+        Place(V(-925,5.2f,-35),180);Interact();
+        Expect(room==1,"Meridian merchant");
+        ExitRoom();Expect(Here.x< -920 && Here.z< -33,"return to city");
+        Place(V(581,32.2f,1128),-90);Interact();
+        Expect(room==6,"Winterglass lodging");
+        ExitRoom();Expect(Here.z>1120 && Here.y<33,"return to village");
+        progress.coins=120;
+        foreach(var seller in BayIsland.Traders)
+        {
+            Place(seller.at+Yaw(seller.facing)*Vector3.forward*1.7f,seller.facing+180);
+            int oldCount=Count(seller.item);
+            Interact();
+            Expect(Count(seller.item)==oldCount+1,"open market trade "+seller.at);
+        }
+        for(int i=0;i<Relics.Length;i++)
+        {
+            Place(Relics[i].p,0);
+            int coins=progress.coins;
+            Interact();Interact();
+            Expect(progress.coins==coins+12 && (progress.finds&(1<<i))!=0,"discovery once "+Relics[i].thing);
+        }
+        Expect(JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile)).finds==progress.finds,"discovery persistence");
         File.Delete(saveFile);
         Debug.Log(failed?"BAY CHECKS FAILED":"BAY CHECKS COMPLETE");
         Application.Quit(failed?1:0);

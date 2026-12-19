@@ -95,6 +95,7 @@ public sealed partial class Fernwake
     }
     void Travel(int stop)
     {
+        Dismount();
         Show(Page.Explore);
         if(Inside) ExitRoom();
         Place(BayIsland.Stops[stop],BayIsland.Headings[stop]);
@@ -130,13 +131,18 @@ public sealed partial class Fernwake
                 8=>"E    Visit the baths", _=>"E    Talk to "+hosts[room]};
             return "Walk up to the "+(room switch {5 or 6=>"bed",7=>"exhibit",8=>"bath",_=>"counter"});
         }
+        if(climbing)return "F   Keep climbing    /    Shift   Faster";
+        if(ride!=null)return RoundToInt(Abs(mph)*3.6f)+" km/h    /    WASD   Steer    /    Space   Brake    /    E   Exit";
+        string local=FieldPrompt(false);
+        if(local!="")return local;
         int i=Door();
         if(i>=0) return "E    "+BayIsland.Shops[i]+(Open(i)?"":"   /   Closed   "+Hours(i));
         int animal=bay.NearbyAnimal;
         if(animal>=0) return bay.Eating(animal,time)?"Enjoying a mandarin":progress.fruit>0?"E    Feed a hornback":"E    Greet a hornback";
         if(Orchard()>=0) return "E    Pick mandarins";
         if(distanceToPier<3.8f || distanceToFar<4.1f) return "E    "+(distanceToPier<3.8f?"Talk to Pip":"Ferry to Otter Pier");
-        if(swimming) return "Swimming     /     Shift   Faster     /     Space   Surface jump";
+        if(swimming) return "Q   Dive    /    Space   Rise    /    Shift   Faster    /    V   Sail";
+        if(Max(Abs(Here.x),Abs(Here.z))>115)return "C   Drive    /    2   Supercar    /    M   Atlas";
         if(IsPlot(Here)) return "B    Build here";
         return "";
     }
@@ -151,6 +157,7 @@ public sealed partial class Fernwake
             else Notice(Prompt());
             return;
         }
+        if(FieldPrompt(true)!="")return;
         int door=Door(), tree=Orchard();
         int animal=bay.Greeting(Here);
         if(animal>=0)
@@ -194,7 +201,10 @@ public sealed partial class Fernwake
         interior.gameObject.SetActive(false);
         Destroy(interior.gameObject);
         bay.root.gameObject.SetActive(true);
-        Place(bay.doors[id],bay.facingDoor[id]+180);
+        Physics.SyncTransforms();
+        if(remoteDoor.HasValue)Place(remoteDoor.Value,exitYaw);
+        else Place(bay.doors[id],bay.facingDoor[id]+180);
+        remoteDoor=null;
         Physics.SyncTransforms();
         Show(Page.Explore);Save();
         messageUntil=0;

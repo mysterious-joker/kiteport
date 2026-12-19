@@ -26,7 +26,7 @@ Shader "Kiteport/Island"
             #pragma vertex vert
             #pragma fragment frag
             float _LightLevel;
-            float4 _ExplorerFoot;
+            float4 _ExplorerFoot, _Storm, _Headlights;
             #include "Weather.hlsl"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -57,6 +57,15 @@ Shader "Kiteport/Island"
                 float3 contact=i.world-_ExplorerFoot.xyz;
                 float blob=dot(contact.xz*float2(1.3,1),contact.xz*float2(1.3,1))+abs(contact.y)*.39;
                 lit*=1-.52*_ExplorerFoot.w*(1-smoothstep(0,.39,blob));
+                if(_Headlights.z>.01 && dist<60)
+                {
+                    float ahead=dot(contact.xz,_Headlights.xy);
+                    float lateral=abs(dot(contact.xz,_Headlights.yx*float2(-1,1)));
+                    float cone=1.-smoothstep(.28,.58,abs(lateral-.84)/(max(0.,ahead)+.15));
+                    float beam=cone*smoothstep(1.45,4.,ahead)*(1.-smoothstep(5.,36.,ahead));
+                    beam*=1.-smoothstep(1.,5.,abs(i.world.y-_Headlights.w));
+                    lit+=beam*i.paint*half3(2.1,2.35,2.62)*_Headlights.z;
+                }
                 if(i.world.y<125)
                 {
                     float glow=saturate((i.paint.r-i.paint.b*1.6)*2.1)*saturate(i.paint.g*2.1);
@@ -64,8 +73,26 @@ Shader "Kiteport/Island"
                     float sunlit=saturate(dot(sun.direction,normalize(i.world-_WorldSpaceCameraPos)));
                     lit+=half3(.37,.23,.09)*sunlit*sunlit*edge*edge*_LightLevel;
                 }
-                float fog=1-exp(-max(0,dist-18)*.0031);
+                // Low skylight under the basalt roof, with cool reflected
+                // light strongest along the ranks of turquoise crystal.
+                float grotto=saturate((66-abs(i.world.x+1160))*.125)
+                    *saturate((i.world.z-239)*.12)*saturate((331-i.world.z)*.19)*saturate((41-i.world.y)*.1);
+                lit*=lerp(half3(1,1,1),half3(.24,.29,.53),grotto);
+                lit+=grotto*i.paint*saturate(i.paint.b-.18)*1.24;
+                float fog=1-exp(-max(0,dist-20)*(.00131+.00165*_Storm.x));
+                fog=lerp(fog,1.,smoothstep(965.,1520.,dist));
                 lit=lerp(lit,unity_FogColor.rgb,saturate(fog));
+                if(_WorldSpaceCameraPos.y<-.05)
+                {
+                    float deep=saturate(-_WorldSpaceCameraPos.y*.021);
+                    float shimmer=noise2(i.world.xz*.46+_Time.y*.33+i.world.y*.13);
+                    float vein=1.-smoothstep(.008,.075,abs(shimmer-.48));
+                    half3 gleam=half3(.25,.86,.91)*vein*saturate(n.y*.8+.2);
+                    half3 water=lerp(half3(.019,.46,.58),half3(.005,.048,.15),deep);
+                    lit=lit*half3(.68,1.,1.09)+gleam*.29;
+                    lit+=max(0,i.paint.g-i.paint.r)*i.paint*.31;
+                    lit=lerp(lit,water,1.-exp(-dist*(.012+.006*deep)));
+                }
                 return half4(lit,1);
             }
             ENDHLSL

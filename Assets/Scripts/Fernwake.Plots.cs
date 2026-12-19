@@ -18,6 +18,7 @@ public sealed partial class Fernwake
     [Serializable] sealed class SaveData
     {
         public int version;
+        public int finds;
         public int coins, fruit, decor, loaves, bouquets, books, tea, lumber, dayNumber;
         public float hour;
         public List<int> harvested=new();

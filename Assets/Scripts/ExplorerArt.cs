@@ -95,7 +95,7 @@ public sealed class ExplorerArt : MonoBehaviour
         blinkAt = clock + 2.4f;
     }
 
-    public void Pose(float speed, bool grounded, float deltaTime, float swim=0, bool sitting=false)
+    public void Pose(float speed, bool grounded, float deltaTime, float swim=0, bool sitting=false, bool climbing=false)
     {
         float dt = Mathf.Clamp(deltaTime, 0, .1f);
         clock += dt;
@@ -156,6 +156,14 @@ public sealed class ExplorerArt : MonoBehaviour
             side.sleeve.Turn(shoulder-air*(5+23*s)-swim*(33+54*Mathf.Cos(stroke)),
                 -s*swim*22, s*(ground*3+air*43+swim*(53+31*Mathf.Sin(stroke))));
             side.elbow.Turn(-4 - ground * (9 + run * 37 + 7 * reach) - air * 23 - swim*(31+15*Mathf.Cos(stroke)));
+            if(climbing)
+            {
+                float reachUp=s*Mathf.Sin(clock*6.7f);
+                side.sleeve.Turn(-129+36*reachUp,0,7*s);
+                side.elbow.Turn(-35-27*reachUp);
+                side.thigh.Turn(-43-34*reachUp);
+                side.shin.Turn(56+39*reachUp);
+            }
         }
     }
 }

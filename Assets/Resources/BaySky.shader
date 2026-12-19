@@ -12,7 +12,7 @@ Shader "Kiteport/BaySky"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Weather.hlsl"
             float4 _Daylight;
-            float4 _SunVector;
+            float4 _SunVector, _Storm;
             struct VS { float4 pos:SV_POSITION; float3 ray:TEXCOORD0; };
             VS vert(float4 p:POSITION)
             {
@@ -23,6 +23,7 @@ Shader "Kiteport/BaySky"
             half4 frag(VS v):SV_Target
             {
                 float3 d=normalize(v.ray);
+                if(_WorldSpaceCameraPos.y<-.05)return half4(.006,.13,.24,1);
                 float sun=saturate(dot(d,_SunVector.xyz));
                 float h=max(d.y,0);
                 half3 sky=lerp(unity_FogColor.rgb,_Daylight.rgb,1-exp(-h*4.4));
@@ -31,12 +32,20 @@ Shader "Kiteport/BaySky"
                 float2 p=d.xz/(h+.23)*1.78+float2(_Time.y*.006,0);
                 float grain=noise2(p*8.2)*.060+noise2(p*19.)*.027;
                 float base=noise2(p)*.56+noise2(p*2.08)*.245+noise2(p*4.28)*.115+grain;
-                float shape=smoothstep(.55,.578,base)*smoothstep(.018,.11,h);
+                float optical=0;
+                [unroll] for(int i=0;i<4;i++)
+                {
+                    float2 q=p*(.94+.034*i)+_WorldSpaceCameraPos.xz*.00032+i*.027;
+                    float layer=base*.49+noise2(q)*.32+noise2(q*3.6)*.19-.012*abs(i-1.5);
+                    optical+=smoothstep(.47,.60,layer+_Storm.x*.16);
+                }
+                float shape=(1.-exp(-optical*1.1))*smoothstep(.01,.11,h);
                 float top=noise2(p-float2(.15,.16))*.56+noise2(p*2.08-.33)*.245
                         +noise2(p*4.28-.6)*.115+grain;
                 float bright=saturate(.58+(base-top)*4.+.27*smoothstep(.2,.6,h));
                 half3 clouds=lerp(half3(.45,.64,.9),half3(1,.97,.89),bright);
                 clouds=lerp(clouds,half3(1.,.91,.76),.38*(1.-smoothstep(.56,.593,base)));
+                clouds*=1.-.39*_Storm.x;
                 float star=step(.997,hash(floor(d.xz/(h+.16)*298.)))*smoothstep(.09,.45,h);
                 sky+=star*(1.-_Daylight.a)*.9;
                 return half4(lerp(sky,clouds*_Daylight.a*(_Daylight.a*.7+.3),shape),1);

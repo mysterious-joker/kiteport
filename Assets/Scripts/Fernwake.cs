@@ -39,8 +39,11 @@ public sealed partial class Fernwake : MonoBehaviour
         eye=Camera.main;
         eye.fieldOfView=56;
         eye.nearClipPlane=.075f;
-        eye.farClipPlane=365;
+        eye.farClipPlane=1540;
         eye.allowMSAA=true;
+        var distances=eye.layerCullDistances;
+        distances[6]=580;
+        eye.layerCullDistances=distances;
         sun=FindAnyObjectByType<Light>();
         sun.shadows=LightShadows.Soft;
         RenderSettings.sun=sun;
@@ -48,7 +51,7 @@ public sealed partial class Fernwake : MonoBehaviour
         RenderSettings.skybox=new Material(Resources.Load<Shader>("BaySky"));
         RenderSettings.fog=true;
         RenderSettings.fogMode=FogMode.Exponential;
-        RenderSettings.fogDensity=.0042f;
+        RenderSettings.fogDensity=.00145f;
         SetLight();
         bay=new BayIsland(transform);
         var player=new GameObject("Explorer");
@@ -104,7 +107,7 @@ public sealed partial class Fernwake : MonoBehaviour
         velocity=Vector3.zero; vertical=-1;
         body.enabled=true;
         body.Move(Vector3.down*.22f);
-        swimming=wading=false;
+        swimming=wading=climbing=gripping=false;
         yaw=orbit=heading; pitch=tilt=6; cameraReady=false;
     }
 

@@ -1,0 +1,188 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+using static BayMesh;
+
+public sealed partial class Fernwake
+{
+    static readonly (string name,Vector3 spot,float yaw,float pitch)[] Ports={
+        ("Fernwake Bay",BayIsland.Spawn,0,3),
+        ("Sun Kings’ Road",V(519,38.18f,413),29,-5),
+        ("Winterglass",V(620,32.2f,1050),0,-12),
+        ("Hanging Gardens",V(-37,5.14f,437),37,-8),
+        ("Bronze Strait",V(-490,-.87f,158),0,-15),
+        ("Pearl Sanctuary",V(-490,-22,173),0,-3),
+        ("Port Meridian",V(-740,5.2f,-20),180,-5),
+        ("Neon Mile",V(-1020,5.2f,-560),-80,-8),
+        ("Court of Lanterns",V(918,215.3f,-1160),90,-10),
+        ("Incense Steps",V(285,12.3f,-1160),90,-15),
+        ("Petalfall",V(-435,9.2f,-850),0,-8),
+        ("Sporelight",V(453,12.2f,-873),0,-8),
+        ("Seven Wells",V(1250,9.2f,51),0,-9),
+        ("Lionwind Keep",V(-1330,14.2f,505),0,-9),
+        ("Copper Plains",V(-1270,16.2f,-1410),0,-6),
+        ("Glassback Pass",V(935,5.3f,-560),123,-6)
+    };
+    static readonly (Vector3 p,string thing,string story)[] Relics={
+        (V(620,7,587),"Open the sun seal","The seal shows a line of ships buried under the sand."),
+        (V(30,65,572),"Read the garden tablets","An inscription traces every canal to a frozen gate."),
+        (V(-490,8.6f,532),"Turn the orrery","A tiny pearl turns beneath the feet of the guardian."),
+        (V(-490,-36,283),"Lift the pearl","A submerged bell answers from beyond the trench."),
+        (V(620,32,1302),"Touch the ice throne","The throne is warm. A tiny sun burns under its seat."),
+        (V(1156,215,-1160),"Read the jade altar","Pilgrims tied wishes to the bell north of the court."),
+        (V(1075,215,-924),"Ring the cloud bell","Across the pass, lanterns flicker in reply."),
+        (V(-1330,14,602),"Grasp the sword","The blade sings when the windmills turn."),
+        (V(-1270,16,-1353),"Examine the totem","Herd trails mark a river that vanished long ago."),
+        (V(1250,9,147),"Search the fountain","A merchant hid a purse inside a brass fish."),
+        (V(-435,9,-776),"Sound the temple bell","The last note hangs in the bamboo."),
+        (V(453,12,-795),"Listen to the crystal","You hear a tide rolling beneath the forest."),
+        (V(1440,43,-255),"Inspect the star core","The stone holds the last light of an extinct star."),
+        (V(-1160,4,315),"Strike the tuning stone","The cascade falls silent for a heartbeat. The vault hums.")
+    };
+    Vector3? remoteDoor;
+    float exitYaw;
+    bool localChart,marking;
+    int pin=-1;
+    Texture2D atlas;
+
+    void Visit(int i)
+    {
+        if(i==0){Travel(0);return;}
+        Dismount();
+        if(Inside)ExitRoom();
+        Show(Page.Explore);
+        var port=Ports[i];
+        Place(port.spot,port.yaw);
+        if(i!=4&&i!=5)body.Move(Vector3.down*.7f);
+        if(i==4||i==5)
+        {
+            swimming=true;vertical=0;
+            body.transform.position=i==4?V(-490,-.87f,158):port.spot;
+        }
+        tilt=pitch=port.pitch; zoom=desiredZoom=6.5f;
+        Notice(port.name);
+    }
+
+    string FieldPrompt(bool use)
+    {
+        for(int i=0;i<Relics.Length;i++)
+        {
+            var item=Relics[i];
+            if((Here-item.p).sqrMagnitude>30)continue;
+            bool taken=(progress.finds&(1<<i))!=0;
+            if(use)
+            {
+                if(!taken){progress.finds|=1<<i;progress.coins+=12;Chime();Save();}
+                Notice(item.story+(taken?"":"    +12 coins"));
+            }
+            return "E    "+item.thing+(taken?"":"    /    Unexplored");
+        }
+        foreach(var seller in BayIsland.Traders)
+        {
+            if((seller.at-Here).sqrMagnitude>12)continue;
+            int item=seller.item;
+            if(!Open(item))return "Market closed    /    "+Hours(item);
+            if(use)
+            {
+                if(progress.coins<price[item]) Notice("Bring "+price[item]+" coins for "+goods[item]+".");
+                else
+                {
+                    progress.coins-=price[item];
+                    AddItem(item,1);Chime();Save();Notice(goods[item]+" added to your bag");
+                }
+            }
+            return "E    Buy "+goods[item]+"    /    "+price[item]+" coins";
+        }
+        string Enter(Vector3 pos,int id,float facing)
+        {
+            if((Here-pos).sqrMagnitude>18)return "";
+            if(use)
+            {
+                if(Open(id)){remoteDoor=pos;exitYaw=facing;}
+                EnterRoom(id);
+            }
+            return "E    "+BayIsland.Shops[id]+"    /    "+Hours(id);
+        }
+        if(Here.x< -800)
+        {
+            string shop=Enter(V(-925,5.12f,-36),1,0);
+            if(shop!="")return shop;
+            return Enter(V(-1045,5.12f,-576),3,0);
+        }
+        if(Here.z>1075 && Here.z<1250)
+        {
+            for(int i=0;i<7;i++)
+            {
+                float z=i<4?1090+38*i:1100+43*(i-4);
+                float dx=i<4?(i==1?39:31+i*5):82+(i-4)*5;
+                int s=Here.x<620?-1:1;
+                string door=Enter(V(620+s*dx,32,z),i%2==1?6:5,-90*s);
+                if(door!="")return door;
+            }
+        }
+        return "";
+    }
+
+    void Wayfinder()
+    {
+        if(Inside||pin<0)return;
+        var target=Ports[pin];
+        var delta=target.spot-Here;
+        float bearing=DeltaAngle(yaw,Atan2(delta.x,delta.z)*Rad2Deg);
+        float distance=delta.magnitude;
+        string direction=Abs(bearing)<9?"Ahead":bearing<0?"Left  "+RoundToInt(-bearing)+"°":"Right  "+RoundToInt(bearing)+"°";
+        if(distance<12){pin=-1;Notice(target.name);return;}
+        Plate(width*.5f-184,22,368,44,tint,20);
+        Text(width*.5f-184,22,368,44,target.name+"    /    "+RoundToInt(distance)+" m    /    "+direction,15,amber,true,TextAnchor.MiddleCenter);
+    }
+    void WorldMap(float x,float y)
+    {
+        const int n=351;
+        const float half=1870,size=421;
+        if(atlas==null)
+        {
+            atlas=new Texture2D(n,n,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
+            var pixels=new Color32[n*n];
+            for(int j=0;j<n;j++)
+            for(int i=0;i<n;i++)
+            {
+                float a=(2f*i/n-1)*half,b=(2f*j/n-1)*half;
+                float h=BayIsland.Height(a,b);
+                Color c=h<0?Color.Lerp(C(0x63bcb9),C(0x226481),Clamp01(-h/35)):
+                    b>846?C(0xd7ecfa):a>300&&b> -520?C(0xf3be69):
+                    a< -680 && b<0 && b> -1121?C(0x657888):a< -700 && b< -1200?C(0xd59b58):C(0x70aa75);
+                if(h>0)c=Color.Lerp(c,C(0x345864),Clamp01(h/380));
+                pixels[i+j*n]=c;
+            }
+            atlas.SetPixels32(pixels);atlas.Apply(false,true);
+        }
+        GUI.DrawTexture(new Rect(x,y,size,size),atlas);
+        Vector2 Pixel(Vector3 p)=>new(x+size*.5f*(1+p.x/half),y+size*.5f*(1-p.z/half));
+        foreach(var r in BayIsland.Roads)Line(Pixel(r.a),Pixel(r.b),1.5f,paper);
+        for(int i=0;i<7;i++)Line(Pixel(V(-1580+140*i,0,-1100)),Pixel(V(-1580+140*i,0,-20)),1,paper);
+        for(int j=0;j<9;j++)Line(Pixel(V(-1580,0,-1100+135*j)),Pixel(V(-680,0,-1100+135*j)),1,paper);
+        Line(Pixel(V(285,0,850)),Pixel(V(1670,0,850)),3,C(0xe0f8ff));
+        for(int i=0;i<Ports.Length;i++)
+        {
+            var dest=Ports[i];
+            var p=Pixel(dest.spot);
+            if(i==5)p+=new Vector2(-14,10);
+            if(i==2)p+=new Vector2(0,-5);
+            var r=new Rect(p.x-9,p.y-9,18,18);
+            var row=new Rect(x+435,y+26.3f*i,238,24);
+            bool over=r.Contains(Event.current.mousePosition)||row.Contains(Event.current.mousePosition);
+            Fill(r,over||pin==i?amber:ink,9);
+            Fill(row,over||pin==i?amber:C(0xebe4d3),8);
+            Text(r.x,r.y,18,18,(i+1).ToString(),11,over||pin==i?ink:paper,true,TextAnchor.MiddleCenter);
+            Text(row.x+9,row.y,30,24,(i+1).ToString("00"),12,sea,true);
+            Text(row.x+39,row.y,195,24,dest.name,15,ink,true);
+            if(GUI.Button(row,GUIContent.none,GUIStyle.none)||GUI.Button(r,GUIContent.none,GUIStyle.none))
+            {
+                if(marking){pin=i;Show(Page.Explore);}else Visit(i);
+                return;
+            }
+        }
+        var me=Pixel(Here);
+        Fill(new Rect(me.x-4,me.y-4,8,8),C(0xff5026),4);
+        Line(me,me+new Vector2(Sin(yaw*Deg2Rad),-Cos(yaw*Deg2Rad))*14,3,C(0xff5026));
+    }
+}

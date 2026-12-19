@@ -31,7 +31,7 @@ public sealed partial class BayIsland
     public static float Trail(float z) => -1.3f-1.3f*Cos(z*PI/16);
     static float Line(float value, float min, float max) => SmoothStep(0,1,InverseLerp(min,max,value));
     static float Mound(float x,float z,float radius) => Clamp01(1-(x*x+z*z)/(radius*radius));
-    public static float Height(float x,float z)
+    static float HomeHeight(float x,float z)
     {
         float west=(-x-20-3.4f*Sin(.16f*z)-.012f*(z-19)*(z-19))*.51f;
         float east=(x-17.5f-.8f*Sin(.24f*z)-.002f*(z-23)*(z-23))*.46f;
@@ -93,6 +93,7 @@ public sealed partial class BayIsland
     public static Vector3 Ground(float x,float z) => V(x,Height(x,z),z);
     public static string District(Vector3 p)
     {
+        if(Tide(p.x,p.z)>140)return Region(p);
         if(p.z>83) return "Starfish Isle";
         if(p.z< -60) return "Blossom River";
         if(p.x< -57) return "Cedar Springs";
@@ -138,6 +139,7 @@ public sealed partial class BayIsland
             for(int x=-1;x<=1;x+=2)
             for(int z=-1;z<=1;z+=2)
                 Block(dino,V(x,1.5f,1.54f*z),V(.91f,3.21f,1.05f));
+        Continent();
         Tick(0);
     }
 
@@ -180,10 +182,10 @@ public sealed partial class BayIsland
                 if(p.y> -3.6f) visible=true;
                 if (i>x0 && j>z0) land.Quad(k-tileSize-2,k-1,k,k-tileSize-1);
             }
-            if(visible)land.Finish("Trails and tidal flats",root,paint,true);
+            land.Finish("Trails and tidal flats",root,paint,true,visible).gameObject.layer=TerrainLayer;
         }
         var water=new BayMesh();
-        water.Face(V(-390,0,-390),V(-390,0,390),V(390,0,390),V(390,0,-390),Color.white);
+        water.Face(V(-4200,0,-4200),V(-4200,0,4200),V(4200,0,4200),V(4200,0,-4200),Color.white);
         var bed=new Texture2D(n+1,n+1,TextureFormat.R8,false,true) {
             name="Bay depth", wrapMode=TextureWrapMode.Clamp, filterMode=FilterMode.Bilinear
         };
@@ -205,16 +207,16 @@ public sealed partial class BayIsland
 
     void Landmarks()
     {
-        BayMesh rock=new(),forests=new(), distant=new();
-        // Far shore painted in several rows of graduating blue to retain the sense of depth.
+        BayMesh rock=new(),forests=new();
+        // Advance the original island seed so existing foliage stays in place.
         for(int i=0;i<58;i++)
         {
-            float a=i*2*PI/58,d=R(223,275),h=R(19,58);
-            var pt=Ring(a)*d;
-            distant.Oval(pt-Vector3.up*6,V(R(20,43),h,R(20,40)),Color.Lerp(C(0x629097),C(0x6994bb),i%4*.27f),13,9,.28f);
-            if(h>42) distant.Oval(pt+Vector3.up*(h*.79f-5), V(12,h*.22f,11),C(0xcedee4),10,6,.19f);
+            R(); R();
+
+            R(); R();
+
         }
-        distant.Finish("Distant islands",root,paint,false,false);
+
 
         // Arch out at sea. Overlapping, tilted rock strata keep an open window underneath.
         for (int i=0;i<=22;i++)
@@ -251,6 +253,7 @@ public sealed partial class BayIsland
             Vector3 p=Ground(x,z);
             rock.Oval(p,size,C(0x8d8071),8,5,.25f);
         }
+        var veil=new BayMesh();
         for(int i=0;i<2;i++)
         {
             var top=V(-19.6f+i*6.2f,16.1f+i*1.5f,36.4f+i*.3f);
@@ -259,8 +262,8 @@ public sealed partial class BayIsland
                 var a=top+V((j-9)*.195f,R(.0f,.7f),R(-.35f,.34f));
                 var b=V(a.x+R(-.2f,.2f),0,30.8f+R(-.65f,.65f));
                 Color c=Color.Lerp(C(0x6fe1ed),C(0xf3ffff),R());
-                rock.Pole(a,Vector3.Lerp(a,b,.26f)+Vector3.forward*1.05f,.29f,.22f,c,6);
-                rock.Pole(Vector3.Lerp(a,b,.26f)+Vector3.forward*1.05f,b,.22f,.24f,c,6);
+                veil.Pole(a,Vector3.Lerp(a,b,.26f)+Vector3.forward*1.05f,.29f,.22f,c,6);
+                veil.Pole(Vector3.Lerp(a,b,.26f)+Vector3.forward*1.05f,b,.22f,.24f,c,6);
             }
         }
         // Mossy ledges and trailing vines break up the sheer river bluff.
@@ -283,9 +286,13 @@ public sealed partial class BayIsland
         }
         rock.Finish("Sandstone arch and twin falls",root,paint,true);
         forests.Finish("Hanging gardens",root,paint,false,false);
+        var spray=new Material(Resources.Load<Shader>("Spray"));
+        veil.Finish("Cascade",root,spray,false,false);
+        var haze=new Material(spray);
+        haze.SetFloat("_Mode",1);
         var cloud=new BayMesh();
         cloud.Oval(Vector3.zero,V(1,.64f,.94f),C(0xe6fffc),8,5,.13f);
-        mist[0]=cloud.Finish("Spray",root,paint,false,false);
+        mist[0]=cloud.Finish("Spray",root,haze,false,false);
         for(int i=1;i<mist.Length;i++) mist[i]=Object.Instantiate(mist[0],root);
         var gull=new BayMesh();
         for(int s=-1;s<=1;s+=2)
@@ -300,6 +307,7 @@ public sealed partial class BayIsland
 
     public void Tick(float time)
     {
+        EmpiresTick(time); RealmsTick(time); MetroTick(time); BeyondTick(time);
         Flutter(time);
         Roam(time);
         float a=time*.058f+.80f;
@@ -320,7 +328,7 @@ public sealed partial class BayIsland
         {
             float age=Repeat(time*.43f+i*.161f,1);
             mist[i].position=V(-19.6f+i%2*6.2f+2*Sin(i*5.9f+age),.12f+1.38f*age,30.6f-age*2+Cos(i*2.7f));
-            mist[i].localScale=Vector3.one*(1.13f*Sin(age*PI));
+            mist[i].localScale=Vector3.one*(1.84f*Sin(age*PI));
         }
     }
 }

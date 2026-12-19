@@ -1,13 +1,13 @@
-# Kiteport · Fernwake Bay
+# Kiteport · Meridian
 
-A single-player exploration game for Apple silicon Macs. The current prototype is version 0.2.0. Follow the trail down to the water, swim beside the longnecks or catch Pip’s ferry to the market. There are no required objectives, accounts or network sessions.
+A single-player exploration game for Apple silicon Macs. In version 0.3.0 the road out of Fernwake Bay leads across a continent. Follow the melting ice to a desert river, sail through the Bronze Strait or take a sports car up Glassback Pass. There are no required objectives, accounts or network sessions.
 
-![Looking down the trail at Fernwake Bay](docs/fernwake-bay.png)
+![Looking across the desert to the Winter Divide](docs/sun-kings.png)
 
-| Blossom River | Starfish Isle | Sunloaf Bakery |
+| Bronze Strait | Pearl Sanctuary | Winterglass |
 | --- | --- | --- |
-| ![The lantern bridge](docs/river.png) | ![Meeting a hornback](docs/hornback.png) | ![Bruno behind the counter](docs/bakery.png) |
-| ![Swimming among longnecks](docs/swimming.png) | ![The harbour promenade](docs/market.png) | ![A seat by the fire](docs/cottage.png) |
+| ![The harbour guardian](docs/bronze.png) | ![A manta above the coral city](docs/pearl.png) | ![Aurora over the castle](docs/winterglass.png) |
+| ![Hanging Gardens](docs/gardens.png) | ![Night drive in Port Meridian](docs/meridian.png) | ![Court of Lanterns](docs/lanterns.png) |
 
 These images are from the game. See the [original concept paintings](concepts/README.md) for the long-term direction.
 
@@ -21,21 +21,40 @@ Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build 
 | Two-finger swipe | Look horizontally or vertically without clicking. Mouse drag and arrow keys also work. |
 | Pinch • Option + scroll • + and − | Zoom. A conventional mouse wheel also zooms in the Mac build. |
 | E | Interact with the nearest door, counter, fruit tree, hornback, sofa, bed, exhibit or ferry. |
-| M | Open the island map outdoors. Choose a numbered stop or name to travel. |
+| M | Open the world atlas. Switch from Travel to Pin to follow a bearing and distance. The Fernwake Bay button opens the local map. |
+| C or 1 • 2 | Call the Tern GT or Manta V12 on open, level ground. Use W to accelerate, A and D to steer, S to slow down or reverse, Space to brake and E to get out. |
+| Q • Space | Dive or ascend while swimming. Release to hover at depth. Hold Shift to swim faster. |
+| V | Raise the sail in open water near the surface. Steer with WASD and press E to swim again. |
+| F • N | Hold F and move into a steep slope to climb. N advances time to evening or morning. |
 | I | Open the bag to use goods. |
 | H • B | Travel to Hearth Meadow outdoors and toggle building. |
 | 1–5 • R • F • Backspace | Select a piece, rotate, place or remove it. |
 | Tab • Esc | Toggle hints, close a panel or open settings. Adjust sensitivity, vertical direction and music there. |
 
-### Things to try
+[See the world atlas](docs/world-atlas.png) · [Walk through Sporelight](docs/sporelight.png)
+
+### Four journeys
+
+1. **Ice and sand.** Start at Sun Kings’ Road in the atlas. Look for the entrance in the south face of the large pyramid. Walk inside and examine the seal. Drive north on the road east of the plateau, pass beneath the ice arch and switch to night with **N** at Winterglass.
+2. **Below the guardian.** From Bronze Strait, sail north under the bridge and the statue. Return south of the bridge and dive. Follow the luminous columns to the pearl shrine. Try sailing west along the narrow waterway and listen for falling water on the northern shore.
+3. **A night in Port Meridian.** Drive west on Neon Mile toward the big wheel. Follow the waterfront and the elevated train. The otters by the florist and tea shop can take you inside during business hours.
+4. **Above the clouds.** Start at Incense Steps and climb east to the Court of Lanterns. Search the northern gardens for a bridge to the bell. A longer road winds south of the palace and descends past the caldera.
+
+The continuous terrain measures 4,048 metres on each side, including sea. The 16 atlas stops are optional shortcuts. Moving between outdoor regions uses the same scene. The map is finite, with a turnaround at the ocean edge. Interacting with discoveries grants coins once per save. Spend them at the stalls by the Hanging Gardens or in Seven Wells. Approach an otter during trading hours and press **E** to buy the item shown.
+
+This is a playable prototype. Some buildings have interiors, while many skyline buildings are scenery. Traffic, crowds, the train and the wheel are ambient animations. Vehicles use simplified road and water handling. Weather, distant clouds and reflected light are stylized shader effects. Dense districts, mountain roads and the outer wilderness vary in detail.
+
+### Back in Fernwake Bay
+
+![Fernwake Bay and the falls](docs/fernwake-bay.png)
 
 - Pick mandarins from the small trees near the overlook. The trees bear fruit again the next day. Sell them to a shopkeeper for two coins each or feed a hornback on Starfish Isle.
 - Take the ferry to Harbour Market. Approach a door and press **E**, then walk to the counter and press **E** again. The bakery, florist, bookshop, tea house, furniture shop and museum follow local opening hours. The inn is open all day. A game hour takes 68 seconds.
 - Eat bread or drink tea for a speed boost. Use a bouquet or bench from the bag inside Seaglass House or Woodland Cottage to furnish it. Sit on the sofa or sleep until morning at the bed. Use **Exit** or return to the front rug to leave.
-- Cross Blossom River, visit the pool at Cedar Springs, climb the museum steps, or swim under the offshore arch. The terrain spans 368 metres per side, including open water. Crossing the ocean boundary returns you to the overlook.
+- Cross Blossom River, visit the pool at Cedar Springs, climb the museum steps, or swim under the offshore arch.
 - Hearth Meadow and Wildwood Frontier support 128 outdoor items. Building elsewhere is disabled. Terrain excavation and freeform interior placement are outside this prototype.
 
-Your plot, purchases, day, harvests and furnishings save locally at `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. Existing 0.1 plots carry over. The old stamp journal and multiplayer sessions are retired. Each visit starts at the overlook.
+Your discoveries, plot, purchases, day, harvests and furnishings save locally at `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. Existing 0.1 plots carry over. The old stamp journal and multiplayer sessions are retired. Each visit starts at the overlook.
 
 ## Build from source
 

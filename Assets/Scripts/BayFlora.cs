@@ -70,13 +70,7 @@ public sealed partial class BayIsland
         Block(root,p+Vector3.up*h*.25f,V(h*.105f,h*.60f,h*.105f));
         b.Pole(p-Vector3.up*h*.08f,p+Vector3.up*h,h*.074f,h*.018f,trunk,8);
         Color leaves=Color.Lerp(C(0x184f42),C(0x497733),R());
-        for(int k=0;k<5;k++)
-        {
-            float r=(.245f-.029f*k)*h;
-            Vector3 at=p+Vector3.up*h*(.45f+.121f*k);
-            b.Pole(at,at+Vector3.up*h*.24f,r,r*.17f,leaves*(.95f+.065f*k),9,leaves*1.5f);
-            b.Oval(at+Vector3.up*h*.042f,V(r,h*.062f,r),leaves*(.9f+.08f*k),9,4,.16f,.5f);
-        }
+        Needles(b,p,h,leaves,false,7);
     }
 
     void Tree(BayMesh b, Vector3 p,float h,bool palm)

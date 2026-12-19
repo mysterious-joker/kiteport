@@ -31,7 +31,7 @@ public sealed partial class Fernwake
     }
     void UpdateSound(float dt,bool indoors,bool swimming,float movementSpeed,
                      float beachDistance,float fallsDistance,float daylight)
-        => soundscape?.Mix(dt,indoors,swimming,movementSpeed,beachDistance,fallsDistance,daylight);
+        => soundscape?.Mix(dt,indoors,swimming,movementSpeed,beachDistance,fallsDistance,daylight,Here.y,storm);
     void StepSound(bool pier) => soundscape?.Step(pier);
     void Chime() => soundscape?.Chime();
     void Splash() => soundscape?.Splash();
@@ -134,7 +134,7 @@ sealed class BayAudio
         if(source.clip) source.volume=Lerp(source.volume,target,k);
     }
 
-    public void Mix(float dt,bool inside,bool afloat,float movement,float beach,float waterfall,float daylight)
+    public void Mix(float dt,bool inside,bool afloat,float movement,float beach,float waterfall,float daylight,float height,float storm)
     {
         indoors=inside;
         swimming=afloat;
@@ -144,13 +144,15 @@ sealed class BayAudio
         float k=1-Exp(-2.2f*dt);
         room=Lerp(room,indoors?1:0,k);
         float outside=1-.92f*room;
+        float submerged=SmoothStep(0,1,InverseLerp(-1.2f,-4,height));
+        waves.pitch=Lerp(1,.43f,submerged);
         float coast=1-SmoothStep(0,1,InverseLerp(1,28,beach));
         float cascade=1-SmoothStep(0,1,InverseLerp(2,39,waterfall));
-        Ease(leaves,(.025f+.022f*day)*outside,k);
+        Ease(leaves,(.025f+.022f*day+.049f*storm)*outside*(1-submerged),k);
         Ease(waves,(afloat?.105f:.072f*coast)*outside,k);
-        Ease(falls,.144f*cascade*outside,k);
-        if(indoors) wildlife.volume=MoveTowards(wildlife.volume,0,dt*3);
-        if(!muted && !inside && bird && (untilBird-=dt)<=0)
+        Ease(falls,(.144f*cascade+.058f*storm)*outside*(1-submerged),k);
+        if(indoors || submerged>.05f) wildlife.volume=MoveTowards(wildlife.volume,0,dt*3);
+        if(!muted && !inside && submerged<.05f && bird && (untilBird-=dt)<=0)
         {
             bool morning=day>.44f;
             wildlife.panStereo=Between(-.68f,.68f);

@@ -82,6 +82,7 @@ public sealed partial class Fernwake
         SunIcon(56,55);
         Text(84,29,197,28,region,18,paper,true);
         Text(84,55,195,23,$"{(int)Day:00}:{FloorToInt(Day*60)%60:00}    /    Day {DayNumber}",14,mint,true);
+        Wayfinder();
         if(sailing) {Hint("Crossing to "+(outbound?"Harbour market":"Otter Pier"),height-75,314,paper);return;}
         float rx=width-267;
         Plate(rx,22,243,49,tint,18);
@@ -114,7 +115,7 @@ public sealed partial class Fernwake
         {
             string hint=Prompt();
             if(messageUntil>Time.unscaledTime) hint=message;
-            if(hint=="" && time<14) hint="WASD   Move     /     Two fingers   Look     /     E   Interact     /     M   Map";
+            if(hint=="" && time<14) hint="WASD   Move     /     Two fingers   Look     /     E   Interact     /     M   World atlas";
             if(hint!="") Hint(hint,height-72,Max(236,hint.Length*10.2f+42),paper);
         }
     }
@@ -167,18 +168,21 @@ public sealed partial class Fernwake
         float x=(width-w)*.5f,y=(height-h)*.5f;
         Plate(x,y,w,h,paper,26);
         x+=30;y+=22;
-        Text(x,y,308,24,"K I T E P O R T      /      F E R N W A K E",12,sea,true);
+        Text(x,y,308,24,"K I T E P O R T      /      M E R I D I A N",12,sea,true);
         if(Button(x+w-124,y-3,64,32,"Esc")){Show(Page.Explore);return;}
         y+=33;
-        string title=page switch {Page.Map=>"Island map",Page.Bag=>"Backpack",Page.Ferryman=>"Pip’s ferry",Page.Shop=>BayIsland.Shops[room],_=>"Fernwake Bay"};
+        string title=page switch {Page.Map=>localChart?"Fernwake Bay":"World atlas",Page.Bag=>"Backpack",Page.Ferryman=>"Pip’s ferry",Page.Shop=>BayIsland.Shops[room],_=>"Fernwake Bay"};
         Text(x,y,w-63,44,title,30,ink,true);
         if(page==Page.Bag || page==Page.Shop)
             Text(x+332,y,134,44,progress.coins+" coins",17,sea,true,TextAnchor.MiddleRight);
         y+=54;
         if(page==Page.Map)
         {
-            Text(x,y-11,641,23,"Choose a place to travel there. The orange dot shows your position.",15,ink);
-            Atlas(x,y+16);
+            if(Button(x+514,y-54,158,32,localChart?"World atlas":"Fernwake Bay"))localChart=!localChart;
+            if(!localChart && Button(x+346,y-54,158,32,marking?"Mode   /   Pin":"Mode   /   Travel",true))marking=!marking;
+            if(!localChart && pin>=0 && Button(x+222,y-54,112,32,"Clear pin"))pin=-1;
+            Text(x,y-11,661,23,localChart?"Choose a local stop to travel.":marking?"Choose a destination to follow its bearing. Orange shows your position.":"Choose a destination to visit, or switch to Pin to navigate there yourself.",15,ink);
+            if(localChart) Atlas(x,y+16);else WorldMap(x,y+16);
         }
         else if(page==Page.Ferryman)
         {
@@ -229,7 +233,7 @@ public sealed partial class Fernwake
         {
             Text(x,y,470,26,"WASD   Move     Shift   Run     Space   Jump     E   Interact",15,ink,true);
             Text(x,y+29,477,25,"Swipe or drag to look. Pinch or use + and – to zoom.",15,ink);
-            Text(x,y+57,470,25,"M   Map      I   Bag      H   Meadow      B   Build      Tab   Hide",15,ink);
+            Text(x,y+57,470,25,"C   Drive     V   Sail     Q   Dive     M   Atlas     F   Climb     N   Time",15,ink);
             y+=105;
             Text(x,y,220,26,"View sensitivity",16,ink,true);
             sensitivity=GUI.HorizontalSlider(new Rect(x+198,y+7,254,22),sensitivity,.3f,2.2f);
