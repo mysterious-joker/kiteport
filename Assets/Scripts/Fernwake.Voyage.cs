@@ -12,7 +12,7 @@ public sealed partial class Fernwake
     readonly Transform[] fleet=new Transform[3],tires=new Transform[4];
     int model;
     bool Afloat=>ride!=null && model==2;
-    float heading,steering,mph,wheelRoll,lookUntil,diveAxis;
+    float heading,steering,mph,wheelRoll,diveAxis;
     AudioSource motor;
 
     Transform Launch()
@@ -79,7 +79,7 @@ public sealed partial class Fernwake
         if(fleet[kind]==null)fleet[kind]=boat?Launch():bay.SportsCar(kind,C(kind==0?0x1ed6d0:0xfa3d16));
         ride=fleet[kind];ride.gameObject.SetActive(true);
         body.enabled=false;avatar.gameObject.SetActive(boat);
-        heading=yaw; pitch=tilt=boat?14:10; cameraReady=false;
+        heading=yaw; pitch=boat?14:10; ResetView();
         velocity=Vector3.zero;mph=steering=wheelRoll=0;
         swimming=wading=false; swimAmount=0;
         if(!boat)
@@ -99,7 +99,9 @@ public sealed partial class Fernwake
         ride.gameObject.SetActive(false); ride=null;
         if(motor!=null)motor.Stop();
         avatar.gameObject.SetActive(true);
+        float viewYaw=yaw,viewPitch=pitch;
         Place(sea?p-Vector3.up*.72f:p,heading);
+        yaw=viewYaw; pitch=viewPitch;
         if(sea){swimming=true;Splash();}
     }
     bool TransportKeys(Keyboard k)

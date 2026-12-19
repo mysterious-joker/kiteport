@@ -23,7 +23,7 @@ public sealed partial class Fernwake
         if(!seated)return;
         seated=false;
         Place(riseAt,0);
-        pitch=tilt=26;
+        pitch=26;
     }
     Transform interior;
     bool Inside=>room>=0;
@@ -99,9 +99,9 @@ public sealed partial class Fernwake
         Show(Page.Explore);
         if(Inside) ExitRoom();
         Place(BayIsland.Stops[stop],BayIsland.Headings[stop]);
-        if(stop==8) pitch=tilt=-11;
-        if(stop==6) pitch=tilt=-10;
-        if(stop==0){ pitch=tilt=3; desiredZoom=zoom=4.35f; }
+        if(stop==8) pitch=-11;
+        if(stop==6) pitch=-10;
+        if(stop==0){ pitch=3; desiredZoom=zoom=4.35f; }
         Notice(BayIsland.Places[stop]);
     }
     int Door()
@@ -132,7 +132,7 @@ public sealed partial class Fernwake
             return "Walk up to the "+(room switch {5 or 6=>"bed",7=>"exhibit",8=>"bath",_=>"counter"});
         }
         if(climbing)return "F   Keep climbing    /    Shift   Faster";
-        if(ride!=null)return RoundToInt(Abs(mph)*3.6f)+" km/h    /    WASD   Steer    /    Space   Brake    /    E   Exit";
+        if(ride!=null)return RoundToInt(Abs(mph)*3.6f)+" km/h    /    WASD   Steer    /    Space   Brake"+(freeLook?"    /    R   Face forward":"")+"    /    E   Exit";
         string local=FieldPrompt(false);
         if(local!="")return local;
         int i=Door();
@@ -187,7 +187,7 @@ public sealed partial class Fernwake
         interior.position=Vector3.up*RoomBase;
         Furnish();
         Place(V(0,RoomBase,-3.05f),0);
-        pitch=tilt=26;
+        pitch=26;
         messageUntil=0;
         Physics.SyncTransforms();
         Chime();

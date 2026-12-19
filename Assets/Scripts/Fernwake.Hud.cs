@@ -232,17 +232,18 @@ public sealed partial class Fernwake
         else
         {
             Text(x,y,470,26,"WASD   Move     Shift   Run     Space   Jump     E   Interact",15,ink,true);
-            Text(x,y+29,477,25,"Swipe or drag to look. Pinch or use + and – to zoom.",15,ink);
+            Text(x,y+29,477,25,"Swipe or drag to look. Pinch to zoom. R to recenter.",15,ink);
             Text(x,y+57,470,25,"C   Drive     V   Sail     Q   Dive     M   Atlas     F   Climb     N   Time",15,ink);
-            y+=105;
-            Text(x,y,220,26,"View sensitivity",16,ink,true);
+            y+=95;
+            Text(x,y,191,26,$"Look speed   {sensitivity:0.00}×",16,ink,true);
             sensitivity=GUI.HorizontalSlider(new Rect(x+198,y+7,254,22),sensitivity,.3f,2.2f);
-            y+=46;
-            Text(x,y,220,26,"Music",16,ink,true);
-            SetMusicVolume(GUI.HorizontalSlider(new Rect(x+198,y+7,254,22),musicVolume,0,1));
-            y+=46;
-            if(Button(x,y,224,41,flipped?"Vertical look reversed":"Vertical look normal")) flipped=!flipped;
-            if(Button(x+235,y,231,41,muted?"Sound off":"Sound on")) SetMuted(!muted);
+            y+=36;
+            if(Button(x,y,226,39,reverseX?"Swipe right → look left":"Swipe right → look right")) reverseX=!reverseX;
+            if(Button(x+236,y,230,39,reverseY?"Swipe up → look down":"Swipe up → look up")) reverseY=!reverseY;
+            y+=50;
+            if(Button(x,y,125,34,muted?"Sound off":"Sound on")) SetMuted(!muted);
+            Text(x+145,y+4,88,26,"Music",16,ink,true);
+            SetMusicVolume(GUI.HorizontalSlider(new Rect(x+215,y+11,237,22),musicVolume,0,1));
             y+=53;
             if(Button(x,y,224,41,Inside?"Leave building":"Back to overlook")){if(Inside)ExitRoom();else Travel(0);}
             if(Button(x+235,y,231,41,"Wait until morning"))Rest();

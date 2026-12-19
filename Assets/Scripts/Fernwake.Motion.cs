@@ -10,9 +10,7 @@ public sealed partial class Fernwake
     [DllImport("Kitepad")] static extern void KitepadRead(out float x,out float y,out float z);
     [DllImport("Kitepad")] static extern void KitepadStop();
     bool nativeGestures, swimming,wading,gripping,climbing;
-    float orbit,tilt, desiredZoom=5.35f, sensitivity=1, cameraArm, swimAmount;
-    Vector3 focus;
-    bool flipped;
+    float swimAmount;
     Vector3 gesture;
 
     void StartGestures()
@@ -22,7 +20,8 @@ public sealed partial class Fernwake
         catch(System.DllNotFoundException){ Debug.Log("Using Unity scroll input"); }
 #endif
         sensitivity=PlayerPrefs.GetFloat("SwipeRate",1);
-        flipped=PlayerPrefs.GetInt("ReverseY",0)==1;
+        reverseX=PlayerPrefs.GetInt("ReverseX",0)==1;
+        reverseY=PlayerPrefs.GetInt("ReverseY",0)==1;
         SetMusicVolume(PlayerPrefs.GetFloat("Music",.8f));
         SetMuted(PlayerPrefs.GetInt("Silent",0)==1);
     }
@@ -32,7 +31,8 @@ public sealed partial class Fernwake
         if(testRun || progress==null) return;
         Save();
         PlayerPrefs.SetFloat("SwipeRate",sensitivity);
-        PlayerPrefs.SetInt("ReverseY",flipped?1:0);
+        PlayerPrefs.SetInt("ReverseX",reverseX?1:0);
+        PlayerPrefs.SetInt("ReverseY",reverseY?1:0);
         PlayerPrefs.SetFloat("Music",musicVolume);
         PlayerPrefs.SetInt("Silent",muted?1:0);
     }
@@ -49,7 +49,11 @@ public sealed partial class Fernwake
         SetLight();
         bay.Greeting(Here);
         if(!Inside) bay.Tick(time);
-        if(sailing) FerryRide(dt);
+        if(sailing)
+        {
+            FerryRide(dt);
+            if(sailing && !testRun)ReadView(k,dt);
+        }
         else if(!testRun)
         {
             if(page==Page.Explore) Walk(k,dt);
@@ -98,44 +102,18 @@ public sealed partial class Fernwake
         if(!building && k.eKey.wasPressedThisFrame) Interact();
     }
 
-    void RotateView(float horizontal,float verticalSwipe,float magnify)
-    {
-        orbit+=Clamp(horizontal,-56,56)*sensitivity;
-        tilt=Clamp(tilt+Clamp(verticalSwipe,-36,36)*(flipped?-1:1)*sensitivity,-23,65);
-        desiredZoom=Clamp(desiredZoom-magnify,2.25f,10.5f);
-        if(Inside) {orbit=Clamp(orbit,-38,38);tilt=Clamp(tilt,13,49);}
-    }
-
     void Walk(Keyboard k,float dt)
     {
-        Vector3 input=gesture;
-        var mouse=Mouse.current;
-        if(mouse!=null)
-        {
-            if(!nativeGestures)
-            {
-                var scroll=mouse.scroll.ReadValue();
-                if(k!=null && (k.leftAltKey.isPressed||k.rightAltKey.isPressed)) input.z=scroll.y*.38f;
-                else input=V(scroll.x*13,scroll.y*13,0);
-            }
-            if(mouse.rightButton.isPressed || (!building && mouse.leftButton.isPressed))
-                input+=(Vector3)mouse.delta.ReadValue()*1.48f;
-        }
         int Held(Key key)=>k!=null && k[key].isPressed?1:0;
-        RotateView(input.x*.135f+(Held(Key.RightArrow)-Held(Key.LeftArrow))*122*dt,
-            -input.y*.105f+(Held(Key.DownArrow)-Held(Key.UpArrow))*85*dt,
-            input.z+dt*5*(Held(Key.Equals)-Held(Key.Minus)));
-        if(ride!=null)
-        {
-            if(input.sqrMagnitude>.01f || Held(Key.LeftArrow)+Held(Key.RightArrow)>0) lookUntil=time+1.6f;
-            if(time>lookUntil && Abs(mph)>.3f) orbit=LerpAngle(orbit,heading,1-Exp(-6*dt));
-        }
-        yaw=LerpAngle(yaw,orbit,1-Exp(-14*dt));
-        pitch=Lerp(pitch,tilt,1-Exp(-14*dt));
-        zoom=Lerp(zoom,desiredZoom,1-Exp(-12*dt));
         var axis=V(Held(Key.D)-Held(Key.A),0,Held(Key.W)-Held(Key.S));
         bool fast=Held(Key.LeftShift)+Held(Key.RightShift)>0;
-        if(ride!=null){Drive(axis.z,axis.x,Held(Key.Space)>0,dt);return;}
+        if(ride!=null)
+        {
+            Drive(axis.z,axis.x,Held(Key.Space)>0,dt);
+            ReadView(k,dt);
+            return;
+        }
+        ReadView(k,dt);
         diveAxis=Held(Key.Space)-Held(Key.Q);
         gripping=Held(Key.F)>0 && !building && !Inside;
         if(seated)
@@ -199,48 +177,5 @@ public sealed partial class Fernwake
             bool wood=Inside || (Abs(Here.y-1.02f)<.13f && (distanceToPier<8||distanceToFar<8));
             if(stride>(fast?1.48f:1.10f)){ stride=0;StepSound(wood); }
         }
-    }
-
-    void Follow(float dt)
-    {
-        float angle=building?Max(31,pitch):pitch;
-        Quaternion look=Quaternion.Euler(angle,yaw,0);
-        float reach=sailing?9.3f:Inside?Clamp(zoom+4.5f,7.4f,13):zoom;
-        var center=Here+Vector3.up*(sailing?1.75f:Inside?1.1f:Lerp(1.62f,1.25f,swimAmount));
-        if(ride!=null)
-        {
-            center=ride.position+V(0,Afloat?2.24f:1.45f,0);
-            reach=zoom+(Afloat?5.7f:3.3f)+Abs(mph)*.031f;
-        }
-        else if(Inside) center=V(Here.x*.58f,RoomBase+1.15f,Here.z*.54f+.75f);
-        else if(!sailing && !building)
-        {
-            var offset=look*Vector3.right*Min(1.03f,zoom*.21f);
-            if(!Physics.SphereCast(center,.21f,offset.normalized,out _,offset.magnitude,WorldMask)) center+=offset;
-        }
-        focus=cameraReady?Vector3.Lerp(focus,center,1-Exp(-18*dt)):center;
-        Vector3 back=look*Vector3.back;
-        var triggers=sailing?QueryTriggerInteraction.Ignore:QueryTriggerInteraction.Collide;
-        if(!Inside && Physics.SphereCast(focus,.21f,back,out var hit,reach,WorldMask,triggers))
-            reach=Max(.48f,hit.distance-.12f);
-        cameraArm=cameraReady&&reach>cameraArm?Lerp(cameraArm,reach,1-Exp(-7*dt)):reach;
-        Vector3 eyePos=focus+back*cameraArm;
-        if(swimming && Here.y< -1.45f)
-            eyePos.y=Min(eyePos.y,-.22f);
-        else eyePos.y=Max(eyePos.y,.36f);
-        if(!Inside && angle<0 && !(swimming && Here.y< -1.45f))
-        {
-            // The waterline or ground may stop the camera descending. Let the
-            // view continue to tilt so a swimmer can look up at a high skyline.
-            float slope=Tan(-angle*Deg2Rad);
-            var target=focus;
-            target.y=Max(focus.y,eyePos.y+slope*Vector2.Distance(new Vector2(eyePos.x,eyePos.z),new Vector2(focus.x,focus.z)));
-            eye.transform.SetPositionAndRotation(eyePos,Quaternion.LookRotation(target-eyePos));
-            cameraReady=true;
-            return;
-        }
-        if(Inside) eyePos.y=Max(eyePos.y,RoomBase+2.6f);
-        eye.transform.SetPositionAndRotation(eyePos,Quaternion.LookRotation(focus-eyePos));
-        cameraReady=true;
     }
 }

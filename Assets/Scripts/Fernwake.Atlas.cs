@@ -58,7 +58,7 @@ public sealed partial class Fernwake
             swimming=true;vertical=0;
             body.transform.position=i==4?V(-490,-.87f,158):port.spot;
         }
-        tilt=pitch=port.pitch; zoom=desiredZoom=6.5f;
+        pitch=port.pitch; zoom=desiredZoom=6.5f;
         Notice(port.name);
     }
 

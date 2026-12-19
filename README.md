@@ -18,7 +18,8 @@ Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build 
 | Control | Action |
 | --- | --- |
 | W A S D • Shift • Space | Walk, run and jump. Walking into deeper water starts swimming automatically. |
-| Two-finger swipe | Look horizontally or vertically without clicking. Mouse drag and arrow keys also work. |
+| Two-finger swipe | Swipe right to look right or up to look up. Mouse drag and arrow keys also work. |
+| R | Recenter behind your character. On the road or water, looking around suspends automatic camera turns until you press R. In build mode R still rotates the item. |
 | Pinch • Option + scroll • + and − | Zoom. A conventional mouse wheel also zooms in the Mac build. |
 | E | Interact with the nearest door, counter, fruit tree, hornback, sofa, bed, exhibit or ferry. |
 | M | Open the world atlas. Switch from Travel to Pin to follow a bearing and distance. The Fernwake Bay button opens the local map. |
@@ -29,7 +30,7 @@ Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build 
 | I | Open the bag to use goods. |
 | H • B | Travel to Hearth Meadow outdoors and toggle building. |
 | 1–5 • R • F • Backspace | Select a piece, rotate, place or remove it. |
-| Tab • Esc | Toggle hints, close a panel or open settings. Adjust sensitivity, vertical direction and music there. |
+| Tab • Esc | Toggle hints, close a panel or open settings. Adjust look speed, either swipe direction and music there. |
 
 [See the world atlas](docs/world-atlas.png) · [Walk through Sporelight](docs/sporelight.png)
 

@@ -1,0 +1,150 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.Mathf;
+using static BayMesh;
+
+public sealed partial class Fernwake
+{
+    float desiredZoom=5.35f, sensitivity=1, cameraArm, followHeight;
+    float ferryView, homeYaw, homePitch;
+    bool reverseX, reverseY, freeLook, recentering;
+
+    void ResetView()
+    {
+        cameraReady=freeLook=recentering=false;
+    }
+
+    void ReadView(Keyboard keys,float dt)
+    {
+        Vector3 swipe=gesture;
+        var mouse=Mouse.current;
+        if(mouse!=null)
+        {
+            if(!nativeGestures)
+            {
+                var scroll=mouse.scroll.ReadValue();
+                if(keys!=null && (keys.leftAltKey.isPressed||keys.rightAltKey.isPressed)) swipe.z=scroll.y*.38f;
+                else swipe=V(scroll.x*13,scroll.y*13,0);
+            }
+            if(mouse.rightButton.isPressed || (!building && mouse.leftButton.isPressed))
+                swipe+=(Vector3)mouse.delta.ReadValue()*1.48f;
+        }
+        int Held(Key key)=>keys!=null && keys[key].isPressed?1:0;
+        var arrows=V(Held(Key.RightArrow)-Held(Key.LeftArrow),Held(Key.UpArrow)-Held(Key.DownArrow),
+                     Held(Key.Equals)-Held(Key.Minus));
+        bool reset=!building && keys!=null && keys.rKey.wasPressedThisFrame;
+        SteerView(swipe,arrows,reset,dt);
+    }
+
+    // A two-finger stroke often wanders a little on the other axis. Fade out
+    // that component continuously, leaving diagonal gestures intact.
+    static float CleanAxis(float primary,float cross)
+    {
+        float ratio=Abs(primary)/Max(.001f,Abs(cross));
+        return primary*SmoothStep(0,1,InverseLerp(.075f,.29f,ratio));
+    }
+
+    // Pointer motion is already the displacement since the last frame. Apply
+    // it once. Only the keys and automatic movements are rates per second.
+    void SteerView(Vector3 swipe,Vector3 arrows,bool reset,float dt)
+    {
+        float right=CleanAxis(swipe.x,swipe.y)*(reverseX?-1:1);
+        float up=CleanAxis(swipe.y,swipe.x)*(reverseY?-1:1);
+        float pan=right*.12f+arrows.x*115*dt;
+        float lift=up*.093f+arrows.y*82*dt;
+        if(Abs(pan)+Abs(lift)>.001f)
+        {
+            freeLook=true;
+            recentering=false;
+            yaw+=Clamp(pan*sensitivity,-360*dt,360*dt);
+            pitch-=Clamp(lift*sensitivity,-245*dt,245*dt);
+        }
+        else
+        {
+            if(reset)
+            {
+                recentering=true;
+                freeLook=false;
+                homeYaw=Inside?0:body.transform.eulerAngles.y;
+                homePitch=Inside?26:sailing?9:Afloat?14:ride!=null?10:swimming?6:8;
+            }
+            if(recentering)
+            {
+                float target=ride!=null?heading:sailing?ferryView:homeYaw;
+                yaw=MoveTowardsAngle(yaw,LerpAngle(yaw,target,1-Exp(-11*dt)),285*dt);
+                pitch=Lerp(pitch,homePitch,1-Exp(-11*dt));
+                if(Abs(DeltaAngle(yaw,target))<.1f && Abs(pitch-homePitch)<.1f)
+                {
+                    yaw=target; pitch=homePitch; recentering=false;
+                }
+            }
+            else if(ride!=null && !freeLook)
+                yaw=LerpAngle(yaw,heading,1-Exp(-9*dt));
+        }
+        yaw=Inside?Clamp(yaw,-38,38):DeltaAngle(0,yaw);
+        pitch=Inside?Clamp(pitch,13,49):Clamp(pitch,-52,68);
+        desiredZoom=Clamp(desiredZoom-swipe.z-dt*5*arrows.z,2.25f,10.5f);
+        zoom=Lerp(zoom,desiredZoom,1-Exp(-19*dt));
+    }
+
+    void Follow(float dt)
+    {
+        float angle=building?Max(31,pitch):pitch;
+        var look=Quaternion.Euler(angle,yaw,0);
+        float reach=zoom;
+        float shoulder=0;
+        Vector3 pivot=Here;
+        if(ride!=null)
+        {
+            pivot=ride.position+Vector3.up*(Afloat?2.24f:1.45f);
+            reach+=(Afloat?5.7f:3.3f)+Abs(mph)*.031f;
+        }
+        else if(Inside)
+        {
+            pivot=V(Here.x*.58f,RoomBase+1.15f,Here.z*.54f+.75f);
+            reach=Clamp(zoom+4.5f,7.4f,13);
+        }
+        else if(sailing)
+        {
+            pivot.y+=1.75f;
+            reach=9.3f;
+        }
+        else
+        {
+            pivot.y+=Lerp(1.57f,1.25f,swimAmount);
+            if(!building)shoulder=Min(.58f,zoom*.107f);
+        }
+
+        // Smooth foot impacts but keep the horizontal pivot on the character.
+        // Rotating shouldn't slide the character across the screen.
+        if(!cameraReady)followHeight=pivot.y;
+        float rate=ride!=null?17:body.isGrounded?10:15;
+        followHeight=Lerp(followHeight,pivot.y,1-Exp(-rate*dt));
+        pivot.y=Clamp(followHeight,pivot.y-.38f,pivot.y+.38f);
+
+        // The player chooses the orientation. Ground clearance, the waterline
+        // and obstacles can reposition the eye without turning it.
+        float verticalOffset=Sin(angle*Deg2Rad)*reach;
+        if(Inside)verticalOffset=Max(verticalOffset,RoomBase+2.6f-pivot.y);
+        else
+        {
+            float floor=ride!=null?(Afloat?.32f:ride.position.y+.42f):Here.y+.33f;
+            float above=Max(verticalOffset,Max(.3f,floor)-pivot.y);
+            float below=Min(verticalOffset,-.21f-pivot.y);
+            float immersion=swimming?SmoothStep(0,1,InverseLerp(1.25f,2.45f,-Here.y)):0;
+            verticalOffset=Lerp(above,below,immersion);
+        }
+        float horizontal=Sqrt(Max(.04f,reach*reach-verticalOffset*verticalOffset));
+        var boom=Yaw(yaw)*V(shoulder,verticalOffset,-horizontal);
+        float safe=boom.magnitude;
+        Vector3 direction=boom/safe;
+        var triggers=sailing && !freeLook?QueryTriggerInteraction.Ignore:QueryTriggerInteraction.Collide;
+        if(!Inside && Physics.SphereCast(pivot,.19f,direction,out var hit,safe,WorldMask,triggers))
+            safe=Max(.08f,hit.distance-.065f);
+        // One cast includes the shoulder. It slides toward center as space
+        // narrows instead of toggling the entire offset on contact.
+        cameraArm=cameraReady && safe>cameraArm?Lerp(cameraArm,safe,1-Exp(-7.5f*dt)):safe;
+        eye.transform.SetPositionAndRotation(pivot+direction*cameraArm,look);
+        cameraReady=true;
+    }
+}

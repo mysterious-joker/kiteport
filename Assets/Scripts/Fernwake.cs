@@ -67,7 +67,7 @@ public sealed partial class Fernwake : MonoBehaviour
 
         PreparePlots();
         Place(BayIsland.Spawn,0);
-        pitch=tilt=3; zoom=desiredZoom=4.35f;
+        pitch=3; zoom=desiredZoom=4.35f;
         SetupSounds();
         StartGestures();
         PrepareLife();
@@ -78,6 +78,8 @@ public sealed partial class Fernwake : MonoBehaviour
     void OnApplicationFocus(bool focus)
     {
         Application.targetFrameRate=focus ? 30 : 10;
+        if(nativeGestures)KitepadRead(out _,out _,out _);
+        gesture=Vector3.zero;
     }
 
     void SetLight()
@@ -108,7 +110,7 @@ public sealed partial class Fernwake : MonoBehaviour
         body.enabled=true;
         body.Move(Vector3.down*.22f);
         swimming=wading=climbing=gripping=false;
-        yaw=orbit=heading; pitch=tilt=6; cameraReady=false;
+        yaw=heading; pitch=6; ResetView();
     }
 
     void Board()
@@ -118,7 +120,7 @@ public sealed partial class Fernwake : MonoBehaviour
         sailing=true; boatT=0;
         body.enabled=false;
         velocity=Vector3.zero; vertical=0;
-        cameraReady=false;
+        ResetView();
         Chime();
     }
 
@@ -138,13 +140,16 @@ public sealed partial class Fernwake : MonoBehaviour
         var heading=Quaternion.LookRotation((far-near)*(outbound?1:-1));
         bay.ferry.SetPositionAndRotation(p,heading);
         body.transform.SetPositionAndRotation(p+heading*V(0,.72f,2.58f),heading);
-        yaw=heading.eulerAngles.y+(outbound?-72:72);
-        pitch=9;
+        // Keep the line from the bow to the camera clear of the canopy,
+        // even as the ferry turns and the view catches up.
+        ferryView=heading.eulerAngles.y+(outbound?-87:87);
+        if(!cameraReady){yaw=ferryView;pitch=9;}
+        else if(!freeLook && !recentering)yaw=LerpAngle(yaw,ferryView,1-Exp(-6*dt));
         if(boatT<1) return;
         sailing=false;
         bay.ferry.rotation=Quaternion.identity;
         Place((outbound?BayIsland.FarPier:BayIsland.Pier)+Vector3.right*.48f,outbound?45:180);
-        if(outbound) pitch=tilt=-5;
+        if(outbound) pitch=-5;
         Notice(outbound?"Clocktower landing":"Otter Pier");
     }
 
