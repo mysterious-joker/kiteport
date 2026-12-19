@@ -16,6 +16,9 @@ fi
 # Locally sign the finished Apple silicon player, including its native libraries.
 # Some Unity Mono libraries retain signatures from before architecture thinning.
 app="Builds/Kiteport.app"
+mkdir -p "$app/Contents/PlugIns"
+/usr/bin/xcrun clang -arch arm64 -fobjc-arc -O2 -bundle -framework AppKit Tools/Kitepad.m \
+    -o "$app/Contents/PlugIns/Kitepad.bundle"
 for library in "$app"/Contents/Frameworks/*.dylib "$app"/Contents/PlugIns/*.bundle; do
     [ -e "$library" ] || continue
     /usr/bin/codesign --force --sign - --timestamp=none "$library"

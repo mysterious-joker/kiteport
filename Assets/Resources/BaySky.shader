@@ -27,11 +27,19 @@ Shader "Kiteport/BaySky"
                 float h=max(d.y,0);
                 half3 sky=lerp(unity_FogColor.rgb,_Daylight.rgb,1-exp(-h*4.4));
                 sky+=half3(1,.78,.43)*(pow(sun,24)*.38+smoothstep(.9991,.9996,sun)*2);
-                float2 p=d.xz/(h+.11)*1.1+float2(_Time.y*.006,0);
-                float f=noise2(p)*.61+noise2(p*2.26)*.23+noise2(p*5.1)*.1+noise2(p*11.2)*.06;
-                float shape=smoothstep(.54,.567,f)*smoothstep(.01,.13,h);
-                half3 clouds=lerp(half3(.55,.79,.99),half3(1.13,1.06,.96),smoothstep(.54,.63,f));
-                return half4(lerp(sky,clouds*_Daylight.a,shape),1);
+                // Layered cumulus banks, warm sunlit rims and drifting wisps.
+                float2 p=d.xz/(h+.23)*1.78+float2(_Time.y*.006,0);
+                float grain=noise2(p*8.2)*.060+noise2(p*19.)*.027;
+                float base=noise2(p)*.56+noise2(p*2.08)*.245+noise2(p*4.28)*.115+grain;
+                float shape=smoothstep(.55,.578,base)*smoothstep(.018,.11,h);
+                float top=noise2(p-float2(.15,.16))*.56+noise2(p*2.08-.33)*.245
+                        +noise2(p*4.28-.6)*.115+grain;
+                float bright=saturate(.58+(base-top)*4.+.27*smoothstep(.2,.6,h));
+                half3 clouds=lerp(half3(.45,.64,.9),half3(1,.97,.89),bright);
+                clouds=lerp(clouds,half3(1.,.91,.76),.38*(1.-smoothstep(.56,.593,base)));
+                float star=step(.997,hash(floor(d.xz/(h+.16)*298.)))*smoothstep(.09,.45,h);
+                sky+=star*(1.-_Daylight.a)*.9;
+                return half4(lerp(sky,clouds*_Daylight.a*(_Daylight.a*.7+.3),shape),1);
             }
             ENDHLSL
         }

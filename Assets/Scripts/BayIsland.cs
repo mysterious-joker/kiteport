@@ -19,17 +19,22 @@ public sealed partial class BayIsland
     public static readonly Vector3 FarPier = V(16.9f,1.02f,24.1f);
     public static readonly Vector3 Mooring = V(.95f,0,5.6f);
     public static readonly Vector3 FarMooring = V(12.04f,0,24.1f);
-    public static readonly Vector3[] Stations = {
-        Pier, Ground(26,34), Ground(-24,19), Ground(13,-29)
+    public static readonly Vector3[] Stops = {
+        Spawn, Ground(21.13f,16.6f), Ground(13,-29), Ground(-25,16), Ground(-95,-3),
+        Ground(0,-67), Ground(85,-2), Ground(23,94), Ground(34,25), Ground(-15,-36)
     };
-    public static readonly string[] Names = {"Otter Pier","Clocktower Gardens","Fern Falls","Hearth Meadow"};
+    public static readonly string[] Places = {"Bay overlook","Harbour market","Hearth Meadow","Fern Falls",
+        "Cedar Springs","Blossom River","Sunstone Cape","Starfish Isle","Clocktower Gardens","Wildwood cottage"};
+    public static readonly float[] Headings = {0,34,180,-12,0,180,74,0,0,-90};
+    public static float Brook(float x)=>-82+6*Sin(x*.064f);
+    public const int Extent=184;
     public static float Trail(float z) => -1.3f-1.3f*Cos(z*PI/16);
     static float Line(float value, float min, float max) => SmoothStep(0,1,InverseLerp(min,max,value));
     static float Mound(float x,float z,float radius) => Clamp01(1-(x*x+z*z)/(radius*radius));
     public static float Height(float x,float z)
     {
         float west=(-x-20-3.4f*Sin(.16f*z)-.012f*(z-19)*(z-19))*.51f;
-        float east=(x-17.2f-2.1f*Sin(.24f*z)-.009f*(z-23)*(z-23))*.46f;
+        float east=(x-17.5f-.8f*Sin(.24f*z)-.002f*(z-23)*(z-23))*.46f;
         float shore=.81f-.30f*z+.37f*Sin(x*.46f+1.3f);
         float coast=Max(shore,Max(west,east));
         float h=Min(coast,6.5f);
@@ -38,19 +43,61 @@ public sealed partial class BayIsland
         h+=wild*Line(h,1,6)*hills;
         h+=8*Mound(x+39,z-22,18)+6*Mound(x-36,z-39,17);
         h+=5*Mound(x-11,z+58,22)+8*Mound(x+24,z+61,26);
-        float shoreLimit=Min(71-Sqrt(x*x+.88f*z*z),62-z+Sin(x*.28f)*3);
+        float radial=Sqrt(x*x+.88f*z*z);
+        float shoreLimit=Min(72-radial,62-z+Sin(x*.28f)*3);
         h=Min(h,shoreLimit*.68f);
+        // Join neighboring peninsulas directly to the old walking trails.
+        float open=1-Line(z,40,66);
+        float outer=4.1f+2.4f*Sin(x*.113f+z*.048f)+hills;
+        float cedar=Mound(x+96,z-8,55);
+        outer+=cedar*(7+7*Sin(x*.071f)*Cos(.112f*z))+10*Mound(x-96,z-18,39);
+        float coastedge=139+8*Sin(x*.117f)+6*Sin(z*.14f)-radial;
+        outer=Min(outer,.52f*Min(coastedge,63-z+7*Sin(.087f*x)));
+        float westside=Line(Abs(x),45,62)*open;
+        h=Lerp(h,outer,Max(westside,Line(-z,47,66)));
+        if(z< -58)
+        {
+            float river=Abs(z-Brook(x));
+            float slope=Line(river,5.6f,12f);
+            h=Min(h,Lerp(-2.35f,7,slope));
+            float banks=(1-Line(Abs(x),4,13))*(1-Line(river,15,23));
+            h=Lerp(h,Lerp(-2.4f,2.4f,Line(river,5.7f,11)),banks);
+        }
+        if(x< -55)
+        {
+            float pool=Sqrt(.8f*(x+95)*(x+95)+(z-8)*(z-8));
+            h=Lerp(h,Lerp(-1.34f,1.45f,Line(pool,6,10)),1-Line(pool,21,37));
+        }
+        if(z>74)
+        {
+            float isle=Sqrt((x-23)*(x-23)+1.12f*(z-117)*(z-117))+2.2f*Sin(.3f*x)*Sin(.19f*z);
+            h=Max(h,Min(2.8f+hills*.55f+6*Mound(x-33,z-127,18),.42f*(31-isle)));
+        }
+        // A sloping waterfront promenade meets the ferry landing at deck height.
+        float town=Line(x,16.45f,19)*(1-Line(x,49,61))*Line(z,-14,-2)*(1-Line(z,54,62));
+        float level=2.15f+6.2f*Line(z,30,39);
+        float ramp=1.03f+1.12f*Line(x,18,21);
+        h=Lerp(h,Lerp(level,ramp,(1-Line(Abs(z-24),1.85f,5f))*(1-Line(x,20,23))),town);
+        // Level thresholds where the museum and inn meet their approach paths.
+        h=Lerp(h,8.35f,(1-Line(Abs(x-34),2.6f,5))*Line(z,33,37)*(1-Line(z,48,54)));
         float lawns=Line(z,-50,-43)*(1-Line(z,-22,-17))*(1-Line(Abs(x),31,44));
         h=Lerp(h,6.5f,lawns);
         // A shallow sandbank under the herd with a deeper channel for the ferry.
         float bank=Sqrt((x+.7f)*(x+.7f)+1.26f*(z-23)*(z-23))+.68f*Sin(.61f*x+.34f*z)+.36f*Cos(.79f*z);
         h=Max(h,-.62f-3.2f*Line(bank,8.3f,12.12f));
-        return Max(-3.8f,h)+.08f*Sin(x*.62f)*Sin(z*.74f)*(1-lawns);
+        float bump=.08f*Sin(x*.62f)*Sin(z*.74f)*(1-lawns)*(1-town);
+        if(x< -84 && x> -106 && z< -4 && z> -16) bump=0;
+        return Max(-3.8f,h)+bump;
     }
 
     public static Vector3 Ground(float x,float z) => V(x,Height(x,z),z);
     public static string District(Vector3 p)
     {
+        if(p.z>83) return "Starfish Isle";
+        if(p.z< -60) return "Blossom River";
+        if(p.x< -57) return "Cedar Springs";
+        if(p.x>58) return "Sunstone Cape";
+        if(p.x>17 && p.x<46 && p.z> -4 && p.z<31) return "Harbour market";
         if (p.z < -21 && p.z > -44 && Abs(p.x)<32) return p.x<0 ? "Wildwood Frontier" : "Hearth Meadow";
         if (p.x>17 && p.z>7) return "Clocktower Gardens";
         if (p.x< -18 && p.z>5) return "Fern Falls";
@@ -61,7 +108,12 @@ public sealed partial class BayIsland
     {
         float main = Max(Abs(x-Trail(z)),z-2);
         float fork = Abs(z+11.8f-2.1f*Sin(.27f*x));
-        float east = Max(Abs(x-24.5f-2.6f*Sin(z*.23f)), Max(-z-12,z-37));
+        float east=Max(Abs(x-20.7f),Max(-z-12,z-31));
+        east=Min(east,Max(Abs(x-31.1f),Max(-z,z-38)));
+        east=Min(east,Max(Abs(z-24),Max(18-x,x-34)));
+        east=Min(east,Max(Abs(z-7.1f),Max(19-x,x-34)));
+        if(z< -42) east=Min(east,Max(Abs(x)-.25f,-z-110));
+        if(Abs(x)>22) east=Min(east,Max(Abs(z+11.8f-2.1f*Sin(.27f*x)),Abs(x)-104));
         float west = Max(Abs(x+26+1.7f*Cos(z*.23f)),Max(-z-12,z-23));
         float lane = Max(Abs(x-12.6f+1.7f*Sin(.24f*z)),Max(-z-29,z+10));
         return Min(Min(main,fork),Min(east,Min(west,lane)));
@@ -75,39 +127,61 @@ public sealed partial class BayIsland
         Terrain();
         Landmarks();
         Village();
+        for(int i=0;i<doors.Length;i++) doors[i]=Ground(doors[i].x,doors[i].z);
         Gardens();
+        Outlands();
         MakeButterflies();
         Dockside();
         large=BayCreatures.Dinosaur(root,1);
         small=BayCreatures.Dinosaur(root,.48f);
+        foreach(var dino in new[]{large,small})
+            for(int x=-1;x<=1;x+=2)
+            for(int z=-1;z<=1;z+=2)
+                Block(dino,V(x,1.5f,1.54f*z),V(.91f,3.21f,1.05f));
         Tick(0);
     }
 
     void Terrain()
     {
-        BayMesh land=new();
-        const int n=280;
-        float step=156f/n;
+        const int n=460, tileSize=46;
+        float step=2f*Extent/n;
+        var elevations=new float[n+3,n+3];
+        for(int j=-1;j<=n+1;j++)
+        for(int i=-1;i<=n+1;i++) elevations[i+1,j+1]=Height(i*step-Extent,j*step-Extent);
         // Bake the actual seabed while building the land. One byte per vertex
         // gives the shallows a stable coastline even at grazing camera angles.
         var depths=new byte[(n+1)*(n+1)];
-        for(int j=0;j<=n;j++)
-        for(int i=0;i<=n;i++)
+        // Split the terrain so off-screen regions can skip rendering altogether.
+        var shading=new float[(n+1)*(n+1)];
+        for(int k=0;k<shading.Length;k++) shading[k]=R(.977f,1.023f);
+        for(int z0=0;z0<n;z0+=tileSize)
+        for(int x0=0;x0<n;x0+=tileSize)
         {
-            float x=i*step-78,z=j*step-78;
-            var p=Ground(x,z);
-            depths[j*(n+1)+i]=(byte)RoundToInt(255*Clamp01((1-p.y)/5));
-            Vector3 normal=V(Height(x-.28f,z)-Height(x+.28f,z),.56f,Height(x,z-.28f)-Height(x,z+.28f)).normalized;
-            float brush=PerlinNoise(110+x*.37f,70+z*.37f);
-            float patch=PerlinNoise(34+x*.104f,14+z*.104f);
-            Color turf=Color.Lerp(C(0x53965a),C(0xadd956),patch*.95f+brush*.24f);
-            Color sand=Color.Lerp(C(0xd39557),C(0xffdc92),brush*.74f+patch*.35f);
-            Color col=Color.Lerp(sand,turf,Line(p.y+brush*.58f,1.08f,1.62f));
-            col=Color.Lerp(sand,col,Line(PathDistance(x,z)+brush*.44f,1.22f,1.87f));
-            int k=land.Point(p,normal,col*R(.977f,1.023f));
-            if (i*j>0) land.Quad(k-n-2,k-1,k,k-n-1);
+            BayMesh land=new();
+            bool visible=false;
+            for(int j=z0;j<=z0+tileSize;j++)
+            for(int i=x0;i<=x0+tileSize;i++)
+            {
+                float x=i*step-Extent,z=j*step-Extent;
+                var p=V(x,elevations[i+1,j+1],z);
+                depths[j*(n+1)+i]=(byte)RoundToInt(255*Clamp01((1-p.y)/5));
+                Vector3 normal=V(elevations[i,j+1]-elevations[i+2,j+1],2*step,elevations[i+1,j]-elevations[i+1,j+2]).normalized;
+                float brush=PerlinNoise(110+x*.37f,70+z*.37f);
+                float patch=PerlinNoise(34+x*.104f,14+z*.104f);
+                Color turf=Color.Lerp(C(0x53965a),C(0xadd956),patch*.95f+brush*.24f);
+                if(z < -62) turf=Color.Lerp(C(0x639661),C(0xc8ce75),patch);
+                else if(x< -53) turf=Color.Lerp(C(0x295045),C(0x7baf48),patch);
+                else if(x>57) turf=Color.Lerp(C(0xca7044),C(0xf9d06e),patch);
+                Color sand=Color.Lerp(C(0xd39557),C(0xffdc92),brush*.74f+patch*.35f);
+                Color col=Color.Lerp(sand,turf,Line(p.y+brush*.58f,1.08f,1.62f));
+                col=Color.Lerp(sand,col,Line(PathDistance(x,z)+brush*.44f,1.22f,1.87f));
+                if(x>=19 && x<44 && z>=-2 && z<38 && p.y>1) col=Color.Lerp(C(0xc5a176),C(0xffddad),patch);
+                int k=land.Point(p,normal,col*shading[j*(n+1)+i]);
+                if(p.y> -3.6f) visible=true;
+                if (i>x0 && j>z0) land.Quad(k-tileSize-2,k-1,k,k-tileSize-1);
+            }
+            if(visible)land.Finish("Trails and tidal flats",root,paint,true);
         }
-        land.Finish("Trails and tidal flats",root,paint,true);
         var water=new BayMesh();
         water.Face(V(-390,0,-390),V(-390,0,390),V(390,0,390),V(390,0,-390),Color.white);
         var bed=new Texture2D(n+1,n+1,TextureFormat.R8,false,true) {
@@ -135,7 +209,7 @@ public sealed partial class BayIsland
         // Far shore painted in several rows of graduating blue to retain the sense of depth.
         for(int i=0;i<58;i++)
         {
-            float a=i*2*PI/58,d=R(117,211),h=R(14,49);
+            float a=i*2*PI/58,d=R(223,275),h=R(19,58);
             var pt=Ring(a)*d;
             distant.Oval(pt-Vector3.up*6,V(R(20,43),h,R(20,40)),Color.Lerp(C(0x629097),C(0x6994bb),i%4*.27f),13,9,.28f);
             if(h>42) distant.Oval(pt+Vector3.up*(h*.79f-5), V(12,h*.22f,11),C(0xcedee4),10,6,.19f);
@@ -207,7 +281,7 @@ public sealed partial class BayIsland
                 forests.Oval(rim+Vector3.up*.22f,V(.58f,.5f,.65f),C(0x86be36),8,5,.21f,.39f);
             }
         }
-        rock.Finish("Sandstone arch and twin falls",root,paint);
+        rock.Finish("Sandstone arch and twin falls",root,paint,true);
         forests.Finish("Hanging gardens",root,paint,false,false);
         var cloud=new BayMesh();
         cloud.Oval(Vector3.zero,V(1,.64f,.94f),C(0xe6fffc),8,5,.13f);
@@ -227,6 +301,7 @@ public sealed partial class BayIsland
     public void Tick(float time)
     {
         Flutter(time);
+        Roam(time);
         float a=time*.058f+.80f;
         Vector3 herd=V(-.8f+7.6f*Cos(a),-.65f,24+5.55f*Sin(a));
         Vector3 facing=V(-7.6f*Sin(a),0,5.55f*Cos(a));

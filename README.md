@@ -1,46 +1,45 @@
 # Kiteport · Fernwake Bay
 
-Kiteport is a small, playable 3D island for Apple silicon Macs. Start on the trail above the lagoon, watch the longnecks wade through the shallows, and follow the path downhill to meet Pip, the otter who runs the ferry. Collect four landmark stamps or head to the meadow and build with a friend.
+A single-player exploration game for Apple silicon Macs. The current prototype is version 0.2.0. Follow the trail down to the water, swim beside the longnecks or catch Pip’s ferry to the market. There are no required objectives, accounts or network sessions.
 
-![The explorer overlooks Fernwake Bay, its twin falls and the longnecks in the lagoon](docs/fernwake-bay.png)
+![Looking down the trail at Fernwake Bay](docs/fernwake-bay.png)
 
-| Meet Pip at Otter Pier | Ride past the longnecks | Arrive at the far dock |
+| Blossom River | Starfish Isle | Sunloaf Bakery |
 | --- | --- | --- |
-| ![Pip, the otter ferryman](docs/otter-pier.png) | ![Crossing the bay](docs/crossing.png) | ![The default explorer](docs/explorer.png) |
+| ![The lantern bridge](docs/river.png) | ![Meeting a hornback](docs/hornback.png) | ![Bruno behind the counter](docs/bakery.png) |
+| ![Swimming among longnecks](docs/swimming.png) | ![The harbour promenade](docs/market.png) | ![A seat by the fire](docs/cottage.png) |
 
-These screenshots are from the Mac build of version 0.1.0. See the [original concept paintings](concepts/README.md) for the wider world we have in mind.
+These images are from the game. See the [original concept paintings](concepts/README.md) for the long-term direction.
 
 ## Play
 
-Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build the app first](#build-from-source). A local game starts immediately. The app limits rendering to 30 frames per second while active and 10 in the background. Close Unity while playing to reduce load.
+Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build it first](#build-from-source). The app targets 30 frames per second and pauses gameplay in the background. Keep the Unity Editor closed when playing to reduce load.
 
 | Control | Action |
 | --- | --- |
-| W A S D • Shift • Space | Move, run and jump |
-| Drag mouse or use arrow keys • scroll | Look around and zoom |
-| E | Talk to the ferryman or board |
-| J | Open the journal and choose a landmark to track |
-| H | Go to Hearth Meadow |
-| B | Enter or exit build mode |
-| 1–5 • R • F | Choose an item, turn it and place it in front of you |
-| Backspace | Remove an item under the build preview |
-| M | Host or join a local game |
-| Tab | Hide or show the interface |
-| Esc | Close a panel or open the menu for controls, sound and return to the overlook |
+| W A S D • Shift • Space | Walk, run and jump. Walking into deeper water starts swimming automatically. |
+| Two-finger swipe | Look horizontally or vertically without clicking. Mouse drag and arrow keys also work. |
+| Pinch • Option + scroll • + and − | Zoom. A conventional mouse wheel also zooms in the Mac build. |
+| E | Interact with the nearest door, counter, fruit tree, hornback, sofa, bed, exhibit or ferry. |
+| M | Open the island map outdoors. Choose a numbered stop or name to travel. |
+| I | Open the bag to use goods. |
+| H • B | Travel to Hearth Meadow outdoors and toggle building. |
+| 1–5 • R • F • Backspace | Select a piece, rotate, place or remove it. |
+| Tab • Esc | Toggle hints, close a panel or open settings. Adjust sensitivity, vertical direction and music there. |
 
-Building is available in Hearth Meadow and the Wildwood Frontier. Face the spot where you want to put a bench, lantern, flower pot, fence or boardwalk. Use a right drag to turn the camera while building. The green preview marks a free spot. The shoreline, falls and village are protected. The prototype supports 128 placed items. Terrain excavation is not implemented.
+### Things to try
 
-Landmark stamps and your own plot changes save on the Mac in `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. A new visit starts at the overlook.
+- Pick mandarins from the small trees near the overlook. The trees bear fruit again the next day. Sell them to a shopkeeper for two coins each or feed a hornback on Starfish Isle.
+- Take the ferry to Harbour Market. Approach a door and press **E**, then walk to the counter and press **E** again. The bakery, florist, bookshop, tea house, furniture shop and museum follow local opening hours. The inn is open all day. A game hour takes 68 seconds.
+- Eat bread or drink tea for a speed boost. Use a bouquet or bench from the bag inside Seaglass House or Woodland Cottage to furnish it. Sit on the sofa or sleep until morning at the bed. Use **Exit** or return to the front rug to leave.
+- Cross Blossom River, visit the pool at Cedar Springs, climb the museum steps, or swim under the offshore arch. The terrain spans 368 metres per side, including open water. Crossing the ocean boundary returns you to the overlook.
+- Hearth Meadow and Wildwood Frontier support 128 outdoor items. Building elsewhere is disabled. Terrain excavation and freeform interior placement are outside this prototype.
 
-## Bring a friend
-
-On a trusted home network, one player opens **M → Host on local network**. A second player on the same game version opens **M**, enters the host's local IPv4 address and selects **Join**. The default port is UDP 7777. The host needs to allow the game to receive local connections. Use **M → Leave session** to disconnect.
-
-The host keeps the shared building save. Guests can place and remove pieces in that world. Leaving restores the guest's own plot. Player movement and placed objects are shared. The ferry ride, wildlife animations, clock and journal run locally. Sessions end when the host quits. There is no account service, authentication or public server. Keep this prototype on a trusted LAN.
+Your plot, purchases, day, harvests and furnishings save locally at `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. Existing 0.1 plots carry over. The old stamp journal and multiplayer sessions are retired. Each visit starts at the overlook.
 
 ## Build from source
 
-Install Git LFS and the Apple silicon version of Unity 6000.7.1f1 with macOS build support. The repository includes the character model and palette, so Blender is optional.
+Install the Apple Command Line Tools for the trackpad plug-in, Git LFS and the Apple silicon version of Unity 6000.7.1f1 with macOS build support. The repository includes the character model and palette, so Blender is optional.
 
 ```sh
 git lfs install
@@ -58,13 +57,12 @@ To run the short self-test, use the following command from the project directory
 Builds/Kiteport.app/Contents/MacOS/Kiteport -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
 ```
 
-The test uses a temporary save and two local network peers in one process. It checks rendering, movement, ferry trips, building, save data and multiplayer edits. The log lists the folder containing screenshots and ends the test with `BAY CHECKS COMPLETE` on success. Testing across two devices still requires a separate LAN session.
+The self-test uses an isolated temporary save. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder.
 
 ## Project layout
 
-This folder is the Unity project root. Add it to Unity Hub, open `Assets/Scenes/FernwakeBay.unity` and press Play. The island appears in Play mode. The scene uses the Universal Render Pipeline.
+Open `Assets/Scenes/FernwakeBay.unity` in Unity and press Play. The generated landscape appears in Play mode. The packaged player uses the local AppKit gesture reader in `Tools/Kitepad.m`. Editor play mode falls back to Unity input.
 
-- `Assets/Scripts/Fernwake.cs` controls movement, navigation, sunlight and the ferry. The other Fernwake files implement the interface, building, saves, sound and opt-in checks.
-- `Assets/Scripts/BayIsland.cs`, `BayFlora.cs`, `BayTown.cs` and `BayMesh.cs` generate the landscape from a fixed seed. World space uses metres, with sea level at zero.
-- `Assets/Scripts/BayNetwork.cs` handles direct sessions through Netcode for GameObjects. Online play starts only when a player chooses Host or Join.
-- `Tools/Art/explorer.py` is the Blender source for the explorer in `Assets/Resources`. Git LFS tracks FBX, Blend and WAV files.
+- `Assets/Scripts/Fernwake*.cs` handles motion, interactions, local saves, building, menus, music and self-tests.
+- `Assets/Scripts/Bay*.cs` generates scenery, animals and interiors. Only the occupied interior is loaded. The outdoor scene is disabled indoors.
+- `Tools/Art/explorer.py` is the Blender source for the default explorer. Git LFS tracks FBX, Blend and WAV files.

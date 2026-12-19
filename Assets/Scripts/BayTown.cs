@@ -58,12 +58,21 @@ public sealed partial class BayIsland
         for(int i=0;i<2;i++) b.Box(V(0,.41f+i*.41f,0),V(1.8f,.16f,.086f),oak);
     }
 
-    void House(BayMesh b,Vector3 p,float yaw,float w,float h,Color roof)
+    public readonly Vector3[] doors=new Vector3[9];
+    public readonly float[] facingDoor=new float[9];
+    public static readonly string[] Shops={"Sunloaf Bakery","Wildflower","Tidepool Books","Juniper Tea","Oak & Brass",
+        "Seaglass House","Woodland Cottage","Bay Museum","Cedar Springs Inn"};
+    public static readonly int[] Opens={6,8,9,7,8,0,0,8,0};
+    public static readonly int[] Closes={19,20,21,23,18,24,24,20,24};
+
+    void House(int id,BayMesh b,Vector3 p,float yaw,float w,float h,Color roof)
     {
         Quaternion q=Yaw(yaw);
         Vector3 W(float x,float y,float z)=>p+q*V(x,y,z);
         void Box(float x,float y,float z,float a,float height,float c,Color col) =>
             b.Box(W(x,y,z),V(a,height,c),col,q);
+        doors[id]=W(0,0,-3.64f);
+        facingDoor[id]=yaw;
         const float depth=4.8f;
         Box(0,h*.5f-1,0,w,h+2,depth,plaster);
         Block(root,W(0,h*.5f,0),V(w,h+2,depth),q);
@@ -83,6 +92,23 @@ public sealed partial class BayIsland
         }
         Box(-w*.30f,h+.93f,.6f,.72f,2.3f,.74f,plaster);
         Box(-w*.30f,h+2.15f,.6f,.9f,.24f,.91f,roof);
+        Box(0,.08f,-2.68f,1.75f,.16f,.68f,timber);
+        Box(0,3.43f,-2.48f,w*.76f,.82f,.17f,timber);
+        Box(0,3.43f,-2.59f,w*.74f,.70f,.09f,lagoon);
+        Sign(Shops[id],W(0,3.43f,-2.65f),q,.036f);
+        for(int i=-1;i<=1;i+=2)
+        {
+            Box(i*(w*.5f-.23f),h*.5f,-2.44f,.22f,h,.16f,oak);
+            Box(i*w*.32f, .5f,-2.79f,1.57f,.47f,.49f,oak);
+            for(int j=0;j<9;j++)
+            {
+                float x=i*w*.32f+R(-.69f,.69f);
+                b.Oval(W(x,.78f,-2.82f),V(.23f,.23f,.21f),C(0x387442),8,4);
+                b.Oval(W(x,R(.85f,1.13f),-2.89f),Vector3.one*.117f,j%3==0?gold:C(0xfb6575),6,4);
+            }
+        }
+        Box(w*.27f,h+.77f,.77f,.68f,1.97f,.79f,plaster);
+        Box(w*.27f,h+1.76f,.77f,.85f,.19f,.88f,timber);
         Box(0,1,-2.44f,1.16f,2.4f,.13f,lagoon);
         Box(0,1.5f,-2.54f,.77f,.76f,.08f,glass);
         b.Oval(W(.39f,.93f,-2.61f),Vector3.one*.077f,gold);
@@ -107,20 +133,28 @@ public sealed partial class BayIsland
             b.Box(mid,V(w*.104f,.10f,1.23f),color,q*Quaternion.Euler(-17,0,0));
             b.Box(W((i-4)*w*.103f,2.54f,-3.51f),V(w*.104f,.24f,.09f),color,q);
         }
-        Lamp(b,W(-w*.5f,0,-3.2f));
+        Vector3 lamp=W(-w*.5f,0,-3.2f);
+        lamp=Ground(lamp.x,lamp.z);
+        Lamp(b,lamp);
+        Block(root,lamp+Vector3.up*1.18f,V(.19f,2.36f,.19f));
     }
 
     void Village()
     {
         BayMesh town=new();
-        House(town,Ground(32,1),-45,6.1f,5.7f,copper);
-        House(town,Ground(32,10),65,6.2f,4.15f,tile);
-        House(town,Ground(29.3f,18),70,6,5.65f,C(0xed783a));
-        House(town,Ground(31.5f,26),63,6.2f,4.3f,copper);
-        House(town,Ground(39,19),30,6.6f,6.9f,copper);
-        House(town,Ground(21.7f,12),-9,4.7f,3.8f,copper);
-        House(town,Ground(-22,-36),-100,5.4f,3.45f,tile);
-        var museum=Ground(34,41);
+        House(0,town,Ground(25.7f,3),90,6.82f,5.76f,copper);
+        House(1,town,Ground(25.7f,11.1f),90,6.85f,4.28f,C(0x379878));
+        House(2,town,Ground(25.7f,19),90,6.8f,6.05f,C(0xcf6741));
+        House(3,town,Ground(25.7f,28.8f),90,6.13f,4.4f,C(0xcc4e3f));
+        House(4,town,Ground(36,9),90,7.3f,5.48f,oak);
+        House(5,town,Ground(36,19),90,6.9f,6.22f,tile);
+        House(6,town,Ground(-22,-36),-90,5.7f,4.05f,tile);
+        House(8,town,Ground(-95,-11),180,8.4f,6.1f,C(0x344069));
+        var museum=Ground(34,46);
+        doors[7]=museum+V(0,0,-8.68f);
+        facingDoor[7]=0;
+        Waterfront(town);
+        MuseumGardens(town);
         void Drum(float y,float next,float r,float end, Color c)
         {
             town.Pole(museum+Vector3.up*y,museum+Vector3.up*next,r,end,c,36);
@@ -144,10 +178,27 @@ public sealed partial class BayIsland
             }
         }
         town.Oval(museum+Vector3.up*7.5f,V(7.3f,6,7.3f),tile,40,22);
+        town.Box(museum+V(0,1.8f,-7.61f),V(4.3f,3.65f,.46f),lagoon);
+        for(int i=-1;i<=1;i+=2)
+        {
+            town.Box(museum+V(i*.8f,1.53f,-7.93f),V(1.5f,3.04f,.32f),timber);
+            town.Box(museum+V(i*.8f,2,-8.11f),V(1.1f,1.67f,.12f),glass);
+            town.Oval(museum+V(i*.19f,1.29f,-8.17f),Vector3.one*.09f,gold);
+        }
+        town.Box(museum+V(0,3.71f,-7.86f),V(5.33f,.96f,.56f),tile);
+        Sign(Shops[7],museum+V(0,3.72f,-8.17f),Quaternion.identity,.055f);
+        for(int s=0;s<24;s++)
+        {
+            float a=s*PI/12;
+            Vector3 Dial(float theta,float r)=>museum+V(Cos(theta)*r,5.72f+Sin(theta)*r,-7.87f);
+            town.Pole(Dial(a,1.54f),Dial(a+PI/12,1.54f),.083f,.083f,gold);
+            if(s%2==0) town.Pole(Dial(a,.24f),Dial(a,1.54f),.046f,.046f,gold);
+        }
         Drum(13,14.8f,1.35f,1.35f,trim);
         Drum(14.8f,15.9f,1.8f,.2f,copper);
         Drum(15.5f,18,.12f,.05f,gold);
         var clock=museum+V(7,0,-5);
+        Block(root,clock+Vector3.up*8,V(4.08f,23,4.08f));
         town.Box(clock+Vector3.up*8,V(4.05f,23,4.05f),plaster);
         for(int j=0;j<4;j++)
         {
@@ -169,6 +220,8 @@ public sealed partial class BayIsland
         for(int i=0;i<5;i++)
         {
             var mid=V(10.5f+6.1f*i,0,52);
+            Block(root,mid+Vector3.up*9,V(6.18f,1.04f,3.2f));
+            Block(root,mid+V(-3,2.75f,0),V(1.29f,11,3));
             town.Box(mid+Vector3.up*9,V(6.18f,1.04f,3.2f),plaster);
             town.Box(mid+Vector3.up*9.63f,V(6.17f,.28f,3.4f),oak);
             town.Box(mid+V(-3,2.75f,0),V(1.29f,11,3.0f),plaster);
@@ -222,6 +275,7 @@ public sealed partial class BayIsland
         ferryman.SetPositionAndRotation(Pier+V(-.68f,.02f,.31f),Yaw(161));
         ferry=BayCreatures.Ferry(root);
         ferry.position=Mooring;
+        Block(ferry,V(0,.11f,0),V(3.1f,1.18f,6.26f));
         var canopy=ferry.gameObject.AddComponent<BoxCollider>();
         canopy.center=V(0,2.84f,-.19f);
         canopy.size=V(3.55f,.94f,4.71f);

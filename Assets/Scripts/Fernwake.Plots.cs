@@ -5,13 +5,22 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using static BayMesh;
 using static UnityEngine.Mathf;
-using Piece=BayNetwork.Piece;
+
 
 public sealed partial class Fernwake
 {
+    [Serializable] public struct Piece
+    {
+        public int id, kind;
+        public Vector3 position;
+        public int quarterTurns;
+    }
     [Serializable] sealed class SaveData
     {
-        public int stamps;
+        public int version;
+        public int coins, fruit, decor, loaves, bouquets, books, tea, lumber, dayNumber;
+        public float hour;
+        public List<int> harvested=new();
         public List<Piece> home=new();
     }
     SaveData progress;
@@ -52,6 +61,15 @@ public sealed partial class Fernwake
                 Notice("Could not read the save. Playing without saving.");
             }
         }
+        if(progress.version==0)
+        {
+            progress.version=2;
+            progress.coins=42;
+            progress.hour=9.5f;
+            progress.dayNumber=1;
+        }
+        progress.harvested ??= new();
+        worldHours=progress.hour+24*(progress.dayNumber-1);
         ghost=new Material(bay.paint);
         for(int i=0;i<types.Length;i++)
         {
@@ -70,16 +88,12 @@ public sealed partial class Fernwake
             prefabs[i].gameObject.SetActive(false);
         }
         Display(progress.home);
-        net.GetPieces=()=>progress.home;
-        net.TryBuild=Build;
-        net.TryRemove=Remove;
-        net.ApplySnapshot=Display;
-        net.LeftSession=()=>Display(progress.home);
     }
 
     void Save()
     {
         if(saveFile==null) return;
+        progress.hour=Day; progress.dayNumber=DayNumber;
         try
         {
             string temp=saveFile+".tmp";
@@ -113,12 +127,6 @@ public sealed partial class Fernwake
 
     static bool NearEnough(Vector3 from, Vector3 p) => (from-p).sqrMagnitude<36f;
 
-    bool CanReach(ulong sender,Vector3 p)
-    {
-        if(sender==0) return NearEnough(Here,p);
-        return net.Remotes.TryGetValue(sender,out var other) && NearEnough(other.position,p);
-    }
-
     bool Free(Vector3 p)
     {
         if(!IsPlot(p)) return false;
@@ -126,9 +134,9 @@ public sealed partial class Fernwake
         return true;
     }
 
-    bool Build(ulong sender,int type,Vector3 p,int orientation)
+    bool Build(int type,Vector3 p,int orientation)
     {
-        if(type<0 || type>=types.Length || !CanReach(sender,p) || progress.home.Count>=Capacity) return false;
+        if(type<0 || type>=types.Length || !NearEnough(Here,p) || progress.home.Count>=Capacity) return false;
         if(!Free(p) || Abs(p.x-Round(p.x))>.001f || Abs(p.z-Round(p.z))>.001f) return false;
         int id=1;
         foreach(var item in progress.home) id=Max(id,item.id+1);
@@ -138,10 +146,10 @@ public sealed partial class Fernwake
         return true;
     }
 
-    bool Remove(ulong sender,int id)
+    bool Remove(int id)
     {
         int index=progress.home.FindIndex(piece=>piece.id==id);
-        if(index<0 || !CanReach(sender,progress.home[index].position)) return false;
+        if(index<0 || !NearEnough(Here,progress.home[index].position)) return false;
         progress.home.RemoveAt(index);
         Display(progress.home);
         Save();
@@ -173,11 +181,11 @@ public sealed partial class Fernwake
         if(k.backspaceKey.wasPressedThisFrame || k.deleteKey.wasPressedThisFrame)
         {
             foreach(var p in visible)
-                if((p.position-at).sqrMagnitude<3.85f) { net.RequestRemove(p.id); break; }
+                if((p.position-at).sqrMagnitude<3.85f) { Remove(p.id); break; }
         }
         else if(allowed && k.fKey.wasPressedThisFrame)
         {
-            net.RequestBuild(kind,at,turns);
+            Build(kind,at,turns);
             Chime();
         }
     }

@@ -15,7 +15,7 @@ Shader "Kiteport/Lagoon"
             TEXTURE2D(_BayDepth);
             SAMPLER(sampler_BayDepth);
             float _BedScale;
-            float4 _Daylight, _SunVector;
+            float4 _Daylight, _SunVector, _Swimmer;
             struct VS { float4 pos:SV_POSITION; float3 world:TEXCOORD0; };
             VS vert(float4 position:POSITION)
             {
@@ -44,6 +44,11 @@ Shader "Kiteport/Lagoon"
                 float rim=pow(1.-saturate(ray.y/dist),5.);
                 color=lerp(color,half3(.21,.68,.94),rim*.47);
                 color+=half3(.98,1,1)*(foam+glint*1.9);
+                float glitter=noise2(p*float2(2.1,6.7)+t*.77);
+                color+=smoothstep(.85,.96,glitter)*(.21+.65*wave)*half3(.82,1,.96);
+                float r=distance(p,_Swimmer.xy);
+                float wake=sin(15.*r-7.*t+4.6*ripple+3.*wave);
+                color+=half3(.28,.49,.42)*_Swimmer.z*smoothstep(.8,1.,wake)*(1.-smoothstep(.35,1.32+_Swimmer.w*.17,r));
                 color*= _Daylight.a;
                 color=lerp(color,unity_FogColor.rgb,smoothstep(50.,320.,dist));
                 return half4(color,saturate(.48+depth*.24+rim*.10+foam+glint));

@@ -67,6 +67,7 @@ public sealed partial class BayIsland
     void Pine(BayMesh b,Vector3 p,float h)
     {
         var trunk=C(0x734730);
+        Block(root,p+Vector3.up*h*.25f,V(h*.105f,h*.60f,h*.105f));
         b.Pole(p-Vector3.up*h*.08f,p+Vector3.up*h,h*.074f,h*.018f,trunk,8);
         Color leaves=Color.Lerp(C(0x184f42),C(0x497733),R());
         for(int k=0;k<5;k++)
@@ -140,7 +141,7 @@ public sealed partial class BayIsland
 
     void Gardens()
     {
-        BayMesh trees=new(),understory=new(),litter=new();
+        BayMesh trees=new(),understory=new(),litter=new(),stones=new();
         for(int i=0;i<280;i++)
         {
             float x=R(-66,66),z=R(-66,58);
@@ -153,9 +154,9 @@ public sealed partial class BayIsland
         }
         // A canopy frames the approach while leaving the center of the trail open.
         Tree(trees,Ground(-6.9f,-12.6f),8.3f,true);
-        Tree(trees,Ground(8.45f,-10.7f),6.3f,false);
-        Tree(trees,Ground(-10.2f,-5),6.4f,false);
-        Tree(trees,Ground(14.8f,-8),7.6f,true);
+        Tree(trees,Ground(13.9f,-10.7f),6.3f,true);
+        Tree(trees,Ground(-10.2f,-5),5.6f,true);
+        Tree(trees,Ground(17.6f,-8),7.6f,true);
         for(int i=0;i<13;i++) Tree(trees,Ground(R(-32,-23),R(22,34)),R(8,17),true);
         trees.Finish("Umbrella ferns and conifers",root,paint);
 
@@ -166,6 +167,7 @@ public sealed partial class BayIsland
             if(x>10 && x<26 && z>19 && z<29) z+=12;
             if(x> -8 && x<5 && z> -1 && z<11) x-=11;
             Vector3 p=Ground(x,z);
+            if(x>16 && z> -7 && z<49) continue;
             if(PathDistance(x,z)<1.94f || (Abs(x)<31 && z< -21 && z> -44))continue;
             if (p.y< -1.65f || (p.y<0 && x> -12 && x<15 && z>5 && z<33))continue;
             if(p.y>1.3f && R()<.64f) {
@@ -177,7 +179,7 @@ public sealed partial class BayIsland
             else
             {
                 float size=p.y<1 ? R(.2f,1.6f):R(.24f,.86f);
-                understory.Oval(p,V(1.4f,R(.5f,1.32f),1)*size,Color.Lerp(C(0x716752),C(0xbfa27d),R()),7,4,.23f);
+                stones.Oval(p,V(1.4f,R(.5f,1.32f),1)*size,Color.Lerp(C(0x716752),C(0xbfa27d),R()),7,4,.23f);
             }
         }
         for(int i=0;i<72;i++)
@@ -185,14 +187,15 @@ public sealed partial class BayIsland
             float z=R(-22,3),x=Trail(z)+(i%2==0?1:-1)*R(2,11);
             Fern(understory,Ground(x,z),R(.53f,1.25f),false);
         }
-        understory.Finish("Cycads, boulders and bushes",root,paint);
+        understory.Finish("Cycads and bushes",root,paint);
+        stones.Finish("Shore boulders",root,paint,true);
 
         var petalColors=new[]{C(0xffac17),C(0xfffbd0),C(0xff7256),C(0xffdf44)};
         for(int i=0;i<13500;i++)
         {
             float x=i<3600?R(-12,14):R(-45,45),z=i<3600?R(-23,0):R(-51,42);
             Vector3 p=Ground(x,z);
-            if (p.y<1.28f) continue;
+            if (p.y<1.28f || (x>18 && z> -4)) continue;
             if(PathDistance(x,z)<1.41f)
             {
                 if(i%14==0) litter.Oval(p,V(.09f,.018f,.062f)*R(.41f,1.74f),C(0xfbd491)*R(.63f,1.12f),5,3,.15f);

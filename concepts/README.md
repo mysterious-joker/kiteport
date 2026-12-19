@@ -2,7 +2,11 @@
 
 Kiteport is a working name. These images are visual targets created with the built-in image generator. The [prototype](../README.md) covers the first playable area.
 
-## Direction we've chosen
+## Current focus
+
+Version 0.2 explores single-player life on the island. Multiplayer and tasks are on hold. The original ideas below are background for future versions.
+
+## Original direction
 
 - A shared 3D world where players can live together, travel, build and pursue optional adventures. Grand architecture, concealed routes, clever gadgets and treasure hunts give the world a sense of mystery.
 - Keep the lush, softly stylized landscape of the first painting. Creatures should outnumber human NPCs. The few human NPCs should have a job, practice a craft or help players learn something.
