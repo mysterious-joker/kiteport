@@ -5,6 +5,76 @@ using static UnityEngine.Mathf;
 
 public sealed partial class Fernwake
 {
+    IEnumerator BayBridgeChecks(System.Action<bool,string> check,System.Func<string,IEnumerator> photo)
+    {
+        const float x=BayIsland.BayBridgeX,south=BayIsland.BayBridgeSouth,
+            north=BayIsland.BayBridgeNorth,deck=BayIsland.TownDeck;
+        Physics.SyncTransforms();
+        // Cast from above the old hill, not from the car's suspension range.
+        // Test the generated physics triangles, including the fine/coarse join.
+        int count=0,bad=0;
+        float error=0;
+        for(int j=0;j<=480;j++)
+        for(int i=-8;i<=8;i++)
+        {
+            float z=Lerp(south+.02f,north-.02f,j/480f);
+            var probe=V(x+i*.5f,deck,z);
+            count++;
+            if(!Physics.Raycast(probe+Vector3.up*15,Vector3.down,out var floor,25,1<<3) ||
+                floor.normal.y<.999f || Abs(floor.point.y-deck)>.004f)bad++;
+            else error=Max(error,Abs(floor.point.y-deck));
+        }
+        check(bad==0,$"Blossom River deck {count} samples, {bad} misses, height error {error:F4}");
+        foreach(int dir in new[]{1,-1})
+        {
+            float start=dir==1?south-6:north+5,end=dir==1?north+4:south-5;
+            float face=dir==1?0:180;
+            Place(V(x,4.1f,start),face);
+            bool grounded=true;
+            for(int j=0;j<850 && (end-Here.z)*dir>0;j++){
+                Move(Vector3.forward*dir,dir<0,false,1/20f);
+                grounded &= Here.y>3.94f && Here.y<4.22f && !swimming;
+            }
+            check(grounded && (Here.z-end)*dir>=0,"Blossom crossing on foot "+dir+" "+Here);
+            foreach(int kind in new[]{3,1,0})
+            {
+                float lane=kind==3?0:kind==1?2.15f:-2.15f;
+                Place(V(x+lane,4.1f,start),face);
+                Mount(kind);
+                float deviation=0,tilt=0;
+                for(int j=0;j<560 && ride && (end-Here.z)*dir>0;j++)
+                {
+                    Drive(1,0,false,1/60f);
+                    if(Here.z>south+2 && Here.z<north-2){
+                        deviation=Max(deviation,Abs(Here.y-deck));
+                        tilt=Max(tilt,Vector3.Angle(ride.up,Vector3.up));
+                    }
+                }
+                check(ride && (Here.z-end)*dir>=0 && deviation<.01f && tilt<2,
+                    $"Blossom car {kind} direction {dir}, y error {deviation:F3}, tilt {tilt:F2} at {Here}");
+                Dismount();
+                if(garage[kind]!=null)garage[kind].root.gameObject.SetActive(false);
+            }
+        }
+        Place(V(x,deck+.05f,-123),0);Mount(3);
+        if(ride){
+            yaw=118;pitch=24;zoom=desiredZoom=4.4f;cameraReady=false;
+            yield return photo("BlossomDeck");
+            yaw=0;pitch=12;cameraReady=false;
+            yield return photo("BlossomApproach");
+            var stuck=Here;RecoverCar();
+            check(Offroad && Abs(Here.x-x)<3 && (Here-stuck).sqrMagnitude>8 && Abs(Here.y-deck)<.01f,
+                "Jeep recovery remains on the bridge "+Here);
+            Dismount();
+            garage[3].root.gameObject.SetActive(false);
+        }
+        else check(false,"Jeep can start at the reported hill");
+        Place(V(x,deck+.05f,-123),90);Mount(3);
+        for(int j=0;j<110 && ride;j++)Drive(1,0,false,1/60f);
+        check(Offroad && Here.x>x+1 && Here.x<x+4 && Abs(mph)<.5f,"Blossom parapet stops Jeep "+Here);
+        Dismount();if(garage[3]!=null)garage[3].root.gameObject.SetActive(false);
+    }
+
     IEnumerator DriveChecks(System.Action<bool,string> expect,System.Func<string,IEnumerator> photo)
     {
         Dismount();
@@ -198,6 +268,7 @@ public sealed partial class Fernwake
         foreach(var vehicle in garage)
             if(vehicle!=null && vehicle.root.position.y>250)vehicle.root.gameObject.SetActive(false);
         track.SetActive(false);Destroy(track);
+        yield return BayBridgeChecks(expect,photo);
         Visit(6);hud=hadHud;
     }
 }

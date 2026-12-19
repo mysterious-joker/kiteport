@@ -111,6 +111,8 @@ public sealed partial class BayIsland
     static float PathDistance(float x, float z)
     {
         float main = Max(Abs(x-Trail(z)),z-2);
+        if(z>=BayBridgeNorth && z<BayBridgeNorth+15)
+            main=Min(main,Abs(x-BayBridgeX)-1.8f+4*Line(z,BayBridgeNorth+6,BayBridgeNorth+15));
         float fork = Abs(z+11.8f-2.1f*Sin(.27f*x));
         float east=Max(Abs(x-20.7f),Max(-z-12,z-31));
         east=Min(east,Max(Abs(x-31.1f),Max(-z,z-38)));

@@ -108,6 +108,11 @@ public sealed partial class Fernwake
         bool boat=kind==2;
         if(!boat && !OwnCar(kind))
         {
+            if(ride!=null && !Afloat)
+            {
+                Notice(Words.Pair("Empty slot    /    Stop and press U to recover this car","空车位    /    停稳后按 U 让当前车辆脱困"));
+                return;
+            }
             Notice(Words.Pair("Empty slot    /    Assign a car at home or at Starling Key","空车位    /    在家中车库或椋鸟岛车行分配座驾"));return;
         }
         Vector3 pos=Here;

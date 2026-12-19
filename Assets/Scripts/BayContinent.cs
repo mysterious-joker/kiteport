@@ -16,14 +16,13 @@ public sealed partial class BayIsland
     static float Elevation(float x,float z,bool settled)
     {
         float r=Tide(x,z);
-        if(r<108)return HomeHeight(x,z);
-        float local=r<=Extent?HomeHeight(x,z):-3.8f;
-        // Keep the last ten metres of each launch level.
-        if(r<=Extent && Abs(z+20)<34)
-            local=Lerp(local,5,Line(Abs(x),107,118)*Range(z,-30,-10,10));
-        if(r<=Extent && settled && z< -98 && Abs(x-65)<16)
-            local=Lerp(local,4,Patch(x,z,58,72,-119,-107,9));
-        if(r<=Extent)return local;
+        if(r<=Extent)
+        {
+            float local=HomeHeight(x,z);
+            if(r>=108 && Abs(z+20)<34)
+                local=Lerp(local,5,Line(Abs(x),107,118)*Range(z,-30,-10,10));
+            return settled?BayBridgeGrade(x,z,local):local;
+        }
         float n=PerlinNoise(x*.0041f+22,z*.0041f+12);
         float k=PerlinNoise(x*.019f+8,z*.019f+12);
         float ridge=1-Abs(PerlinNoise(x*.007f+19,z*.007f+9)*2-1);
@@ -88,7 +87,7 @@ public sealed partial class BayIsland
         h=Coastline(x,z,h);
         if(settled)h=WinterGrade(x,z,CrossingGrade(x,z,AureliaGrade(x,z,h)));
         RouteGrade(ref h,x,z);
-        return h;
+        return settled?BayBridgeGrade(x,z,h):h;
     }
 
     static Color GroundTone(float x,float z,float h,float steep)

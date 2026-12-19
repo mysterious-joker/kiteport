@@ -1,8 +1,18 @@
-# A bell without a clock · Kiteport 0.7.0
+# A bell without a clock · Kiteport 0.7
 
-Open `Builds/0.7.0/Kiteport.app` on an Apple silicon Mac. The previous app remains in its own folder. Both versions share one adventure. Once 0.7 has written a save, use this version to play. An older build cannot preserve new fields on write.
+Open `Builds/0.7.1/Kiteport.app` on an Apple silicon Mac. The previous app remains in its own folder. Both versions share one adventure. Once 0.7 has written a save, use this version to play. An older build cannot preserve new fields on write.
 
 [21 places in English and 简体中文](routes-07.md) · [Vey’s winter guide](ice-07.md) · [Starling Motor Club](starling-07.md) · [Character notes](veil-07.md)
+
+## 0.7.1 · Blossom River / 花溪
+
+The 120 m stone causeway crosses two terrain grids. The near bank had a raised shelf that extended above the deck and lifted the wheels. Both grids now follow the same bridge dimensions. If no driving history is available, **U** checks for a safe place on this span before trying the highway.
+
+| About 127 m from the tide gauge | Toward Fernwake Bay |
+|---|---|
+| ![Jeep parked on the repaired deck](next/BlossomDeck.png) | ![The north landing](next/BlossomApproach.png) |
+
+The 0.7.1 Mac player passed 546 scripted checks in a Chinese-start run. All 8,177 deck samples at 25 cm longitudinal and 50 cm lateral intervals found a level surface. Foot travel and the Jeep, McLaren and Rolls-Royce passed in both directions. Recovery moved the Jeep from (65, −123) to (65, −133) and the side rail stopped a separate run. The performance comparison below describes 0.7.0.
 
 ## Three places to try
 
@@ -98,7 +108,7 @@ The frame cap hides rendering headroom. There were individual hitches, particula
 Run each player separately from the project directory on macOS. The harness chooses its own temporary profile before reading a save. The dedicated scene restart test refuses to delete anything outside the disposable profile path.
 
 ```sh
-game=Builds/0.7.0/Kiteport.app/Contents/MacOS/Kiteport
+game=Builds/0.7.1/Kiteport.app/Contents/MacOS/Kiteport
 "$game" -bayCheck -bayCN -job-worker-count 1 -logFile "$PWD/Logs/Final7.log"
 "$game" -bayCheck -bayReel -job-worker-count 1 -logFile "$PWD/Logs/Reel7.log"
 "$game" -bayCheck -bayRestart -bayCN -job-worker-count 1 -logFile "$PWD/Logs/Restart7.log"

@@ -73,6 +73,23 @@ public sealed partial class Fernwake
             if(distance>=9*9 && distance<120*120 && PlaceOnRoad(prior.position,prior.yaw))return;
         }
 
+        // This stone causeway isn't in the highway network. A freshly called
+        // car has no drive history, and the nearest highway is across the bay.
+        // Try a parallel, fully checked spot on this span before going inland.
+        if(Abs(Here.x-BayIsland.BayBridgeX)<BayIsland.BayBridgeHalf &&
+            Here.z>=BayIsland.BayBridgeSouth && Here.z<=BayIsland.BayBridgeNorth &&
+            Abs(Here.y-BayIsland.TownDeck)<1)
+        {
+            float dir=Cos(heading*Deg2Rad)>=0?1:-1;
+            for(int i=1;i<=4;i++)
+            for(int side=-1;side<=1;side+=2)
+            {
+                float z=Here.z+dir*side*10*i;
+                if(z<BayIsland.BayBridgeSouth+6 || z>BayIsland.BayBridgeNorth-6)continue;
+                if(PlaceOnRoad(V(BayIsland.BayBridgeX,BayIsland.TownDeck,z),dir>0?0:180))return;
+            }
+        }
+
         // A car summoned on a hillside may have no history. Test nearby
         // highway lanes at deck height, including bridges above the ground.
         var from=Here;

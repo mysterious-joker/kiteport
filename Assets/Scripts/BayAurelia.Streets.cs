@@ -13,7 +13,7 @@ public sealed partial class BayIsland
             var b=new BayMesh();var edges=new BayMesh();
             void Span(float x,float z,float length,int arches,float half)
             {
-                var deck=V(x,4.07f,z);
+                var deck=V(x,TownDeck,z);
                 var size=V(half*2,.44f,length);
                 b.Box(deck-Up(.22f),size,sand);
                 Block(town,deck-Up(.22f),size);
@@ -60,7 +60,7 @@ public sealed partial class BayIsland
                         Color.Lerp(sand,bone,J(.26f,.68f)));
             }
             Span(0,-381,28,3,5.8f);
-            Span(65,-171,120,12,4.87f);
+            Span(BayBridgeX,(BayBridgeSouth+BayBridgeNorth)*.5f,BayBridgeNorth-BayBridgeSouth,12,BayBridgeHalf);
             b.Finish("The bridge of three bells",town,paint);
             edges.Finish("Crown bridge parapets",town,paint,true);
         }

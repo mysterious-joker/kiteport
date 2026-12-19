@@ -14,6 +14,26 @@ public sealed partial class BayIsland
         AureliaFountain=V(0,4.08f,-321.5f), AureliaShore=V(-50,4,-330), AureliaGate=V(0,14.14f,-269),
         AureliaVault=V(0,14.14f,-245), AureliaLake=V(-103,0,-330);
 
+    // This crossing straddles the 0.8 m home grid and 4.6 m continental grid.
+    // The same span drives the deck, collision box, landings and seabed clearance.
+    internal const float BayBridgeX=65, BayBridgeSouth=-231, BayBridgeNorth=-111,
+        BayBridgeHalf=4.87f, TownDeck=4.07f;
+    static float BayBridgeGrade(float x,float z,float h)
+    {
+        float offset=Abs(x-BayBridgeX);
+        if(offset>BayBridgeHalf+14 || z<BayBridgeSouth-14 || z>BayBridgeNorth+14)return h;
+        // Include one whole coarse cell past each parapet. Even the outside
+        // corners of interpolated triangles must stay below the driving surface.
+        float mask=1-Line(offset,BayBridgeHalf+5,BayBridgeHalf+14);
+        float inside=Min(z-BayBridgeSouth,BayBridgeNorth-z);
+        float approach=Line(inside,-14,-6);
+        // Do not fill the tidal channel. Cut only the high ground beneath the
+        // arches, rising to meet each road just below the lip of the deck.
+        float under=Min(h,TownDeck-.86f);
+        float target=Lerp(TownDeck-.07f,under,Line(inside,2,10));
+        return Lerp(h,target,mask*approach);
+    }
+
     // The bridge spans a real tidal channel. No cut edges or separate terrain.
     static float AureliaGrade(float x,float z,float h)
     {
@@ -29,8 +49,7 @@ public sealed partial class BayIsland
         baseY=Min(baseY,Lerp(bed,15,Max(Line(Abs(stream),10,21),Line(-x,83,108))));
         h=Lerp(h,baseY,land);
         // The two old trade routes and the causeway to the original bay.
-        h=Lerp(h,4,Patch(x,z,54,76,-291,-227,10));
-        h=Lerp(h,Min(h,3.82f),Patch(x,z,56,74,-224,-184,8));
+        h=Lerp(h,4,Patch(x,z,54,76,-291,BayBridgeSouth+4,10));
         h=Lerp(h,4.82f-.82f*Line(z,-538,-440),Patch(x,z,-10,10,-540,-430,12));
         return h;
     }

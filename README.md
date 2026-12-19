@@ -1,6 +1,8 @@
 # Kiteport · The Second Sky
 
-A single-player adventure for Apple silicon Macs. Version 0.7.0. [Playtest report](docs/iteration-07.md) · [21 stops / 旅行路线](docs/routes-07.md) · [Winter field notes / 雪原](docs/ice-07.md) · [Starling Motor Club / 车行](docs/starling-07.md) · [Character work](docs/veil-07.md)
+A single-player adventure for Apple silicon Macs. Version 0.7.1. [Playtest report](docs/iteration-07.md) · [21 stops / 旅行路线](docs/routes-07.md) · [Winter field notes / 雪原](docs/ice-07.md) · [Starling Motor Club / 车行](docs/starling-07.md) · [Character work](docs/veil-07.md)
+
+**0.7.1 · Blossom River / 花溪.** The stone causeway between Aurelia and Fernwake Bay has a level deck and smooth approaches. If a car gets wedged, brake to a stop and press **U**. 连接奥蕾莉亚与蕨湾的长桥已修复。车辆卡住时，按住空格刹停，再按 **U** 脱困。
 
 Four years after your mother disappeared on a survey flight, a book falls from the sky. It lands in ten pieces. A fragment hanging over the path at Aurelia’s stone bridge fits the brass clasp she left behind.
 
@@ -48,7 +50,7 @@ These are gameplay captures. See the [original concept paintings](concepts/READM
 
 ## Play
 
-Open `Builds/0.7.0/Kiteport.app` for this release. Close the older version before playing. Both use the same save. If you just cloned the repository, [build it first](#build-from-source). The app targets 30 frames per second and pauses gameplay in the background. Keep the Unity Editor closed when playing to reduce load.
+Open `Builds/0.7.1/Kiteport.app` for this release. Close the older version before playing. Both use the same save. If you just cloned the repository, [build it first](#build-from-source). The app targets 30 frames per second and pauses gameplay in the background. Keep the Unity Editor closed when playing to reduce load.
 
 | Control | Action |
 | --- | --- |
@@ -63,7 +65,7 @@ Open `Builds/0.7.0/Kiteport.app` for this release. Close the older version befor
 | T • Space • Q | After training, press T to take off or land. Space rises and Q descends. Hold Shift for faster flight. |
 | M | World map and bearings. Choose Aurelia or Fernwake Bay for a local chart. |
 | 1 • 2 • 3 | Call an assigned car on clear dry ground. Stop before switching. Manage slots at home or at Starling. Deep surf returns the vehicle to the collection and starts swimming. |
-| U | Recover a stopped car on recently driven ground or a nearby clear road. The pause menu also has **Recover car**. If there’s no safe spot, use **M** to travel or choose **Visit nearby stop** from a clue in **J**. |
+| U | Recover a stopped car on recently driven ground or a nearby clear road. The pause menu also has **Recover car**. If there’s no safe spot, use **M** to travel or choose **Return home** on foot from safe ground in settings. |
 | W A S D • Space • K • E | Accelerate, steer, slow or reverse. Hold Space to brake. K switches cockpit and chase views. Press E when stopped to park, or beside a parked car to get back in. |
 | Q • Space | Dive or ascend while swimming. Release to hover at depth. Hold Shift to swim faster. |
 | V | Raise the sail in open water near the surface. Steer with WASD and press E to swim again. |
