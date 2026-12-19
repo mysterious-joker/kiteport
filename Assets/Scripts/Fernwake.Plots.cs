@@ -1,0 +1,184 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static BayMesh;
+using static UnityEngine.Mathf;
+using Piece=BayNetwork.Piece;
+
+public sealed partial class Fernwake
+{
+    [Serializable] sealed class SaveData
+    {
+        public int stamps;
+        public List<Piece> home=new();
+    }
+    SaveData progress;
+    string saveFile;
+    List<Piece> visible;
+    readonly Dictionary<int,Transform> placed=new();
+    readonly string[] types={"Bench","Lantern","Flowers","Fence","Boardwalk"};
+    readonly Vector3[] dimensions={V(1.79f,.91f,.53f),V(.27f,2.75f,.27f),V(.79f,.8f,.79f),V(1.95f,1.07f,.18f),V(2,.16f,2)};
+    readonly Transform[] prefabs=new Transform[5];
+    Transform preview;
+    Material ghost;
+    int kind,turns;
+    bool building;
+    string buildHint;
+    const int Capacity=128;
+
+    void PreparePlots()
+    {
+        saveFile=Path.Combine(Application.persistentDataPath,"fernwake-01.json");
+        if(testRun) saveFile=Path.Combine(Application.temporaryCachePath,"fernwake-check-"+Guid.NewGuid().ToString("N")+".json");
+        progress=new SaveData();
+        if(File.Exists(saveFile))
+        {
+            try
+            {
+                var data=JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile));
+                if(data?.home==null || data.home.Count>Capacity) throw new InvalidDataException("Invalid plot size");
+                var ids=new HashSet<int>();
+                foreach(var p in data.home)
+                    if(p.id<1 || p.kind<0 || p.kind>=prefabs.Length || !IsPlot(p.position) || !ids.Add(p.id))
+                        throw new InvalidDataException("Invalid piece");
+                progress=data;
+            }
+            catch(Exception ex)
+            {
+                Debug.LogWarning("Retained unreadable save. "+ex.Message);
+                saveFile=null;
+                Notice("Could not read the save. Playing without saving.");
+            }
+        }
+        ghost=new Material(bay.paint);
+        for(int i=0;i<types.Length;i++)
+        {
+            var shape=new BayMesh();
+            switch(i)
+            {
+                case 0: BayIsland.Bench(shape); break;
+                case 1: BayIsland.Lamp(shape,Vector3.zero); break;
+                case 2: BayIsland.Planter(shape); break;
+                case 3: BayIsland.Fence(shape); break;
+                case 4:
+                    for(int j=0;j<8;j++) shape.Box(V(0,.071f,(j-3.5f)*.25f),V(2,.15f,.242f),C(j%2==0?0xc5844c:0xcf955e));
+                    break;
+            }
+            prefabs[i]=shape.Finish(types[i],transform,bay.paint);
+            prefabs[i].gameObject.SetActive(false);
+        }
+        Display(progress.home);
+        net.GetPieces=()=>progress.home;
+        net.TryBuild=Build;
+        net.TryRemove=Remove;
+        net.ApplySnapshot=Display;
+        net.LeftSession=()=>Display(progress.home);
+    }
+
+    void Save()
+    {
+        if(saveFile==null) return;
+        try
+        {
+            string temp=saveFile+".tmp";
+            File.WriteAllText(temp,JsonUtility.ToJson(progress));
+            if(File.Exists(saveFile)) File.Replace(temp,saveFile,null);
+            else File.Move(temp,saveFile);
+        }
+        catch (IOException ex) { Debug.LogWarning(ex.Message); Notice("Could not write the local save."); }
+        catch (UnauthorizedAccessException ex) { Debug.LogWarning(ex.Message); Notice("Save folder is read-only."); }
+    }
+
+    void Display(List<Piece> list)
+    {
+        visible=list;
+        foreach(var item in placed.Values) Destroy(item.gameObject);
+        placed.Clear();
+        foreach(var p in list)
+        {
+            if(p.kind>=types.Length) continue;
+            var t=Instantiate(prefabs[p.kind],p.position,Yaw(90*p.quarterTurns),bay.root);
+            var box=t.gameObject.AddComponent<BoxCollider>();
+            box.size=dimensions[p.kind]; box.center=.5f*box.size.y*Vector3.up;
+            t.gameObject.SetActive(true);
+            placed.Add(p.id,t);
+        }
+    }
+
+    static bool IsPlot(Vector3 p) =>
+        Abs(p.x)<=30 && p.z<=-22 && p.z>=-42 && Abs(p.y-6.5f)<.1f &&
+        !(Abs(p.x+22)<4.5f && Abs(p.z+36)<4.7f);
+
+    static bool NearEnough(Vector3 from, Vector3 p) => (from-p).sqrMagnitude<36f;
+
+    bool CanReach(ulong sender,Vector3 p)
+    {
+        if(sender==0) return NearEnough(Here,p);
+        return net.Remotes.TryGetValue(sender,out var other) && NearEnough(other.position,p);
+    }
+
+    bool Free(Vector3 p)
+    {
+        if(!IsPlot(p)) return false;
+        foreach(var item in visible) if((item.position-p).sqrMagnitude<3.85f) return false;
+        return true;
+    }
+
+    bool Build(ulong sender,int type,Vector3 p,int orientation)
+    {
+        if(type<0 || type>=types.Length || !CanReach(sender,p) || progress.home.Count>=Capacity) return false;
+        if(!Free(p) || Abs(p.x-Round(p.x))>.001f || Abs(p.z-Round(p.z))>.001f) return false;
+        int id=1;
+        foreach(var item in progress.home) id=Max(id,item.id+1);
+        progress.home.Add(new Piece{id=id,kind=type,position=BayIsland.Ground(p.x,p.z),quarterTurns=orientation});
+        Display(progress.home);
+        Save();
+        return true;
+    }
+
+    bool Remove(ulong sender,int id)
+    {
+        int index=progress.home.FindIndex(piece=>piece.id==id);
+        if(index<0 || !CanReach(sender,progress.home[index].position)) return false;
+        progress.home.RemoveAt(index);
+        Display(progress.home);
+        Save();
+        return true;
+    }
+
+    void SetBuild(bool on)
+    {
+        building=on;
+        if(preview) Destroy(preview.gameObject);
+        if(!on)return;
+        preview=Instantiate(prefabs[kind],transform);
+        preview.GetComponent<Renderer>().sharedMaterial=ghost;
+        preview.gameObject.SetActive(true);
+    }
+
+    void PlotInput(Keyboard k)
+    {
+        if(k.rKey.wasPressedThisFrame) turns=(turns+1)%4;
+        for(int i=0;i<types.Length;i++)
+            if(k[(Key)((int)Key.Digit1+i)].wasPressedThisFrame){kind=i; SetBuild(true);}
+        Vector3 raw=Here+Aim*2.86f;
+        Vector3 at=BayIsland.Ground(Round(raw.x),Round(raw.z));
+        bool allowed=Free(at) && visible.Count<Capacity;
+        preview.SetPositionAndRotation(at,Yaw(turns*90));
+        ghost.SetColor("_Tint",allowed?new Color(.63f,1.6f,1.05f):new Color(2,.22f,.16f));
+        buildHint=!IsPlot(at) ? "Protected land   /   H to go to your meadow" : visible.Count>=Capacity ? "Plot full" :
+            allowed ? "F   Place" : "Occupied   /   Backspace to remove";
+        if(k.backspaceKey.wasPressedThisFrame || k.deleteKey.wasPressedThisFrame)
+        {
+            foreach(var p in visible)
+                if((p.position-at).sqrMagnitude<3.85f) { net.RequestRemove(p.id); break; }
+        }
+        else if(allowed && k.fKey.wasPressedThisFrame)
+        {
+            net.RequestBuild(kind,at,turns);
+            Chime();
+        }
+    }
+}
