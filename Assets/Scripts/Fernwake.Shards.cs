@@ -210,7 +210,7 @@ public sealed partial class Fernwake
     }
     void PickupTick(Keyboard k)
     {
-        if(testRun)return;
+        if(!LiveInput)return;
         float u=Clamp01((Time.unscaledTime-takeStart)/takeDuration);
         if(u>=1 || k!=null && (k.escapeKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame))FinishPickup();
         else PickupFrame(u);

@@ -11,9 +11,10 @@ sealed partial class BayCars
     public readonly float tyreRadius, halfLength, axle, halfWidth;
     public readonly Vector3 driver;
     public readonly string name;
+    public readonly bool edition;
     public bool Sport { get; }
     public bool Trail { get; }
-    public float track=>Trail?.946f:Sport?.913f:.864f;
+    public float track=>spec.id switch{3=>.818f,6=>.835f,1=>.82f,_=>spec.width-.14f};
     public float lift;
 
     readonly Transform[] wheels=new Transform[4];
@@ -50,7 +51,7 @@ sealed partial class BayCars
         t.SetParent(parent,false);return t;
     }
 
-    public BayCars(BayIsland island,int kind)
+    public BayCars(BayIsland island,int kind,bool edition=false)
     {
         bool sport=Sport=kind==1;
         Trail=kind==3;
@@ -58,12 +59,15 @@ sealed partial class BayCars
         name=spec.Name;
         root=Child(island.root,name);
         chassis=Child(root,"Coachwork");
-        tyreRadius=Trail?.483f:spec.Race?.352f:.405f;
+        tyreRadius=spec.radius;
         halfLength=spec.length;
         axle=spec.axle;
-        halfWidth=Trail?1.08f:spec.Race?1.072f:1.012f;
+        halfWidth=spec.width;
         driver=kind>=4?V(-.416f,spec.canopy-(spec.Race?.175f:.228f),spec.Race?-.108f:.047f):Trail?V(-.456f,1.654f,.028f):sport?V(-.402f,.984f,-.11f):V(-.431f,1.342f,.071f);
-        shell=C(spec.paint);
+        this.edition=edition;
+        shell=C(edition?kind switch{4=>0x187649,6=>0x0d0c10,1=>0x7028c7,_=>spec.paint}:spec.paint);
+        chassis.localScale=V(spec.width/(Trail?1.148f:sport?1.088f:spec.Race?1.07f:1.022f),
+            Trail?.928f:1,kind==0?1.016f:Trail?.963f:sport?.968f:1f);
         lines=Trail?trailLines:Sport?sportLines:kind==0?touringLines:Stations();
         paint=island.paint;
         var shader=Resources.Load<Shader>("Coachwork");
@@ -73,12 +77,13 @@ sealed partial class BayCars
             mat.SetFloat("_Finish",kind);mat.SetFloat("_Power",power);
             return mat;
         }
-        coat=Finish(0);optic=Finish(1);brake=Finish(2);lamps=Finish(2,1.5f);
+        coat=Finish(0);if(kind==48)coat.SetFloat("_Thread",1);else if(edition)coat.SetFloat("_Thread",.3f);
+        optic=Finish(1);brake=Finish(2);lamps=Finish(2,1.5f);
         parked=root.gameObject.AddComponent<BoxCollider>();
         parked.size=V(halfWidth*1.95f,Trail?2.09f:spec.canopy-.06f,halfLength*1.97f);
         parked.center=Vector3.up*(parked.size.y*.5f+.09f);
         parked.enabled=false;
-        Shell();Cab();ContactShade();
+        Shell();Cab();ContactShade();CutLines();
         if(kind>=4)Commission();else if(Trail)Summit();else if(sport){Aero();Performance();ButterflyDoors();}else GrandTourer();
         for(int i=0;i<4;i++)Wheel(i);
         metal.Finish("Enamel and polished trim",chassis,coat);
@@ -90,6 +95,11 @@ sealed partial class BayCars
         Interior();
         cabin.gameObject.SetActive(false);
         SetParked(false);
+        // Mesh.Finish copied the vertex streams. Do not retain an extra managed
+        // copy for each parked car, particularly when browsing many models.
+        metal=detail=windows=leds=red=null;
+        System.Array.Clear(panels,0,panels.Length);
+        System.Array.Clear(panes,0,panes.Length);
     }
 
     Vector3 Surface(float z,int band,int side)
@@ -101,7 +111,7 @@ sealed partial class BayCars
         Vector4 profile=a*(v*v*(1+2*u))+b*(u*u*(1+2*v))+
             ((b-p)*(v*v*u/(b.x-p.x))-(q-a)*(u*u*v/(q.x-a.x)))*(b.x-a.x);
         float w=profile.y,h=profile.z,c=profile.w;
-        float clearance=tyreRadius+(Trail?.125f:.037f);
+        float clearance=tyreRadius+(Trail?.122f:.036f);
         float dz=Abs(z)-axle;
         float edge=Abs(dz)<clearance?tyreRadius+Sqrt(Max(0,clearance*clearance-dz*dz)):Trail?.381f:Sport?.146f:.185f;
         float belt=Max(edge+.037f,c-.081f);
@@ -119,6 +129,15 @@ sealed partial class BayCars
         };
     }
 
+    public void Release()
+    {
+        root.gameObject.SetActive(false);
+        foreach(var filter in root.GetComponentsInChildren<MeshFilter>(true))
+            Object.Destroy(filter.sharedMesh);
+        Object.Destroy(coat);Object.Destroy(optic);Object.Destroy(brake);Object.Destroy(lamps);
+        Object.Destroy(root.gameObject);
+    }
+
     void Shell()
     {
         float start=lines[0].x,end=lines[lines.Length-1].x;
@@ -129,7 +148,7 @@ sealed partial class BayCars
             for(int i=0;i<=length;i++)
             {
                 float z=Lerp(start,end,i/(float)length);
-                bool cockpit=spec.id>=4?z> BackScreen+.055f && z<1.035f:Trail?z> -2.04f && z<1.02f:Sport?z> -1.23f && z<.88f:z> -1.97f && z<1.02f;
+                bool cockpit=spec.id>=4?z> BackScreen+.055f && z<FrontScreen-.026f:Trail?z> -2.04f && z<1.02f:Sport?z> -1.23f && z<.88f:z> -1.97f && z<1.02f;
                 for(int j=0;j<bands;j++)
                 {
                     var p=Surface(z,j,side);
@@ -185,8 +204,13 @@ sealed partial class BayCars
         if(spec.id>=4)
         {
             zA=spec.roofFront;zC=spec.roofBack;zBack=BackScreen;
-            y=Belt;cap=spec.canopy;top=spec.Race?.651f:.74f;
-            roof=spec.id==6?champagne:spec.Race||spec.Electric?carbon:shell;
+            zFront=FrontScreen;
+            y=Belt;cap=spec.canopy-.053f;top=spec.style switch{
+                CoastCar.Profile.Box=>.896f,CoastCar.Profile.Range=>.856f,CoastCar.Profile.Hatch=>.818f,
+                CoastCar.Profile.Bubble=>.531f,CoastCar.Profile.Wing=>.61f,CoastCar.Profile.Arc=>.65f,
+                _=>spec.Race?.664f:.739f};
+            w=spec.Utility?.916f:spec.Race?.824f:.886f;
+            roof=spec.id==6?champagne:spec.id==15?ivory:spec.Race||spec.Electric||spec.id==24?carbon:shell;
         }
         Vector3 RoofPoint(float u,float v)=>V(top*u,cap+.042f*(1-u*u)+.015f*Sin(PI*v),
             Lerp(zA,zC,v)+.038f*(1-u*u)*(1-2*v));
@@ -249,7 +273,18 @@ sealed partial class BayCars
             {
                 windows.Face(f,a,c,b,glass);
                 Beam(metal,b,f,.019f,chrome);
-                Beam(metal,V(s*w,y,-.345f),Vector3.Lerp(a,c,InverseLerp(zA,zC,-.345f)),.031f,black);
+                float post=spec.id==6?-.21f:spec.FourDoors?-.282f:Max(zC+.048f,-.724f);
+                float u=InverseLerp(zA,zC,post);
+                Beam(metal,V(s*w,y,post-.032f),Vector3.Lerp(a,c,u),spec.Race?.024f:.048f,black);
+                if(spec.id==6||spec.id==27||Trail||spec.id==25||spec.id==32)
+                {
+                    var back=Vector3.Lerp(a,c,.932f);
+                    var sill=Vector3.Lerp(f,b,.832f);
+                    Beam(metal,sill,back,.022f,chrome);
+                    Beam(metal,back,c,.023f,chrome);
+                    Beam(metal,b,sill,.022f,chrome);
+                    Beam(metal,f,a,.017f,chrome);
+                }
             }
             Beam(metal,f,a,.042f,shell);
             Beam(metal,c,b,.078f,roof);
@@ -285,9 +320,9 @@ sealed partial class BayCars
         Beam(metal,crest+V(-.031f,.009f,.01f),crest+V(.031f,.017f,-.01f),.008f,orange);
         foreach(int s in sides)
         {
-            var pipe=V(s*.112f,.536f,-2.36f);
-            metal.Pole(pipe+V(0,0,.094f),pipe,.11f,.105f,steel,22);
-            detail.Oval(pipe,V(.087f,.087f,.019f),black,24,8);
+            var pipe=V(s*.088f,.614f,-2.353f);
+            metal.Pole(pipe+V(0,0,.094f),pipe,.094f,.091f,steel,22);
+            detail.Oval(pipe,V(.078f,.078f,.019f),black,24,8);
             Vector3 Tail(float t)=>V(s*(.097f+.785f*t),.704f+.035f*Sin(t*PI)-.025f*t,
                 -2.339f+.072f*Pow(t,5));
             for(int k=0;k<17;k++)
@@ -526,12 +561,24 @@ sealed partial class BayCars
         Disc(.139f,.003f,r*.744f,graphite);
         Disc(.142f,.004f,r*.56f,C(0x5f6974));
         if(Trail)Tread(m,s);
-        int count=Trail?8:Sport?10:spec.id==6?24:spec.id>=4?6+spec.id%7:17;
+        if(spec.id==6)
+        {
+            Disc(.14f,.011f,r*.73f,chrome);
+            Disc(.151f,.003f,r*.678f,steel);
+            Disc(.155f,.004f,r*.57f,chrome);
+            for(int k=0;k<22;k++)
+            {
+                float a=k*PI/11;
+                m.Box(V(.158f*s,r*.656f*Cos(a),r*.656f*Sin(a)),V(.014f,.037f,.018f),black,Quaternion.Euler(a*Rad2Deg,0,0));
+            }
+        }
+        int count=Trail?5:Sport?10:spec.id==6?12:spec.id>=4?6+spec.id%7:17;
         for(int i=0;i<count;i++)
         {
             float u=i*PI*2/count;
             Vector3 Spoke(float d,float a)=>V(.151f*s,d*r*Cos(a),d*r*Sin(a));
-            Beam(alloy,Spoke(.127f,u),Spoke(.76f,u+.17f),Trail?.037f:Sport?.017f:.022f,Trail?steel:chrome);
+            Beam(alloy,Spoke(.127f,u),Spoke(.76f,u+.17f),Trail?.044f:Sport?.017f:.021f,Trail?steel:chrome);
+            if(Trail)Beam(alloy,Spoke(.157f,u),Spoke(.76f,u-.112f),.033f,steel);
             if(Sport)Beam(alloy,Spoke(.39f,u+.06f),Spoke(.76f,u-.03f),.012f,steel);
             for(int k=-1;k<=1;k+=2)
                 m.Oval(Spoke(.497f,u+k*.069f),V(.008f,.011f,.011f),black,5,3);

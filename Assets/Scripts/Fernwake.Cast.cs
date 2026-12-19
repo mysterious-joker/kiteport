@@ -124,7 +124,7 @@ public sealed partial class Fernwake
         MotionEffects(dt);
         Melt();
         bay.WheelTime(dt,progress.frost);
-        bay.OrchardTick(time,progress.blooms==7);
+        bay.OrchardTick(time,progress.airSolved);
         actors[0].gameObject.SetActive(!ReadLeaf(0));
         actors[0].SetPositionAndRotation(Stations[0].at+V(0,.62f+.1f*Sin(3*time),0),Yaw(203+25*Sin(time*1.35f)));
         glyphs.gameObject.SetActive(progress.translated && !ReadLeaf(1));
@@ -138,7 +138,7 @@ public sealed partial class Fernwake
         for(int i=0;i<6;i++)
         {
             bool wet=i<3;
-            bool active=wet?progress.divingLesson && progress.currentGate<=i:progress.liftLesson && progress.windGate<=i-3;
+            bool active=wet?progress.divingLesson && progress.currentGate<=i:progress.liftLesson && !HaveFlight && progress.windGate<=i-3;
             if(gates[i].gameObject.activeSelf!=active)gates[i].gameObject.SetActive(active);
             if(active)gates[i].rotation=Quaternion.Euler(0,i==4?-10:0,20*time+i);
             if(wet)

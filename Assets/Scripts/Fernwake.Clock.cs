@@ -7,14 +7,16 @@ using static Words;
 public sealed partial class Fernwake
 {
     float comparisonAt;
-    string LostTime=>Pair("One twelfth of a second. Even a watch with no gears falls behind inside this tower. In the archive, a whole year has been cut out between two winter days.","十二分之一秒。就算是没有齿轮的表，进了钟楼也会变慢。档案里，两个冬日之间被裁掉了整整一年。");
+    string LostTime=>Pair("One twelfth of a second. Even a watch with no gears falls behind inside this tower. The archive jumps from 31 Dec 418 to 1 Jan 420. Year 419 was cut out.","十二分之一秒。就算是没有齿轮的表，进了钟楼也会变慢。档案从418年12月31日跳到420年1月1日。419年整年都被裁掉了。");
     void CompareHands(int answer)
     {
         if(answer!=1)
         {
             Ask(names[0],Pair("Both hands started at twelve. Look for the one that travelled the shorter arc.","两根指针都是从十二点出发的。哪一根走过的弧线短？"),_=>Clockwork(),Pair("Replay","再看一次"));return;
         }
-        progress.clockProof=true;Save();
+        progress.clockProof=true;
+        LogEvent("archive.year",16,0,"After the repair, only the inside watch lost 1/12 s per day. A different gap in the dated archive skips all of 419.","修表后，只有塔内的表每天仍慢十二分之一秒。档案里另有断层，整段419年不见了。");
+        Save();
         Ask(names[0],LostTime,null);
     }
     void TwinWatches()

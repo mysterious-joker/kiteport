@@ -13,7 +13,7 @@ public sealed partial class Fernwake
     int talkingTo=-1;
     void Ask(string who,string line,System.Action<int> decide,params string[] answers)
     {
-        subject=who;account=line;choice=decide;
+        instrument=-1;subject=who;account=line;choice=decide;
         replies=answers.Length>0?answers:new[]{Pair("Back","返回")};
         Show(Page.Inquiry);
     }
@@ -27,12 +27,14 @@ public sealed partial class Fernwake
     void InquiryKey(Keyboard k)
     {
         if(k.escapeKey.wasPressedThisFrame)Show(Page.Explore);
-        else if(k.eKey.wasPressedThisFrame || k.digit1Key.wasPressedThisFrame)Decide(0);
+        else if(replies.Length==1 && k.eKey.wasPressedThisFrame || k.digit1Key.wasPressedThisFrame)Decide(0);
         else if(k.digit2Key.wasPressedThisFrame)Decide(1);
         else if(k.digit3Key.wasPressedThisFrame)Decide(2);
     }
     void InquiryCard()
     {
+        ReplayDrawing();
+        TradeDiagram();
         if(choice==CompareHands)TwinWatches();
         float x=width*.5f-425,y=height-298;
         Plate(x,y,850,256,basalt,15);

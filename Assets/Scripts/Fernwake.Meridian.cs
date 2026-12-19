@@ -42,17 +42,16 @@ public sealed partial class Fernwake
             {
                 if(use)
                 {
-                    if(progress.coins<6)Notice("A night at Maris costs six coins");
+                    if(progress.coins<300)Notice("A night at Maris costs 300 coins");
                     else
                     {
-                        progress.coins-=6;
+                        ConfirmSale(Words.Pair("Maris Hotel","海澜酒店"),300,()=>{
                         Advance(24-Day+8.5f);
                         restedUntil=time+150;
-                        Save();Chime();
-                        Notice("Morning at Maris    /    Run faster for 150 seconds");
+                        RefillBoth();Notice("Morning at Maris    /    Run faster for 150 seconds");});
                     }
                 }
-                return "E    Stay until morning    /    6 coins";
+                return "E    Stay until morning    /    300 coins";
             }
             var local=Here-BayIsland.Canna;
             if(Abs(local.x)<4 && local.z> -1.55f && local.z<1.55f)
@@ -60,15 +59,15 @@ public sealed partial class Fernwake
                 if(use)
                 {
                     if(Energized)Notice("Still energized    /    Come back later");
-                    else if(progress.coins<2)Notice("The cane latte costs two coins");
+                    else if(progress.coins<80)Notice("The cane latte costs 80 coins");
                     else
                     {
-                        progress.coins-=2;
+                        ConfirmSale("Canna",80,()=>{
                         restedUntil=time+180;
-                        Save();Chime();Notice("Cane latte    /    Run faster for three minutes");
+                        Notice("Cane latte    /    Run faster for three minutes");});
                     }
                 }
-                return Energized?"Canna    /    Already energized":"E    Cane latte    /    2 coins";
+                return Energized?"Canna    /    Already energized":"E    Cane latte    /    80 coins";
             }
         }
         if(upper)
@@ -180,9 +179,9 @@ public sealed partial class Fernwake
         expect(Here.z<p.z-17.9f,"leave hotel on foot "+Here);
         Place(BayIsland.Canna+V(0,0,-20),0);pitch=-6;
         WalkAcross(BayIsland.Canna.z-.48f,1);
-        restedUntil=0;progress.coins=5;
-        CityPrompt(true);
-        expect(Energized && progress.coins==3,"walk into Canna and order coffee "+Here);
+        restedUntil=0;progress.coins=200;
+        CityPrompt(true);Decide(1);
+        expect(Energized && progress.coins==120,"walk into Canna and order coffee "+Here);
         yield return photo("Canna");
         Place(BayIsland.SandCourt+V(0,.02f,-5.8f),0);
         VolleyPrompt(true);

@@ -34,7 +34,7 @@ public sealed partial class Fernwake
         Interact();check(page==Page.Inquiry && winter.details[3].activeInHierarchy &&
             !winter.details[2].activeInHierarchy,"Refuge and tea remain visible when market is culled");Decide(0);
         // First visit by the shore, without magic or the camp clue.
-        View(V(545,32.17f,1449),0,49,7.7f);
+        View(V(305,32.17f,1449),0,49,7.7f);
         yield return photo("BorrowedStarsIce");
         View(IceEdge,0,14,4.5f);
         yield return photo("Fissure");
@@ -48,11 +48,11 @@ public sealed partial class Fernwake
         check(ResolvedStop(20) && !ResolvedStop(19),"Lake before glacier");
         for(int i=0;i<240;i++)WinterTick(.06f);
         check(winter.tones[12].gameObject.activeSelf && !winter.tones[0].gameObject.activeSelf,"Twelve bells and a dark seat");
-        View(V(522,22.11f,1460),35,-9,4.3f);
+        View(V(282,22.11f,1460),35,-9,4.3f);
         yield return photo("BellSeats");
         // Pass behind the instrument and take the warm western passage.
         for(int i=0;i<52;i++)body.Move(V(0,-.12f,.2f));
-        for(int i=0;i<635 && Here.x>414;i++)body.Move(V(-.2f,-.115f,0));
+        for(int i=0;i<635 && Here.x>174;i++)body.Move(V(-.2f,-.115f,0));
         check(Here.y>31 && At(W.Spring,5),"Geothermal route from below the lake "+Here);
         progress.health=12;progress.spirit=5;Interact();
         check(progress.health>99 && progress.spirit>99,"Hidden spring restores both bars");
@@ -70,9 +70,9 @@ public sealed partial class Fernwake
         }
         check(progress.stagSafe && At(W.Spring,6.72f) && !winter.rope.gameObject.activeSelf,"Rescued stag guides through the waterfall "+Here);
         Words.Set(false);
-        View(V(823,32.12f,1295),0,1,5);
+        View(V(1191,118.12f,1399),0,1,5);
         for(int i=0;i<950 && Here.z<1434;i++)body.Move(V(0,-.165f,.196f));
-        check(Here.y>69 && Here.z>1432 && body.isGrounded,"East approach to glacier on foot "+Here);
+        check(Here.y>117 && Here.z>1432 && body.isGrounded,"East approach to glacier on foot "+Here);
         pitch=-22;cameraReady=false;zoom=desiredZoom=7;
         yield return photo("BellflowerArch");
         worldHours=22;
@@ -94,16 +94,16 @@ public sealed partial class Fernwake
         yield return photo("FrostFlowers");
         View(W.Horn+V(0,0,-2),0,2,2.56f);
         hud=true;Interact();yield return photo("ListeningHornCN");Decide(0);hud=false;
-        check(ResolvedStop(19) && progress.coins==money+16,"Glacier matches cylinder");
+        check(ResolvedStop(19) && progress.coins==money+800,"Glacier matches cylinder");
         Interact();Decide(0);
-        check(progress.coins==money+16,"Replaying a recording does not repeat a reward");
+        check(progress.coins==money+800,"Replaying a recording does not repeat a reward");
         for(int i=0;i<48;i++)WinterTick(.06f);
         View(W.Sled+V(.21f,0,1.35f),-90,9,5);
         Interact();check(Sledding,"Can board when the powder clears");
         for(int i=0;i<145 && Sledding;i++)Move(Vector3.zero,false,false,1/30f);
         yield return photo("Downhill");
-        for(int i=0;i<705 && Sledding;i++)Move(Vector3.zero,false,false,1/30f);
-        check(!Sledding && Here.x<597 && body.isGrounded,"Sled to the eastern shore "+Here);
+        for(int i=0;i<1650 && Sledding;i++)Move(Vector3.zero,false,false,1/30f);
+        check(!Sledding && Here.x<357 && body.isGrounded,"Sled to the eastern shore "+Here);
         if(Sledding)EndSled();
         // Test the reverse order and the optional spell route separately.
         progress.resolved=(progress.resolved|1<<17|1<<18)&~((1<<19)|(1<<20));
@@ -121,6 +121,7 @@ public sealed partial class Fernwake
         View(W.Chart+V(0,.26f,-2),0,-7,3);
         Interact();Decide(1);Interact();Decide(2);
         check(ResolvedStop(20) && progress.spirit==64,"Optional refraction and spirit cost");
+        yield return CrossingSurvey(check);
         save.resolved|=progress.resolved&((1<<19)|(1<<20));
         progress=save;
         RestoreIce();Show(Page.Explore);Words.Set(lang);

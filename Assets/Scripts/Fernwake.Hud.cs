@@ -110,6 +110,7 @@ public sealed partial class Fernwake
         Text(84,29,197,28,region,18,paper,true);
         Text(84,55,195,23,$"{(int)Day:00}:{FloorToInt(Day*60)%60:00}    /    Day {DayNumber}",14,mint,true);
         Wayfinder();
+        TradeCompass();
         BookHud();
         VitalHud();
         GarageRibbon();
@@ -198,7 +199,7 @@ public sealed partial class Fernwake
         float x=(width-w)*.5f,y=(height-h)*.5f;
         Plate(x,y,w,h,paper,26);
         x+=30;y+=22;
-        Text(x,y,page==Page.Menu?248:308,24,"K I T E P O R T      /      M E R I D I A N",12,sea,true);
+        Text(x,y,page==Page.Menu?248:308,24,"Zilora      /      M E R I D I A N",12,sea,true);
         if(page==Page.Menu && Button(x+255,y-3,137,32,Words.Pick("F2   简体中文","F2   English"),true))Words.Set(!Words.Chinese);
         if(Button(x+w-124,y-3,64,32,"Esc")){Show(Page.Explore);return;}
         y+=33;
@@ -224,7 +225,7 @@ public sealed partial class Fernwake
         }
         else if(page==Page.Bag)
         {
-            Text(x,y,467,25,progress.fruit+" mandarins     /     Sell to a shopkeeper for 2 coins each",15,ink);
+            Text(x,y,467,25,progress.fruit+" mandarins     /     Sell to a shopkeeper for 40 coins each",15,ink);
             for(int i=0;i<5;i++)
             {
                 y+=50;
@@ -253,10 +254,10 @@ public sealed partial class Fernwake
             else
             {
                 Text(x,y,456,28,room==8?"A hot soak and a night under the cedars.":"Sleep until 08:30, or put something in the room.",16,ink);
-                if(Button(x,y+65,277,46,room==8?"Stay overnight    ·    5 coins":"Sleep until morning",true))
+                if(Button(x,y+65,277,46,room==8?"Stay overnight    ·    200 coins":"Sleep until morning",true))
                 {
-                    if(room==8 && progress.coins<5) shopNote="You need 5 coins.";
-                    else {if(room==8) progress.coins-=5; Rest();}
+                    if(room==8 && progress.coins<200) shopNote="You need 200 coins.";
+                    else {if(room==8) progress.coins-=200; Rest();}
                 }
                 if(room!=8 && Button(x+289,y+65,177,46,"Open bag")) Show(Page.Bag);
             }

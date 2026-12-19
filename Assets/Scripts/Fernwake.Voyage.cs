@@ -17,8 +17,8 @@ public sealed partial class Fernwake
     float externalFov,externalNear,lean,squat,bounce,travelSpeed,steerAngle,revs,impactDelay;
     int model;
     bool Afloat=>ride!=null && model==2;
-    bool Offroad=>ride!=null && model==3;
-    float driftAngle,contactRumble;
+    bool Offroad=>ride!=null && (model==3 || model==44);
+    float driftAngle,contactRumble,rejectedGrade;
     float heading,steering,mph,wheelRoll,diveAxis;
 
     Transform Launch()
@@ -47,7 +47,7 @@ public sealed partial class Fernwake
         Physics.Raycast(at+V(0,1.18f,0),Vector3.down,out hit,4.8f,1<<3,QueryTriggerInteraction.Ignore);
 
     static bool RoadFloor(Vector3 at,out RaycastHit hit,int kind=0)=>GroundAt(at,out hit) &&
-        hit.normal.y>(kind==3?.53f:.68f) && hit.point.y>-.035f;
+        hit.normal.y>((kind==3 || kind==44)?.53f:.68f) && hit.point.y>-.035f;
 
     static bool HasFooting(Vector3 p,Quaternion facing,int kind)
     {
@@ -121,7 +121,7 @@ public sealed partial class Fernwake
         bool swap=ride!=null;
         if(swap)
         {
-            if(Afloat || boat || kind==model)return;
+            if(Afloat || boat || kind==model || driftingCraft)return;
             if(Abs(mph)>.65f){Notice("Brake to a stop before switching cars");return;}
             face=heading;
         }
@@ -165,7 +165,9 @@ public sealed partial class Fernwake
         }
         else
         {
-            garage[kind]??=new BayCars(bay,kind);
+            bool paint=Trades.paint.Contains(kind);
+            if(garage[kind]!=null && garage[kind].edition!=paint){garage[kind].Release();garage[kind]=null;}
+            garage[kind]??=new BayCars(bay,kind,paint);
             ride=car.root;
             car.SetParked(false);
             StartMotor();
@@ -178,11 +180,12 @@ public sealed partial class Fernwake
 
     void StartDriveAt(Vector3 pos,float face,Quaternion facing)
     {
+        driftingCraft=false;liftCharge=7;groundCooldown=0;
         bool boat=Afloat;
         yaw=heading=face; pitch=boat?14:10;ResetView();
         velocity=Vector3.zero;mph=steering=wheelRoll=0;
         lean=squat=bounce=travelSpeed=steerAngle=revs=impactDelay=0;
-        driftAngle=contactRumble=0;
+        driftAngle=contactRumble=rejectedGrade=0;
         swimming=wading=false; swimAmount=0;
         ride.SetPositionAndRotation(pos,facing);
         if(!boat)
@@ -223,6 +226,11 @@ public sealed partial class Fernwake
     {
         if(ride==null)return;
         if(InTestDrive){ReturnDemo();return;}
+        if(driftingCraft && model==43)
+        {
+            driftingCraft=false;LeaveWaterCar(ride.position);return;
+        }
+        if(driftingCraft && fromKey){RecoverCar();return;}
         if(fromKey && !Afloat && Abs(mph)>.65f){Notice("Hold Space to stop, then E to park");return;}
         bool sea=Afloat;
         Vector3 exit=ride.position;
@@ -295,7 +303,7 @@ public sealed partial class Fernwake
             else if(k.vKey.wasPressedThisFrame)Mount(2);
             return ride!=null;
         }
-        if(!Afloat && k.uKey.wasPressedThisFrame)RecoverCar();
+        if(!Afloat && k.uKey.wasPressedThisFrame && !InTestDrive)RecoverCar();
         else if(k.eKey.wasPressedThisFrame||k.cKey.wasPressedThisFrame||k.vKey.wasPressedThisFrame)Dismount(true);
         else if(!Afloat && k.kKey.wasPressedThisFrame)ToggleCockpit();
         else if(!Afloat && (k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame))
@@ -341,6 +349,16 @@ public sealed partial class Fernwake
     void WashOut(Vector3 p)
     {
         if(InTestDrive){ReturnDemo();return;}
+        if(model==43)
+        {
+            driftingCraft=true;mph=Clamp(mph,-9,12);
+            ride.SetPositionAndRotation(V(p.x,-.75f,p.z),Yaw(heading));
+            body.transform.SetPositionAndRotation(ride.position,Yaw(heading));Splash();return;
+        }
+        LeaveWaterCar(V(p.x,-.79f,p.z));
+    }
+    void LeaveWaterCar(Vector3 p)
+    {
         // Enter directly at the waterline. An exit-space test here could
         // strand a driver in shallow surf with every door underwater.
         if(cockpit)ToggleCockpit();
@@ -349,7 +367,7 @@ public sealed partial class Fernwake
         StopMotor();
         avatar.gameObject.SetActive(true);
         float facing=yaw;
-        Place(V(p.x,-.79f,p.z),heading);
+        Place(p,heading);
         yaw=facing;pitch=8;
         swimming=true;swimAmount=1;
         velocity=Yaw(heading)*Vector3.forward*Clamp(mph*.2f,-2.4f,3.7f);
@@ -363,8 +381,12 @@ public sealed partial class Fernwake
     void Drive(float throttle,float turn,bool brake,float dt)
     {
         if(!ride || dt<=0)return;
+        if(ClockField)dt*=.4f;
+        if(PilotCraft(throttle,turn,brake,dt))return;
         var tune=CoastCar.Fleet[model];
         bool sea=Afloat,sport=!sea&&tune.Race,trail=Offroad;
+        if(throttle*rejectedGrade<=0 || brake || Abs(turn)>.01f)rejectedGrade=0;
+        else throttle=0;
         float previousSpeed=mph;
         float vmax=sea?16:tune.top;
         float acceleration=sea?4:tune.run;
@@ -382,13 +404,15 @@ public sealed partial class Fernwake
         mph=MoveTowards(mph,goal,rate*dt);
         float speed=Abs(mph);
         bool reversing=turn*steering<0;
+        bool onIce=model==45 && Here.z>955 && Here.x>0;
+        bool onSand=model==44 && Here.x>328 && Here.z>225 && Here.z<887;
         float rack=sea?4:turn==0?10.8f:reversing?13:model>=4?tune.turn*.45f:sport?9.8f:trail?8.5f:7.7f;
         steering=MoveTowards(steering,turn,dt*rack);
         float slide=sea?0:steering*InverseLerp(6,21,speed)*(brake?(sport?22:trail?12:15):sport?3.8f:2.1f);
-        driftAngle=Lerp(driftAngle,slide,1-Exp(-(brake?7:4.85f)*dt));
+        driftAngle=Lerp(driftAngle,onIce?0:onSand?.25f*slide:slide,1-Exp(-(brake?7:4.85f)*dt));
         float wheelbase=sea?1:car.axle*2;
         float lockDeg=trail?39:sport?36:37;
-        float cornering=sea?5.3f:tune.turn;
+        float cornering=sea?5.3f:tune.turn*(onIce?1.4f:1);
         float parking=Tan(lockDeg*Deg2Rad)*Rad2Deg/wheelbase;
         float curve=sea?5.3f/(1+speed*.062f):
             Min(parking/(1+.027f*speed+.0017f*speed*speed),cornering*Rad2Deg/Max(1,speed*speed));
@@ -404,6 +428,7 @@ public sealed partial class Fernwake
             var rot=Yaw(heading+delta);
             var next=pos+Yaw(heading+delta*.5f-driftAngle)*V(0,0,move);
             bool valid=Abs(next.x)<Boundary && Abs(next.z)<Boundary;
+            if(eventType!=0 && !CityCourse(next)){EndRace(false);return;}
             if(sea)
             {
                 next.y=0;
@@ -413,12 +438,14 @@ public sealed partial class Fernwake
             {
                 next.y=hit.point.y;
                 float rise=next.y-pos.y;
-                bool shallows=next.y<0 && rise<=0 && pos.y<.66f;
+                bool shallows=next.y<0 && !BayIsland.DryVault(next) && rise<=0 && pos.y<.66f;
                 bool steady=Abs(rise)<(trail?.58f:.392f)+Abs(move)*(trail?1.72f:1.12f);
-                valid&=shallows || steady && SupportsCar(hit,model);
+                bool supported=shallows || steady && SupportsCar(hit,onSand?3:model);
+                if(!supported && rise>=0 && throttle*move>0)rejectedGrade=Sign(move);
+                valid&=supported;
                 rot=Quaternion.FromToRotation(Vector3.up,hit.normal)*rot;
             }
-            else if(pos.y<.55f && Physics.Raycast(next+Vector3.up,Vector3.down,out var below,
+            else if(pos.y<.55f && !BayIsland.DryVault(next) && Physics.Raycast(next+Vector3.up,Vector3.down,out var below,
                      72,1<<3,QueryTriggerInteraction.Ignore) && below.point.y< -1.1f)
             {
                 // A shallow ledge can end over deep water (harbour steps).
@@ -431,7 +458,9 @@ public sealed partial class Fernwake
             {
                 // Unwind against the actual blocked direction rather than
                 // trying the same wedged steering angle on every frame.
-                if(!sea && !Blocked(pos,ride.rotation,model))
+                // Rebound only from geometry. Reversing a little on a rejected slope
+                // leaves room for the throttle to re-accelerate every other frame.
+                if(valid && !sea && !Blocked(pos,ride.rotation,model))
                 {
                     var retreat=pos-Yaw(heading)*V(0,0,Sign(move)*Min(.156f,speed*.012f));
                     if(GroundAt(retreat,out var floor) && Abs(floor.point.y-pos.y)<.38f &&
@@ -440,7 +469,7 @@ public sealed partial class Fernwake
                 mph=driftAngle=0;impact=true;break;
             }
             pos=next;heading+=delta;
-            if(!sea && pos.y<-(trail?1.04f:.85f)){WashOut(pos);return;}
+            if(!sea && pos.y<-(trail?1.04f:.85f) && !BayIsland.DryVault(pos)){WashOut(pos);return;}
             if(!sea)wheelRoll=Repeat(wheelRoll+move/car.tyreRadius*Rad2Deg,360);
         }
         if(sea)

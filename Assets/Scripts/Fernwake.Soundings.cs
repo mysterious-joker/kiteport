@@ -167,7 +167,7 @@ public sealed partial class Fernwake
         worldHours=progress.hour+(progress.dayNumber-1)*24;
         BeginFilm(Prologue);EndFilm();
         Save();ReadProgress();
-        expect(progress.watched && progress.coins==67 && DayNumber==8 && progress.hour==15.5f &&
+        expect(progress.watched && progress.coins==5444 && DayNumber==8 && progress.hour==15.5f &&
             progress.windGate==3 && progress.currentGate==3 && HaveFlight && progress.home.Count==1 &&
             progress.home[0].id==5,"skip first viewing and keep travel, inventory and home");
         string backup=saveFile+".pre-0.5";

@@ -8,7 +8,7 @@ public sealed partial class Fernwake
     {
         if(LeafCount==10)return (
             Revealed?Pair("The beam came from the open stone pages.","光束来自展开的石页。"):progress.clockProof?Pair("Time runs slower inside the tower. A year is missing from the record.","钟楼内时间流得更慢。记录里少了一整年。"):Pair("The last stone has no writing.","最后一块石头上没有字。"),
-            Revealed?Pair("The binding may also be a shipyard.","书脊也许是一座船坞。"):Pair("Oren’s lost second may be a door.","奥伦丢失的那一秒也许是一扇门。"),
+            Revealed?Pair("The binding may also be a shipyard.","书脊也许是一座船坞。"):Pair("Oren’s lost fraction of a second may be a door.","奥伦丢失的十二分之一秒也许是一扇门。"),
             Pair("Who left that thirteenth mark?","谁留下了第十三道刻度？"),
             Pair("Look at the bright tooth on the brass wheel.","留意黄铜轮上发亮的齿。"),
             HomeTarget==BayIsland.AureliaClock && progress.watchSet?Pair("The right watch in the tower has fallen behind.","塔里那只表在右边，走慢了。"):HomeTarget==BayIsland.AureliaClock && progress.clockRepair==1?Pair("Reseat the tooth. Return to Oren for the paired watch.","把轮齿装正，再找奥伦借配对的表。"):HomeClue);
@@ -25,7 +25,7 @@ public sealed partial class Fernwake
             Pair("Follow the arrow, then compare the drops with the flag.","顺着箭头看，对比水滴和旗子的动静。"),
             Pair("After five pages, see Jian. Turn the stone until the arrow points up. Choose the direction of falling.","集齐前五页后找简师父。转动石刻至箭头朝上，选择下落的方向。"));
         if(id==8 && progress.expedition)return (
-            (progress.iceEvidence&1)!=0?Pair("White winter ice covers the returning prints.","回程的脚印上覆着白色冬冰。"):Pair("The Board reported a spring accident.","理事会称事故发生在春季。"),
+            (progress.iceEvidence&1)!=0?Pair("8 December. The companion returned alone in split-heeled boots.","12月8日，同伴穿裂跟靴独自返回。"):Pair("The Board reported a spring accident.","理事会称事故发生在春季。"),
             Pair("The spring report could be false.","春季的报告可能是伪造的。"),
             Pair("Who bolted the door?","是谁闩上了门？"),
             Pair("Vey knows her brother’s signal.","薇雅认得哥哥的暗号。"),

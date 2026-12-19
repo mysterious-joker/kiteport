@@ -5,6 +5,7 @@ using static BayMesh;
 public sealed partial class Fernwake
 {
     bool flying,descending;
+    float lessonCruise;
     float launchVertical,flightBlend,burstAt=-100;
     Vector3 splashAt,pulseOrigin;
     Transform sprayArc,bubbles,echo;
@@ -21,8 +22,8 @@ public sealed partial class Fernwake
             if(descending)Notice("Landing    /    Space to rise again");
             return;
         }
-        if(!Surging && progress.spirit<3){Notice(Words.Pair("Breathe for a moment before taking off.","调息片刻再御空。"));return;}
-        fallDistance=0;glideLock=false;
+        if(!Surging && progress.spirit<12){Notice(Words.Pair("X   Catch Breath to 12. Takeoff costs 3.","按 X 调息至12点。起飞消耗3点。"));return;}
+        SpendSpirit(3);breathing=false;fallDistance=0;glideLock=false;
         if(swimming || wading){Burst();Splash();launchVertical=11;}
         else launchVertical=7.9f;
         swimming=wading=false;
@@ -34,7 +35,7 @@ public sealed partial class Fernwake
     }
     void Fly(Vector3 axis,bool fast,float dt)
     {
-        if(glideLock){descending=true;fast=false;}
+        if(glideLock){descending=true;fast=false;launchVertical=Min(0F,launchVertical);}
         else if(diveAxis>0)descending=false;
         float horizontal=HaveFlight?(fast?49:18):progress.windGate==0?8:13;
         float climb=HaveFlight?(fast?25:12):7;
@@ -43,7 +44,7 @@ public sealed partial class Fernwake
         float turn=Vector3.Dot(body.transform.right,desired.normalized);
         bankAngle=Lerp(bankAngle,-turn*Clamp(velocity.magnitude,0,30),1-Exp(-7*dt));
         velocity=Vector3.Lerp(velocity,desired,1-Exp(-dt*rate));
-        float lift=descending?-Min(18,climb):climb*diveAxis;
+        float lift=glideLock?-4.6f:descending?-Min(18,climb):climb*diveAxis;
         if(descending && Physics.Raycast(Here,Vector3.down,out var under,6,WorldMask))
             lift=Max(lift,-2.2f-under.distance*2.75f);
         if(HaveFlight && !descending && diveAxis==0)
@@ -69,9 +70,9 @@ public sealed partial class Fernwake
         if((hit&CollisionFlags.Above)!=0)launchVertical=Min(0,launchVertical);
         if((hit&CollisionFlags.Sides)!=0)
             velocity=Vector3.ClampMagnitude(Vector3.ProjectOnPlane((Here-start)/Max(.001f,dt),Vector3.up),velocity.magnitude);
-        if(launchVertical<0 && ((hit&CollisionFlags.Below)!=0 || Here.y< -.68f))
+        if(launchVertical<0 && ((hit&CollisionFlags.Below)!=0 || !BayIsland.DryVault(Here) && Here.y< -.68f))
         {
-            if(Here.y< -.65f){swimming=true;Burst();Splash();}
+            if(!BayIsland.DryVault(Here) && Here.y< -.65f){swimming=true;Burst();Splash();}
             else Imprint();
             if(descending)messageUntil=0;
             descending=false;

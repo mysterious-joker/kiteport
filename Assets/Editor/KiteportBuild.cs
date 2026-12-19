@@ -6,11 +6,11 @@ using UnityEngine;
 public static class KiteportBuild
 {
     const string Scene="Assets/Scenes/FernwakeBay.unity";
-    [MenuItem("Kiteport/Build for Mac")]
-    public static void Mac()=>Build("Builds/Kiteport.app");
+    [MenuItem("Zilora/Build for Mac")]
+    public static void Mac()=>Build("Builds/Zilora.app");
 
     // Leave an active game session's bundle untouched when testing a patch.
-    public static void SideBySide()=>Build("Builds/"+PlayerSettings.bundleVersion+"/Kiteport.app");
+    public static void SideBySide()=>Build("Builds/"+PlayerSettings.bundleVersion+"/Zilora.app");
 
     static void Build(string output)
     {

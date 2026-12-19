@@ -24,6 +24,11 @@ Shader "Kiteport/Hollow Ice"
                 Vary o;
                 o.w=TransformObjectToWorld(v.xyz);
                 o.vapor=normal.xy;
+                if(_Lake<.5)
+                {
+                    float ripple=sin(1.86*_Time.y+o.w.x*.31+o.w.z*.116);
+                    o.w.x+=.046*ripple*(.31+_Storm.x)*smoothstep(118.,129.,o.w.y);
+                }
                 if(_Lake>1.5 && _Lake<2.5)
                 {
                     float phase=frac(_Time.y*.25+color.r);
@@ -58,7 +63,7 @@ Shader "Kiteport/Hollow Ice"
                 half alpha;
                 if(_Lake>2.5)
                 {
-                    float2 p=(i.w.xz-float2(412,1470))/float2(4.95,3.6);
+                    float2 p=(i.w.xz-float2(172,1470))/float2(4.95,3.6);
                     half waves=sin(32.*length(p+mist*.097)-_Time.y*2.);
                     half glow=pow(.5+.5*waves,6.);
                     c=lerp(half3(.004,.117,.24),half3(.049,.67,.59),length(p));
@@ -67,7 +72,7 @@ Shader "Kiteport/Hollow Ice"
                 }
                 else if(_Lake>.5)
                 {
-                    float2 p=(i.w.xz-float2(526,1468))/float2(60,52);
+                    float2 p=(i.w.xz-float2(286,1468))/float2(60,52);
                     half bank=smoothstep(.64,1.04,length(p)+.14*mist);
                     half clear=1.-smoothstep(.1,.55,length(p-float2(.31,-.28)));
                     float2 tile=ray.xz*137.;
@@ -77,12 +82,14 @@ Shader "Kiteport/Hollow Ice"
                     c=half3(.019,.061,.142)+silk*half3(.041,.27,.32)*(1.-.52*_LightLevel);
                     c+=half3(.035,.077,.16)*rim+star+glint*.73;
                     c=lerp(c,half3(.57,.85,.94)*_LightLevel,bank);
-                    c+=lace*.15*mist;
+                    half fret=1.-smoothstep(.003,.018,abs(noise2(axis*.052+mist*.18)-.42));
+                    c+=lace*.21*mist+fret*.086;
+
                     alpha=saturate(.95+.04*bank-.34*clear);
                     // Feather the snow at the edge of the deck while
                     // keeping the western channel covered on both banks.
                     float shoulder=abs(p.x);
-                    if(p.x<-.74 && abs(p.y)<.59)shoulder=abs((i.w.x-526.)/98.);
+                    if(p.x<-.74 && abs(p.y)<.59)shoulder=abs((i.w.x-286.)/98.);
                     alpha*=1.-smoothstep(.83,.965,max(shoulder,abs(p.y))+.041*mist);
                     if(eye.y<0.)
                     {

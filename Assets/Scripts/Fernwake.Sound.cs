@@ -31,7 +31,10 @@ public sealed partial class Fernwake
     }
     void UpdateSound(float dt,bool indoors,bool swimming,float movementSpeed,
                      float beachDistance,float fallsDistance,float daylight)
-        => soundscape?.Mix(dt,indoors,swimming,movementSpeed,beachDistance,fallsDistance,daylight,Here.y,storm,flightBlend);
+        {
+        bool dry=BayIsland.DryVault(Here);
+        soundscape?.Mix(dt,indoors||dry,swimming,movementSpeed,dry?99:beachDistance,fallsDistance,daylight,dry?7:Here.y,storm,flightBlend);
+    }
     void StepSound(bool pier) => soundscape?.Step(pier);
     void Chime() => soundscape?.Chime();
     void Splash() => soundscape?.Splash();

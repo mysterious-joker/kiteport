@@ -11,6 +11,7 @@ Shader "Kiteport/Lagoon"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            bool dryVault(float3 p) { return abs(p.x-620.)<70. && p.z>493. && p.z<660. && p.y<16.; }
             #include "Weather.hlsl"
             TEXTURE2D(_BayDepth);
             SAMPLER(sampler_BayDepth);
@@ -33,13 +34,14 @@ Shader "Kiteport/Lagoon"
                 float3 ray=_WorldSpaceCameraPos-v.world;
                 float dist=length(ray);
                 float2 p=v.world.xz;
+                if(dryVault(v.world))discard;
                 float depth=max(0,SAMPLE_TEXTURE2D(_BayDepth,sampler_BayDepth,p*_BedScale+.5).r*5.-1.);
                 float offshore=SAMPLE_TEXTURE2D(_ContinentalDepth,sampler_ContinentalDepth,p*_ContinentalScale+.5).r;
                 depth=lerp(depth,max(0,offshore*9.-1.),smoothstep(181.,189.,max(abs(p.x),abs(p.y))));
                 float ripple=noise2(p*float2(.62,2.35)+float2(.29,-.66)*t);
                 float wave=noise2(p*.24+float2(-.06,.22)*t);
                 float surface=wave*.38+ripple*.62;
-                if(_WorldSpaceCameraPos.y<-.05)
+                if(_WorldSpaceCameraPos.y<-.05 && !dryVault(_WorldSpaceCameraPos))
                 {
                     float lit=saturate(-ray.y/dist);
                     half3 back=lerp(half3(.008,.11,.24),half3(.18,.91,.96),lit*lit);

@@ -15,6 +15,8 @@ public sealed partial class BayIsland
 
     void AppendCoastRoofs(System.Collections.Generic.List<Bounds> list)
     {
+        list.Add(new Bounds(V(-1825,3.58f,-465),V(20,5.4f,15.78f)));
+        list.Add(new Bounds(V(-1816,3.34f,-439.34f),V(9.8f,2.54f,6.3f)));
         list.Add(new Bounds(V(-1866,9,-763),V(28,8,44)));
         for(int i=0;i<6;i++)list.Add(new Bounds(V(decoX[i]+5.4f,7.55f,decoZ[i]),V(10.8f,5,36)));
     }

@@ -76,7 +76,7 @@ public sealed partial class Fernwake
                 rallyLive=true;
                 VolleySend(Here+V(0,1.38f,.35f),false);
             }
-            return "E    Serve to Soli    /    Five returns earn 3 coins    /    Best "+rallyBest;
+            return "E    Serve to Soli    /    Five returns earn 300 coins    /    Best "+rallyBest;
         }
         Vector3 delta=bay.volleyBall.position-Here;
         bool reach=rallyIncoming && rallyTime>rallySpan*.7f &&
@@ -87,8 +87,8 @@ public sealed partial class Fernwake
             rallyBest=Max(rallyBest,rallyReturns);
             if(rallyReturns%5==0)
             {
-                progress.coins+=3;
-                Save();Chime();Notice("Five returns    /    3 coins");
+                progress.coins+=300;
+                Save();Chime();Notice("Five returns    /    300 coins");
             }
             VolleySend(bay.volleyBall.position,false);
         }

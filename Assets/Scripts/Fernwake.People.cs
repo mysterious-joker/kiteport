@@ -20,7 +20,7 @@ public sealed partial class Fernwake
         {
             var p=castRig[i];
             if(p==null || (Here-p.actor.position).sqrMagnitude>75*75)continue;
-            if(i==8)p.Listen(Here,dt);
+            if(i==8 || page==Page.Talk && encounter==i)p.Listen(Here,dt);
             p.Perform(dt,page==Page.Talk && encounter==i);
         }
     }
@@ -55,10 +55,10 @@ public sealed partial class Fernwake
             iris=C(id==8?0x5549b7:id==2||id==3?0x15605f:0x533323);
             if(royal)
             {
-                skin=C(0xffc29a);
+                skin=C(0xffc7ac);
                 cloth=C(0x205691);
-                hair=C(0x673747);
-                iris=C(0x175782);
+                hair=C(0x622b43);
+                iris=C(0x293779);
             }
             if(Villager)
             {
@@ -120,6 +120,7 @@ public sealed partial class Fernwake
             mouth=mouthMesh.Finish("Speech",head,finish,false,false);
             mouth.localPosition=V(0,-MouthLine,0);
             if(royal)head.localScale=Vector3.one*1.82f;
+            else if(!Villager)head.localScale=Vector3.one*(elder?1.04f:id==7?1.085f:id==4||id==9?1.121f:1.069f);
             if(!Villager)light.Finish("Jewels",head,lit,false,false);
             if(royal)Drape();
         }
@@ -143,6 +144,16 @@ public sealed partial class Fernwake
                 -.0007f+.00074f*Sin(phase*1.6f),0);
             gesture.localRotation=Quaternion.Euler(-2-breath*2-talking*(18+word*7),-talking*18,talking*7);
             if(royal)Wind(dt,word);
+            else if(!Villager)
+            {
+                float focus=Clamp01(talking);
+                float tilt=id==7?6.4f:elder?2.5f:id==4?-3f:1;
+                float drift=Sin(phase*.85f);
+                head.localRotation*=Quaternion.Euler(tilt*(1-focus)+focus*(2.7f*word+1.5f),focus*(attention*.54f+2*drift),drift*tilt*.61f);
+                if(id==7)eyes.localScale=Vector3.Scale(eyes.localScale,V(1,.86f+.14f*focus,1));
+                if(elder)gesture.localRotation*=Quaternion.Euler(1+4*Sin(phase),2*drift,-4+3*Cos(phase*.56f));
+                if(id==9)gesture.localRotation*=Quaternion.Euler(-18*focus,0,-6*focus);
+            }
             if(Villager)Stroll(dt,walking);
         }
 
@@ -288,6 +299,25 @@ public sealed partial class Fernwake
                         m.Oval(X(.097f*Sin(phi),.105f+.022f*Cos(3*phi),.106f*Cos(phi)-.03f),
                             V(.046f,.049f,.049f),hair*(1+.19f*Cos(i)),10,7,.053f);
                     }
+            }
+            if(!Villager && id is 7 or 9 or 4 or 5)
+            {
+                foreach(int s in both)
+                {
+                    for(int j=0;j<4;j++)
+                    {
+                        float k=.004f*j, fringe=id==9?.102f:elder?.153f:.087f;
+                        var a=V(.061f*s,.088f,.082f);
+                        var d=V((.082f+k)*s,-fringe+j*.012f,.049f);
+                        Strand(m,Color.Lerp(hair,pearl,.07f*j),.007f,.00032f,a,
+                            V((.118f+k)*s,.058f,.051f+k),V((.076f+k)*s,.001f,.086f-k),d,20,.59f);
+                    }
+                    if(id==7)
+                    {
+                        Strand(m,Color.Lerp(skin,rust,.44f),.00075f,.00008f,Cheek(.027f*s,-.014f,.001f),
+                         Cheek(.041f*s,-.019f,.002f),Cheek(.055f*s,-.017f,.002f),Cheek(.059f*s,-.013f,.001f));
+                    }
+                }
             }
             if(elder||id==7)
             {

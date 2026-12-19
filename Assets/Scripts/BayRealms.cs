@@ -508,35 +508,11 @@ public sealed partial class BayIsland
             }
         }
 
-        void ConchHouse(Vector3 p,float h,float r)
-        {
-            // Little domed dwellings buttressed by shell ribs.
-            var trim=Color.Lerp(rose,gold,Rand());
-            body.Pole(p,p+Up(h*.54f),r,r*.96f,C(0x4b81a4),10,green);
-            body.Oval(p+Up(h*.54f),V(1.05f*r,.32f*h,1.05f*r),pearl,12,6);
-            detail.Pole(p+Up(h*.46f),p+Up(h*.52f),1.07f*r,1.15f*r,trim,12);
-            var crown=p+Up(h*.84f);
-            for(int j=0;j<10;j++)
-            {
-                var d=Ring(j*PI/5);
-                var b=p+d*r;
-                var e=b+Up(h*.53f);
-                var knee=e+Up(h*.24f)-d*(r*.24f);
-                detail.Pole(e,knee,.23f,.21f,trim,5);
-                detail.Pole(knee,crown,.21f,.15f,trim,5);
-                var window=b+Up(h*.32f);
-                detail.Pole(window,window+d*.28f,r*.19f,r*.19f,gold,8);
-                detail.Pole(window+d*.28f,window+d*.36f,r*.142f,r*.142f,light,8);
-            }
-            detail.Pole(crown,p+Up(h),r*.22f,.07f,gold,7);
-            detail.Oval(p+Up(h),Vector3.one*(r*.18f),aqua,7,4);
-            Glimmer(p+Up(h),r*.74f,aqua);
-        }
-
         void PearlCourt()
         {
             glow=new BayMesh();
             Road(-104,6,13,C(0x688ba2),gold);
+            PilotsQuarter();
             // Swimming is possible through the arches and into the open shell.
             foreach(int s in sides)
             {
@@ -634,7 +610,7 @@ public sealed partial class BayIsland
                 {
                     float z=Rand(-106,49);
                     var p=V(side*Rand(23,130),0,z);
-                    if(z> -24 && Abs(p.x)<80) continue;
+                    if(z> -24 && Abs(p.x)<80 || Abs(p.x)>63 && z> -96 || Abs(p.x)<58 && Abs(z+52)<36) continue;
                     float h=Rand(1.7f,6.7f);
                     body.Oval(p,V(Rand(3,7),h,Rand(2,6)),C(0x516192),8,5,.23f);
                     var color=Color.Lerp(C(0xef4080),coral,Rand());
@@ -655,6 +631,7 @@ public sealed partial class BayIsland
                 {
                     var p=V(side*Rand(48,130),0,Rand(-106,58));
                     float h=Rand(12,28);
+                    if(Abs(p.x)>61 && p.z> -96)continue;
                     var cap=p+V(side*Rand(2,5),h,0);
                     var bend=Vector3.Lerp(p,cap,.5f)-V(4*side,0,1);
                     var color=i%2==0?aqua:C(0xff91de);
@@ -788,13 +765,13 @@ public sealed partial class BayIsland
         {
             PalaceTick(t);
             float a=t*.108f+.19f;
-            manta.localPosition=V(-14+23*Cos(a),21.21f+1.14f*Sin(t*.68f),-58-15*Sin(a));
-            manta.localRotation=Quaternion.LookRotation(V(-23*Sin(a),.9f*Cos(t*.68f),-15*Cos(a)));
+            manta.localPosition=V(-19+23*Cos(a),31.21f+1.14f*Sin(t*.68f),-55-8*Sin(a));
+            manta.localRotation=Quaternion.LookRotation(V(-23*Sin(a),.9f*Cos(t*.68f),-8*Cos(a)));
             for(int i=0;i<shoals.Length;i++)
             {
                 float f=t*(.087f+i*.011f)+i*1.21f;
-                shoals[i].localPosition=V(39*Cos(f),5+i*4+1.41f*Sin(4*f),-50+31*Sin(f));
-                shoals[i].localRotation=Quaternion.LookRotation(V(-39*Sin(f),3*Cos(4*f),31*Cos(f)));
+                shoals[i].localPosition=V((i%2==0?-32:32)+15*Cos(f),23+i*1.8f+1.11f*Sin(4*f),-65+27*Sin(f));
+                shoals[i].localRotation=Quaternion.LookRotation(V(-15*Sin(f),3*Cos(4*f),27*Cos(f)));
             }
             if(!dorsal.isVisible) return;
             for(int i=0;i<whip.Length;i++)

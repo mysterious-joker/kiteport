@@ -16,6 +16,7 @@ Shader "Kiteport/Cameo"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            bool dryVault(float3 p) { return abs(p.x-620.)<70. && p.z>493. && p.z<660. && p.y<16.; }
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             float _LightLevel, _CameoLantern;
             float4 _Storm, _StoryPose;
@@ -71,13 +72,17 @@ Shader "Kiteport/Cameo"
                 light+=_CameoLantern*half3(.39,.188,.072)*saturate(.62+.38*n.y);
                 // Diffused fill softens the cheek-to-jaw terminator on snow.
                 light=lerp(light,.77*light+half3(.227,.189,.17)*(.54+.46*_LightLevel),skin*close);
+                // Two broad tones on faces and a warmer, narrow penumbra below the cheek.
+                half keytone=smoothstep(-.14,.12,d+.23*n.y);
+                half3 shade=lerp(half3(.91,.77,.82),half3(1.07,1.02,.99),keytone);
+                light=lerp(light,shade*(light*.57+half3(.49,.439,.42)*(.5+.5*_LightLevel)),skin);
                 half3 color=base*light;
                 half gloss=saturate(dot(n,normalize(eye+sun.direction)));
-                color+=sun.shadowAttenuation*sun.color*((.012+skin*.055)*pow(gloss,29.)+lens*lerp(1.23,.051,step(.9,i.palette.a))*pow(gloss,80.));
+                color+=sun.shadowAttenuation*sun.color*((.012+skin*.015)*pow(gloss,29.)+lens*lerp(1.23,.051,step(.9,i.palette.a))*pow(gloss,80.));
                 half fresnel=pow(1.-facing,3.);
                 color+=(base*.33+half3(.021,.037,.072))*(.8+.52*lens)*fresnel*_LightLevel;
                 color+=lens*base*.25;
-                half water=step(_WorldSpaceCameraPos.y,-.05);
+                half water=dryVault(_WorldSpaceCameraPos)?0:step(_WorldSpaceCameraPos.y,-.05);
                 color=lerp(color,color*half3(.64,.93,1.04)+half3(.015,.057,.073),water);
                 half fog=1.-exp(-max(0.,dist-20.)*(.00131+.00165*_Storm.x));
                 return half4(lerp(color,unity_FogColor.rgb,fog),1.);
@@ -92,6 +97,7 @@ Shader "Kiteport/Cameo"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            bool dryVault(float3 p) { return abs(p.x-620.)<70. && p.z>493. && p.z<660. && p.y<16.; }
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
             float4 vert(float4 p:POSITION,half3 n:NORMAL):SV_POSITION

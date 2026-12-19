@@ -9,14 +9,32 @@ using static Words;
 public sealed partial class Fernwake
 {
     float fallDistance,restAt,checkpointIn,previousSpirit,injuryAt=-10;
-    bool glideLock;
+    bool glideLock, breathing;
+    float breathAge;
+    Vector3 breathSpot;
+    bool CanBreathe=>!flying && !swimming && !climbing && !Sledding && ride==null && !sailing && !building && (seated || body.isGrounded);
+    void CatchBreath()
+    {
+        if(breathing){breathing=false;return;}
+        if(!CanBreathe){Notice(Pair("Find a safe foothold or a seat first.","先站稳或坐下。"));return;}
+        if(progress.spirit>=12){Notice(Pair("Breath restores up to 12. Try a star pear for more.","调息最多恢复至12点。想恢复更多，试试星梨。"));return;}
+        breathSpot=Here;breathing=true;breathAge=0;
+    }
+    void BreathTick(float dt)
+    {
+        if(!breathing)return;
+        if(!CanBreathe || (Here-breathSpot).sqrMagnitude>.015f || Surging || progress.spirit>=12){breathing=false;return;}
+        float old=breathAge;breathAge+=dt;
+        progress.spirit=Min(12,progress.spirit+3*Max(0,breathAge-Max(old,2)));
+        if(progress.spirit>=12){breathing=false;Save();Notice(Pair("Breath restored  ·  12 / 12","调息完成  ·  12 / 12"));}
+    }
     bool Surging=>progress.surge>0;
     bool SpendSpirit(float amount)
     {
         if(Surging)return true;
         if(progress.spirit<amount)
         {
-            Notice(Pair("Low spirit. Breathe on land, eat a star pear or rest at home.","灵力不足。在陆地上调息，吃星梨，或回家休息。"));return false;
+            Notice(Pair("Low spirit. X to catch breath, eat a star pear or rest at home.","灵力不足。上岸按 X 调息，吃星梨，或回家休息。"));return false;
         }
         progress.spirit=Max(0,progress.spirit-amount);
         return true;
@@ -25,6 +43,8 @@ public sealed partial class Fernwake
     void ActivePlay(float elapsed)
     {
         if(page!=Page.Explore || welcome || film!=0 || sailing || elapsed<=0)return;
+        TradePlay(elapsed);
+        BreathTick(elapsed);
         // Count elapsed play, independent of physics substeps, time of day and film length.
         if(Surging)
         {
@@ -47,8 +67,7 @@ public sealed partial class Fernwake
         else
         {
             glideLock=false;
-            if((body.isGrounded || swimming || seated || ride!=null) && progress.spirit<24)
-                progress.spirit=Min(24,progress.spirit+elapsed*(swimming?.7f:2.8f));
+
         }
         if(ride!=null || swimming || Sledding || flying)fallDistance=0;
         if(flying && CanLift)LogEvent("flight",8,3,"For a moment I thought it was the valley sinking.","有一瞬间，我还以为是山谷在下沉。");
@@ -90,7 +109,7 @@ public sealed partial class Fernwake
         bool safe=!home && progress.hasSafe && Physics.Raycast(progress.safe+Vector3.up*.65f,Vector3.down,out var floor,1.1f,WorldMask)
             && floor.normal.y>.73f && !Physics.CheckCapsule(progress.safe+Vector3.up*.34f,progress.safe+Vector3.up*1.24f,.22f,WorldMask,QueryTriggerInteraction.Ignore);
         Show(Page.Explore);Place(safe?progress.safe:BayIsland.AureliaBed,safe?yaw:90);
-        if(home)RefillBoth();
+        if(!safe)RefillBoth();
         else{progress.health=50;progress.spirit=Max(35,progress.spirit);}
         glideLock=false;soundscape?.GateCall(0);Save();
     }
@@ -147,7 +166,8 @@ public sealed partial class Fernwake
     {
         float x=24,y=188;
         bool flash=Time.unscaledTime-injuryAt<.45f;
-        Plate(x,y,219,Surging?97:71,tint,15);
+        bool breathPrompt=CanBreathe && !Surging && progress.spirit<12;
+        Plate(x,y,219,Surging || breathPrompt?97:71,tint,15);
         for(int j=0;j<2;j++)
         {
             float v=j==0?progress.health:progress.spirit, a=y+8+j*28;
@@ -157,6 +177,7 @@ public sealed partial class Fernwake
             Text(x+30,a,54,24,j==0?Pair("Health","生命"):Pair("Spirit","灵力"),13,paper,true);
             Fill(new Rect(x+86,a+8,81,8),ink,4);
             Fill(new Rect(x+86,a+8,.81f*v,8),c,4);
+            if(j==1)Fill(new Rect(x+95,a+6,2,12),paper);
             Text(x+170,a,37,24,CeilToInt(v).ToString(),13,paper,true,TextAnchor.MiddleRight);
         }
         if(Surging)
@@ -164,13 +185,18 @@ public sealed partial class Fernwake
             int sec=(int)System.Math.Ceiling(progress.surge);
             Text(x+13,y+62,195,26,Pair($"Fragment surge    {sec/60}:{sec%60:00}",$"石片涌能    {sec/60}:{sec%60:00}"),14,patina,true);
         }
+        if(breathPrompt)
+        {
+            if(breathing)Disc(x+17,y+74,5+3*Sin(breathAge*PI),patina);
+            Text(x+29,y+62,187,26,breathing?Pair("Breathe  ·  +3/s to 12","调息  ·  每秒3点至12"):Pair("X   Catch Breath to 12","X   调息至12点"),13,patina,true);
+        }
         if(previewCast && ReadLeaf(0))
         {
             bool ice=SurfaceSpell;
             Plate(width*.5f-253,85,506,42,tint,12);
             Text(width*.5f-246,85,492,42,ice?
-                Pair("Release G   ·   Lay ice ahead for 18s     /     Esc   Cancel","松开 G  在前方凝出 18 秒冰路    /    Esc  取消"):
-                Pair("Release G   ·   Read nearby traces     /     Esc   Cancel","松开 G  读取附近的痕迹    /    Esc  取消"),16,paper,true,TextAnchor.MiddleCenter);
+                Pair("Release G   ·   Frostpath   −12     /     Esc   Cancel","松开 G  凝冰路  −12    /    Esc  取消"):
+                Pair("Release G   ·   Read traces   −6     /     Esc   Cancel","松开 G  读回声  −6    /    Esc  取消"),16,paper,true,TextAnchor.MiddleCenter);
             if(ice){
                 for(int j=1;j<=3;j++){
                     var v=eye.WorldToScreenPoint(V(Here.x,.18f,Here.z)+Yaw(yaw)*Vector3.forward*(3.54f*j));
@@ -181,6 +207,6 @@ public sealed partial class Fernwake
             }
         }
         if(ReadLeaf(0) && !flying && ride==null && !building)
-            Text(x+6,y+(Surging?98:72),203,23,Surging?Pair("G   /   Free","G   /   免消耗"):SurfaceSpell?Pair("G   Frostpath   −12","G   凝冰   −12"):Pair("G   Echo   −6","G   回声   −6"),14,ink,true);
+            Text(x+6,y+(Surging || breathPrompt?98:72),203,23,Surging?Pair("G   /   Free","G   /   免消耗"):SurfaceSpell?Pair("G   Frostpath   −12","G   凝冰   −12"):Pair("G   Echo   −6","G   回声   −6"),14,ink,true);
     }
 }

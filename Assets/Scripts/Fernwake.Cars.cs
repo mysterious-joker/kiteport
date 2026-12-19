@@ -35,11 +35,12 @@ public sealed partial class Fernwake
             float valvetrain=.059f*Sin(crank*5)+.049f*Sin(exhaust*5+Sin(11*u))+
                              .042f*Sin(9*crank+.24f*Sin(4*u));
             if(trail)pulse+=.28f*Sin(crank)+.136f*Sin(crank*1.5f+.15f*Sin(4*u));
+            if(kind==1 || kind==34)pulse+=.032f*Sin(crank*12+.6f*Sin(u*2));
             if(sport)pulse+=.061f*Sin(crank*6+.22f*Cos(crank*2));
             float texture=filter*(trail?.26f:sport?.174f:.084f);
             if(tune.Electric)
             {
-                float rotor=(kind==14?221:167)*u;
+                float rotor=(kind==14?221:kind==33?136:kind==17?192:158+kind)*u;
                 samples[i]=.169f*Sin(rotor)+.084f*Sin(rotor*2+.24f*Sin(3*u))+.128f*Sin(62*u)+.064f*filter;
                 continue;
             }
@@ -116,6 +117,8 @@ public sealed partial class Fernwake
         revs=Lerp(revs,engine*(.73f+.27f*load),1-Exp(-12*dt));
         motor.pitch=Lerp(sport?.51f:.49f,Offroad?1.97f:sport?2.71f:1.74f,revs);
         float volume=tune.Electric?.048f:model==6?.034f:Offroad?.094f:sport?.105f:.04f;
+        if(model==20 || model==7 || model==30 || model==8 || model==23 || model==19 || model==34 || model==35 || model==36 || model==41)
+            volume*=Lerp(.22f,1,InverseLerp(0,8,speed)+load*.28f);
         motor.volume=volume*(.44f+load*.69f+revs*.55f)*(cockpit?.68f:1);
         float speedFraction=Clamp01(speed/48);
         float rough=contactRumble*(Offroad?.105f:.067f);

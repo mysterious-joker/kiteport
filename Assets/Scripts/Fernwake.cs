@@ -72,6 +72,8 @@ public sealed partial class Fernwake : MonoBehaviour
         Place(Stage==5?BayIsland.AureliaBed:BayIsland.AureliaSpawn,Stage==5?90:0);
         pitch=3; zoom=desiredZoom=4.35f;
         if(progress.onStair && Stage!=5 && BayIsland.OnIncenseSteps(progress.stair))Place(progress.stair,progress.stairYaw);
+        if(!testRun && progress.localResume && Stage!=5 && !progress.onStair)
+            RestoreFoothold();
         SetupSounds();
         StartGestures();
         PrepareLife();
@@ -80,6 +82,7 @@ public sealed partial class Fernwake : MonoBehaviour
         PrepareAurelia();
         MakeWinter();
         MakeJourney();
+        MakeTrade();
         for(int i=0;i<2;i++)bay.wavePlots[i].gameObject.SetActive((progress.samples&(1<<i))!=0);
         SetLight();
         if(returnToBridge){

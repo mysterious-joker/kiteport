@@ -73,6 +73,17 @@ public sealed partial class Fernwake
                         Strand(m,warm,.0011f,.0005f,a+edge,b+edge,c+edge,d+edge,16);
                     }
                 }
+                // Loose frost-lit curls taper toward the brows, following the hairline.
+                for(int j=0;j<6;j++)
+                {
+                    float k=j/5f, a=s==1?.015f:-.009f;
+                    var start=V(-.022f,.113f,.093f);
+                    var mid=H(.018f+.057f*k,.088f,.151f-.018f*k);
+                    var curl=H(.014f+a+.078f*k,.043f+.011f*Sin(5*k),.127f-.02f*k);
+                    var end=H(.037f+.062f*k,.052f-.053f*k*k+.008f*Sin(9*k),.111f-.039f*k*k);
+                    Strand(m,Color.Lerp(hair,warm,.086f+.18f*k),.0145f,.00033f,start,mid,curl,end,24,.59f);
+                    if(j%2==0)Strand(m,warm,.001f,.00015f,start,mid+V(0,0,.013f),curl+V(0,0,.008f),end,19);
+                }
                 // Falling locks sit outside the eyelash silhouette.
                 for(int i=0;i<4;i++)
                 {
@@ -292,7 +303,7 @@ public sealed partial class Fernwake
             previousBearing=heading;
             float t=phase;
             float peek=Sin(t*1.46f);
-            grin=Lerp(grin,.3f+.39f*talking+.21f*peek,1-Exp(-7*dt));
+            grin=Lerp(grin,.17f+.49f*talking+.15f*peek,1-Exp(-7*dt));
             float eagerness=talking*(.5f+.5f*word);
             head.localRotation=Quaternion.Euler(-3.2f+1.8f*peek-talking*3+eagerness*4,
                 attention*(1-talking)+Sin(phase*.94f)*2,3.3f*peek+eagerness*3);
@@ -303,7 +314,8 @@ public sealed partial class Fernwake
             earR.localRotation=Quaternion.Euler(6*Cos(t*3),0,.092f*wind+word*3);
             gesture.localRotation=Quaternion.Euler(-4-talking*(12+word*16),-talking*6,talking*4);
             mouth.localScale=Vector3.one;
-            pupils.localPosition=V(.0007f*word-.00048f*talking,.00083f*peek+.00053f*talking,.00039f);
+            pupils.localPosition=V(.0007f*word+.000061f*attention,.00083f*peek+.00053f*talking,.00039f);
+            eyes.localScale=Vector3.Scale(eyes.localScale,V(1,1-.115f*grin,1));
             Smile(grin,openness);
         }
     }

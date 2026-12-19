@@ -13,7 +13,7 @@ public sealed partial class BayIsland
 
     // Split the coast into small, separately culled districts. Only the moving
     // ornaments keep transforms. Stairways share a smooth, continuous ramp.
-    sealed class AncientCoast
+    sealed partial class AncientCoast
     {
         readonly Transform parent;
         readonly Material paint;
@@ -108,8 +108,9 @@ public sealed partial class BayIsland
         // The passage and its interior are accessible directly from the avenue.
         void Pyramid(Vector3 center,float r,bool tomb)
         {
-            int courses=tomb?50:24;
-            const int opening=5;
+            var joints=new BayMesh();
+            int courses=tomb?72:31;
+            const int opening=7;
             for(int side=0;side<4;side++)
             {
                 var turn=Yaw(90*side);
@@ -118,18 +119,37 @@ public sealed partial class BayIsland
                 {
                     float a=r*(1f-row/(float)courses), c=r*(1f-(row+1f)/courses);
                     float low=(r-a)*1.3f, high=(r-c)*1.3f;
-                    Color tint=row>=courses-3?sun:row%7==0?limestone:sandstone;
+                    Color tint=row==courses-1?sun:row>=courses-9?cream:row%7==0?limestone:C(0xe2b278);
                     bool gate=tomb && side==0 && row<opening;
                     for(int sign=-1;sign<=1;sign+=2)
                     {
-                        int n=Max(1,RoundToInt(a/6.2f));
-                        int first=gate?6:0;
+                        int n=Max(1,RoundToInt(a/(side==0 && tomb?3.4f:5.2f)));
+                        int first=gate?(sign<0&&row<2?12:6):0;
                         for(int i=0;i<n;i++)
                         {
                             float u=i/(float)n,v=(i+1f)/n;
                             float l=sign*Lerp(first,a,u),m=sign*Lerp(first,a,v);
                             float t=sign*Lerp(first,c,u),k=sign*Lerp(first,c,v);
-                            var col=tint*Pick(.922f,1.042f);
+                            var col=tint*Pick(.872f,1.05f);
+                            if(tomb && row<courses-9)
+                            {
+                                // Stripped courses with worn edges over continuous backing stone.
+                                bool casing=(row<2 || row>56) && Pick(0,1)>.43f;
+                                if(casing)col=cream*Pick(.92f,1.07f);
+                                float projection=casing?.65f:Pick(.08f,.49f);
+                                var ledge=At(l,low+.06f,a+projection);
+                                var ledge2=At(m,low+.06f,a+projection);
+                                var top=At(t,high-.03f,c+projection+.07f);
+                                var top2=At(k,high-.03f,c+projection+.07f);
+                                if(side==0)
+                                {
+                                    // Separate raised joints from physics. The backing mesh
+                                    // takes contact so that feet cannot catch on thin lips.
+                                    joints.Face(ledge,ledge2,top2,top,col*(sign>0?.944f:.91f));
+                                    joints.Face(top,top2,At(k,high,c),At(t,high,c),cream*.78f);
+                                    joints.Face(top,At(t,high,c),At(l,low,a),ledge,umber);
+                                }
+                            }
                             if(c==0)
                             {
                                 var normal=turn*V(0,1,-1.3f).normalized;
@@ -144,6 +164,7 @@ public sealed partial class BayIsland
                     }
                 }
             }
+            if(tomb)joints.Finish("Casing fragments and weathered joints",parent,paint,false,false);
             Batch(tomb?"Sun pyramid • open doorway":"Satellite pyramid",true);
         }
 
@@ -167,62 +188,9 @@ public sealed partial class BayIsland
             Pyramid(V(620,7,595),96,true);
             Pyramid(V(803,7,645),54,false);
             Pyramid(V(465,7,670),46,false);
-            // South-facing vestibule, tunnel and a tall, enclosed burial chamber.
             const float y=7;
-            Box(V(620,y+.033f,553),12.4f,.066f,117,ochre);
-            Box(V(620,y+.044f,582),34,.088f,56,ochre);
-            Box(V(620,y+13,527),14,1,55.8f,umber,true);
-            Box(V(620,y+18,582),36,1,56,dark,true);
-            Box(V(620,y+9,610),36,18,1,umber,true);
-            Box(V(620,y+15,554),12,5,1,umber,true);
-            for(int s=-1;s<=1;s+=2)
-            {
-                Box(V(620+s*6.53f,y+6.5f,526.5f),1.06f,13,55.5f,sandstone,true);
-                Box(V(620+s*17.5f,y+9,582),1,18,56,umber,true);
-                Box(V(620+s*11.5f,y+9,554),11,18,1,umber,true);
-                for(int j=0;j<10;j++)
-                {
-                    var p=V(620+s*5.47f,y,501+j*5.65f);
-                    Pillar(p,11.8f,.53f,.47f,lapis);
-                    Pillar(p+Vector3.up*11.8f,.8f,.46f,.98f,sun);
-                    for(int k=1;k<4;k++) Pillar(p+Vector3.up*k*2.8f,.31f,.58f,.58f,whitegold);
-                    Box(p+V(-s*.65f,2,0),.73f,.24f,.65f,umber);
-                    Egg(p+V(-s*.83f,2.36f,0),.29f,.56f,.29f,whitegold);
-                }
-                Block(parent,V(620+s*5.55f,13,526.5f),V(1.31f,12,55.5f));
-                for(int j=0;j<5;j++)
-                {
-                    var p=V(620+s*12.3f,y,561+10.8f*j);
-                    Pillar(p,16.47f,1.24f,1.04f,limestone,14);
-                    Pillar(p+Vector3.up*16.2f,1.41f,1.06f,2.4f,sun,14);
-                    Pillar(p+Vector3.up*2.4f,1.52f,1.28f,1.28f,lapis,14);
-                    Block(parent,p+Vector3.up*8,V(2.31f,16,2.31f));
-                    for(int k=0;k<4;k++)
-                    {
-                        var mark=p+V(-s*1.3f,5.15f+2.45f*k,0);
-                        b.Box(mark,V(.14f,1.18f,1.18f),k%2==0?red:lapis,Quaternion.Euler(45,0,0));
-                    }
-                }
-                Box(V(620+2*s,y+.11f,534),.24f,.035f,108,whitegold);
-                Box(V(620+s*4.63f,y+.11f,534),.44f,.035f,108,lapis);
-                Box(V(620+s*11,y+8.9f,496),10,17.8f,7,sandstone,true);
-                Box(V(620+s*11,y+17.4f,496),11.2f,1.45f,8,lapis);
-                for(int i=0;i<9;i++)
-                {
-                    float xx=620+s*(7.4f+i*.91f);
-                    Box(V(xx,y+8.26f,492.44f),.42f,i%2==0?14.8f:11.83f,.22f,i%2==0?ochre:limestone);
-                }
-            }
-            Box(V(620,y+14.73f,495.2f),14,4.94f,6,sandstone,true);
-            Wings(V(620,y+14.76f,492.01f),1.75f);
-            Wings(V(620,y+10,609.31f),3.6f);
-            Box(V(620,y+.32f,591),6,.64f,4,lapis,true);
-            Box(V(620,y+1.04f,591),4.2f,.94f,2.65f,sun,true);
-            Box(V(620,y+1.57f,591),4.43f,.19f,2.92f,whitegold);
-            for(int i=-3;i<=3;i++)
-                Box(V(620+i*.48f,y+1,589.63f),.19f,.87f,.11f,lapis);
-            Batch("Sun vault • gilded corridor and burial chamber");
-
+            SunShaft();
+            LinenMarket();
             for(int s=-1;s<=1;s+=2)
             {
                 Guardian(V(620+s*24,y,477));

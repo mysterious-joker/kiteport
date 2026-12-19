@@ -48,7 +48,7 @@ public sealed partial class Fernwake
     readonly List<Vector3> orchards=new();
     static readonly string[] goods={"Milk bread","Wild bouquet","Field guide","Jasmine tea","Oak bench"};
     static readonly string[] hosts={"Bruno","Poppy","Rin","Clover","Bamboo"};
-    static readonly int[] price={4,6,10,3,14};
+    static readonly int[] price={80,120,200,60,280};
     static readonly string[] descriptions={
         "Warm rolls from the morning oven.",
         "Bring some colour to either house.",
@@ -246,8 +246,8 @@ public sealed partial class Fernwake
         else
         {
             if(progress.fruit<=0){shopNote="Pick the orange fruit on the small trees.";return;}
-            progress.coins+=progress.fruit*2;
-            shopNote="Sold "+progress.fruit+" mandarins for "+progress.fruit*2+" coins.";
+            progress.coins+=progress.fruit*40;
+            shopNote="Sold "+progress.fruit+" mandarins for "+progress.fruit*40+" coins.";
             progress.fruit=0;
         }
         Save();Chime();

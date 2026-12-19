@@ -10,27 +10,50 @@ public sealed partial class Fernwake
 {
     // Stable port ids are never reordered. Display order belongs only to the route.
     static readonly (int port,string task,string taskZh,string result,string resultZh)[] Journey={
-        (16,"A light fell by the bridge. Fit the clasp into the amber on the left.","桥头落下一道光。把书扣嵌入路左的琥珀。","My clasp answered a bell that never moved. The tide carries the same beat.","书扣应了一记无声的钟。潮水里也有同样的节拍。"),
-        (0,"At the old overlook, compare the echo of the quay bell with the wave marks.","在旧观景台，对照码头钟的回声和潮痕。","The sound came up the canal before the ferry left. Follow the water uphill.","渡船还没开，声音已从河渠传来。沿水流往上找。"),
-        (3,"Read the canal tablets high in the gardens. Which way did the pulse travel?","读花园高处的水渠石板。脉冲从哪边传来？","A canal runs both ways in the ledger. A water astronomer keeps the other half.","账上的水渠流向相反。水历官保管着另一半记录。"),
-        (18,"Compare the water calendar south of the hall with Soraya’s account. Settle the water dispute.","查看厅南的水历，与索拉雅的说法对照。解决分水争议。","Reflected stars can tell time. In the desert, the same marks face the sun.","水里的星星也能报时。沙漠里，同样的符号朝向太阳。"),
-        (1,"Enter the great pyramid from the south. Read the echo at the lock, then test its order.","从南面进入大金字塔。在石锁前读回声，试出次序。","Rain fell beneath dry stone. Mael’s trees remember it.","干燥的岩层下竟下过雨。梅尔的树记得这场雨。"),
-        (17,"Listen to the severed harp south of Mael’s hall. Decide which orchard gets the graft.","听梅尔厅南的断弦树琴，决定在哪片果园接枝。","The graft carried a note through the wood. Could roots carry air too?","接枝传来一声琴音。树根也能传递空气吗？"),
-        (11,"Help Tavi trace the village’s breath. Compare all three vents before making a diagnosis.","帮塔维追查村庄的呼吸。比较三个风口再判断。","The houses breathe together. The old bronze harbor has the same pulse.","一村的屋子一同呼吸。青铜港也有一样的脉动。"),
-        (4,"Go north under the bronze guardian. Turn the orrery on the north shore.","穿过青铜守像下方，转动北岸的天球仪。","The wheel points below the harbor. I should follow the submerged street.","星轮指向港底。该沿水下长街找找。"),
-        (5,"Dive to Iru and learn the order of the three singing currents.","潜水找伊露，辨认三股会唱歌的水流。","Iru heard bells underwater. Sayo casts bells without tongues.","海底也有钟声。小夜铸的钟却没有钟舌。"),
-        (10,"Read the gates south to north. Match Sayo’s three bells.","从南到北观察鸟居，配出小夜的三声钟。","A bell can ring when a mountain shifts. The high stair holds its weight.","山动钟鸣。高阶承受着山的重量。"),
-        (9,"Find the counterweight at the foot of the great stair. Balance the two hanging stones.","找天阶下的配重。让两块悬石平衡。","The heavier weight rose. Jian calls this changing the rule of falling.","重石反而升起。简师父称之为改写下落的法则。"),
-        (8,"Take five leaves to Jian. Investigate the inverted falls and complete the lesson above the bridge.","带五页石书去见简师父。调查逆流瀑布，在桥上完成修行。","My feet left the earth. From here I can see a star in the caldera.","我离开了地面。从这里能看见火山里的星。"),
-        (15,"Follow the mountain road to the caldera. Inspect the star core at its centre.","沿山路去火山口，查看中央的星核。","A merchant’s stamp survives the heat. Kos may know who sold it.","高温下还留着商印。科斯也许知道卖家。"),
-        (12,"Bargain with Kos in the centre of the bazaar. Listen to what he values.","在集市中央和科斯谈价，听听他真正珍惜什么。","The trader used a copper stamp. Its antlers match the plains carving.","商人的铜印上有鹿角，和草原石刻一样。"),
-        (14,"Examine the carved herd trails at the totem north of camp.","调查营地北侧图腾上刻的兽径。","Herds once followed a vanished river to the coast. Its bed is a storm drain now.","兽群曾沿消失的河迁往海岸。河床如今成了排水道。"),
-        (6,"Compare the flood marks at the beach road tide gauge with the old river trail.","在海滨路水尺前，对照洪痕和古河道。","The drains still run inland. An engineer on Neon Mile knows what they power.","水仍往内陆流。霓虹大道的工程师知道它为谁供电。"),
-        (7,"Find Dr Sen at the generator after dark. Decide how to power the hospital.","天黑后去发电机旁找沈博士，决定医院的电力来源。","A record of the blackout reached the keep before it happened.","停电之前，记录已送到了城堡。"),
-        (13,"Test the sword by the keep. Listen for the windmill’s echo in the blade.","试试堡前的剑，听剑身里风车的回声。","A winter distress call is trapped in the steel. Vey knows the signal.","钢里藏着冬日的求救声。薇雅认得这个暗号。"),
-        (2,"Help Vey test the expedition report against tracks and sound in the ice.","帮薇雅用脚印和冰下的声音查证考察报告。","Ice remembers voices. A scratched cylinder on the glacier kept the wind.","冰记住了人声。冰川上有只刻筒留住了风。"),
-        (19,"At the camp, match the listening horn’s pattern to the flowers. Follow the sled trail west.","在营地让冰花呼应听音筒的纹路，沿雪橇道向西。","A bell was hidden under the wind. The tracks go downhill to the lake.","风里藏着钟音。雪橇印通向山下湖边。"),
-        (20,"Enter the shore fissure. Align the old chart to the stars in the ice.","从岸边冰隙进入，让古星盘与冰中星影重合。","Twelve voices and a gap. The last sight line points above the Court.","十二声后留着空位。最后一道视线指向天宫上方。"),
+        (16,"Fit Mum’s clasp to the amber by the bridge.","把妈妈的书扣嵌进桥边的琥珀。","The tower stayed still. The plate answered Asha’s bedtime rhythm. Check its twin above the ferry landing in Fernwake Bay.","塔钟没动。铜片应了阿莎哄我入睡的两短一长。去蕨湾渡口上方找另一块。"),
+        (0,"Replay the gauge above the ferry landing.","回放渡口上方的记录仪。","The canal needle moved first. The ferry had no clapper. Follow the lift crest to the Hanging Gardens. The source is still unknown.","河渠针先动，船钟已卸锤。沿升水闸徽记去空中花园，源头仍不明。"),
+        (3,"Send a pulse at the upper canal tablets.","在上渠石板发出脉冲。","Petals go down. A separate pipe lights uphill to Soraya’s regulator in Saffron Court. Remember the spare wheel.","花瓣顺流而下，另有暗管逆坡发光，通向藏红花庭索拉雅的调节器。记下备用轮。"),
+        (18,"Try the calendar bowl south of Soraya’s hall.","试试索拉雅厅南的水历碗。","Seal the leak. Either fountain clears the image. The maker’s mark matches the south tomb gate on Sun Kings’ Road.","补漏。无论给集市降温还是浇柏树，倒影都清晰了。工匠印记与太阳王大道王陵南门相同。"),
+        (1,"Enter the south passage and descend to the seal.","从南面墓道下到石锁。","Reed → Tide → Star, keys 2 → 3 → 1. Asha’s clasp shows sample R7. It made a cut branch sing in Mael’s Rowanweald workshop.","芦苇→潮汐→星辰，按 2→3→1。书扣里阿莎的标签写着，样品 R7 让花楸林梅尔工坊的断枝唱了起来。"),
+        (17,"Test Mael’s harp south of the hall.","试试梅尔厅南的树琴。","Only contact restores sound. Warn the west or soothe the east. The other root gasps in Sporelight’s nursery. Check its inlet.","接触才复声。向西预警或向东送摇篮曲。另一根传来萤蕈林育儿室的喘息，快查进风口。"),
+        (11,"Help Tavi compare all three vent ribbons.","帮塔维对照三个风口的丝带。","Clear the south intake. The north blows freely. Nursery lamps return. The collar stamp matches the Bronze Strait guardian.","清理南侧进气口，北侧排风通畅。育儿室灯亮了，铜箍上的标记和青铜海峡守像一样。"),
+        (4,"Turn the north shore orrery beneath the guardian.","转动守像北岸的天球仪。","Turn the lens down. Three arches light on the drowned avenue. Follow the pilot sign to Iru at Pearl Sanctuary.","镜头朝下，淹没的街道亮起三座拱门。沿领航路牌去珍珠圣殿找伊露。"),
+        (5,"Visit Iru and follow the currents past the nursery.","拜访伊露，顺着水流绕过育儿室。","The foundation carried the note without a clapper. The nursery is safe. Follow Sayo’s casting mark to Petalfall.","钟座传音，不用钟锤。育儿室安然无恙。循铸印去落樱乡找小夜。"),
+        (10,"Read the shrine gates from south to north.","由南向北读神社门。","South → middle → north gives 3 → 1 → 2. Asha’s lullaby rings as the weight moves. Sayo’s cable leads to Incense Steps.","南→中→北是 3→1→2。配重一动，阿莎的摇篮曲响起。沿缆索去香云天阶。"),
+        (9,"Balance the beam at the foot of the steps.","在阶下调平横梁。","Lighten the left. The upper stone descends by the same amount. Jian teaches this transfer at the Court of Lanterns. Take the stairs.","减轻左边，高处的石块等量下降。走阶梯上天灯宫，简师父能教我这种转移。"),
+        (8,"Test the carved arrow at the falls. Bring leaves 1–5 to Jian.","试转瀑布边的石箭，带前五页见简师父。","Both fall along the arrow in still air. Lift the leaf. The receiver points to the glowing weight at Glassback Pass.","无风时两者都沿箭头落下。托起叶片。接收器指向琉脊山口发光的配重。"),
+        (15,"Raise the test weight at the star core.","在星核处抬起试重。","A matching drop uncovers stamp ◇ II. The repair tag names Kos in Seven Wells.","落差相同，露出菱形双杠印。维修单署名七井城的科斯。"),
+        (12,"Ask Kos about the repair tag.","拿维修单问科斯。","Tell Tavi’s story or pay 18. A second tap exposes a Board receiver. The antler seal leads to the Copper Plains herd carving.","讲塔维的故事或付18枚。第二下敲击暴露了理事会接收器。循鹿角货印去赤铜草原看兽群石刻。"),
+        (14,"Align the herd rubbing north of camp.","在营地北侧对齐兽径拓片。","The worn trail follows a lost river all the way to outfall 07 on Port Meridian’s beach.","磨痕沿古河道一直延伸到子午港海滨的07号排口。"),
+        (6,"Replay the flood at outfall 07 by the beach.","在海边07号排口回放洪水记录。","The drain was shut. The bypass fed the generator. Find Dr Sen on Neon Mile for the night shift.","排水闸关闭。旧升水旁管给发电机供能。去霓虹大道找值夜班的沈博士。"),
+        (7,"Compare Sen’s hum with the isolated line.","对照沈博士隔离线路前后的记录。","The wheel keeps power on. Manual support means a brief outage. Either trace identifies Lionwind Keep’s mill.","备用轮维持供电，人工接手会短暂停电。两条记录都指向狮风堡风车。"),
+        (13,"Stop the test mill by the blade.","在剑旁停下试验风车。","Three knocks remain. Vey’s brother is on the tag. Take the Board’s spring accident report to Winterglass.","三下敲击还在，标签写着薇雅哥哥的名字。带理事会的春季事故报告去霜镜王国。"),
+        (2,"Compare the report at the local west mirror with Vey.","和薇雅对照报告与本地西冰镜。","A voluntary winter descent, three knocks and the inner bolt prove he sealed himself in to protect the Choir. Take cylinder 17 to Bellflower Glacier.","冬季自愿下潜，三响后从内上闩。他留下保护和声众。带17号刻筒去铃花冰川。"),
+        (19,"Play cylinder 17 at the camp horn.","在营地号角播放17号刻筒。","Set west 3 and east 2. Replay the horn. A runner track and red-eyed kite sketch lead to the Lake of Borrowed Stars.","西三东二，再试号角。雪橇痕和红眼鸢星图通向借星湖。"),
+        (20,"Enter the shore fissure and turn the chart.","从岸边裂隙进去转动星盘。","Both eyes up. Twelve bells and a silent gap give the bearing. Focus the high observatory above the Court after all 21 leads.","双眼朝上。十二响后的空位给出方位。查清21条线索，回天灯宫上方观星台对焦。"),
+    };
+    static readonly (string q,string cn,string test,string testCn)[] Inquiries={
+        ("Which bell answered? Try the loose brass plate.","谁在回应？试试松动的铜片。","Two quick taps and a long one. Watch Oren’s clapper.","两短一长。看奥伦的钟锤动没动。"),
+        ("Which side felt the pulse first? Check the repair slip.","哪一侧先震动？看维修单。","Two pens share a clock. Follow the first stroke.","双针共用一只钟。看哪边先起笔。"),
+        ("Why do the arrows disagree? Watch a petal.","箭头为何相反？看花瓣。","Compare the surface channel with the buried line.","对照明渠和暗线。"),
+        ("Is the sky wrong? Find the saffron thread.","天象错了吗？找那缕藏红花丝。","Cover the crack. Compare the star with its reflection.","捂住裂缝，对照刻星与倒影。"),
+        ("What did the lock play? Look at the clasp.","锁响了什么？看书扣。","Match the names on the three lit seals to the buttons.","对照三枚亮印和按钮上的名称。"),
+        ("Is it the breeze? Lift the branch.","是风吗？抬起断枝。","Keep the wind constant. Touch wood to root.","风不变，再把树枝接回根上。"),
+        ("Which end feeds the nursery? Salt alone can mislead.","哪头供气？不能只凭盐迹。","Find the weak inward pull. Warm air rises in the middle.","找吸力弱的一端。中间热气上升。"),
+        ("Where did the street go? Fit the collar rubbing.","街道去哪了？对准铜箍拓片。","Follow the pearl beam below the surface.","沿珍珠光束往水下看。"),
+        ("How does a silent bell ring? Watch the beads.","无锤钟怎么响？看珠串。","Swim through three streams. Send a pulse into the base.","穿过三道水流，给钟座送脉冲。"),
+        ("Which numbers belong to the gates? Look above the beams.","门上是哪几个数？看梁上。","Count stars in each cluster. Mum’s tune is separate.","数每组星，妈妈的曲子是另一回事。"),
+        ("Which side is low? Watch the left end.","哪边低？看左端。","Lighten the low side. Watch the remote receiver.","减轻下沉一侧，看远处接收器。"),
+        ("Is it wind? Watch the pennant.","是风吗？看旗子。","Turn the arrow away from the writing. Watch the drop and pebble.","把箭头转离刻文，看水滴和石子。"),
+        ("What moved in the caldera? Look below the collar.","火山口里什么动了？看箍环底下。","The ember drops as the weight rises. Turn the collar.","砝码升，余烬降。翻过箍环。"),
+        ("Why does Kos ask about the vents? Listen twice.","科斯为什么问风口？再听一遍。","Tavi can vouch for the children. A token buys the same hearing.","塔维能为孩子作证。也可付象征性的费用。"),
+        ("Did the herds reach the sea? Look for worn stone.","兽群到过海边吗？看磨损。","Match all three bends to a modern drain.","把三处河弯叠在现代排水图上。"),
+        ("Which line powers the wards? Inspect the gate.","哪条线给病房供电？查闸门。","A shut gate stops one line. Follow the other uphill.","一道闸门关了，沿另一管追上坡。"),
+        ("What will the wards lose? Check the backup wheel.","病房会失去什么？查备用轮。","The second beat survives isolation. Choose who carries the load.","隔离后第二道节拍仍在。决定谁来承担负荷。"),
+        ("Which beat belongs to the mill? Watch the blade.","哪段节拍属于风车？看剑身。","Take away the steady hum. Read the tag on what remains.","消去恒定嗡鸣。看剩下的录音标签。"),
+        ("Whose boots returned? Check the dated log.","谁穿靴子回来了？查有日期的日志。","Match the split heel to the companion. Listen for the inside bolt.","裂跟属于同伴，听内闩。"),
+        ("What lies under the wind? Slow the frost bands.","风声下面是什么？慢放霜纹。","Count the two groups by compass direction.","按罗盘方位数两组花。"),
+        ("Which way up? Find the kite’s eyes.","哪边朝上？找鸢的双眼。","Check the short wing against the mirror image.","用短翼排除镜像。"),
     };
     static int NumberFor(int port)=>Array.FindIndex(Journey,s=>s.port==port)+1;
     static string PlaceLabel(int port)=>port>=0 && port<Ports.Length?Pair(NumberFor(port).ToString("00")+"  "+Ports[port].name,NumberFor(port).ToString("00")+"  "+Zh(Ports[port].name)):Pair("Neral","尼拉尔");
@@ -49,6 +72,7 @@ public sealed partial class Fernwake
     string AimText()
     {
         if(!Charting)return LeafCount==10?HomeClue:Lead(NextLeaf);
+        if(OpenStop==16 && ReadLeaf(0))return Pair("Two short, one long. Mum’s bedtime signal! Touch the loose brass plate on the bridge with E.","两短一长，是妈妈的晚安暗号！按 E 触摸桥上松动的铜片。");
         var beat=Journey[NumberFor(OpenStop)-1];
         int id=LeafFor(beat.port);
         if(id>=0 && (id==8 && progress.expedition || id==5 && progress.jianSent || id==7 && progress.reserveRequested || id==2 && progress.rootRequest || id==3 && progress.divingLesson))return Lead(id);
@@ -59,7 +83,7 @@ public sealed partial class Fernwake
         int id=LeafFor(port);
         if(id>=0 && !ReadLeaf(id))return Objective(id);
         return port switch{
-            0=>BayGaugeGround,6=>TideGauge,9=>Weights,19=>WinterVista.Horn,
+            16=>FirstEcho,0=>BayGaugeGround,6=>TideGauge,9=>Weights,19=>WinterVista.Horn,
             17 or 18=>Promise(port-17)==0?Instrument(port-17):Witness(port-17),
             3 or 4 or 13 or 14 or 15=>Relics[Array.IndexOf(MarkPorts,port)].p,
             _=>Ports[port].spot};
@@ -77,7 +101,7 @@ public sealed partial class Fernwake
         Pair("Bellflower Glacier","铃花冰川");Pair("Lake of Borrowed Stars","借星湖");
         CarveStones();
         MakeFieldTools();
-        if(Charting && !testRun)FollowLead();
+        if(Charting && (!testRun || Array.IndexOf(Environment.GetCommandLineArgs(),"-bayKeys")>=0))FollowLead();
     }
     void Discover(int port)
     {
@@ -91,8 +115,13 @@ public sealed partial class Fernwake
         var beat=Journey[NumberFor(port)-1];
         Discover(port);
         progress.resolved|=1<<port;
-        if(port is 0 or 6 or 9 or 17 or 18 or 19 or 20) progress.coins+=8;
+        progress.observed|=1<<port;
+        progress.tested|=1<<port;
+        Credit("lead."+port,400);
         LogEvent("proof."+port,port,2,beat.result,beat.resultZh);
+        if(port==4)lanternStart=time;
+        if(port==2)LogEvent("channel",2,2,progress.iceChoice==1?"We kept the chamber sealed. Vey reads to him at the ice.":"Vey and I opened a narrow line. She has the first watch.",progress.iceChoice==1?"我们维持封印，薇雅到冰上为他念故事。":"我们开了一条窄缝，由薇雅值第一班。");
+        if(port==10)LogEvent("gate.order",10,0,"South → middle → north. 3 → 1 → 2. The counts are separate from the tune.","南→中→北。3→1→2。门上的星数和曲调是两回事。");
         if(port==17)LogEvent("weave",port,3,"Mael showed me how to steer a breeze through a hollow stem. I can try it on the ice.","梅尔教我让风穿过空心茎。去冰上试试吧。");
         if(port==18)LogEvent("prism",port,3,"Soraya taught me to bend starlight using a drop of water. Ice should work too.","索拉雅教我用水滴折射星光。冰也可以。");
         if(port==9)LogEvent("balance",port,3,"I shifted a stone’s weight without lifting it. What if I did that for myself?","我没抬起石头就改变了它的重量。我自己呢？");
@@ -121,7 +150,7 @@ public sealed partial class Fernwake
     }
     void NewAdventure()
     {
-        progress=new SaveData{version=4,ownedCars=8,carOne=3,carTwo=-1,carThree=-1,coins=42,hour=9.5f,dayNumber=1,health=100,spirit=100};
+        progress=new SaveData{version=5,fleet=new List<int>{3},carOne=3,carTwo=-1,carThree=-1,coins=1000,hour=9.5f,dayNumber=1,health=100,spirit=100};
     }
     void MigrateJourney()
     {

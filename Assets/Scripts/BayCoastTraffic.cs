@@ -13,12 +13,34 @@ public sealed partial class BayIsland
         return phase<11?2:phase<13?1:0;
     }
 
+    public bool crossingOccupied;
     public int TrafficWaiting {get; private set;}
     public int TrafficMoving {get; private set;}
     public bool powerCut;
     readonly GameObject[] signalLamps=new GameObject[6];
     readonly List<CoastLane> lanes=new();
     float lastTraffic;
+    public bool chronosField;
+    int closedRoads;
+    // Solana's timed events reserve only their actual streets. Keep other
+    // lanes moving, along with the start and finish approaches. The relaxed
+    // report run uses the public road with ordinary traffic throughout.
+    bool Divert(Vector3 p)
+    {
+        if(closedRoads==0 || closedRoads==3)return false;
+        if(Abs(p.z+830)<26 && p.x> -1625 && p.x< (closedRoads==1?-1384:-1124))return true;
+        if(closedRoads==1)return false;
+        return p.x> -1333 && p.x< -850 && p.z> -725 && p.z< -531 ||
+            p.z> -861 && p.z< -531 && (Abs(p.x+1300)<29 || Abs(p.x+1160)<29);
+    }
+    public void CircuitTraffic(int eventType)
+    {
+        closedRoads=eventType;
+        if(eventType==0)return;
+        foreach(var lane in lanes)foreach(var driver in lane.drivers)
+            if(driver.car.gameObject.activeSelf && Divert(driver.car.position))driver.car.gameObject.SetActive(false);
+        Physics.SyncTransforms();
+    }
     sealed class Motorist
     {
         public Transform car,brake,left,right;
@@ -150,7 +172,8 @@ public sealed partial class BayIsland
             var m=new BayMesh();
             bool minibus=k==4;
             Color coat=C(paintwork[k]);
-            if(!minibus) MCarShell(m,coat,k%2==1,false);
+            var road=CoastCar.Fleet[k switch{0=>4,1=>1,2=>3,3=>6,_=>17}];
+            if(!minibus)new BayCars(road,m,coat);
             else
             {
                 m.Box(V(0,.91f,0),V(2.05f,1.34f,4.83f),coat);
@@ -163,24 +186,27 @@ public sealed partial class BayIsland
             var stop=new BayMesh();
             for(int i=0;i<4;i++)
             {
-                var p=MWheelPos(i);
-                m.Pole(p-Vector3.right*.14f,p+Vector3.right*.14f,.345f,.345f,C(0x172333),10);
-                m.Pole(p-Vector3.right*.16f,p+Vector3.right*.16f,.21f,.21f,MStone,8);
+                float r=minibus?.345f:road.radius;
+                var p=minibus?MWheelPos(i):V((road.width-.135f)*(i%2==0?-1:1),r,road.axle*(i<2?1:-1));
+                m.Pole(p-Vector3.right*.14f,p+Vector3.right*.14f,r,r,C(0x172333),10);
+                m.Pole(p-Vector3.right*.16f,p+Vector3.right*.16f,r*.66f,r*.66f,MStone,8);
             }
             for(int s=-1;s<=1;s+=2)
             {
-                head.Box(V(s*.54f,.433f,minibus?2.43f:2.323f),V(.38f,.121f,.08f),MFrost);
-                stop.Box(V(s*.586f,.707f,minibus?-2.43f:-2.353f),V(.44f,.144f,.069f),C(0xff142a));
+                if(!minibus && road.id==3)
+                    head.Oval(V(.693f*s,.897f,road.length),V(.143f,.143f,.084f),MFrost,9,5);
+                else head.Box(V(s*.583f,minibus?.433f:road.Race?.425f:.691f,minibus?2.43f:road.length),V(.38f,.121f,.08f),MFrost);
+                stop.Box(V(s*.586f,.707f,minibus?-2.43f:-road.length),V(.44f,.144f,.069f),C(0xff142a));
             }
             var car=fleet[k]=m.Finish(minibus?"Coral shuttle":"Meridian motorist",root,paint);
             var hit=car.gameObject.AddComponent<BoxCollider>();
-            hit.center=V(0,minibus?1.3f:.74f,0);hit.size=V(2,minibus?2.32f:1.25f,4.73f);
+            hit.center=V(0,minibus?1.3f:road.canopy*.5f,0);hit.size=V(2,minibus?2.32f:road.canopy-.21f,minibus?4.73f:road.length*1.97f);
             head.Finish("Running lamps",car,signalMaterial,false,false);
             stop.Finish("Brakes",car,signalMaterial,false,false);
             for(int s=-1;s<=1;s+=2)
             {
                 var lamp=new BayMesh();
-                foreach(int end in new[]{-1,1})lamp.Box(V(.841f*s,.611f,(minibus?2.44f:2.222f)*end),V(.125f,.13f,.15f),MGold);
+                foreach(int end in new[]{-1,1})lamp.Box(V(.841f*s,.611f,(minibus?2.44f:road.length-.095f)*end),V(.125f,.13f,.15f),MGold);
                 lamp.Finish(s<0?"Left":"Right",car,signalMaterial,false,false);
             }
             car.gameObject.SetActive(false);
@@ -230,10 +256,15 @@ public sealed partial class BayIsland
                 if(light==0 || light==1 && d>=car.speed*car.speed/12f)stop=Min(stop,d);
             }
             Vector3 offset=explorer-p;
+            // Hold the east-west approach while a walker finishes the marked crossing.
+            if(crossingOccupied && Abs(p.z+560)<10 && Abs(dir.x)>.95f){
+                float gap=(-1145.5f-p.x)*dir.x;
+                if(gap>0 && gap<52)stop=Min(stop,Max(0,gap-4.2f));
+            }
             float forward=Vector3.Dot(offset,dir);
             if(Abs(offset.y)<3.6f && forward>0 && forward<54 && Abs(offset.z*dir.x-offset.x*dir.z)<3.8f)
                 room=Min(room,forward-6);
-            bool near=visible && (eye-p).sqrMagnitude<415*415;
+            bool near=visible && (eye-p).sqrMagnitude<415*415 && !Divert(p);
             // Watch the lane for a parked car or a driver still clearing the
             // box. The tangent is only useful for a few metres in a bend.
             if(near && Physics.SphereCast(p+Vector3.up*1.12f+dir*3.84f,.94f,dir,out var obstacle,
@@ -241,6 +272,7 @@ public sealed partial class BayIsland
                 room=Min(room,obstacle.distance-1.5f);
             room=Max(0,Min(room,stop));
             float desired=Min(limit,Sqrt(room*8.4f));
+            if(chronosField)desired*=Lerp(.28f,1,InverseLerp(11,35,offset.magnitude));
             float speed=MoveTowards(car.speed,desired,(desired<car.speed?6.4f:3.1f)*dt);
             if(room<.002f)speed=0;
             if(speed==0 && stop<1)TrafficWaiting++;

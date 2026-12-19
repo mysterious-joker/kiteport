@@ -80,7 +80,7 @@ public sealed partial class Fernwake
                         Pair("A little dried peel makes the jasmine sing. Bring me your mandarins and I’ll pay you for the whole basket.",
                         "茉莉花茶里加一小片陈皮，香气一下就出来了。你要是有橘子，我整篮都收。"),
                     pick=>{Trade(pick==0,item);Notice(shopNote);},
-                    i==0?Pair("Wild bouquet    /    6 coins","野花花束    /    6 枚金币"):Pair("Jasmine tea    /    3 coins","茉莉花茶    /    3 枚金币"),
+                    i==0?Pair("Wild bouquet    /    120 coins","野花花束    /    120 枚金币"):Pair("Jasmine tea    /    60 coins","茉莉花茶    /    60 枚金币"),
                     Pair("Sell mandarins ("+progress.fruit+")","卖出橘子（"+progress.fruit+"）"));
             }
             return i==0?Pair("E    Talk to Poppy","E    与波比交谈"):Pair("E    Talk to Clover","E    与可萝交谈");

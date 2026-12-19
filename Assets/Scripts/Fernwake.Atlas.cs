@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Words;
 using static UnityEngine.Mathf;
 using static BayMesh;
 
@@ -24,11 +25,11 @@ public sealed partial class Fernwake
         ("Aurelia",BayIsland.AureliaSpawn,0,3),
         ("Rowanweald",V(238,7.2f,-477),0,-7),
         ("Saffron Court",V(335,8.25f,511),0,-8),
-        ("Bellflower Glacier",V(823,70.16f,1428),0,-23),
-        ("Lake of Borrowed Stars",V(526,32.16f,1419),0,14)
+        ("Bellflower Glacier",V(1191,118.16f,1428),0,-23),
+        ("Lake of Borrowed Stars",V(286,32.16f,1419),0,14)
     };
     static readonly (Vector3 p,string thing,string story)[] Relics={
-        (V(620,7,587),"Open the sun seal","Under the ships, five cuts cross the unworked bedrock."),
+        (V(620,-15,587),"Open the sun seal","Under the ships, five cuts cross the unworked bedrock."),
         (V(30,65,572),"Read the garden tablets","An inscription traces every canal to a frozen gate."),
         (V(-490,8.6f,532),"Turn the orrery","A pearl turns. A ray falls from an empty patch of sky."),
         (V(-490,-36,283),"Lift the pearl","A submerged bell answers from beyond the trench."),
@@ -70,15 +71,22 @@ public sealed partial class Fernwake
             var item=Relics[i];
             if((Here-item.p).sqrMagnitude>30)continue;
             bool taken=(progress.finds&(1<<i))!=0;
+            if(i is 1 or 2 or 7 or 8 or 12)
+            {
+                if(use){
+                    progress.finds|=1<<i;
+                    MeasureTide(MarkPorts[i]);
+                }
+                return "E    "+item.thing;
+            }
             if(use)
             {
                 if(!taken){
-                    progress.finds|=1<<i;progress.coins+=12;
+                    progress.finds|=1<<i;Credit("find."+i,300);
                     LogEvent("relic."+i,MarkPorts[i],4,item.story,Words.Zh(item.story));
-                    if(i is 1 or 2 or 7 or 8 or 12)ResolveStop(MarkPorts[i]);
                     Chime();Save();
                 }
-                Notice(item.story+(taken?"":"    +12 coins"));
+                Notice(taken?item.story:Pair(item.story+"    +300 coins",Zh(item.story)+"    +300 金币"));
             }
             return "E    "+item.thing+(taken?"":"    /    Unexplored");
         }
@@ -92,13 +100,21 @@ public sealed partial class Fernwake
                 if(progress.coins<price[item]) Notice("Bring "+price[item]+" coins for "+goods[item]+".");
                 else
                 {
-                    progress.coins-=price[item];
-                    AddItem(item,1);Chime();Save();Notice(goods[item]+" added to your bag");
+                    ConfirmSale(goods[item],price[item],()=>{AddItem(item,1);Notice(goods[item]+" added to your bag");});
                 }
             }
             return "E    Buy "+goods[item]+"    /    "+price[item]+" coins";
         }
         return Here.x< -800?BoutiquePrompt(use):LodgePrompt(use);
+    }
+
+    void ConfirmSale(string item,int value,System.Action received)
+    {
+        int before=progress.coins;
+        Ask(item,Pair($"Pay {value} coins?   {before} → {before-value}",$"支付 {value} 枚金币？   {before} → {before-value}"),a=>{
+            if(a!=1 || progress.coins<value)return;
+            progress.coins-=value;received();Chime();Save();
+        },Pair("Cancel","取消"),Pair("Confirm payment","确认付款"));
     }
 
     void Wayfinder()

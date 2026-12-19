@@ -27,7 +27,7 @@ public sealed partial class Fernwake
         Plate(x,y,418,386,new Color(.026f,.074f,.103f,.946f),25);
         x+=32;
         Text(x,y+24,335,30,Pair("A U R E L I A     /     0 1","奥 蕾 莉 亚     /     0 1"),15,patina,true);
-        Text(x,y+54,364,78,Pair("Kiteport","风筝港"),54,paper,true);
+        Text(x,y+54,364,78,Pair("Zilora","Zilora"),54,paper,true);
         Text(x,y+138,340,40,Pair("The Thirteenth Chime","第十三声钟响"),25,gilt);
         for(int i=0;i<13;i++)Disc(x+6+28*i,y+198,i==12?4:2,i==12?patina:gilt);
         if(Button(x,y+230,170,43,"English",!Chinese))Set(false);

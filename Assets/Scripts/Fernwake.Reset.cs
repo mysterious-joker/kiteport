@@ -14,7 +14,7 @@ public sealed partial class Fernwake
     {
         yield return null;
         if(film==Prologue){
-            bool ready=At(BayIsland.AureliaSpawn,1) && !progress.watched && LeafCount==0 && progress.ownedCars==8 && progress.carOne==3 &&
+            bool ready=At(BayIsland.AureliaSpawn,1) && !progress.watched && LeafCount==0 && progress.fleet.Count==1 && OwnCar(3) && progress.coins==1000 && progress.carOne==3 &&
                 progress.carTwo==-1 && progress.carThree==-1 && progress.records.Count==0 && !HaveFlight;
             EndFilm();
             ready&=progress.watched && film==0 && page==Page.Explore;
@@ -23,7 +23,7 @@ public sealed partial class Fernwake
             Application.Quit(ready?0:1);
             yield break;
         }
-        progress.coins=527;progress.leaves=63;progress.ownedCars=11;progress.watched=true;Save();
+        progress.coins=527;progress.leaves=63;progress.fleet.AddRange(new[]{0,1});progress.watched=true;Save();
         Show(Page.LastChance);
         if(!ClearAdventure()){Debug.LogError("BAY RESTART refused");Application.Quit(1);}
     }
@@ -37,11 +37,12 @@ public sealed partial class Fernwake
             if(System.IO.Path.GetDirectoryName(file)!=System.IO.Path.GetFullPath(Application.temporaryCachePath).TrimEnd('/') ||
                !System.IO.Path.GetFileName(file).StartsWith("fernwake-check-",StringComparison.Ordinal))return false;
         }
-        else if(file!=System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.persistentDataPath,"fernwake-01.json")))return false;
+        else if(file!=ActiveProfile)return false;
         try
         {
             // A single whitelisted adventure only. Never remove player preferences or adjacent saves.
-            foreach(string ext in new[]{".tmp",".last-night.tmp",".last-night",".pre-0.5",".pre-0.6",".pre-0.7",""})
+            System.IO.File.WriteAllText(file+".imported","reset");
+            foreach(string ext in new[]{".before-import",".pre-0.8",".import.tmp",".tmp",".last-night.tmp",".last-night",".pre-0.5",".pre-0.6",".pre-0.7",""})
                 System.IO.File.Delete(file+ext);
         }
         catch(Exception ex){Debug.LogWarning(ex.Message);return false;}
@@ -72,14 +73,14 @@ public sealed partial class Fernwake
                 Pair("Swim   Q dives, Space rises, V raises a sail. Shift swims faster.","游泳时按 Q 下潜，空格上浮，V 扬帆，Shift 加速。"),
                 Pair("F2 or backtick   Language    ·    N   Change hour    ·    Tab   Hide HUD","F2 或反引号 切换语言    N 切换时段    Tab 隐藏界面"),
                 ReadLeaf(0)?Pair("J   Read stones    ·    G   Echo   6 spirit    ·    Frostpath   12 when learned","J 阅读石片    G 回声 6 灵力    解锁凝冰后消耗 12 灵力"):Pair("From the bridge, walk toward the towers. Look for the amber on the left.","从石桥朝钟楼走，留意路左发光的琥珀。"),
-                CanLift?Pair("T   Fly or land    ·    Space   Rise    ·    Q   Dive    ·    Shift   Soar","T 御空或降落    空格 上升    Q 下降    Shift 疾飞"):Pair("Stand still to breathe. Pick fruit and eat it from your bag.","停下脚步调息。在果树旁采摘后，打开背包食用。")};
+                CanLift?Pair("T  Fly (12 needed, −3)   Space / Q   X  Breathe   P  Jobs","T 御空（需12，耗3）  空格升 Q降   X 调息   P 委托"):Pair("X   Catch Breath to 12    ·    P   Side jobs    ·    Eat fruit from your bag.","X 调息至12点    P 委托    打开背包食用水果。")};
             for(int j=0;j<rows.Length;j++)Text(x+37,y+81+j*40,673,38,rows[j],17,paper);
             if(Button(x+39,y+425,670,45,Pair("Back to settings","返回设置"),true))CancelReset();
             return;
         }
         bool final=page==Page.LastChance;
         Text(x+35,y+78,676,42,Pair($"Day {DayNumber}   ·   {LeafCount} fragments   ·   {progress.coins} coins   ·   fernwake-01.json",$"第 {DayNumber} 天   ·   {LeafCount} 块石片   ·   {progress.coins} 金币   ·   fernwake-01.json"),19,patina,true);
-        Paragraph(x+35,y+135,665,136,Pair("Permanently delete this adventure, including all checkpoints, autosaves, backup copies, quest history, discoveries, journal, fragments, abilities, money, purchases, building pieces, cars and slot assignments. Language, control, accessibility, graphics and audio preferences stay.","将永久删除此冒险的检查点、自动存档、备份、任务记录、发现、手记、石片、能力、金币、已购物品、建造物、车辆及车位分配。保留语言、操作、辅助功能、画面和声音偏好。"),18,paper);
+        Paragraph(x+35,y+135,665,136,Pair("Delete this Zilora adventure (original Kiteport files stay separate), including all checkpoints, autosaves, backup copies, quest history, discoveries, journal, fragments, abilities, money, purchases, building pieces, cars and slot assignments. Language, control, accessibility, graphics and audio preferences stay.","将永久删除此 Zilora 冒险（旧版存档独立保留）的检查点、自动存档、备份、任务记录、发现、手记、石片、能力、金币、已购物品、建造物、车辆及车位分配。保留语言、操作、辅助功能、画面和声音偏好。"),18,paper);
         Paragraph(x+35,y+286,661,90,final?Pair("This is the final confirmation. Adventure 01 cannot be restored. Esc cancels.","最后确认。删除后无法恢复存档 01。按 Esc 取消。"):Pair("Begin at the stone bridge with one Jeep and an empty journal. Esc cancels.","将从石桥重新开始，只有一辆越野车和一本空白手记。按 Esc 取消。"),18,gilt);
         if(Button(x+35,y+409,310,52,Pair("Cancel","取消"),true)){CancelReset();return;}
         if(!final){if(Button(x+412,y+409,289,52,Pair("Review reset","继续确认重置")))Show(Page.LastChance);}

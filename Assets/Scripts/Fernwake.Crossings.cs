@@ -144,14 +144,22 @@ public sealed partial class Fernwake
             {
                 if(use)
                 {
-                    if(Promise(i)==0)
+                    int site=i;
+                    if(Promise(site)>0) {Ask(StewardName(site),Promise(site)>1?Conclusion(17+site):Pair("Take your observation to the hall just north.","把观察结果带到北边的大厅。"),null); }
+                    else
                     {
-                        if(forest)progress.canopyPact=1;else progress.waterOath=1;
-                        pulseAt=time;pulseOrigin=Instrument(i);Chime();Save();
+                        string title=StewardName(site);
+                        ShowInstrument(17+site,title,forest?
+                            Pair("The wind keeps the silk strip moving. A note comes from the split branch. Can the wind alone sustain it?","风一直吹动丝带。断枝发出长音。光靠风也能发声吗？"):
+                            Pair("The engraved star holds still. Its reflection slips. A thread of saffron leaks out under the rim.","刻星不动，倒影却在滑。一缕藏红花丝从碗沿下渗出。"),_=>{
+                            ShowInstrument(17+site,title,forest?Pair("Silence. The silk is still flying.","声音停了，丝带还在飘。"):Pair("The reflection settles on the engraved star. A maker’s mark appears beneath it.","倒影落在刻星上，星下露出工匠印记。"),_=>{
+                                if(forest)progress.canopyPact=1;else progress.waterOath=1;
+                                var note=forest?("The root sings again. Tell Mael in the hall to the north.","接回树根又响了。告诉北厅的梅尔。"):("The crack let water escape. Show Soraya under the northern dome.","水从裂缝渗走了。去北边穹顶下找索拉雅。");
+                                pulseAt=time;pulseOrigin=Instrument(site);Chime();
+                                Observe(17+site,note.Item1,note.Item2);Notice(Pair(note.Item1,note.Item2));
+                            },forest?Pair("Touch the root again","重新接上树根"):Pair("Trace the mark","拓下印记"));
+                        },forest?Pair("Lift the branch","抬起树枝"):Pair("Cover the crack","捂住裂缝"));
                     }
-                    Ask(forest?Pair("The severed harp","断弦的树琴"):Pair("The water calendar","水历"),
-                        forest?Pair("A cut branch still sings. Lift it from the root and the sound dies. The leaves move in silence. In the open hall to the north, Mael holds the last living graft.","断枝还在唱歌。一抬离树根，歌声就停了。树叶摇动，却没有声音。北边的敞厅里，梅尔守着最后一枝活穗。"):
-                        Pair("The engraved star is in the right place. Its twin wavers in the silver bowl. A thread of saffron slips through a crack beneath the rim. Soraya is under the blue dome to the north.","刻下的星位分毫不差，银碗里的倒影却摇曳不定。一缕藏红花丝从碗沿下的裂缝漏了出去。索拉雅在北边的蓝顶下。"),null);
                 }
                 return forest?Pair("E    Pluck the harp of roots","E    拨动根弦"):Pair("E    Test the silver bowl","E    检查银碗");
             }
@@ -216,8 +224,8 @@ public sealed partial class Fernwake
             yield return photo(mark);
             Place(GuildHalls[i]+V(0,.17f,-11),0);
             Interact();
-            expect(page==Page.Inquiry && Promise(i)==1,mark+" evidence before speaking");
-            Decide(0);
+            expect(page==Page.Inquiry && Promise(i)==0,mark+" evidence before speaking");
+            Decide(0);Decide(0);
             for(int n=0;n<97;n++)body.Move(V(0,-.05f,.1f));
             Interact();
             expect(At(Witness(i),3) && body.isGrounded && page==Page.Inquiry,mark+" walk through open hall "+Here);

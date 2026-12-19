@@ -61,6 +61,17 @@ public sealed partial class Fernwake
             expect(target.z>.2f && target.y>.57f && target.y<.87f && Mathf.Abs(target.x-.5f)<.1f,
                 "Vey is framed above text "+target);
             yield return photo("Vey");
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-bayActing")>=0){
+                string destination=System.IO.Path.Combine(Application.temporaryCachePath,"KiteportChecks","Dialogue");
+                System.IO.Directory.CreateDirectory(destination);
+                for(int j=0;j<144;j++){
+                    if(j==72)Words.Set(true);
+                    yield return new WaitForEndOfFrame();
+                    var frame=ScreenCapture.CaptureScreenshotAsTexture();
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(destination,j.ToString("D4")+".jpg"),frame.EncodeToJPG(92));
+                    Destroy(frame);
+                }
+            }
             Words.Set(true);
             yield return photo("VeyCN");
             expect(progress.leaves==stage && page==Page.Talk && encounter==8,"portrait switch keeps quest progress");

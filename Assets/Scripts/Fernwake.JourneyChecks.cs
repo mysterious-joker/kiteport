@@ -22,17 +22,17 @@ public sealed partial class Fernwake
         File.WriteAllText(file,legacy);saveFile=file;
         Dismount();Show(Page.Explore);Place(BayIsland.AureliaSpawn,0);
         ReadProgress();worldHours=(progress.dayNumber-1)*24+progress.hour;
-        check(HaveFlight && progress.ownedCars==11 && progress.carOne==0 && progress.carTwo==1 && progress.carThree==3 && LeafCount==6 &&
-            progress.coins==62 && DayNumber==7 && progress.records.Count>=7 && progress.records.TrueForAll(r=>r.day==0),"undated history, flight and previous three-car assignment");
+        check(HaveFlight && progress.fleet.Count==3 && OwnCar(0) && OwnCar(1) && OwnCar(3) && progress.carOne==0 && progress.carTwo==1 && progress.carThree==3 && LeafCount==6 &&
+            progress.coins==5038 && DayNumber==7 && progress.records.Count>=7 && progress.records.TrueForAll(r=>r.day==0),"undated history, flight and previous three-car assignment");
         Save();Words.Set(false);ReadProgress();
-        check(File.ReadAllText(file+".pre-0.7")==legacy && progress.version==4 && HaveFlight,"0.6 adventure archived unchanged");
+        check(File.ReadAllText(file+".pre-0.7")==legacy && progress.version==5 && HaveFlight,"0.6 adventure archived unchanged");
         var bytes=File.ReadAllText(file);
         Show(Page.Reset);check(!ClearAdventure(),"reset requires second confirmation");CancelReset();
         check(File.ReadAllText(file)==bytes && page==Page.Menu,"declining leaves all bytes intact");
         Show(Page.Reset);Words.Set(true);yield return photo("StartOverCN");
         Show(Page.LastChance);yield return photo("ConfirmCN");
         check(ClearAdventure() && Chinese && !File.Exists(file) && !File.Exists(file+".pre-0.7") && progress.records.Count==0 &&
-            !progress.watched && !CanLift && LeafCount==0 && progress.ownedCars==8 && progress.carTwo==-1 && progress.carThree==-1 &&
+            !progress.watched && !CanLift && LeafCount==0 && OwnCar(3) && progress.fleet.Count==1 && progress.coins==1000 && progress.carTwo==-1 && progress.carThree==-1 &&
             NumberFor(16)==1 && (Here-BayIsland.AureliaSpawn).sqrMagnitude<.1f,"confirmed reset only clears disposable adventure and retains locale");
         tracked=pin=-1;routePin=false;hud=true;
         BeginFilm(Prologue);EndFilm();Journal();
@@ -50,6 +50,11 @@ public sealed partial class Fernwake
         FinishPickup();ActivePlay(30);yield return photo("FirstStoneCN");
         Words.Set(false);yield return photo("FirstStone");
         check(LeafCount==1 && progress.surge==300 && page==Page.Book,"surge still at 5:00 while reading");
+        Show(Page.Explore);
+        var beforeWait=JsonUtility.ToJson(progress);Place(BayIsland.AureliaSpawn+Vector3.forward*28,0);
+        ActivePlay(301);Save();ReadProgress();Place(FirstEcho,0);TravelPrompt(true);
+        check(!Surging && ResolvedStop(16) && progress.bridgeEcho,"leave and return after surge and reload");
+        progress=JsonUtility.FromJson<SaveData>(beforeWait);
         Show(Page.Explore);Place(FirstEcho,0);TravelPrompt(true);ActivePlay(12);
         check(progress.bridgeEcho && page==Page.Inquiry && progress.surge==300,"bridge echo and paused conversation");
         Show(Page.Explore);ActivePlay(23.25f);
@@ -84,14 +89,17 @@ public sealed partial class Fernwake
         Place(RayBed,0);swimming=true;progress.spirit=1;TravelPrompt(true);Decide(0);
         check(progress.reefSong && progress.spirit==100,"rescue ray underwater");
         Place(BayIsland.AureliaSpawn+Vector3.up*14,0);progress.leaves|=32;
-        progress.spirit=4;ToggleLift();progress.spirit=.01f;ActivePlay(.3f);
+        progress.spirit=4;ToggleLift();check(!flying && progress.spirit==4,"insufficient launch reserve");progress.spirit=12;ToggleLift();check(flying && progress.spirit==9,"launch debit");progress.spirit=.01f;ActivePlay(.3f);
         float start=Here.y;diveAxis=1;
         Fly(Vector3.zero,true,step);ToggleLift();
         check(glideLock && descending && Here.y<=start,"no free ascent when empty");
         for(int j=0;j<250 && flying;j++)Fly(Vector3.zero,true,step);
         diveAxis=0;
         check(!flying && progress.health==100 && Here.y<5,"safe exhaustion landing");
-        ActivePlay(11);check(progress.spirit==24,"breathing restores utility reserve");
+        ActivePlay(11);check(progress.spirit==0,"no passive restoration");
+        CatchBreath();ActivePlay(2);check(progress.spirit==0,"settle before breathing");
+        ActivePlay(2);check(progress.spirit==6,"one echo after four seconds");
+        ActivePlay(9);check(progress.spirit==12,"breathing caps at twelve");
         GoHome();check(At(BayIsland.AureliaBed,1),"free safe return home");
         File.Delete(file);saveFile=previous;Words.Set(lang);
     }

@@ -8,7 +8,7 @@ sealed partial class WinterVista
     public Transform mugs;
     public static Vector3 Run(float x)
     {
-        float z=1453+Sin((802-x)*.055f)*6.5f;
+        float z=BayIsland.SnowLine(x);
         return Ground(x,z);
     }
 
@@ -104,7 +104,7 @@ sealed partial class WinterVista
         for(int j=0;j<26;j++)
         {
             var v=cylinder+Vector3.right*(j*.041f-.512f);
-            m.Pole(v,v+Vector3.right*.013f,.189f,.191f,j%5==0?gold:rust,21);
+            m.Pole(v,v+Vector3.right*.013f,.189f,.191f,j%11==0?gold:rust,21);
             if(j%4==0)m.Pole(v+V(0,.14f,-.13f),v+V(.13f,-.015f,-.192f),.008f,.003f,frost,4);
         }
         m.Pole(pole+V(.73f,1.22f,-.18f),pole+V(.98f,1.73f,-.19f),.048f,.071f,gold);
@@ -177,21 +177,21 @@ sealed partial class WinterVista
         sled=runner.Finish("Survey sled",root,paint);
         sled.SetPositionAndRotation(Sled,Yaw(-90));
         var drift=new BayMesh();var tracks=new BayMesh();
-        for(int j=0;j<108;j++)
+        for(int j=0;j<411;j++)
         {
-            var a=Run(802-2*j);var b=Run(800-2*j);
+            var a=Run(1170-2*j);var b=Run(1168-2*j);
             if(j<36)drift.Oval(a,V(2.36f,.38f+.18f*Cos(j),2.36f),snow,9,5,.19f);
             foreach(int side in sides)
             {
                 var v=V(0,.066f,side*.36f);
                 tracks.Pole(a+v,b+v,.054f,.055f,blue,5);
             }
-            if(j%5==0)
+            if(j%11==0)
             {
                 var stake=a+V(0,0,j%2==0?4:-4);
-                m.Pole(stake-up*.4f,stake+up*1.33f,.094f,.066f,wood,6,lamp);
-                m.Pole(stake+up*1.06f,stake+up*1.56f,.11f,.079f,crimson);
-                lit.Oval(stake+up*1.61f,V(.114f,.14f,.114f),lamp);
+                tracks.Pole(stake-up*.4f,stake+up*1.33f,.094f,.066f,wood,6,lamp);
+                tracks.Pole(stake+up*1.06f,stake+up*1.56f,.11f,.079f,crimson);
+                tracks.Oval(stake+up*1.61f,V(.114f,.14f,.114f),lamp);
             }
         }
         powder=drift.Finish("Wind packed powder",root,paint);

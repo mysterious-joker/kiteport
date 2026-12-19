@@ -1,6 +1,6 @@
-# The Second Sky
+# Zilora · The Thirteenth Chime
 
-Story bible for Kiteport. Contains the ending of the planetary arc.
+Story bible for Zilora. Contains the ending of the planetary arc.
 
 ## The ledger of pressure
 
@@ -22,7 +22,7 @@ This is the one impossible law of the story. A sealed crystal can borrow weight 
 
 Cartographer Asha disappeared tracing a response from inside the stone. Her child still carries the brass clasp of her notebook. A wandering moonlet arrives with an amber lake in its crater. The stone leaves are the very instrument whose pages emitted the beam. The last Sounder ship carried the book to safety. For two million years it listened for ten independent echoes, proof that a world had formed and could answer for itself. The tenth was Asha tapping a child's lullaby on a sample jar. The survey moon set course for Neral. The instrument was designed to separate on arrival. Each landing lets an independent community decide whether to return its part.
 
-The civic Board wants the complete book to own the energy supply. Princess Vey, hereditary warden of the ice, wants the seam left sealed. Her brother chose to live below it to keep the Choir out of the Board’s listening engine. Asha hid her survey inside its margins. The diagram is also a plan for a listening vessel. The child can spend the power to send a reply or keep the line open to a familiar voice. Both choices preserve the inhabited surface. The fate of the other end remains open for a later voyage.
+The civic Board wants the complete book to own the energy supply. Princess Vey, hereditary warden of the ice, wants the seam left sealed. Her brother chose to live below it to keep the Choir out of the Board’s listening engine. Asha hid her modern survey in the brass clasp. Its optical overlay can be read against the ancient leaves. A pressure fold split the amber shell on arrival. The binding deliberately released each leaf to a community. See [the current evidence table](routes-08.md). The diagram is also a plan for a listening vessel. The child can spend the power to send a reply or keep the line open to a familiar voice. Both choices preserve the inhabited surface. The fate of the other end remains open for a later voyage.
 
 ## Who could have seen the light?
 

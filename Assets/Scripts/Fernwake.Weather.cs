@@ -43,7 +43,7 @@ public sealed partial class Fernwake
         else if(Here.x< -1300 && Here.z<0 && Here.z> -1100)shower=SmoothStep(0,1,1-Abs(Day-15.5f)/.32f);
         else if(Here.x>300 && Here.z> -500)shower=0;
         storm=MoveTowards(storm,shower,dt*.29f);
-        bool show=storm>.01f && Here.y> -1.6f && !(Abs(Here.x+740)<12 && Here.z>58 && Here.z<280);
+        bool show=!BayIsland.DryVault(Here) && storm>.01f && Here.y> -1.6f && !(Abs(Here.x+740)<12 && Here.z>58 && Here.z<280);
         if(precipitation.gameObject.activeSelf!=show)precipitation.gameObject.SetActive(show);
         Shader.SetGlobalVector("_Storm",new Vector4(storm,winter?1:0,0,0));
         if(show)MaskRoofs();

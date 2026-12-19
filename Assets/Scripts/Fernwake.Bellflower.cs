@@ -11,8 +11,8 @@ public sealed partial class Fernwake
     bool Sledding;
     float sledSpeed,guideStep,nextGust,looseSnow,bellWait;
     int bellSeat=-1,guideNode;
-    static readonly Vector3[] Hooves={V(414,32,1437),V(414,32,1466),V(416,32,1468)};
-    static readonly Vector3 IceEdge=V(526,32,1419);
+    static readonly Vector3[] Hooves={V(174,32,1437),V(174,32,1466),V(176,32,1468)};
+    static readonly Vector3 IceEdge=V(286,32,1419);
     static string SnowKeeper=>Pair("Anja   /   Snow market","安雅   /   雪市");
     static string BellHorn=>Pair("The white stag cylinder","白鹿刻筒");
     static string RedKite=>Pair("Beneath the borrowed sky","借来的星空下");
@@ -26,6 +26,7 @@ public sealed partial class Fernwake
     }
     void RestoreIce()
     {
+        bay.OpenSealDoor(ReadLeaf(1));
         looseSnow=ResolvedStop(19)?1:0;
         guideNode=progress.stagSafe?Hooves.Length:0;
         winter.rope.gameObject.SetActive(!progress.stagSafe);
@@ -50,6 +51,8 @@ public sealed partial class Fernwake
         }
         var wheel=winter.wheel;
         wheel.rotation=Quaternion.Slerp(wheel.rotation,Quaternion.Euler(0,0,180-progress.starWheel*90),approach);
+        WinterRange(winter.sketch.gameObject,ResolvedStop(19));
+        WinterRange(winter.sight.gameObject,bellSeat<0 && ResolvedStop(20));
         if(ResolvedStop(19))looseSnow=MoveTowards(looseSnow,1,dt*.39f);
         WinterRange(winter.treads.gameObject,looseSnow>.12f);
         WinterRange(winter.powder.gameObject,looseSnow<1);
@@ -62,6 +65,7 @@ public sealed partial class Fernwake
     }
     void WinterTick(float dt)
     {
+        if(BayIsland.DryVault(Here))bay.OpenSealDoor(ReadLeaf(1));
         bool camp=WinterRange(winter.details[0],At(W.Horn,480));
         bool lake=WinterRange(winter.details[1],At(W.Chart,380));
         WinterRange(winter.details[2],At(W.Market,241));
@@ -80,18 +84,6 @@ public sealed partial class Fernwake
             }
         }
         if(!lake)return;
-        for(int i=0;i<3;i++)
-        {
-            var t=winter.shadows[i];
-            float theta=.162f*time+i*2.094f;
-            t.SetPositionAndRotation(V(544+8*Cos(theta),25.23f+.22f*Sin(i+time),1458+7*Sin(theta)),
-                Quaternion.LookRotation(V(-8*Sin(theta),.28f*Cos(time),7*Cos(theta))));
-            for(int j=0;j<4;j++)
-            {
-                float sweep=10+15*Sin(2*time+i+(j==0||j==3?0:PI));
-                t.GetChild(j).localRotation=Quaternion.Euler(sweep,0,0);
-            }
-        }
         if(bellSeat>=0 && At(W.Chart,61))
         {
             bellWait-=dt;
@@ -154,7 +146,7 @@ public sealed partial class Fernwake
         // The run is bounded. The controller stays on the live terrain and
         // stops on contact with a parked vehicle or any new obstruction.
         float x=Here.x;
-        float accel=SmoothStep(0,1,InverseLerp(587,646,x));
+        float accel=SmoothStep(0,1,InverseLerp(347,416,x));
         sledSpeed=MoveTowards(sledSpeed,4+21*accel,dt*8.7f);
         var from=W.Run(x);
         var next=W.Run(x-dt*sledSpeed);
@@ -168,7 +160,7 @@ public sealed partial class Fernwake
         body.Move(next-Here+V(0,-.12f,0));
         t.SetPositionAndRotation(Here,Quaternion.Slerp(t.rotation,goal,1-Exp(-11*dt)));
         body.transform.rotation=Yaw(turn);
-        if(Here.x<=589 || dt>.001f && Here.x>=x-.001f && sledSpeed>1)EndSled();
+        if(Here.x<=349 || dt>.001f && Here.x>=x-.001f && sledSpeed>1)EndSled();
         return true;
     }
 
@@ -176,6 +168,20 @@ public sealed partial class Fernwake
     {
         if(Sledding)return Pair("Space    /    Step off the sled","空格    /    下雪橇");
         if(Here.z<1040 || ride!=null || flying)return "";
+        if(At(W.Desk,2.18f))
+        {
+            if(use)Ask(Pair("Vey’s field desk","薇雅的考察桌"),Pair("In a small, uneven hand. “The west mirror is for listening. The distant lake is for looking. If you find my red mitten, leave it with Anja!”","一行歪歪扭扭的小字。「西冰镜用来听。远处的借星湖用来看。要是你捡到我的红手套，就交给安雅！」"),null);
+            return Pair("E    Vey’s notebook","E    薇雅的笔记");
+        }
+        if(At(W.Soup,2.47f))
+        {
+            if(use)
+            {
+                progress.health=100;
+                Save();Chime();Notice(Pair("Hot broth   /   Health restored","热汤暖身   /   生命已恢复"));
+            }
+            return Pair("E    Soup by the fire   /   Free","E    炉边喝汤   /   免费");
+        }
         if(At(W.Horn,3.8f))
         {
             if(use)PlayCylinder();
@@ -187,7 +193,7 @@ public sealed partial class Fernwake
                 if(use)TurnIce(i);
                 return i==0?Pair("E    West vane","E    西风标"):Pair("E    East vane","E    东风标");
             }
-        if(At(winter.sled.position,2.62f) && winter.sled.position.x>594)
+        if(At(winter.sled.position,2.62f) && winter.sled.position.x>354)
         {
             if(use)
             {
@@ -205,12 +211,12 @@ public sealed partial class Fernwake
             if(use)TurnStars();
             return Pair("E    Turn the brass star chart","E    转动黄铜星盘");
         }
-        if(At(IceEdge,5) || At(V(542,32,1458),12))
+        if(At(IceEdge,5) || At(V(302,32,1458),12))
         {
             if(use)
             {
                 LogEvent("kite",20,0,"On the lake, a kite with a red eye points north. Our sky has no such stars.","湖里那只红眼风筝朝北。我们的天上没有这样的星。");
-                Ask(Pair("A kite in the ice","冰中的风筝"),Pair("The red eye points north. In the fissure on the south shore a second kite waits, engraved in brass. Something with antlers swims between them.","红眼朝北。南岸的冰隙里，还有一只刻在黄铜上的风筝。两只风筝之间，有什么长着鹿角的东西游了过去。"),null);
+                Ask(Pair("A kite in the ice","冰中的风筝"),Pair("The red eye points north. In the fissure on the south shore a second kite waits, engraved in brass. Its shorter wing points east.","红眼朝北。南岸的冰隙里，还有一只刻在黄铜上的风筝。它的短翼指向东。"),null);
             }
             return Pair("E    Read the reflection","E    细看星影");
         }
@@ -233,7 +239,7 @@ public sealed partial class Fernwake
         {
             if(use)Ask(Pair("Dry mittens","烘干的手套"),progress.stagSafe?
                 Pair("Two little hoof prints in the spilled sugar. Somebody has been back for seconds.","打翻的糖上有两枚小蹄印。有人回来添第二杯了。"):
-                Pair("The surveyor left tea steeping. A wet note says, “Count the hoof prints on the southwest shore. One animal is missing from the herd.”","测量员走时，壶里还泡着茶。湿漉漉的纸条上写着：「去西南岸数数蹄印。鹿群里少了一头。」"),null);
+                Pair("The surveyor left tea steeping. A wet note says, “Count the hoof prints on the southwest shore. The prints end at a red survey line.”","测量员走时，壶里还泡着茶。湿漉漉的纸条上写着：「去西南岸数数蹄印。蹄印尽头有根红色测量绳。」"),null);
             return Pair("E    Warm your hands","E    捧杯暖手");
         }
         if(At(W.Lookout,4))
@@ -255,11 +261,11 @@ public sealed partial class Fernwake
             if(use)Ask(SnowKeeper,Pair("Grandmother says the ice remembers every sound it hears. Vey asked if it would remember silence, too. She left a note at the red tent northeast of the castle.","祖母说，冰听过的声音，永远不会忘。薇雅偏问，它记不记得寂静。她在城堡东北的红帐篷里留了笔记。"),
                 i=>{
                     if(i!=0)return;
-                    if(progress.coins<2){Notice(Pair("A star pear costs two coins.","星梨要两枚金币。"));return;}
-                    progress.coins-=2;progress.pears++;
+                    if(progress.coins<160){Notice(Pair("A star pear costs 160 coins.","星梨要160 枚金币。"));return;}
+                    progress.coins-=160;progress.pears++;
                     LogEvent("snowpear",2,5,"Anja wraps each star pear in last summer’s leaves.","安雅用去年夏天的叶子包星梨。");
                     Chime();Notice(Pair("Anja wraps a star pear for the road.","安雅包好一颗星梨，给你路上吃。"));Save();
-                },Pair("Star pear  /  2 coins","星梨  /  2 枚金币"),Pair("Just looking","先逛逛"));
+                },Pair("Star pear  /  160 coins","星梨  /  160 枚金币"),Pair("Just looking","先逛逛"));
             return Pair("E    Snow market    /    Anja","E    雪市    /    安雅");
         }
         return "";

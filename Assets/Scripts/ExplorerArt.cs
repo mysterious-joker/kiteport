@@ -128,10 +128,11 @@ public sealed class ExplorerArt : MonoBehaviour
         float ground = walk * (1 - air)*(1-swim)*(1-flight);
         float sway = stride * ground;
         float breath = Mathf.Sin(clock * 2.7f) * (1 - walk);
+        float inhale = focus*(.53f-.47f*Mathf.Cos(clock*2.7f));
         float lift = ground * (.012f * (beat - 1) + run * (.027f * beat + .009f));
         hips.Part.localPosition = hipRest + hipUp * (lift - landing * .036f);
         hips.Turn(0, -5 * sway, 1.6f * sway);
-        coat.Turn(2 * breath + 10 * run*(1-flight) + 8 * landing+flight*wind*(2+2*Mathf.Sin(clock*6)), 12 * sway, -3.5f * sway);
+        coat.Turn(-4*inhale + 2 * breath + 10 * run*(1-flight) + 8 * landing+flight*wind*(2+2*Mathf.Sin(clock*6)), 12 * sway, -3.5f * sway);
         head.Turn(-lean*.76f-1.8f * breath - (7 * run + 10 * air)*(1-flight)+focus*12 + beat * ground * 2,
                   -6 * sway + 6 * Mathf.Sin(clock * 1.24f) * (1 - walk),
                   2.5f * Mathf.Sin(clock * 1.6f) * (1 - walk));
@@ -152,7 +153,7 @@ public sealed class ExplorerArt : MonoBehaviour
                 side.shin.Turn(92);
                 side.boot.Turn(-4,s*8);
                 side.sleeve.Turn(-21,0,s*11);
-                side.elbow.Turn(-55);
+                side.elbow.Turn(-55-15*inhale);
                 continue;
             }
             float sweep = stroke + (s>0 ? Mathf.PI:0);
@@ -164,10 +165,10 @@ public sealed class ExplorerArt : MonoBehaviour
             side.thigh.Turn(thigh + kick*24 + air * (-22 - 34 * s));
             side.shin.Turn(knee + swim*24 + kick*16 + air * (55 - 16 * s));
             side.boot.Turn(-.65f * (thigh + knee) + 12 * air, s * 6);
-            float shoulder = reach * ground * (24 + 21 * run) + run * 11 + breath * 2;
+            float shoulder = -15*focus-5*inhale + reach * ground * (24 + 21 * run) + run * 11 + breath * 2;
             side.sleeve.Turn(shoulder-air*(5+23*s)-swim*(42+62*Mathf.Cos(sweep)),
                 -s*swim*22, s*(ground*3+air*43+swim*(42+26*Mathf.Sin(sweep))));
-            side.elbow.Turn(-4 - ground * (9 + run * 37 + 7 * reach) - air * 23 - swim*(31+15*Mathf.Cos(sweep)));
+            side.elbow.Turn(-4 - 42*focus - 9*inhale - ground * (9 + run * 37 + 7 * reach) - air * 23 - swim*(31+15*Mathf.Cos(sweep)));
             if(flight>.01f)
             {
                 float f=Mathf.SmoothStep(0,1,flight);

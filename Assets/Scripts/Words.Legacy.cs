@@ -50,7 +50,7 @@ public static partial class Words
 
         // Volleyball
         d["Beach volley    /    Serve from the south court"]="沙滩排球    /    到南场发球";
-        d["Five returns    /    3 coins"]="成功回球五次    /    获得 3 枚金币";
+        d["Five returns    /    300 coins"]="成功回球五次    /    获得 300 枚金币";
         d["E    Return now"]="E    立即回球";
         d["Reach the mint ring"]="跑向薄荷绿的圆环";
         d["Watch for the return"]="留意对方回球";
@@ -217,7 +217,7 @@ public static partial class Words
         d["Menu"]="菜单";
         d["Energized"]="精力充沛";
         d["WASD   Move     /     Two fingers   Look     /     E   Interact     /     M   World atlas"]="WASD   移动     /     双指滑动   转动视角     /     E   互动     /     M   世界地图";
-        d["K I T E P O R T      /      M E R I D I A N"]="风 筝 港      /      子 午 港";
+        d["Zilora      /      M E R I D I A N"]="Zilora      /      子 午 港";
         d["World atlas"]="世界地图";
         d["Backpack"]="背包";
         d["Pip’s ferry"]="皮普的渡船";
@@ -241,9 +241,9 @@ public static partial class Words
         d["Step back"]="退后";
         d["A hot soak and a night under the cedars."]="泡一池热汤，在杉林下睡上一夜。";
         d["Sleep until 08:30, or put something in the room."]="睡到 08:30，或给屋里添点摆设。";
-        d["Stay overnight    ·    5 coins"]="住一晚    ·    5 枚金币";
+        d["Stay overnight    ·    200 coins"]="住一晚    ·    200 枚金币";
         d["Sleep until morning"]="睡到明早";
-        d["You need 5 coins."]="需要 5 枚金币。";
+        d["You need 200 coins."]="需要 200 枚金币。";
         d["Open bag"]="打开背包";
 
         // Controls and preferences
@@ -435,14 +435,14 @@ public static partial class Words
         d["E    Return to lobby"]="E    返回大堂";
         d["E    Rise to the sky lounge"]="E    前往云端酒廊";
         d["Maris Hotel    /    Reception on the right    /    Lift straight ahead"]="海澜酒店    /    右侧是前台    /    正前方是电梯";
-        d["A night at Maris costs six coins"]="海澜酒店每晚 6 枚金币";
+        d["A night at Maris costs 300 coins"]="海澜酒店每晚 300 枚金币";
         d["Morning at Maris    /    Run faster for 150 seconds"]="海澜的清晨    /    奔跑加速 150 秒";
-        d["E    Stay until morning    /    6 coins"]="E    住到明早    /    6 枚金币";
+        d["E    Stay until morning    /    300 coins"]="E    住到明早    /    300 枚金币";
         d["Still energized    /    Come back later"]="你还精力充沛    /    稍后再来吧";
-        d["The cane latte costs two coins"]="甘蔗拿铁每杯 2 枚金币";
+        d["The cane latte costs 80 coins"]="甘蔗拿铁每杯 80 枚金币";
         d["Cane latte    /    Run faster for three minutes"]="甘蔗拿铁    /    奔跑加速三分钟";
         d["Canna    /    Already energized"]="美人蕉咖啡馆    /    你还精力充沛";
-        d["E    Cane latte    /    2 coins"]="E    甘蔗拿铁    /    2 枚金币";
+        d["E    Cane latte    /    80 coins"]="E    甘蔗拿铁    /    80 枚金币";
         d["Floor 22    /    Look for the instruments behind the lounge"]="22 楼    /    在酒廊后方寻找仪器";
         d["One note. The oldest basalt and the stone page ring together."]="同一个音。最古老的玄武岩与石页一同鸣响。";
         d["Basalt    /    Three pulses. Compare the page on the right."]="玄武岩    /    三次脉冲。和右侧的石页比较。";
@@ -457,7 +457,7 @@ public static partial class Words
         d["Morning"]="清晨";
         d["Open ocean    /    Turn back toward land"]="远海    /    请转向陆地方向";
         d["W    Glide to the light      /      Space    Rise      /      Q    Sink"]="W    滑向亮光      /      空格键    上升      /      Q    下降";
-        d["K  I  T  E  P  O  R  T"]="风  筝  港";
+        d["Zilora"]="Zilora";
         d["Neral, before there was ground"]="尼拉尔，尚无大地之时";
         d["In the oldest songs, the rain lasted a million years."]="最古老的歌谣里，那场雨下了一百万年。";
         d["Millions of years later, a lake fell out of the sky."]="数百万年后，一座湖从天而降。";
@@ -706,8 +706,8 @@ public static partial class Words
                 "找第 "+s.Substring(lesson.Length,i-lesson.Length)+" 张石页吧。";
         }
 
-        const string serve="E    Serve to Soli    /    Five returns earn 3 coins    /    Best ";
-        if(Starts(serve))return "E    发球给索莉    /    成功回球五次得 3 枚金币    /    最佳 "+After(serve);
+        const string serve="E    Serve to Soli    /    Five returns earn 300 coins    /    Best ";
+        if(Starts(serve))return "E    发球给索莉    /    成功回球五次得 300 枚金币    /    最佳 "+After(serve);
         if(Starts("Rally    /    "))return After("Rally    /    ").Replace(" returns    /    Best "," 次回球    /    最佳 ");
         if(Starts("Rally "))return "回球 "+After("Rally ")+" 次";
         if(s.Length>3 && char.IsDigit(s[0]) && s[1]==' ' && s[2]==' ')
@@ -723,8 +723,8 @@ public static partial class Words
         if(Starts("Bring ") && (i=Find(" coins for "))>6)
             return "买"+Zh(Before(".").Substring(i+" coins for ".Length))+"需要 "+s.Substring(6,i-6)+" 枚金币。";
         if((i=Find(" added to your bag"))>0)return "已将"+Zh(s.Substring(0,i))+"放入背包。";
-        if((i=Find(" mandarins     /     Sell"))>0)return s.Substring(0,i)+" 个橘子     /     卖给店主，每个 2 枚金币";
-        if(Ends("    +12 coins"))return Zh(Before("    +12 coins"))+"    +12 枚金币";
+        if((i=Find(" mandarins     /     Sell"))>0)return s.Substring(0,i)+" 个橘子     /     卖给店主，每个 40 枚金币";
+
         if((i=Find("   /   Closed   "))>0)return Zh(s.Substring(0,i))+"   /   已打烊，营业时间 "+s.Substring(i+"   /   Closed   ".Length);
         if((i=Find("    × "))>0 || (i=Find("    ·    "))>0)
             return Zh(s.Substring(0,i))+"    "+s[i+4]+" "+Zh(s.Substring(i+5).TrimStart());

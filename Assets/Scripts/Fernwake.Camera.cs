@@ -180,9 +180,9 @@ public sealed partial class Fernwake
         float verticalOffset=Sin(angle*Deg2Rad)*reach;
         {
             float floor=flying && Here.y>4?0:ride!=null?(Afloat?.32f:ride.position.y+.42f):Here.y+.33f;
-            float above=Max(verticalOffset,Max(.3f,floor)-pivot.y);
+            float above=Max(verticalOffset,(BayIsland.DryVault(Here)?floor:Max(.3f,floor))-pivot.y);
             float below=Min(verticalOffset,-.21f-pivot.y);
-            float immersion=swimming?SmoothStep(0,1,InverseLerp(1.25f,2.45f,-Here.y)):0;
+            float immersion=swimming || (model==43 && driftingCraft)?SmoothStep(0,1,InverseLerp(1.25f,2.45f,-Here.y)):0;
             verticalOffset=Lerp(above,below,immersion);
         }
         float horizontal=Sqrt(Max(.04f,reach*reach-verticalOffset*verticalOffset));
@@ -192,6 +192,19 @@ public sealed partial class Fernwake
         var triggers=sailing && !freeLook?QueryTriggerInteraction.Ignore:QueryTriggerInteraction.Collide;
         if(Physics.SphereCast(pivot,.19f,direction,out var hit,safe,WorldMask,triggers))
             safe=Max(.08f,hit.distance-.065f);
+        // A pilot floats through the open water, outside the architectural collision mesh.
+        // Shorten the boom before the lens enters her face while orbiting in the house.
+        if(swimming && actors[3] && (Here-actors[3].position).sqrMagnitude<100)
+        {
+            var toPilot=actors[3].position+Vector3.up*1.04f-pivot;
+            float along=Vector3.Dot(direction,toPilot);
+            if(along>0 && along<safe+1)
+            {
+                float closest=(toPilot-direction*along).magnitude;
+                float avoid=1-SmoothStep(0,1,InverseLerp(.67f,1.49f,closest));
+                safe=Lerp(safe,Min(safe,Max(.42f,along-1.1f)),avoid);
+            }
+        }
         // One cast includes the shoulder. It slides toward center as space
         // narrows instead of toggling the entire offset on contact.
         cameraArm=cameraReady && safe>cameraArm?Lerp(cameraArm,safe,1-Exp(-7.5f*dt)):safe;

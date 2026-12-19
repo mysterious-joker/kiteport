@@ -10,6 +10,7 @@ Shader "Kiteport/BaySky"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            bool dryVault(float3 p) { return abs(p.x-620.)<70. && p.z>493. && p.z<660. && p.y<16.; }
             #include "Weather.hlsl"
             float4 _Daylight;
             float4 _SunVector, _Storm, _Afterfall;
@@ -23,7 +24,7 @@ Shader "Kiteport/BaySky"
             half4 frag(VS v):SV_Target
             {
                 float3 d=normalize(v.ray);
-                if(_WorldSpaceCameraPos.y<-.05)return half4(.006,.13,.24,1);
+                if(_WorldSpaceCameraPos.y<-.05 && !dryVault(_WorldSpaceCameraPos))return half4(.006,.13,.24,1);
                 float sun=saturate(dot(d,_SunVector.xyz));
                 float h=max(d.y,0);
                 half3 sky=lerp(unity_FogColor.rgb,_Daylight.rgb,1-exp(-h*4.4));

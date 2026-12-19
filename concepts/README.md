@@ -1,4 +1,4 @@
-# Kiteport concept art
+# Zilora concept art
 
 Kiteport is a working name. These images are visual targets created with the built-in image generator. The [prototype](../README.md) covers the first playable area.
 

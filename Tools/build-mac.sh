@@ -3,12 +3,12 @@ set -eu
 cd "$(dirname "$0")/.."
 editor="/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity"
 method=KiteportBuild.Mac
-app="Builds/Kiteport.app"
+app="Builds/Zilora.app"
 if [ "${1:-}" = "--side-by-side" ]; then
     version=$(awk '/^  bundleVersion: / {print $2; exit}' ProjectSettings/ProjectSettings.asset)
     case "$version" in ''|*[!0-9.]*) echo "Invalid project version" >&2; exit 1;; esac
     method=KiteportBuild.SideBySide
-    app="Builds/$version/Kiteport.app"
+    app="Builds/$version/Zilora.app"
 fi
 mkdir -p Logs "$(dirname "$app")"
 export DOTNET_PROCESSOR_COUNT=2

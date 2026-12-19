@@ -18,7 +18,7 @@ public sealed partial class Fernwake
     AudioSource sampler;
     bool InTestDrive=>loaner!=null;
     bool InShowroom=>Abs(Here.z+763)<21.8f && Here.x< -1851.7f && Here.x> -1879.7f && Abs(Here.y-5.18f)<1.75f;
-    bool OwnCar(int id)=>CoastCar.Valid(id) && (progress.ownedCars&(1<<id))!=0;
+    bool OwnCar(int id)=>CoastCar.Valid(id) && progress.fleet.Contains(id);
     int CarKey(int key)=>key==1?progress.carOne:key==2?progress.carTwo:progress.carThree;
     void SetKey(int key,int id)
     {
@@ -33,15 +33,18 @@ public sealed partial class Fernwake
     }
     void NormalizeGarage()
     {
-        progress.ownedCars=(progress.ownedCars & CoastCar.Mask)|8;
-        int seen=0;
+        progress.fleet??=new();
+        progress.raceWins??=new();
+        var seen=new System.Collections.Generic.HashSet<int>();
+        progress.fleet.RemoveAll(id=>!CoastCar.Valid(id) || !seen.Add(id));
+        if(!seen.Contains(3))progress.fleet.Add(3);
+        seen.Clear();
         for(int key=1;key<=3;key++)
         {
             int id=CarKey(key);
-            if(!OwnCar(id) || (seen&(1<<id))!=0)SetKey(key,-1);
-            else seen|=1<<id;
+            if(!OwnCar(id) || !seen.Add(id))SetKey(key,-1);
         }
-        if(seen==0)SetKey(1,3);
+        if(seen.Count==0)SetKey(1,3);
     }
     void GiveKey(int slot)
     {
@@ -55,6 +58,7 @@ public sealed partial class Fernwake
     void GetQuote()
     {
         if(page!=Page.Garage || !dealer || !InShowroom || OwnCar(selected))return;
+        if(CoastCar.Fleet[selected].Award)return;
         if(progress.coins<CoastCar.Fleet[selected].price)
         {
             garageNote=Pair("Not enough coins. Try the coast run at the pastel hotel.","金币不足。海滨彩色旅馆旁有付费兜风委托。");return;
@@ -66,9 +70,9 @@ public sealed partial class Fernwake
         int id=quote;quote=-1;
         if(!confirm || id!=selected || !dealer || page!=Page.Garage || !InShowroom || OwnCar(id))return false;
         var spec=CoastCar.Fleet[id];
-        if(progress.coins<spec.price)return false;
+        if(spec.Award || progress.coins<spec.price)return false;
         int key=FindKey(-1);
-        progress.coins-=spec.price;progress.ownedCars|=1<<id;
+        progress.coins-=spec.price;progress.fleet.Add(id);
         SetKey(key,id);
         garageNote=key==0?Pair("Stored. Choose a key below to replace a car.","已存入车库。选择下方快捷键换车。"):
             Pair("Purchased. Press "+key+" outside to summon.","已购入，在户外按 "+key+" 召唤。");
@@ -83,12 +87,20 @@ public sealed partial class Fernwake
         // parked car is never moved by browsing the catalogue.
         int second=selected==1?6:1;
         pads[0]=selected;pads[1]=second;pads[2]=selected!=6 && second!=6?6:selected==4?9:4;
-        foreach(var v in displays)if(v!=null && v!=loaner)v.root.gameObject.SetActive(false);
+        // Browsing the entire fleet retains only the three plinth cars.
+        for(int i=0;i<displays.Length;i++)
+        {
+            var cached=displays[i];
+            if(cached==null || cached==loaner)continue;
+            if(System.Array.IndexOf(pads,i)<0 || cached.edition!=Trades.paint.Contains(i))
+            {cached.Release();displays[i]=null;}
+            else cached.root.gameObject.SetActive(false);
+        }
         if(!showFloor)return;
         for(int i=0;i<3;i++)
         {
             int id=pads[i];
-            var v=displays[id]??=new BayCars(bay,id);
+            var v=displays[id]??=new BayCars(bay,id,Trades.paint.Contains(id));
             if(v==loaner)continue;
             v.root.SetPositionAndRotation(DisplayPad(i),Yaw(i==2?132:56));
             v.root.gameObject.SetActive(true);v.lift=0;
@@ -98,12 +110,14 @@ public sealed partial class Fernwake
     string GaragePrompt(bool use)
     {
         if(flying || ride!=null || swimming || building)return "";
+        string trial=CardinalTrial(use);
+        if(trial!="")return trial;
         bool home=At(V(-12,4,-363),3.1f);
         if(home || InShowroom)
         {
             if(use)
             {
-                dealer=!home;
+                dealer=!home;AwardMotors();
                 int choice=home?progress.carOne:selected;
                 if(!home)for(int i=0;i<3;i++)if(At(DisplayPad(i),4.5f))choice=pads[i];
                 showNear=eye.nearClipPlane;showFov=eye.fieldOfView;
@@ -115,12 +129,8 @@ public sealed partial class Fernwake
         }
         if(At(KeysDesk,5.8f))
         {
-            if(use)Ask(Pair("The coast run","海岸试车路线"),
-                Pair("Drive your own car past the wheel and over both bridges. Park on the downtown roof to earn 75 coins. No time limit. A new run replaces the old one.",
-                "开自己的车驶过摩天轮与两座长桥，在市中心的屋顶停车场停好，报酬 75 金币。不限时。再次接单会重置路线。"),
-                i=>{if(i==0)coast=0;else if(i==1)coast=-1;},
-                Pair("Start run","出发"),Pair("Cancel run","取消委托"),Pair("Leave","离开"));
-            return Pair("E   Coast run   /   75 coins","E   海岸试车   /   75 金币");
+            if(use)Dispatch();
+            return Pair("E   Solana    /    Coast Run & city events","E   索拉纳    /    海岸试车与城市赛事");
         }
         return "";
     }
@@ -159,10 +169,11 @@ public sealed partial class Fernwake
 
     void BeginDemo()
     {
-        if(page!=Page.Garage || !InShowroom || !dealer || quote!=-1 || ride!=null)return;
+        if(page!=Page.Garage || !InShowroom || !dealer || quote!=-1 || ride!=null || CoastCar.Fleet[selected].Award && !OwnCar(selected))return;
         for(int i=0;i<4;i++)
         {
-            var p=V(-1847,5.22f,-779+i*9);
+            // The west apron is a pedestrian promenade at x -1849..-1846.36.
+            var p=V(-1844,5.22f,-779+i*9);
             if(!RoadFloor(p,out var floor,selected) || Blocked(floor.point,Yaw(180),selected) || !HasFooting(floor.point,Yaw(180),selected))continue;
             CloseDealer();
             loanStart=Here;loanYaw=yaw;loanTime=60;
@@ -177,6 +188,7 @@ public sealed partial class Fernwake
     void ReturnDemo()
     {
         if(!InTestDrive)return;
+        if(eventType!=0){EndRace(false);return;}
         if(cockpit)ToggleCockpit();
         StopMotor();
         ride=null;loaner=null;mph=steering=0;showFloor=true;Arrange();
@@ -212,6 +224,7 @@ public sealed partial class Fernwake
         eye.nearClipPlane=.024f;
         eye.fieldOfView=inspect==0?43:78;
         v.Cockpit(inspect!=0);
+        if(inspect!=0)v.Pose(0,0,0,0,0,0,0,0,false,time);
         var seat=v.chassis;
         if(inspect==0)
         {
@@ -221,7 +234,7 @@ public sealed partial class Fernwake
         }
         else if(inspect==1)
             eye.transform.SetPositionAndRotation(seat.TransformPoint(v.driver),seat.rotation*Quaternion.Euler(12,13,0));
-        else eye.transform.SetPositionAndRotation(seat.TransformPoint(V(0,1.31f,-.59f)),seat.rotation*Quaternion.Euler(21,180,0));
+        else eye.transform.SetPositionAndRotation(seat.TransformPoint(V(0,1.26f,-.36f)),seat.rotation*Quaternion.Euler(26,180,0));
     }
 
     void Ignition()

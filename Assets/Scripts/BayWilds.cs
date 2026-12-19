@@ -18,9 +18,10 @@ public sealed partial class BayIsland
         if(Abs(x-335)<27 && Abs(z-537)<62)return "Saffron Court";
         if(Abs(x)<162 && z< -220 && z> -461)return "Aurelia";
         if((p-Mill).sqrMagnitude<46*46)return "Counterflow Falls";
+        if(DryVault(p))return "Sun Kings’ Road";
         if(p.y< -4)return x< -580 && z>188 && z<320?"Midnight Trench":"Pearl Sanctuary";
-        if(Abs(x-823)<88 && Abs(z-1450)<84)return "Bellflower Glacier";
-        if(Abs(x-526)<107 && Abs(z-1468)<76)return "Lake of Borrowed Stars";
+        if(Abs(x-1191)<88 && Abs(z-1450)<84)return "Bellflower Glacier";
+        if(Abs(x-286)<129 && Abs(z-1468)<76)return "Lake of Borrowed Stars";
         if(z>848)return "Winterglass";
         if(x< -1080 && x> -1240 && z>230 && z<340)return "The Singing Vault";
         if(z>338)
@@ -134,6 +135,7 @@ public sealed partial class BayIsland
 
     static bool Reserved(float x,float z)
     {
+        if(x>112 && x<1325 && z>1212 && z<1570)return true;
         if(Patch(x,z,-1240,-1080,225,340,14)>0)return true;
         if(Tide(x,z)<208 || Roadside(x,z,out _)<14)return true;
         if(Patch(x,z,-2000,-660,-1132,12,9)>0 || Patch(x,z,-715,170,394,741,14)>0 ||

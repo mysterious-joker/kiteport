@@ -108,7 +108,7 @@ public sealed partial class Fernwake
         Go(AureliaClock);comparisonAt-=3;yield return photo("Paired");
         Decide(0);check(!progress.clockProof,"comparison requires observing the slow hand");
         Decide(0);Decide(1);Decide(0);
-        check(progress.coins==coins+4 && progress.clockProof,"repair once and compare synchronized watches");
+        check(progress.coins==coins+500 && progress.clockProof,"repair once and compare synchronized watches");
         Go(AureliaFountain);
         check(film==BellCut && Stage==1,"thirteenth chime");
         ProjectFilm(7);yield return photo("Clock");

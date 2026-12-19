@@ -20,6 +20,8 @@ sealed partial class BayCars
         var m=new BayMesh();var trim=new BayMesh();var glow=new BayMesh();
         Vector3 Eye(float x,float y,float z)=>driver+V(x,y,z);
         float deck=driver.y-(Sport?.258f:.312f);
+        bool digital=spec.Electric || spec.id==6 || spec.id==27 || spec.id==19 || spec.id==22;
+        bool trackCockpit=spec.Race && !spec.FourDoors;
         // Curved, layered fascia. Broad highlights outside, thin light guides
         // inside, with room between the wheel and both instruments.
         Vector3 Edge(float x,float offset)=>V(x,deck+offset,driver.z+.695f+.175f*x*x);
@@ -53,6 +55,12 @@ sealed partial class BayCars
         for(int j=-2;j<=2;j++)
         {
             var vent=Edge(j*.368f,-.073f);
+            if(digital)
+            {
+                m.Box(vent,V(.326f,.029f,.097f),carbon);
+                Beam(trim,vent+V(-.162f,0,-.051f),vent+V(.162f,0,-.051f),.004f,steel);
+                continue;
+            }
             if(j==-1)continue;
             trim.Pole(vent,vent-V(0,0,.049f),.047f,.045f,chrome,20);
             m.Pole(vent-V(0,0,.05f),vent-V(0,0,.057f),.039f,.039f,black,20);
@@ -73,6 +81,25 @@ sealed partial class BayCars
         // Tach and power reserve on either side of a live speed readout.
         for(int side=-1;side<=1;side+=2)
         {
+            if(digital)
+            {
+                var at=panel+V(.166f*side,0,-.039f);
+                m.Box(at,V(.171f,.146f,.018f),black);
+                for(int i=0;i<17;i++)
+                {
+                    float t=i/16f;
+                    var bar=at+V((t-.5f)*.127f,-.019f,-.011f);
+                    glow.Box(bar,V(.004f,.012f+.064f*t*t,.003f),i<12?accents:gilt);
+                }
+                if(side<0)
+                {
+                    var arrow=new BayMesh();
+                    arrow.Box(Vector3.zero,V(.012f,.007f,.003f),orange);
+                    needle=arrow.Finish("Power indicator",cabin,lamps,false,false);
+                    needle.localPosition=at+V(0,.035f,-.012f);
+                }
+                continue;
+            }
             // Three digits reach 50 mm off centre. Leave a further 14 mm
             // inside each bezel so a glance across the cabin stays legible.
             Vector3 center=panel+V(side*.147f,0,-.046f);
@@ -115,7 +142,34 @@ sealed partial class BayCars
             t.localPosition=panel+V((i/7-1)*.035f,0,-.048f)+strokes[k]*.026f;
             segments[i]=t;
         }
-        var display=V(.087f,deck-.162f,driver.z+.64f);
+        var display=V(.087f,deck-(spec.Electric?.074f:.162f),driver.z+.64f);
+        if(spec.Electric)
+        {
+            // A landscape nav panel, low vent line and a second module on
+            // the passenger side of the twin-screen electric cars.
+            var center=display+V(0,0,.018f);
+            trim.Box(center,V(.501f,.316f,.039f),graphite);
+            m.Box(center-V(0,0,.021f),V(.479f,.299f,.007f),C(0x132c3c));
+            for(int k=0;k<6;k++)
+            {
+                var icon=center+V(-.195f+k*.076f,-.129f,-.028f);
+                glow.Box(icon,V(.037f,.004f,.002f),k==1?ice:ivory);
+            }
+            if(spec.id==10 || spec.id==23)
+                Beam(glow,center+V(.261f,.088f,.04f),center+V(.638f,.088f,.121f),.005f,accents);
+        }
+        if(spec.id==6 || spec.id==27)
+        {
+            var module=display+V(0,0,.011f);
+            m.Box(module,V(.362f,.441f,.028f),black);
+            trim.Box(module,V(.373f,.447f,.011f),champagne);
+            for(int side=-1;side<=1;side+=2)
+            for(int i=0;i<3;i++)
+            {
+                var p=module+V(.051f*i*side,.149f,-.032f);
+                glow.Oval(p,V(.014f,.014f,.003f),i==1?accents:ice,10,5);
+            }
+        }
         var screw=V(.132f,-.112f,-.042f);
         m.Box(display,V(.342f,.218f,.063f),black);
         m.Box(display-V(0,0,.036f),V(.321f,.188f,.007f),C(0x183a51));
@@ -161,8 +215,17 @@ sealed partial class BayCars
         }
         m.Box(V(0,.468f,0),V(.227f,.244f,1.738f),graphite);
         m.Box(V(0,.595f,0),V(.211f,.017f,1.714f),veneer);
-        trim.Pole(V(0,.59f,.286f),V(0,.74f,.242f),.025f,.026f,chrome,14);
-        m.Oval(V(0,.745f,.239f),V(.047f,.058f,.071f),leather,12,8);
+        if(!spec.Electric)
+        {
+            trim.Pole(V(0,.59f,.286f),V(0,.74f,.242f),.025f,.026f,chrome,14);
+            m.Oval(V(0,.745f,.239f),V(.047f,.058f,.071f),leather,12,8);
+        }
+        else for(int k=0;k<2;k++)
+        {
+            var p=V(0,.608f,.243f-k*.132f);
+            trim.Oval(p,V(.057f,.017f,.057f),steel,14,5);
+            m.Oval(p+V(0,.006f,0),V(.049f,.016f,.049f),carbon,14,5);
+        }
         // Driver-adjusted curved wheel with a low rim so neither dial is hidden.
         var hub=Eye(0,-.379f,.452f);
         m.Pole(hub,hub+V(0,-.081f,.351f),.051f,.093f,black,10);
@@ -172,7 +235,9 @@ sealed partial class BayCars
             Vector3 OnRing(int n)
             {
                 float a=n*PI/21;
-                return V(Sin(a)*.178f,Max(Sport?-.141f:-.178f,Cos(a)*.178f),0);
+                float h=Cos(a)*.178f;
+                if(spec.id==10 || spec.id==37 || spec.id==8)h=Clamp(h,-.124f,.078f);
+                return V(Sin(a)*.178f,Max(trackCockpit?-.141f:-.178f,h),0);
             }
             Beam(ring,OnRing(j),OnRing(j+1),.019f,
                 Sport && j==0?ice:(!Sport && Cos(j*PI/21)>.64f?veneer:graphite));
@@ -268,7 +333,30 @@ sealed partial class BayCars
             Beam(trim,clock-V(0,0,.068f),clock+V(.026f,.032f,-.068f),.0027f,gilt);
             Beam(trim,clock-V(0,0,.068f),clock+V(-.027f,.012f,-.068f),.0027f,gilt);
         }
-        if(spec.id==6)Salon(m,trim,glow,leather,veneer,accents);
+        if(spec.id==6 || spec.id==27)
+        {
+            Salon(m,trim,glow,leather,veneer,accents);
+            foreach(int s in sides)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var pad=V(.431f*s+.258f*side,.865f,-1.465f);
+                    m.Oval(pad,V(.078f,.297f,.127f),leather*.91f,17,9);
+                    Beam(trim,pad+V(.009f,.238f,.034f),pad+V(.01f,-.201f,.146f),.005f,champagne);
+                    m.Oval(V(pad.x,.637f,-1.238f),V(.087f,.091f,.37f),leather*.944f,14,8);
+                }
+                var ottoman=V(.429f*s,.435f,-.823f);
+                m.Box(ottoman,V(.43f,.111f,.351f),leather,Quaternion.Euler(-31,0,0));
+                trim.Box(ottoman-V(0,.063f,0),V(.457f,.02f,.354f),champagne,Quaternion.Euler(-31,0,0));
+                glow.Box(V(s*.116f,.833f,-1.348f),V(.011f,.003f,.511f),accents);
+                for(int k=0;k<5;k++)trim.Box(V(.089f*s,.843f,-1.331f+k*.049f),V(.022f,.009f,.031f),chrome);
+            }
+            var tablet=V(0,.855f,-1.341f);
+            trim.Box(tablet,V(.156f,.028f,.275f),champagne,Quaternion.Euler(-8,0,0));
+            m.Box(tablet+V(0,.017f,0),V(.142f,.014f,.254f),black,Quaternion.Euler(-8,0,0));
+            for(int k=0;k<4;k++)
+                glow.Box(tablet+V(.017f,.03f+k*.006f,-.073f+k*.05f),V(.067f,.006f,.018f),k==1?accents:steel);
+        }
         m.Finish("Upholstery and dashboard",cabin,paint);
         trim.Finish("Satin controls",cabin,coat);
         glow.Finish("Dash lighting",cabin,lamps,false,false);

@@ -1,29 +1,82 @@
 using UnityEngine;
+using P=CoastCar.Profile;
 using static BayMesh;
 using static UnityEngine.Mathf;
 
 sealed partial class BayCars
 {
     static readonly Color champagne=C(0xc99871);
-    float Belt=>spec.Race?.736f+(spec.canopy-1.13f)*.49f:spec.canopy*.64f;
-    float BackScreen=>Max(-halfLength+.216f,spec.roofBack+(spec.id==13?-.458f:spec.Race?-1.036f:-.801f));
+    // Profile sections are measured relative to the axle centres. Stations are
+    // ordered even on the short overhangs of the hatch and the rear-engine coupe.
+    float Belt=>spec.style switch{
+        P.Box=>1.269f,P.Range=>1.166f,P.Crossover=>1.07f,P.Hatch=>.932f,P.Formal=>spec.id==6?.979f:1.026f,
+        P.Drop=>.806f,P.Muscle=>.953f,P.Bubble=>.684f,P.Wedge=>.725f,P.Wing=>.72f,
+        _=>spec.Race?.756f+(spec.canopy-1.14f)*.41f:spec.canopy*.642f};
+    float BackScreen=>Max(-halfLength+.156f,spec.roofBack-(spec.style switch{
+        P.Box=>.14f,P.Range=>.411f,P.Crossover=>.736f,P.Hatch=>.337f,P.Formal=>spec.id==6?.643f:.825f,
+        P.Drop=>1.35f,P.GT=>1.052f,P.Muscle=>.887f,P.Bubble=>.596f,P.Liftback=>1.093f,P.Wedge=>1.065f,
+        _=>spec.Race?.962f:.681f}));
+    float FrontScreen=>spec.roofFront+(spec.style switch{
+        P.Box=>.282f,P.Range=>.673f,P.Crossover=>.75f,P.Hatch=>.48f,P.Formal=>spec.id==6?.727f:.624f,
+        P.Muscle=>.778f,P.Wedge=>1.178f,P.Spider=>1.032f,P.Bubble=>.962f,P.GT=>.818f,P.Arc=>.991f,
+        _=>.851f});
 
-    // Fit the haunches to each pair of axles and the roof, then fair the
-    // sections in Surface(). The compact coupe has its mass over the rear.
     Vector4[] Stations()
     {
-        bool wedge=spec.id==8||spec.id==14;
-        float b=Belt,l=halfLength-.042f,a=axle,nose=wedge?.451f:spec.Race?.562f:b*.862f;
-        float flare=spec.Race?1.079f:1.022f;
-        float crest=spec.id==11?.91f:spec.Race?.837f:Max(b,.932f);
+        float b=Belt,l=halfLength-.045f,a=axle;
+        // Nose height, tail height, waist breadth, stern breadth, swell at
+        // the rear wheel and front brow. No random deformation of production cars.
+        (float nose,float tail,float waist,float rump,float swell,float brow) shape=spec.style switch
+        {
+            P.Box       =>(1.185f,1.258f,1.01f,.955f,.025f,.012f),
+            P.Hatch     =>(.812f,.923f,.976f,.81f,.018f,.029f),
+            P.Range     =>(1.071f,1.135f,1f,.864f,.011f,.035f),
+            P.Crossover =>(.791f,1.08f,.97f,.827f,.039f,.023f),
+            P.Muscle    =>(.838f,1.005f,.968f,.908f,.085f,.064f),
+            P.Spider    =>(.478f,.81f,.924f,.788f,.098f,.143f),
+            P.Wedge     =>(.436f,.85f,.901f,.849f,.073f,.067f),
+            P.Bubble    =>(.459f,.79f,.85f,.692f,.153f,.085f),
+            P.Wing      =>(.474f,.787f,.895f,.805f,.122f,.154f),
+            P.Arc       =>(.572f,.806f,.948f,.767f,.108f,.125f),
+            P.Drop      =>(.648f,.824f,.937f,.759f,.086f,.173f),
+            P.Liftback  =>(.754f,.948f,.979f,.769f,.049f,.031f),
+            P.Formal    =>(.934f,.983f,.994f,.845f,.017f,.034f),
+            P.Coupe     =>(.776f,.945f,.981f,.833f,.052f,.018f),
+            P.GT        =>(.637f,.885f,.944f,.738f,.087f,.038f),
+            _           =>(.824f,.969f,.988f,.794f,.037f,.016f)
+        };
+        float nose=shape.nose,tail=shape.tail,w=shape.waist,e=shape.swell;
+        switch(spec.id)
+        {
+            case 6:nose=.868f;tail=.934f;break;
+            case 7:nose=.558f;tail=.77f;break;
+            case 13:nose=.836f;break;
+            case 17:nose=.66f;tail=.923f;break;
+            case 19:nose=.852f;break;
+            case 23:nose=.612f;break;
+            case 27:nose=1.124f;break;
+            case 29:nose=.708f;tail=.852f;break;
+            case 31:case 32:case 33:nose=b-.056f;break;
+            case 37:nose=.435f;w=.799f;break;
+            case 41:nose=.511f;tail=.75f;break;
+            case 43:nose=.51f;tail=.812f;w=.966f;break;
+        }
+        float flare=spec.Race?1.075f:1.022f;
+        float crest=Max(tyreRadius*2+.123f,Lerp(b,nose,.31f)+shape.brow);
+        float snub=spec.style is P.Formal or P.Box or P.Range or P.Muscle?.868f:spec.style==P.Wedge?.517f:.692f;
         return new Vector4[]{
-            new(-l,.714f,b-.062f,b-.068f),new(-l+.16f,.947f,b-.024f,b-.01f),
-            new(-a-.338f,1.017f,b+.027f,crest+.039f),new(-a,flare,b+.036f,crest+.094f),
-            new(-a+.461f,1.015f,b+.034f,b+.045f),new(.19f,spec.Race?.966f:.989f,b,b-.019f),
-            new(a-.441f,1.009f,b,Max(b,.777f)),new(a,flare-.012f,Lerp(b,nose,.35f),crest),
-            new(a+.359f,1.018f,Lerp(b,nose,.65f),Lerp(crest,nose,.241f)),
-            new(l-.238f,.959f,nose+.064f,nose+.108f),new(l-.077f,.854f,nose+.029f,nose+.048f),
-            new(l,.704f,nose,nose)
+            new(-l,shape.rump,tail,tail-.029f),
+            new(Lerp(-l,-a,.173f),.94f,tail+.035f,tail+.013f),
+            new(Lerp(-l,-a,.62f),1.014f,Lerp(tail,b,.66f)+.021f,b+e*.9f),
+            new(-a,flare,b+.022f,Max(b+e,tyreRadius*2+.127f)),
+            new(-a+.461f,1.008f,b+.021f,b+e*.5f),
+            new(.074f,w,b,b-.013f),
+            new(a-.441f,1.004f,b,Max(b,.771f)),
+            new(a,flare-.011f,Lerp(b,nose,.336f),crest),
+            new(Lerp(a,l,.41f),1.014f,Lerp(b,nose,.648f),Lerp(crest,nose,.267f)),
+            new(Lerp(a,l,.784f),.96f,nose+.055f,nose+.102f),
+            new(Lerp(a,l,.927f),Lerp(.999f,snub,.43f),nose+.022f,nose+.032f),
+            new(l,snub,nose,nose)
         };
     }
 
@@ -36,7 +89,7 @@ sealed partial class BayCars
         // to the continuous electric visor. These sit proud of the nose.
         if(!spec.Electric && (!spec.Race || id==12))
         {
-            float gw=id==6?.506f:id==12?.65f:id==4?.461f:.445f,h=id==6?.493f:spec.Race?.184f:.308f;
+            float gw=id==6?.506f:id==12?.65f:id==4?.461f:.445f,h=id==6?.439f:spec.Race?.184f:spec.Utility?.428f:.312f;
             var centre=V(0,y-h*.5f-.064f,front-.015f);
             detail.Box(centre,V(gw*2,h,.062f),black);
             for(int q=-16;q<=16;q++)
@@ -61,12 +114,12 @@ sealed partial class BayCars
         {
             Vector3 Nose(float x,float rise,float inset)=>V(s*x,y+rise,front-inset);
             Vector3 Tail(float x,float rise,float inset)=>V(s*x,b+rise,-front+inset);
-            if(id==9||id==11)
+            if(id==9||id==11||id==15||id==25||id==28||id==36)
             {
-                for(int i=0;i<(id==9?2:1);i++)
+                for(int i=0;i<(id==9||id==28?2:1);i++)
                 {
-                    var p=Nose(id==11?.698f:.579f+i*.211f,id==11?.043f:-.076f,.08f+i*.062f);
-                    float r=(id==11?.139f:.108f)-i*.022f;
+                    var p=Nose(id==9||id==28?.579f+i*.211f:.718f,id==11?.043f:-.076f,.08f+i*.062f);
+                    float r=(id==9||id==28?.108f:.139f)-i*.022f;
                     metal.Oval(p,V(r,r,.097f),chromeLine,22,11);
                     leds.Oval(p+V(0,0,.028f),V(r*.78f,r*.78f,.079f),ivory,20,9);
                     detail.Oval(p+V(0,0,.062f),V(r*.51f,r*.51f,.05f),steel,16,7);
@@ -110,13 +163,13 @@ sealed partial class BayCars
             float mid=spec.Race?.967f:.993f;
             Beam(metal,V(s*mid,b-.097f,-.82f),V(s*mid,b-.097f,.865f),.011f,chromeLine);
             metal.Box(V(mid*s,b-.166f,-.093f),V(.042f,.027f,.17f),chromeLine);
-            if(spec.Race)
+            if(spec.Race && !spec.FourDoors && spec.style!=P.GT)
             {
-                var a=V(s*1.029f,b-.112f,-.891f);var q=V(s*.972f,.264f,.521f);
+                var a=V(s*1.029f,b-.112f,-.891f);var q=V(s*Max(.844f,lines[5].y),.264f,.521f);
                 detail.Face(a,V(s*1.018f,.264f,-.834f),q,V(s*.994f,b-.201f,-.113f),carbon);
                 Beam(metal,a,q,.023f,shell);
             }
-            if(id==6 || id==13 || id==5 || id==10)
+            if(spec.FourDoors)
             {
                 metal.Box(V(1.029f*s,b-.17f,-1.172f),V(.038f,.024f,.175f),chromeLine);
                 Beam(metal,V(s*.882f,b,-1.379f),V(s*.738f,spec.canopy,-1.21f),.032f,chromeLine);
@@ -133,17 +186,45 @@ sealed partial class BayCars
         m.Box(V(0,.825f,-1.55f),V(.251f,.07f,.568f),silk);
         foreach(int s in sides)
         {
-            var baseAt=V(.436f*s,.605f,-1.542f);
-            m.Oval(baseAt+V(0,.025f,.182f),V(.313f,.105f,.374f),silk,20,9);
-            m.Oval(baseAt+V(0,.291f,-.123f),V(.319f,.416f,.171f),silk,20,9);
-            m.Oval(baseAt+V(0,.664f,-.169f),V(.192f,.157f,.124f),silk,18,10);
-            for(int i=0;i<6;i++)for(int k=-2;k<=2;k++)
-            foreach(int u in sides)
+            var baseAt=V(.436f*s,.565f,-1.445f);
+            // A padded, raked shell with a quilted centre. Sample the
+            // stitching on the actual upholstery so corners stay attached.
+            Vector3 Cushion(float u,float v,bool back)
             {
-                Vector3 Stitch(float row,float col)=>baseAt+V(col*.074f,.117f+row*.074f,.053f-.001f*Pow(row-2.7f,2)-.005f*col*col);
-                Beam(m,Stitch(i,k),Stitch(i+.5f,k+u*.5f),.0024f,champagne);
-                Beam(m,Stitch(i+1,k),Stitch(i+.5f,k+u*.5f),.0024f,champagne);
+                float x=(back?.259f-.022f*v:.259f)*u;
+                float crown=(1-u*u)*Sin(v*PI);
+                if(back)return baseAt+V(x,.08f+.529f*v,-.013f-.16f*v+.053f*crown+.049f*u*u);
+                return baseAt+V(x,.093f+.043f*crown+.037f*u*u-.051f*v*v,-.061f+.653f*v);
             }
+            foreach(bool back in new[]{false,true})
+            {
+                var underside=back?V(0,0,-.121f):V(0,-.113f,0);
+                for(int j=0;j<16;j++)for(int i=0;i<12;i++)
+                {
+                    Vector3 P(int h,int r)=>Cushion((h-6)/6f,r/16f,back);
+                    var a=P(i,j);var b=P(i+1,j);var c=P(i+1,j+1);var d=P(i,j+1);
+                    m.Face(a,b,c,d,silk*(.918f+.081f*Cos((i-5.5f)*.31f)));
+                    if(i==0 || i==11)
+                    {
+                        var p=i==0?a:b;var q=i==0?d:c;
+                        m.Face(p,q,q+underside,p+underside,silk*.76f);
+                        Beam(trim,p,q,.0032f,champagne);
+                    }
+                    if(j==0 || j==15)
+                    {
+                        var p=j==0?a:d;var q=j==0?b:c;
+                        m.Face(p,q,q+underside,p+underside,silk*.72f);
+                    }
+                }
+                for(int j=0;j<6;j++)for(int k=-2;k<=2;k++)foreach(int edge in sides)
+                {
+                    Vector3 Stitch(float row,float col)=>Cushion(col*.283f,.061f+row*.141f,back)-underside*.023f;
+                    Beam(m,Stitch(j,k),Stitch(j+.5f,k+edge*.5f),.0018f,champagne);
+                    Beam(m,Stitch(j+1,k),Stitch(j+.5f,k+edge*.5f),.0018f,champagne);
+                }
+            }
+            m.Oval(baseAt+V(0,.682f,-.203f),V(.186f,.114f,.114f),silk,22,11);
+            m.Oval(baseAt+V(0,.608f,-.148f),V(.146f,.091f,.078f),silk*.922f,18,9);
             var panel=V(.444f*s,.966f,-.471f);
             trim.Box(panel,V(.419f,.257f,.022f),champagne);
             m.Box(panel-V(0,0,.017f),V(.392f,.226f,.019f),glass);

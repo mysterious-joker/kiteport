@@ -26,6 +26,12 @@ public sealed partial class Fernwake
             File.WriteAllBytes(Path.Combine(folder,name+".png"),image.EncodeToPNG());
             Destroy(image);
         }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayCrowd")>=0){
+            yield return CrowdReview(true,Expect,Photo);Application.Quit(failed?1:0);yield break;
+        }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayKeys")>=0){
+            yield return InputRoute(Expect,Photo);yield break;
+        }
         bool lang=Words.Chinese;
         Follow(.1f);welcome=true;Words.Set(false);yield return Photo("Title");
         Words.Set(true);yield return Photo("TitleCN");
@@ -47,8 +53,8 @@ public sealed partial class Fernwake
             EndFilm();
         }
         Words.Set(lang);
-        Expect(progress.ownedCars==8 && progress.carOne==3 && progress.carTwo==-1 && progress.carThree==-1 && LeafCount==0,"fresh adventure only owns the Jeep");
-        progress.ownedCars=11;progress.carOne=0;progress.carTwo=1;progress.carThree=3;
+        Expect(progress.fleet.Count==1 && OwnCar(3) && progress.carOne==3 && progress.carTwo==-1 && progress.carThree==-1 && LeafCount==0,"fresh adventure only owns the Jeep");
+        progress.fleet.AddRange(new[]{0,1});progress.carOne=0;progress.carTwo=1;progress.carThree=3;
         Place(BayIsland.Spawn,0);
         for(int i=0;i<4;i++) yield return null;
         foreach(var shader in new[]{"Island","Lagoon","BaySky","Aurora","Spray","SkyVeil","Coachwork","Meridian","Lucent","Mistral","Impressions","Siderite","AmberTide","Parallax","MeridianReflection"})
@@ -222,7 +228,7 @@ public sealed partial class Fernwake
             yield return Photo("Room"+i);
             Interact();
             Expect(page==Page.Shop,"action "+i);
-            if(i==0){Trade(false);Expect(progress.coins==48 && progress.fruit==0,"sell fruit");}
+            if(i==0){Trade(false);Expect(progress.coins==1120 && progress.fruit==0,"sell fruit");}
             if(i<5){ Trade(true);Expect(Count(i)==1,"purchase "+i); }
             if(i==1){hud=true;yield return Photo("Shop");hud=false;}
             if(i==5){UseItem(1); Expect(progress.decor==1 && progress.bouquets==0,"decorate home");}
@@ -257,7 +263,7 @@ public sealed partial class Fernwake
         Expect(!Inside && ShopWelcome(0).Contains(Words.Pair("Closed","已打烊")),"closed shop");
         Rest();Expect(Orchard()==-1 && progress.harvested.Count==0 && Open(0),"next morning and harvest reset");
         copy=JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile));
-        Expect(copy.decor==1 && copy.books==1 && copy.coins==11 && copy.dayNumber==2,"persistent purchases and day");
+        Expect(copy.decor==1 && copy.books==1 && copy.coins==380 && copy.dayNumber==2,"persistent purchases and day");
         Travel(1);
         yield return Photo("Market");
         Travel(4);yaw=0;
@@ -421,20 +427,30 @@ public sealed partial class Fernwake
         worldHours=12;
         yield return BoutiqueChecks(Expect,Photo);
         yield return LodgeChecks(Expect,Photo);
-        progress.coins=120;
+        progress.coins=3000;
         foreach(var seller in BayIsland.Traders)
         {
             Place(seller.at+Yaw(seller.facing)*Vector3.forward*1.7f,seller.facing+180);
             int oldCount=Count(seller.item);
             Interact();
+            Expect(Count(seller.item)==oldCount && page==Page.Inquiry,"inspect before market payment");
+            Decide(1);
             Expect(Count(seller.item)==oldCount+1,"open market trade "+seller.at);
         }
         for(int i=0;i<Relics.Length;i++)
         {
             Place(Relics[i].p,0);
             int coins=progress.coins;
-            Interact();Interact();
-            Expect(progress.coins==coins+12 && (progress.finds&(1<<i))!=0,"discovery once "+Relics[i].thing);
+            Interact();
+            bool lead=i is 1 or 2 or 7 or 8 or 12;
+            if(lead){
+                Expect(!ResolvedStop(MarkPorts[i]),"finding alone does not solve "+i);
+                Decide(0);Decide(i is 7 or 12?0:1);
+                if(i==1)Decide(1);
+                Show(Page.Explore);
+            }
+            Interact();Show(Page.Explore);
+            Expect(progress.coins==coins+(lead?400:300) && (progress.finds&(1<<i))!=0,"discovery once "+Relics[i].thing);
         }
         Expect(JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile)).finds==progress.finds,"discovery persistence");
         // The campaign is played against the same temporary save as the older
@@ -503,8 +519,11 @@ public sealed partial class Fernwake
         yield return Photo("BookCN");Words.Set(false);
         yield return Photo("Book");
         Bound(0);
+        Expect(!ResolvedStop(16),"bridge lead remains open");
+        Place(FirstEcho,0);Interact();Decide(0);
+        Expect(ResolvedStop(16),"bridge answered");
         hud=false;
-        Meet(1,V(620,7.12f,578),90);
+        Meet(1,V(620,-14.88f,578),90);
         Answer(0);
         Expect(!ReadLeaf(1) && page==Page.Explore,"tomb needs translation");
         Pulse();Interact();Answer(0);
@@ -559,6 +578,15 @@ public sealed partial class Fernwake
             if(i==0)yield return Photo("Lesson");
         }
         diveAxis=0;
+        for(int i=0;i<70 && (Here-PilotBell).sqrMagnitude>=19;i++){
+            var d=PilotBell-Here;
+            diveAxis=Mathf.Clamp(d.y,-1,1);
+            Move(Vector3.ClampMagnitude(V(d.x,0,d.z),1),false,false,frame);
+        }
+        diveAxis=0;
+        Expect(NeedBell && StoryPrompt(true).Length>0 && page==Page.Inquiry,"reach plinth from final current "+Here);
+        if(page==Page.Inquiry){Decide(0);yield return Photo("BellPost");Show(Page.Explore);}
+        Expect(TraceDone(5),"test the repair bell");
         Meet(3,V(-490,-22,194));
         Answer(0);Bound(3);
         Track(3,false);
@@ -638,11 +666,11 @@ public sealed partial class Fernwake
         int beforeTrade=progress.coins;
         string tradeBranch=File.ReadAllText(saveFile);
         Meet(6,V(1251,9.1f,108),90);Answer(1);
-        Expect(ReadLeaf(6) && progress.coins==beforeTrade-18,"pay Kos in coin");
+        Expect(ReadLeaf(6) && progress.coins==beforeTrade+400-18,"pay Kos in coin");
         progress=JsonUtility.FromJson<SaveData>(tradeBranch);
         Meet(6,V(1251,9.1f,108),90);
         Answer(0);Bound(6);
-        Expect(progress.coins==beforeTrade && progress.bargains==1,"account of the vents buys the page");
+        Expect(progress.coins==beforeTrade+400 && progress.bargains==1,"account of the vents buys the page");
         SceneAt(V(-970,5.16f,-557),0,-8,11);
         for(int i=0;i<160 && AtStation()!=7;i++)Move(Vector3.forward,true,false,frame);
         Interact();
@@ -681,6 +709,17 @@ public sealed partial class Fernwake
         Answer(1);Bound(8);Words.Set(false);
         yield return RoyalChecks(Expect,Photo);
         yield return PortraitTrial(Expect,Photo);
+        yield return CrossingChecks(Expect,Photo);
+        yield return WinterTrial(Expect,Photo);
+        yield return VaultTrial(Expect,Photo);
+        foreach(int p in new[]{0,6,9}){
+            Show(Page.Explore);Place(GoalPoint(p)+Vector3.right*1.25f,0);Interact();
+            if(p!=9)Decide(0);
+            if(page==Page.Inquiry)Decide(p==9?0:1);
+            Show(Page.Explore);
+        }
+        Expect(!Charting && progress.resolved==2097151,"All 21 story actions before home "+progress.resolved);
+        Save();
         SceneAt(V(1075,215.1f,-925),90,0,16);
         ToggleLift();
         diveAxis=1;
@@ -703,6 +742,8 @@ public sealed partial class Fernwake
         Expect(!flying && Here.y>396 && (Stations[9].at-Here).magnitude<6,"land at high observatory "+Here);
         Interact();
         Expect(encounter==9 && page==Page.Talk,"reach Asha from the cloud bell without fast travel");
+        Answer(0);
+        Expect(progress.focused==1 && LeafCount==9,"focus the bearing before speaking to Asha");
         yield return Photo("Reply");
         string finalBranch=File.ReadAllText(saveFile);
         Answer(1);
@@ -710,14 +751,6 @@ public sealed partial class Fernwake
         Expect(film==0 && progress.ending==2 && Inscription(9)=="" && !slipway.gameObject.activeSelf,"keep the line open without leaking the ending");
         progress=JsonUtility.FromJson<SaveData>(finalBranch);
         Show(Page.Explore);Interact();Answer(0);Bound(9);
-        yield return CrossingChecks(Expect,Photo);
-        yield return WinterTrial(Expect,Photo);
-        foreach(int p in new[]{0,6,9}){
-            Show(Page.Explore);Place(GoalPoint(p)+Vector3.right*1.25f,0);Interact();
-            if(page==Page.Inquiry)Decide(p==9?0:1);
-            Show(Page.Explore);
-        }
-        Expect(!Charting && progress.resolved==2097151,"All 21 story actions before home "+progress.resolved);
         yield return LastChecks(Expect,Photo);
         Words.Set(lang);
         copy=JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile));
@@ -750,6 +783,8 @@ public sealed partial class Fernwake
         Show(Page.Explore);Dismount();
         yield return GarageTrial(Expect,Photo);
         yield return Soundings(Expect,Photo);
+        ImportTrial(Expect);
+        yield return TradeTrial(Expect,Photo);
         yield return JourneyChecks(Expect,Photo);
         Expect(Words.Missing==0,"no missing translations on the route");
         Debug.Log("WORDS ACTIVE "+Words.Count+" MISSING "+Words.Missing);

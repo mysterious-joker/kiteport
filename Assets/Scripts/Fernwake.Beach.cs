@@ -50,6 +50,8 @@ public sealed partial class Fernwake
 
     void CrewTick(float dt)
     {
+        StreetTick(dt);
+        ShoreService(dt);
         for(int i=0;i<beachCrew.Length;i++)
         {
             bool bike=i<2,surf=i==2||i==3,cash=i==7;

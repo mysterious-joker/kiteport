@@ -90,10 +90,12 @@ public sealed partial class Fernwake
         for(int j=0;j<40;j++)glimmer.Pole(Ring(PI*j/20)*.61f,Ring(PI*(j+1)/20)*.61f,.018f,.014f,gold07);
         for(int j=-1;j<=1;j+=2)glimmer.Pole(Vector3.forward*.4f,Vector3.right*.4f*j,.023f,.012f,C(0x8effdb));
         traceGlyph=glimmer.Finish("What the bridge heard",bay.root,lightInk,false,false);
+        MakeStationProps();
         FieldLife();
     }
     void FieldLife()
     {
+        SignalMotion();
         if(progress.pickedDay!=DayNumber){progress.pickedDay=DayNumber;progress.harvestMask=0;}
         for(int i=0;i<crop.Length;i++){
             bool available=(progress.harvestMask&(1<<i))==0;
@@ -103,7 +105,7 @@ public sealed partial class Fernwake
         pulseRay.position=RayBed+V(progress.reefSong?Sin(time*.6f):0,.42f+.26f*Sin(2*time),0);
         pulseRay.localRotation=Quaternion.Euler(4*Sin(time),20,7*Sin(time*2));
         netCord.gameObject.SetActive(!progress.reefSong);
-        traceGlyph.gameObject.SetActive(Surging && At(FirstEcho,42));
+        traceGlyph.gameObject.SetActive(ReadLeaf(0) && (Surging || !progress.bridgeEcho) && At(FirstEcho,42));
         traceGlyph.position=FirstEcho+Vector3.up*(.24f+.07f*Sin(4*time));
         traceGlyph.localRotation=Yaw(time*39);
     }
@@ -114,36 +116,16 @@ public sealed partial class Fernwake
         if(Button(x+232,y,234,42,Pair($"Star pear  ×{progress.pears}    +45 spirit",$"星梨 ×{progress.pears}   灵力 +45"),progress.pears>0) && progress.pears>0 && progress.spirit<100)
         {progress.pears--;progress.spirit=Min(100,progress.spirit+45);Chime();Save();}
     }
-    void MeasureTide(int p)
-    {
-        bool coast=p==6,scale=p==9;
-        string title=PlaceLabel(p);
-        if(ResolvedStop(p)){var seen=Journey[NumberFor(p)-1];Ask(title,Pair(seen.result,seen.resultZh),null);return;}
-        string text=scale?Pair("The left stone is heavier. The wood remembers being level. Which load would you lighten?","左石较重，横梁还记得水平时的样子。该减轻哪边的重量？"):
-            coast?Pair("Water ran from the sea uphill while the drains were quiet. What can still turn the inland generator?","下水道安静时，海水却曾倒流上坡。还有什么能带动内陆的发电机？"):
-            Pair("The bell sounded before the ferry left. Wet rings on the canal side are already fading. Which carried the sound here?","船还没开，钟就响了。靠水渠的水痕已快干了。声音从哪儿来？");
-        Ask(title,text,answer=>{
-            if(answer==2)return;
-            if(answer!=(scale?0:1)){Ask(title,scale?Pair("The left side drops farther.","左边沉得更低了。"):Pair("The tide marks tell a different story.","潮痕讲的不是这个故事。"),_=>MeasureTide(p),Pair("Try again","再试一次"));return;}
-            ResolveStop(p);FieldLife();Chime();MeasureTide(p);
-        },scale?Pair("Lift the left","减轻左侧"):coast?Pair("The storm drains","下水道"):Pair("The ferry","渡船"),
-           scale?Pair("Lift the right","减轻右侧"):coast?Pair("The old canal","旧水渠"):Pair("The canal","水渠"),Pair("Leave","离开"));
-    }
-    void BridgeMemory()
-    {
-        progress.bridgeEcho=true;
-        LogEvent("bridge",16,0,"Oren heard a bell. The teeth on the clock never moved.","奥伦听见钟声，齿轮却一动没动。");
-        Ask(Pair("An echo in the stone","石中的回声"),Pair("I heard the ferry bell here, all the way from Fernwake Bay. But Oren says the tower never moved. There’s a second tide gauge at the bay overlook.","我竟在这儿听见了蕨湾的渡船钟。奥伦说塔钟没动过。海湾观景台还有一把水尺。"),_=>FollowLead(),Pair("Follow the echo","追踪回声"));Save();
-    }
     string TravelPrompt(bool use)
     {
         if(ride!=null || seated || building)return "";
         string p=WinterPrompt(use);if(!string.IsNullOrEmpty(p))return p;
         p=GaragePrompt(use);if(!string.IsNullOrEmpty(p))return p;
+        p=TradePrompt(use);if(!string.IsNullOrEmpty(p))return p;
         if(ReadLeaf(0) && At(FirstEcho,2.65f))
         {
-            if(use){if(Surging)BridgeMemory();else Pulse();}
-            return Surging?Pair("E   Listen to the stones","E   听桥石的声音"):Pair("E   Echo  −6 spirit","E   回声  −6 灵力");
+            if(use)BridgeMemory();
+            return Pair("E   Touch the brass plate   ·   • • —","E   触摸铜片   ·   • • —");
         }
         int mark=At(BayGaugeGround,2.45f)?0:At(TideGauge,3.3f)?6:At(Weights,3.3f)?9:-1;
         if(mark>=0){if(use)MeasureTide(mark);return mark==9?Pair("E   Two hanging stones","E   两块悬石"):Pair("E   Read tide marks","E   读潮痕");}

@@ -87,6 +87,13 @@ public sealed partial class BayIsland
         h=Coastline(x,z,h);
         if(settled)h=WinterGrade(x,z,CrossingGrade(x,z,AureliaGrade(x,z,h)));
         RouteGrade(ref h,x,z);
+        if(x>552 && x<697 && z>501 && z<670)
+        {
+            // Excavate below the floor inside the solid pyramid. Outside
+            // this volume keep the normal world terrain.
+            float cavity=Patch(x,z,585,654,517,619,16);
+            h=Lerp(h,-20,cavity);
+        }
         return settled?BayBridgeGrade(x,z,h):h;
     }
 
@@ -100,7 +107,7 @@ public sealed partial class BayIsland
         if(z>848)
         {
             dirt=Color.Lerp(C(0x84bcdd),C(0xffffff),p+.13f);rock=C(0x6493af);
-            if(h<32 && x>435 && x<583 && z>1421 && z<1518)
+            if(h<32 && x>195 && x<343 && z>1421 && z<1518)
                 dirt=Color.Lerp(Color.Lerp(C(0x164071),C(0x3591b8),p),dirt,Line(h,27,32));
         }
         else if(x>295 && z> -370)
@@ -132,7 +139,7 @@ public sealed partial class BayIsland
         for(int i=0;i<=n+2;i++) h[i,j]=Height((i-1)*step-Horizon,(j-1)*step-Horizon);
         for(int j=0;j<=n;j++)
         for(int i=0;i<=n;i++)
-            depths[j*(n+1)+i]=(byte)RoundToInt(255*Clamp01((1-h[i+1,j+1])/9));
+            depths[j*(n+1)+i]=DryVault(V(i*step-Horizon,0,j*step-Horizon))?(byte)0:(byte)RoundToInt(255*Clamp01((1-h[i+1,j+1])/9));
         seaChart=new Texture2D(n+1,n+1,TextureFormat.R8,false,true){wrapMode=TextureWrapMode.Clamp};
         seaChart.LoadRawTextureData(depths);seaChart.Apply(false,true);
         Shader.SetGlobalTexture("_ContinentalDepth",seaChart);

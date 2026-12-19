@@ -30,10 +30,12 @@ public sealed partial class Fernwake
     int coast=-1;
     void GarageTick(float dt)
     {
+        bay.chronosField=ClockField;
         bay.SignatureTick(Here,time,Day,storm);
         CrewTick(dt);
         bool nearby=At(Starling,showFloor?227:195);
         if(showFloor!=nearby){showFloor=nearby;Arrange();}
+        if(eventType!=0){RaceTick(dt);return;}
         if(InTestDrive)
         {
             if(page==Page.Explore && (loanTime-=dt)<=0)ReturnDemo();
@@ -42,12 +44,15 @@ public sealed partial class Fernwake
         if(coast<0 || ride==null || Afloat || !At(coastRun[coast].p,coast==coastRun.Length-1?12:17))return;
         if(coast<coastRun.Length-1){coast++;return;}
         if(Abs(mph)>.5f)return;
-        coast=-1;progress.coastRuns++;progress.coins+=75;
+        int purse=Purse(0);
+        coast=-1;progress.coastRuns++;progress.coins=(int)System.Math.Min((long)progress.coins+purse,int.MaxValue);
         LogEvent("coast",6,2,"Delivered the first road report from the rooftops of Meridian.","在子午港的屋顶交付了第一份试车报告。");
-        Chime();Save();Notice(Pair("Coast run complete   /   +75 coins","海岸试车完成   /   +75 金币"));
+        Chime();Save();Notice(Pair("Coast run complete   /   +"+purse+" coins","海岸试车完成   /   +"+purse+" 金币"));
     }
     void GarageRibbon()
     {
+        if(eventType!=0){RaceRibbon();return;}
+        if(ride && model>=42 && !InTestDrive)PowerRibbon();
         if(InTestDrive)
         {
             int seconds=CeilToInt(loanTime);

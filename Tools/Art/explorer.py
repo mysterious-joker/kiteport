@@ -28,9 +28,9 @@ scene = bpy.context.scene
 # Each stripe has a continuous range of lightness. Leave one adjacent stripe
 # for the cheek tint, so it blends smoothly across the curved face.
 colors = dict(
-    skin='ffb47e', blush='ff8866', lip='8a3b29', freckles='c6643f',
+    skin='ffc29b', blush='ff8976', lip='873f38', freckles='ce7952',
     ear='f58558', hair='3e231e', dark='291615', lock='4d2c22', gleam='593123',
-    eye='fff7e9', pupil='211215', iris='77391c', honey='b36329',
+    eye='fff7e9', pupil='211215', iris='813b21', honey='de8a37',
     jacket='e05430', fold='bc3c1c', trim='953522', seam='fa8050',
     hood='ffdfb5', lining='c38861', wool='ffecd2', oatmeal='e9c491',
     pants='4c3833', cuff='644b3d', thread='88604a',
@@ -321,15 +321,15 @@ pivot('Head',(0,629,2),'Coat')
 # sampled from this same surface so the nose, mouth and lashes remain
 # attached when viewed in profile.
 contours = profile([
-    (623,2,3,43),(625,15,18,41),(632,30,36,35),(642,44,49,28),
-    (656,57,60,21),(671,65.5,66,16),(683,68,67,15),
+    (627,2,3,45),(629,12,17,44),(635,26,35,38),(644,41,49,29),
+    (656,54,60,21),(671,64,66,16),(683,68,67,15),
     (702,68,69,12),(729,71,70,9),(755,68,65,5),(788,39,36,3),
     (796,6,8,4)],5)
 def relief(x,y):
     def bump(cx,cy,w,h):
         return exp(-((abs(x)-cx)/w)**2-((y-cy)/h)**2)
-    return (2.6*bump(43,674,18,15)-1.2*bump(31,699,14,11)
-            +2.2*bump(0,689,8,15)+6.2*bump(0,676,7.8,5.6)
+    return (3.3*bump(43,674,18,15)-1.6*bump(31,699,14,11)
+            +2.2*bump(0,689,8,15)+5.4*bump(0,676,7.1,5.8)
             +2.3*bump(5,674,4,3)+1.65*bump(0,652,19,9))
 def portrait_depth(x,y):
     for a,b in zip(contours,contours[1:]):
@@ -356,10 +356,10 @@ for s in (-1,1):
     for x,y,r in [(32,677,1.2),(42,673,1.4),(47,681,1.3),(38,680,.85),(25,673,.9)]:
         roundel('freckles',(s*x,y,portrait_depth(x,y)),(r,r,1.1),8,5)
     line('hair',[(s*x,y,portrait_depth(x,y)+.4,r) for x,y,r in
-        [(17,727,1.1),(25,730,3.3),(35,731,3.6),(45,728,2.5),(53,721,.6)]],10,3)
+        [(16,723,1.1),(25,726+s,2.4),(36,728+s,2.6),(45,726,1.69),(53,722,.22)]],10,3)
     roundel('freckles',(s*4.1,673.2,portrait_depth(4.1,673.2)),(1.4,.8,1.1),8,6)
 line('lip',[(x,y,portrait_depth(x,y)+.38,r) for x,y,r in
-     [(-21,658,.32),(-14,655.7,.99),(0,654,1.21),(14,655.9,1.02),(21,659,.34)]],10,4)
+     [(-18,658,.24),(-13,656.7,.84),(0,655,1.04),(12,655.9,.97),(19,660,.25)]],10,4)
 pivot('Eyes',(0,697,77),'Head')
 for s in (-1,1):
     # Concentric curved patches conform to the cheeks.
@@ -370,20 +370,26 @@ for s in (-1,1):
             for j in range(24):
                 a = j*pi/12
                 px,py = x+w*k*cos(a),y+h*k*sin(a)
+                if c=='eye' and w>10:
+                    py+=.082*(px-34)+1.6*abs(cos(a))*sin(a)*k
                 z = portrait_depth(px,py)+3.6-.009*(px-34)**2-.012*(py-697)**2+depth-(6 if k>1 else 0)
                 ring.append(point((s*px,py,z),c))
             rings.append(ring)
         join(rings,False,s>0)
-    eye('eye',34,697,17,14,0)
-    eye('pupil',32.5,697,11.1,12.8,.58)
-    eye('iris',32.5,696,9.7,11.1,1)
-    eye('honey',32.5,692,7.8,6,1.15)
-    eye('pupil',32.5,699,7.4,9.8,1.55)
-    eye('eye',32.5-3.5*s,702,2.85,2.85,2.2)
+    eye('eye',33,697,18,13.4,0)
+    eye('pupil',31,697,11.1,12.8,.58)
+    eye('iris',31,696,9.95,11.5,1)
+    eye('honey',31,691.6,8.2,6,1.15)
+    eye('pupil',31,699,6.73,9.14,1.55)
+    eye('eye',31-4.5*s,702,3.1,2.9,2.2)
     eye('eye',32.5+4.5*s,694,1.15,1.15,2.25)
     line('dark',[(s*x,y,portrait_depth(x,y)+4.3-.009*(x-34)**2-.012*(y-697)**2,r)
-                 for x,y,r in [(17,700,.55),(22,708,1.7),(33,712,2.1),(44,709,2.3),
-                               (51,701,1.8),(52,694,.7)]],8,3)
+                 for x,y,r in [(15,696,.33),(21,707,1.2),(33,711,1.9),(44,709,2.4),
+                               (50,703,1.65),(54,703,.26)]],10,4)
+    line('hair',[(s*x,y,portrait_depth(x,y)+1.1,r) for x,y,r in
+        [(46,689,.24),(39,684,.72),(33,683.2,.57),(27,683,.13)]],8,3)
+    line('freckles',[(s*x,y,portrait_depth(x,y)+.88,r) for x,y,r in
+        [(19,713,.28),(29,716,.78),(41,716,.72),(48,712,.15)]],8,3)
 
 pivot('Hair',(0,735,0),'Head')
 form('dark',[(627,25,24,0,-34),(647,54,39,0,-35),(690,78,64,0,-28),(726,87,84,0,-12),
@@ -391,6 +397,12 @@ form('dark',[(627,25,24,0,-34),(647,54,39,0,-35),(690,78,64,0,-28),(726,87,84,0,
 # Layered whorls, lower hair compact at the nape and upper tufts curling out.
 def curl(path,c='hair',normal=(0,0,1)):
     line(c,path,14,3,normal,1,True)
+# Tapered sidelocks break the comb line by each ear.
+for side in [-1,1]:
+    for q in range(3):
+        curl([(side*57,764,53,4),(side*(66+q*3),736,54-5*q,7),
+              (side*(68-q),707,41+q*3,5),(side*(61+q*3),684-5*q,39,0.32)],
+             'dark' if q==2 else 'hair')
 for i in range(13):
     a = 1.17+i*(2*pi-2.34)/12
     for layer in range(2):

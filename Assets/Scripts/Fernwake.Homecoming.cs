@@ -41,8 +41,8 @@ public sealed partial class Fernwake
         {
             Ask(name,Pair("The pendulum swings evenly. A slip, always at the same bright scar. One tooth tilts away from the pallet. What needs adjusting?","钟摆匀速摆动。每到那道亮痕就滑一下。有一枚轮齿偏离了擒纵叉。该调哪里？"),i=>{
                 if(i!=1){Ask(name,Pair("Now every beat is shorter. The slip is still there. You undo the change.","现在每一拍都短了，打滑的毛病还在。你把钟摆调了回来。"),null);return;}
-                progress.clockRepair=2;progress.coins+=4;Save();Chime();
-                Ask(name,Pair("Tooth reseated. Fee paid, four coins. The slip is gone. The day's loss is still 1/12 of a second. Oren underlined that twice.","轮齿已复位。工钱四枚金币。不再打滑。每天仍慢十二分之一秒。奥伦在最后一句下面画了两道线。"),null);
+                progress.clockRepair=2;Credit("clock.tooth",500);Save();Chime();
+                Ask(name,Pair("Tooth reseated. Fee paid, 500 coins. The slip is gone. The day's loss is still 1/12 of a second. Oren underlined that twice.","轮齿已复位。工钱500枚金币。不再打滑。每天仍慢十二分之一秒。奥伦在最后一句下面画了两道线。"),null);
             },Pair("Shorten the pendulum","调短钟摆"),Pair("Reseat the tooth","装正轮齿"));
             return;
         }

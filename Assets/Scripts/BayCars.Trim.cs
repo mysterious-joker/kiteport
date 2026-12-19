@@ -75,7 +75,7 @@ sealed partial class BayCars
             {
                 float phi=(i+.18f*side)*PI/16;
                 var q=Quaternion.Euler(phi*Rad2Deg,0,0);
-                var p=q*V(.073f*side,.468f,0);
+                var p=q*V(.073f*side,tyreRadius-.021f,0);
                 tyre.Box(p,V(.174f,.047f,.063f),i%2==0?graphite:carbon,q*Yaw(18*side));
                 if(side==1 && i%2==0)
                 {
@@ -136,11 +136,14 @@ sealed partial class BayCars
         Beam(detail,V(-.893f,1.292f,1.04f),V(.893f,1.292f,1.04f),.023f,carbon);
         // A recessed slatted face, climbing lamps and an exposed winch.
         detail.Box(V(0,.948f,2.311f),V(1.792f,.508f,.074f),black);
-        for(int i=-4;i<=4;i++)
+        // Eight bars define the seven deep slot openings.
+        for(int i=0;i<8;i++)
         {
-            float x=.122f*i;
-            metal.Pole(V(x,.773f,2.349f),V(x,1.164f,2.353f),.034f,.042f,steel);
-            for(int j=0;j<8;j++)detail.Box(V(x,.792f+j*.051f,2.351f),V(.118f,.015f,.01f),graphite);
+            float x=.133f*(i-3.5f);
+            metal.Pole(V(x,.773f,2.349f),V(x,1.164f,2.353f),.03f,.033f,shell);
+            if(i==7)continue;
+            for(int j=0;j<10;j++)detail.Box(V(x+.0665f,.792f+j*.039f,2.35f),V(.1f,.009f,.01f),graphite);
+            detail.Box(V(x+.0665f,.958f,2.35f),V(.008f,.399f,.008f),steel);
         }
         detail.Box(V(0,.595f,2.33f),V(1.76f,.251f,.237f),carbon);
         detail.Box(V(0,.546f,-2.333f),V(1.863f,.206f,.207f),graphite);

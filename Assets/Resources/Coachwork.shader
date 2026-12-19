@@ -4,6 +4,7 @@ Shader "Kiteport/Coachwork"
     {
         _Finish ("Finish", Float) = 0
         _Power ("Lamp power", Float) = 0
+        _Thread ("Starlight", Float) = 0
     }
     SubShader
     {
@@ -20,7 +21,7 @@ Shader "Kiteport/Coachwork"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
-            float _Finish, _Power;
+            float _Finish, _Power, _Thread;
             CBUFFER_END
             float4 _Daylight, _Storm;
             float _LightLevel;
@@ -76,6 +77,27 @@ Shader "Kiteport/Coachwork"
                     float2 d=frac(uv)-seed*.71-.145;
                     float bead=(1.-smoothstep(.002,.025,dot(d,d)))*(1.-smoothstep(2.1,5.2,length(view)));
                     color+=bead*wet*(.18+.33*sunward)*sky;
+                }
+                if (_Finish>.5 && _Finish<1.5)
+                {
+                    // The reflected sky grows along the edges of the laminated screen.
+                    half shade = saturate(.9 - i.local.y*.32);
+                    color *= half3(.42,.56,.68) + fresnel*.18;
+                    color += pow(saturate(1.-abs(r.y-.19)),23.)*half3(.19,.21,.25)*shade;
+                }
+                if (_Thread>.1)
+                {
+                    color += half3(.02,.11,.18)*fresnel*(.5+.5*cos(6.*r.y+4.*r.x));
+                    if(_Thread>.9)
+                    {
+                        float2 uv = float2(i.local.x + i.local.y * .92, i.local.z) * 9.;
+                        uv.y -= _Time.y*1.4;
+                        float2 cell=floor(uv);
+                        float seed = frac(sin(dot(cell,float2(54.7,26.3)))*213.7);
+                        float d = length(frac(uv)-float2(.16+.63*seed,.46));
+                        half star=(1.-smoothstep(.012,.094,d))*smoothstep(.4,.95,seed);
+                        color += star*half3(.88,1.3,2.)*(.67+.33*cos(seed*8.+_Time.y*5.));
+                    }
                 }
                 if(_Finish>1.5) color=i.color*_Power;
                 return half4(lerp(color,unity_FogColor.rgb,1.-exp(-max(0.,length(view)-24.)*.00135)),1.);

@@ -4,27 +4,61 @@ using static BayMesh;
 
 public sealed partial class BayIsland
 {
+    // This rectangular footprint is also masked in the lagoon, sky and
+    // underwater lighting passes. The basin outside the complex still floods.
+    public static bool DryVault(Vector3 p)=>Abs(p.x-620)<70 && p.z>493 && p.z<660 && p.y<16;
+    public static Vector3 Regrade(Vector3 p)
+    {
+        // The 0.7 safe point is a foot position, never an airborne camera.
+        // Preserve both levels of the lake and clamp old pyramid positions
+        // to the new processional path, outside the lock and sarcophagus.
+        if(p.x>=390 && p.x<=586 && p.z>=1380 && p.z<=1525)
+            return p-Vector3.right*240;
+        if(p.x>774 && p.x<900 && p.z>1410 && p.z<1510)
+            return p+V(368,48,0);
+        if(p.z>=1280 && p.z<1620 && p.x>100 && p.x<1330)
+            p.y=Height(p.x,p.z)+.19f;
+        if(DryVault(p) && p.z>=499 && p.z<=612 && Abs(p.x-620)<19)
+        {
+            p.z=Min(p.z,585);
+            p.x=620;
+            p.y=7.23f-.4f*Clamp(p.z-506,0,55);
+        }
+        return p;
+    }
+    public static float AlpineTurn(float x)=>1260+14*Sin((x-753)*.022f)+137*Line(x,987,1186)
+        +35*Range(x,896,974,72); // Clear the road cut at (935, 1220), including its 34 m grading skirt.
+    public static float SnowLine(float x)=>1453+20*Sin((1170-x)*.022f)*Line(x,359,470)*Line(1170-x,1,79)+
+        40*Line(x,374,535)*Line(1130-x,0,240);
     static float WinterGrade(float x,float z,float h)
     {
-        if(z<1300 || z>1587 || x<360 || x>945)return h;
-        // East ramp bypasses Vey's citadel. North ridge doubles as the sled run.
-        float start=1369-66*Line(x,745,813);
-        float ridge=32+38*Line(x,596,796);
-        h=Lerp(h,ridge,Line(z,start,1418)*Patch(x,z,596,880,1300,1518,65));
-        h=Lerp(h,32,Patch(x,z,395,590,1410,1527,30));
-        // Two entrances under an independent ice deck. Leave the bottom carved
-        // from the mainland mesh so both routes use ordinary walking physics.
-        float basin=Patch(x,z,494,556,1446,1494,23);
-        float vent=Patch(x,z,460,495,1464,1476,24);
+        if(z<1150 || z>1690 || x<40 || x>1420)return h;
+        float rock=PerlinNoise(.013f*x,.019f*z);
+        float shoulder=Line(z,1316,1362)*Range(x,346,1170,74);
+        // A granite divide separates the inhabited valley from the high
+        // crossing. Two independent trails cut through its rough flanks.
+        h+=shoulder*(39+74*rock)*Line(1610-z,0,53);
+        h=Lerp(h,32+(86*Line(x,756,1135)),
+            Range(z-AlpineTurn(x),-11,11,59)*Range(x,740,1188,28));
+        // The sled follows the same surface that the player walks on.
+        h=Lerp(h,32+86*Line(x,359,1139),
+            Range(z-SnowLine(x),-13,13,56)*Range(x,342,1175,12));
+        h=Lerp(h,118,Patch(x,z,1111,1281,1391,1525,82));
+        h=Lerp(h,32,Patch(x,z,126,357,1366,1529,74));
+        // Footpath from the valley to the south entrance of the lake.
+        h=Lerp(h,32,Range(z-1352+Min(0,x-382)*(-.51f),-12,12,31)*Range(x,310,480,24));
+        h=Lerp(h,32,Range(x,466,481,18)*Range(z,1268,1357,16));
+        float basin=Patch(x,z,254,316,1446,1494,23);
+        float vent=Patch(x,z,220,255,1464,1476,24);
         return Lerp(h,22,Max(basin,vent));
     }
     public static void AppendWinterRoofs(System.Collections.Generic.List<Bounds> list)
     {
-        list.Add(new Bounds(V(526,26,1480),V(114,12,70)));
-        list.Add(new Bounds(V(469,26,1470),V(24,12,19)));
-        list.Add(new Bounds(V(413,37,1470),V(25,11,16)));
-        list.Add(new Bounds(V(823,72,1450),V(9,5,6)));
-        list.Add(new Bounds(V(561,34,1410),V(10,5,8)));
+        list.Add(new Bounds(V(286,26,1480),V(114,12,70)));
+        list.Add(new Bounds(V(229,26,1470),V(24,12,19)));
+        list.Add(new Bounds(V(173,37,1470),V(25,11,16)));
+        list.Add(new Bounds(V(1191,120,1450),V(9,5,6)));
+        list.Add(new Bounds(V(321,34,1410),V(10,5,8)));
     }
     public static void WinterPines(BayMesh pines,Vector3 p,float h)
         =>Needles(pines,p,h,C(0x205372),true,6);
@@ -37,13 +71,13 @@ sealed partial class WinterVista
         crimson=C(0x962749),green=C(0x19776f);
     static readonly int[] sides={-1,1};
     static readonly Vector3 up=Vector3.up;
-    public static readonly Vector3 Horn=V(823,70,1450),Chart=V(526,22,1465),Sled=V(802,70,1453),
-        Spring=V(412,32,1470),Snare=V(441,32,1410),Refuge=V(561,32,1410),Market=V(642,32,1115),
-        Lookout=V(865,70,1426);
+    public static readonly Vector3 Horn=V(1191,118,1450),Chart=V(286,22,1465),Sled=V(1170,118,1453),
+        Spring=V(172,32,1470),Snare=V(201,32,1410),Refuge=V(321,32,1410),Market=V(642,32,1115),
+        Lookout=V(1233,118,1426);
     public static Vector3 Vane(int i)=>Horn+V(i==0?-9:9,0,7);
     readonly Transform root;
     readonly Material paint,light,ice;
-    public readonly Transform[] vanes=new Transform[2],shadows=new Transform[3],tones=new Transform[13];
+    public readonly Transform[] vanes=new Transform[2],tones=new Transform[13];
     public Transform powder,sled,wheel,deer,rope,treads,steam;
     public readonly Transform[] legs=new Transform[4];
     public readonly GameObject[] details=new GameObject[4];
@@ -84,6 +118,7 @@ sealed partial class WinterVista
         MarketDay();
         Details(2,"Sugar glass");
         Ribbon();
+        Survey();
         // Small, separately animated props use the same 580 m camera
         // cutoff as woodland details. All ground and walls stay resident.
         void Local(Transform t)
@@ -91,7 +126,6 @@ sealed partial class WinterVista
             t.gameObject.layer=6;
             foreach(Transform child in t)Local(child);
         }
-        foreach(var t in shadows)Local(t);
         foreach(var t in vanes)Local(t);
         foreach(var t in tones)Local(t);
         foreach(var t in signal)Local(t);
@@ -103,10 +137,10 @@ sealed partial class WinterVista
         var grove=new BayMesh();
         // Keep the old crossing between the icefall and the western
         // towers open. On the run, the groves alternate at the bends.
-        Vector3[] clusters={V(575,0,1410),V(545,0,1407),V(503,0,1401),V(487,0,1519),
-            V(459,0,1436),V(395,0,1434),V(436,0,1389),V(422,0,1396),V(591,0,1499),
-            V(614,0,1477),V(633,0,1423),V(642,0,1421),V(685,0,1474),
-            V(709,0,1429),V(751,0,1478),V(778,0,1426),V(793,0,1418),V(844,0,1402)};
+        Vector3[] clusters={V(335,0,1410),V(305,0,1407),V(263,0,1401),V(247,0,1519),
+            V(219,0,1436),V(155,0,1434),V(196,0,1389),V(182,0,1396),V(351,0,1499),
+            V(425,0,1455),V(480,0,1456),V(559,0,1424),V(645,0,1441),
+            V(689,0,1429),V(738,0,1441),V(790,0,1420),V(806,0,1429),V(1179,0,1414)};
         int j=0;
         foreach(var centre in clusters)
         {
@@ -115,7 +149,8 @@ sealed partial class WinterVista
                 float h=9+4*Sin(j*8.3f)+1.71f*i;
                 var p=centre+Ring(i*2.34f+j*.71f)*(2.91f*i);
                 p=Ground(p.x,p.z);
-                if(Abs(p.x-526)<58 && p.z>1417 && p.z<1518 || Abs(p.x-561)<7 && Abs(p.z-1410)<8)continue;
+                if(p.x>=345 && p.x<=1176 && Abs(p.z-BayIsland.SnowLine(p.x))<11)continue;
+                if(Abs(p.x-286)<58 && p.z>1417 && p.z<1518 || Abs(p.x-321)<7 && Abs(p.z-1410)<8)continue;
                 grove.Pole(p-up*1.22f,p+up*(h*.76f),.042f*h,.019f*h,wood,7);
                 BayIsland.WinterPines(grove,p,h);
                 Stop(p+up*(h*.32f),V(.058f*h,.76f*h,.058f*h));
@@ -133,7 +168,7 @@ sealed partial class WinterVista
         for(int i=0;i<=127;i++)
         {
             float t=i/127f;
-            var basePos=V(459+573*t,167+24*Sin(t*8.43f+j)+32*j,1572+42*Cos(t*13.2f+1.3f*j));
+            var basePos=V(748+702*t,234+24*Sin(t*8.43f+j)+32*j,1572+42*Cos(t*13.2f+1.3f*j));
             float strength=Sin(t*PI)*(.36f+.25f*Cos(i*6.4f)+.19f*Sin(i*2.5f));
             float w=83+13*Sin(t*56);
             var tint=j==0?C(0x49ffcc):C(0x74a3ff);
@@ -231,8 +266,8 @@ sealed partial class WinterVista
             clear.Face(V(l,32.06f,b),V(l,32.06f,t),V(r,32.06f,t),V(r,32.06f,b),glass);
             Stop(V((r+l)/2,31.81f,(b+t)/2),V(r-l,.5f,t-b),default,true);
         }
-        Floe(468,520,1418,1521);Floe(532,584,1418,1521);Floe(520,532,1446,1521);
-        Floe(430,468,1441,1464);Floe(430,468,1476,1501);
+        Floe(228,280,1418,1521);Floe(292,344,1418,1521);Floe(280,292,1446,1521);
+        Floe(190,228,1441,1464);Floe(190,228,1476,1501);
         var mat=new Material(ice);mat.SetFloat("_Lake",1);
         clear.Finish("Lake of Borrowed Stars",root,mat,false,false);clear=new();
         foreach(int s in sides)
@@ -241,7 +276,7 @@ sealed partial class WinterVista
             // opens under the shelf. The ramp remains twelve metres wide.
             for(int j=0;j<13;j++)
             {
-                var lip=V(526+6.41f*s,32.09f,1420+j*2);
+                var lip=V(286+6.41f*s,32.09f,1420+j*2);
                 var toe=lip-V(0,32.5f-BayIsland.Height(lip.x,lip.z),0);
                 m.Pole(toe,lip,.74f+.3f*Cos(j),.64f,C(0x103454),6,j%2==0?glass:blue);
                 Stop((lip+toe)*.5f,V(.95f,lip.y-toe.y,2.01f));
@@ -250,18 +285,18 @@ sealed partial class WinterVista
             }
             for(int j=0;j<=6;j++)
             {
-                var a=V(526+s*6.34f,32.06f,1421+4*j);
+                var a=V(286+s*6.34f,32.06f,1421+4*j);
                 var b=a+V(0,-2-4*Sin(2.2f*j),0);
                 m.Pole(a,b,.49f,.027f,frost,6,blue);
                 m.Oval(a,V(.68f,.42f,2.64f),frost,7,4,.21f);
-                var vent=V(435+j*5,32.05f,1470+s*6);
+                var vent=V(195+j*5,32.05f,1470+s*6);
                 m.Oval(vent,V(3.29f,.81f,.94f),snow,7,5,.26f);
             }
         }
         for(int i=0;i<74;i++)
         {
-            var p=V(526,32.03f,1468)+Vector3.Scale(Ring(i*.085f),V(55,0,48));
-            if(Abs(p.x-526)<8||p.x<512&&Abs(p.z-1470)<11)continue;
+            var p=V(286,32.03f,1468)+Vector3.Scale(Ring(i*.085f),V(55,0,48));
+            if(Abs(p.x-286)<8||p.x<272&&Abs(p.z-1470)<11)continue;
             m.Oval(p,V(3.5f,.56f+.51f*Sin(i*3.8f),3.3f),frost,9,4,.28f);
         }
         Flush("The hoarfrost shelf");

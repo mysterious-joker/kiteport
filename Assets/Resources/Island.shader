@@ -7,6 +7,7 @@ Shader "Kiteport/Island"
         Cull Off
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            bool dryVault(float3 p) { return abs(p.x-620.)<70. && p.z>493. && p.z<660. && p.y<16.; }
         struct Input { float4 pos:POSITION; float3 n:NORMAL; half4 col:COLOR; };
         CBUFFER_START(UnityPerMaterial)
         half4 _Tint;
@@ -82,10 +83,21 @@ Shader "Kiteport/Island"
                     *saturate((i.world.z-239)*.12)*saturate((331-i.world.z)*.19)*saturate((41-i.world.y)*.1);
                 lit*=lerp(half3(1,1,1),half3(.24,.29,.53),grotto);
                 lit+=grotto*i.paint*saturate(i.paint.b-.18)*1.24;
+                // Cold stone at the edge of a travelling pool of lamplight.
+                if(dryVault(i.world) && i.world.z>499.)
+                {
+                    float lampD=length(contact-float3(0,1.7,0));
+                    half lamp=1./(1.+lampD*lampD*.092);
+                    half shaft=1.-smoothstep(1.,4.,length(i.world.xz-float2(620.,553.)));
+                    half guide=saturate((i.paint.r-i.paint.b*4.)*2.)*saturate(i.paint.g*2.);
+                    half3 stone=i.paint*( .65+.35*mottled)*(half3(.047,.061,.131)+half3(1.32,.84,.51)*lamp+
+                        half3(.39,.47,.65)*shaft+guide*half3(.21,.095,.029));
+                    lit=lerp(lit,stone,smoothstep(500.,514.,i.world.z)*(1.-smoothstep(7.,14.,i.world.y)));
+                }
                 float fog=1-exp(-max(0,dist-20)*(.00131+.00165*_Storm.x));
                 fog=lerp(fog,1.,smoothstep(965.,1520.,dist));
                 lit=lerp(lit,unity_FogColor.rgb,saturate(fog));
-                if(_WorldSpaceCameraPos.y<-.05)
+                if(_WorldSpaceCameraPos.y<-.05 && !dryVault(_WorldSpaceCameraPos))
                 {
                     float deep=saturate(-_WorldSpaceCameraPos.y*.021);
                     float shimmer=noise2(i.world.xz*.46+_Time.y*.33+i.world.y*.13);

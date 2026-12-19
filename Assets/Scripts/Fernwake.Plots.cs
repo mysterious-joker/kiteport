@@ -17,7 +17,11 @@ public sealed partial class Fernwake
     }
     [Serializable] sealed class SaveData
     {
-        public int version;
+        public int version, observed, tested, gates, focused, motorTrials;
+        public float motorBest;
+        public List<int> fleet=new(), raceWins=new();
+        public List<string> paid=new();
+        public TradeData trade=new();
         public int ownedCars, carOne, carTwo, carThree, coastRuns;
         public int frostNotes,windWest,windEast,starWheel;
         public bool stagSafe;
@@ -26,7 +30,9 @@ public sealed partial class Fernwake
         public double surge;
         public int surgeStone;
         public bool onStair, hasSafe, reefSong, bridgeEcho;
-        public Vector3 stair, safe;
+        public Vector3 stair, safe, lastFoot;
+        public float lastYaw;
+        public bool localResume, wasDiving;
         public List<Record> records=new();
         public int finds;
         // New fields default to zero for a 0.4/0.5 save. Never derive rewards from locale.
@@ -57,20 +63,16 @@ public sealed partial class Fernwake
     string buildHint;
     const int Capacity=128;
 
+    bool archive08;
     bool snapshotPending, archive06, archive07, resetting;
     void ReadProgress()
     {
-        snapshotPending=archive06=archive07=false;
+        snapshotPending=archive06=archive07=archive08=false;
         if(File.Exists(saveFile))
         {
             try
             {
-                var data=JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile));
-                if(data?.home==null || data.home.Count>Capacity) throw new InvalidDataException("Invalid plot size");
-                var ids=new HashSet<int>();
-                foreach(var p in data.home)
-                    if(p.id<1 || p.kind<0 || p.kind>=prefabs.Length || !IsPlot(p.position) || !ids.Add(p.id))
-                        throw new InvalidDataException("Invalid piece");
+                var data=Validated(saveFile);
                 progress=data;
                 progress.records??=new();
                 progress.harvested??=new();
@@ -80,6 +82,8 @@ public sealed partial class Fernwake
                     archive07=!File.Exists(saveFile+".pre-0.7");
                     MigrateJourney();
                 }
+                archive08=progress.version<5;
+                UpgradeWallet();
                 NormalizeGarage();
                 // Only existing, validated, pre-opening saves need a snapshot.
                 // Keep the original bytes until the first successful atomic save.
@@ -96,14 +100,18 @@ public sealed partial class Fernwake
 
     void PreparePlots()
     {
-        saveFile=Path.Combine(Application.persistentDataPath,"fernwake-01.json");
+        saveFile=ActiveProfile;
         if(testRun) saveFile=Path.Combine(Application.temporaryCachePath,"fernwake-check-"+Guid.NewGuid().ToString("N")+".json");
         progress=new SaveData();
+        if(!testRun)
+        {
+            try { ImportOnce(saveFile,OldProfile); }
+            catch(Exception e){Debug.LogWarning("Profile import paused. "+e.Message); saveFile=null;Notice("Could not read the save. Playing without saving.");}
+        }
         ReadProgress();
         if(progress.version==0)
         {
             NewAdventure();
-            progress.coins=42;
             progress.hour=9.5f;
             progress.dayNumber=1;
         }
@@ -134,6 +142,11 @@ public sealed partial class Fernwake
         if(saveFile==null || resetting) return;
         progress.onStair=body && body.enabled && !swimming && !flying && ride==null && BayIsland.OnIncenseSteps(Here);
         if(progress.onStair){progress.stair=Here;progress.stairYaw=yaw;}
+        if(body && body.enabled && !welcome && film==0 && !InTestDrive && page!=Page.Recovery){
+            progress.localResume=!flying && ride==null && !Sledding && !sailing && (body.isGrounded || swimming) &&
+                (BayIsland.DryVault(Here) || Here.z>1000 && Here.x>100 && Here.x<1400 || swimming && Abs(Here.x+490)<105 && Abs(Here.z-215)<108);
+            if(progress.localResume){progress.lastFoot=Here;progress.lastYaw=yaw;progress.wasDiving=swimming;}
+        }
         progress.hour=Day; progress.dayNumber=DayNumber;
         try
         {
@@ -147,7 +160,9 @@ public sealed partial class Fernwake
                 if(!File.Exists(saveFile+".pre-0.7"))File.Copy(saveFile,saveFile+".pre-0.7");
                 archive07=false;
             }
-            progress.version=4;
+            if(archive08 && File.Exists(saveFile) && !File.Exists(saveFile+".pre-0.8"))File.Copy(saveFile,saveFile+".pre-0.8");
+            archive08=false;
+            progress.version=5;
             string temp=saveFile+".tmp";
             File.WriteAllText(temp,JsonUtility.ToJson(progress));
             if(File.Exists(saveFile))

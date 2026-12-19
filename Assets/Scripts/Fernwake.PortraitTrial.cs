@@ -56,7 +56,7 @@ public sealed partial class Fernwake
             yield return hold;
             Snap("Explorer"+a);
         }
-        foreach(int station in new[]{4,5,7})
+        foreach(int station in new[]{2,3,4,5,6,7,9})
         {
             var person=actors[station];
             Place(person.position+person.forward*3,0);

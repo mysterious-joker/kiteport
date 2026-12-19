@@ -11,7 +11,7 @@ public sealed partial class Fernwake
     int logPage,category=-1;
     bool earliest;
     const int Rows=5;
-    void OpenLog(){category=-1;earliest=false;logPage=0;Show(Page.FieldLog);}
+    void OpenLog(){hintLevel=0;category=-1;earliest=false;logPage=0;Show(Page.FieldLog);}
     bool NotesInput(Keyboard k)
     {
         if(page is Page.Reset or Page.LastChance or Page.Help)
@@ -42,7 +42,7 @@ public sealed partial class Fernwake
         Text(x+39,y+69,555,27,Charting?Pair("Current lead   /   "+PlaceLabel(OpenStop),"当前线索   /   "+Zh(PlaceLabel(OpenStop))):LeafCount==10?HomeTitle:Destination(9),17,patina,true);
         Paragraph(x+39,y+102,640,56,AimText(),16,paper);
         if(Button(x+711,y+74,226,33,Pair("Follow lead","追踪线索"),true))FollowLead();
-        if(Button(x+711,y+116,226,33,hintLevel==0?Pair("Gentle hint","简短提示"):hintLevel==1?Pair("More help","进一步提示"):Pair("Hide hint","收起提示")))hintLevel=(hintLevel+1)%3;
+        if(Button(x+711,y+116,226,33,hintLevel==0?Pair("Gentle hint","简短提示"):hintLevel==1?Pair("Compare","对比"):hintLevel==2?Pair("Show reasoning","查看解法"):Pair("Hide hint","收起提示")))hintLevel=(hintLevel+1)%4;
         if(hintLevel>0)
         {
             var f=Dossier(NextLeaf);
@@ -50,6 +50,10 @@ public sealed partial class Fernwake
             if(Charting && LeafFor(OpenStop)<0)line=hintLevel==1?
                 Pair("Follow the bearing on foot. Look for a local instrument or inscription.","步行跟随方位，找找当地的仪器或刻文。"):JourneyHelp(OpenStop);
             if(!ReadLeaf(0))line=hintLevel==1?Pair("Look left as you cross the bridge.","过桥时往左看。"):Lead(0);
+            if(Charting && ReadLeaf(0)){
+                int j=NumberFor(OpenStop)-1;var q=Inquiries[j];var r=Journey[j];
+                line=hintLevel==1?Pair(q.q,q.cn):hintLevel==2?Pair(q.test,q.testCn):Pair(r.result,r.resultZh);
+            }
             Fill(new Rect(x+33,y+100,662,59),C(0x183e46).linear);
             Paragraph(x+39,y+102,640,56,line,16,gilt);
         }
@@ -132,7 +136,7 @@ public sealed partial class Fernwake
         Disc(mid.x+90*Cos(a),mid.y,6,patina);
         Disc(mid.x,mid.y,11,amber);
         Text(x,y+333,413,60,Pair("Echo Reading   /   G   ·   6 Spirit","读回声   /   G   ·   6 灵力"),19,patina,true);
-        Paragraph(x,y+386,420,64,Pair("The mark is warm. I should try it beside the bridge before the glow fades.","印记是热的。趁光还没散，去桥边试试。"),17,paper);
+        Paragraph(x,y+386,420,64,Pair("Mum’s bedtime rhythm! E at the bridge plate, a few steps back. It will still answer after the glow fades.","妈妈的晚安暗号！回头几步，按 E 触摸桥上铜片。光散了也能听。"),17,paper);
         if(Button(x,y+483,200,42,Pair("Turn in the light","迎光翻转")))jewelAngle+=1.8f;
         if(Button(x+214,y+483,180,42,Pair("J   Close","J   合上"),true))Show(Page.Explore);
     }

@@ -95,7 +95,7 @@ public sealed partial class Fernwake
             yaw=0;
             Imprint();
             Follow(.1f);
-            Notice("W    Glide to the light      /      Space    Rise      /      Q    Sink");
+            Notice(Words.Pair("W   Glide for 5s   /   Space   Rise   /   Q   Sink","W   滑翔五秒    /    空格   上升    /    Q   下降"));
         }
         if(page==Page.Book)flick=Time.unscaledTime;
         takeControl=false;
@@ -258,7 +258,7 @@ public sealed partial class Fernwake
         }
         if(film==Prologue)
         {
-            LineAt(10,16,"K  I  T  E  P  O  R  T",38,.62f);
+            LineAt(10,16,"Zilora",38,.62f);
             LineAt(21,28,"Neral, before there was ground",20);
             LineAt(39,46,"In the oldest songs, the rain lasted a million years.");
             LineAt(75,81,"Millions of years later, a lake fell out of the sky.");

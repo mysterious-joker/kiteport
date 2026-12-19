@@ -10,7 +10,7 @@ sealed partial class WinterVista
         // channel to the east and a narrow forest path to the south.
         for(int j=0;j<26;j++)
         {
-            float x=380+j*2.87f;
+            float x=140+j*2.87f;
             float h=27+11*Cos(j*.54f)+13*Sin(j*.23f);
             var rock=V(x,29,1488+Sin(j*.71f)*3);
             var tip=rock+V(-1,h,0);
@@ -29,13 +29,13 @@ sealed partial class WinterVista
         }
         for(int j=0;j<17;j++)
         {
-            var foot=V(389+j*3.45f,30,1461+Sin(j*2.4f));
+            var foot=V(149+j*3.45f,30,1461+Sin(j*2.4f));
             float height=18+7*Cos(j*1.6f);
             var lip=foot+V(0,height,5);
             var a=V(foot.x,40,1460);var b=V(foot.x-2,43,1486);
             m.Pole(a,b,3.19f,4.2f,blue,7,C(0x15408c));
             m.Oval(a+up*4,V(4.1f,1.75f,3),snow,8,4,.14f);
-            if(Abs(foot.x-414)<5)continue;
+            if(Abs(foot.x-174)<5)continue;
             m.Pole(foot,lip,3,2,blue,7,frost);
             m.Oval(lip,V(3,1.69f,4),frost,7,4,.18f);
             for(int k=0;k<4;k++)
@@ -47,20 +47,20 @@ sealed partial class WinterVista
             }
         }
         for(int i=0;i<9;i++)
-            m.Pole(V(393,31,1459+3*i),V(394,45,1461+3*i),4,3,blue,6,frost);
+            m.Pole(V(153,31,1459+3*i),V(154,45,1461+3*i),4,3,blue,6,frost);
         Flush("Cobalt passage",true);
 
         // Mineral deposits along the ceiling conceal the hard seams
         // between the load-bearing ribs but leave the headroom clear.
         for(int j=0;j<96;j++)
         {
-            var lip=V(396+.51f*j,39.51f+Sin(1.97f*j),1469+6.28f*Cos(j*5.4f));
+            var lip=V(156+.51f*j,39.51f+Sin(1.97f*j),1469+6.28f*Cos(j*5.4f));
             var tip=lip+V(.29f,-2.4f+1.62f*Sin(5.2f*j),.27f*Cos(7.4f*j));
             m.Pole(lip,tip,.81f,.016f,j%3==0?steel:blue,6,glass);
         }
         for(int j=0;j<26;j++)
         {
-            var p=V(395+1.81f*j,32,1476+1.3f*Cos(6.83f*j));
+            var p=V(155+1.81f*j,32,1476+1.3f*Cos(6.83f*j));
             m.Oval(p+up*1.12f,V(1.9f,2.84f+Sin(j*2.9f),1.81f),j%2==0?blue:steel,8,5,.29f);
             Stop(p+up*1.34f,V(1.94f,3.12f,1.74f));
             if(j%3==0)
@@ -84,7 +84,7 @@ sealed partial class WinterVista
         foreach(int s in sides)
         for(int j=0;j<9;j++)
         {
-            var p=V(420+8*j,32,1470+s*(4+1.24f*Sin(j*6)));
+            var p=V(180+8*j,32,1470+s*(4+1.24f*Sin(j*6)));
             p.y=BayIsland.Height(p.x,p.z)-.19f;
             for(int i=0;i<5;i++)
             {
@@ -161,17 +161,6 @@ sealed partial class WinterVista
             legs[i]=leg.Finish("Hoof",deer,paint);
             legs[i].localPosition=V((i%2==0?1:-1)*.146f,1.04f,i<2?.436f:-.47f);
         }
-        for(int j=0;j<3;j++)
-        {
-            var t=shadows[j]=Object.Instantiate(deer,root);
-            t.name="The drowned herd";t.localScale=new Vector3(2.46f,1.85f,2.69f)*(1+.093f*j);
-            var deep=new Material(paint);deep.SetColor("_Tint",C(0x08314a));
-            foreach(var r in t.GetComponentsInChildren<MeshRenderer>())
-            {
-                r.sharedMaterial=deep;
-                r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-        }
         var knots=new BayMesh();
         for(int j=0;j<4;j++)
         {
@@ -185,7 +174,7 @@ sealed partial class WinterVista
         for(int i=0;i<106;i++)
         {
             float t=i/106f;
-            var a=Vector3.Lerp(V(499,32,1381),Snare,t)+V(.26f*Cos(i),.028f,4*Sin(2*PI*t));
+            var a=Vector3.Lerp(V(259,32,1381),Snare,t)+V(.26f*Cos(i),.028f,4*Sin(2*PI*t));
             foreach(int s in sides)m.Oval(a+V(.022f*s,0,.09f*s),V(.079f,.012f,.035f),blue,6,3);
         }
     }
@@ -221,13 +210,13 @@ sealed partial class WinterVista
             float radius=j%6==0?11.74f:10.9f;
             m.Pole(p+Ring(a)*10.42f,p+Ring(a)*radius,.061f,.008f,frost,5);
         }
-        Kite(lit,V(542,32.2f,1458),flat,10,lamp);
+        Kite(lit,V(302,32.2f,1458),flat,10,lamp);
         var reflected=new BayMesh();
-        Kite(reflected,V(542,32.19f,1458),flat,10,frost);
+        Kite(reflected,V(302,32.19f,1458),flat,10,frost);
         reflected.Finish("The red eye of the kite",root,paint,false,false).gameObject.layer=6;
         for(int j=0;j<9;j++)
         {
-            var p=V(524,32.13f,1468)+Vector3.Scale(Ring(j*.785f),V(41,0,34));
+            var p=V(284,32.13f,1468)+Vector3.Scale(Ring(j*.785f),V(41,0,34));
             Kite(lit,p,flat*Quaternion.Euler(0,0,j*146),2.5f+j*.42f,frost);
         }
         for(int i=0;i<13;i++)
@@ -243,7 +232,7 @@ sealed partial class WinterVista
             tones[i]=t.Finish("Bell seat",root,light,false,false);
             tones[i].position=gate; tones[i].gameObject.SetActive(false);
             var post=Chart+Ring(i*PI*2/13)*13;
-            if(post.z<Chart.z-9 || Abs(post.z-1470)<4 && post.x<526)continue;
+            if(post.z<Chart.z-9 || Abs(post.z-1470)<4 && post.x<286)continue;
             m.Pole(post,post+up*8.3f,.78f,.44f,steel,8,green);
             m.Pole(post+up*8.3f,post+up*10.06f,.53f,1.4f,gold,9);
             Stop(post+up*4.7f,V(1.04f,9.42f,1.04f));
@@ -275,9 +264,9 @@ sealed partial class WinterVista
             m.Pole(start-up*.37f,end-up*.37f,.095f,.083f,green,8);
             m.Pole(start,Chart+up*9.39f+a*6,.086f,.042f,gold,6);
             m.Pole(Chart+a*6+up*9.39f,Chart+b*6+up*9.39f,.131f,.138f,lamp,6);
-            var basin=V(526,22,1470);
+            var basin=V(286,22,1470);
             var point=basin+Vector3.Scale(a,V(29.7f,0,24));
-            if(point.z<1450 && Abs(point.x-526)<9 || point.x<519 && Abs(point.z-1470)<9)continue;
+            if(point.z<1450 && Abs(point.x-286)<9 || point.x<279 && Abs(point.z-1470)<9)continue;
             var lip=point+up*9.91f;
             var tip=point+V(1.3f*Sin(j),4.47f+2.71f*Sin(j*1.89f),1.6f*Cos(j));
             m.Pole(lip,tip,2.54f,.23f,blue,6,glass);
@@ -308,7 +297,7 @@ sealed partial class WinterVista
         wheel.position=heart+V(0,0,-.105f);
         for(int i=0;i<18;i++)
         {
-            var p=V(526,22.12f,1446+i*1.03f);
+            var p=V(286,22.12f,1446+i*1.03f);
             m.Box(p,V(5.1f,.16f,.996f),i%2==0?green:steel);
             foreach(int s in sides)
             {
@@ -320,6 +309,6 @@ sealed partial class WinterVista
                 }
             }
         }
-        Stop(V(526,22.094f,1454.75f),V(5.12f,.21f,18.46f),default,true);
+        Stop(V(286,22.094f,1454.75f),V(5.12f,.21f,18.46f),default,true);
     }
 }

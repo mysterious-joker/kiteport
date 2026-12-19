@@ -30,7 +30,7 @@ public sealed partial class Fernwake
                 Pair("The carved stag has a red line round one foot. In the valley, hoof prints lead west from the lake’s southern shore.","刻筒上的白鹿脚边刻着一道红线。山谷里，一行蹄印从湖南岸向西延伸。"),null);
             return;
         }
-        Ask(Pair("Vey’s field notes   /   Under the wind","薇雅的考察笔记   /   风声深处"),
+        Ask(Pair("17   /   Vey’s field notes   /   Under the wind","17号   /   薇雅的考察笔记   /   风声深处"),
             Pair("“They all wrote down wind. Slow it down. There’s a bell under it!” A white stag marks the handle. Three frost flowers form on the west rim and two on the east. Beyond the tent, two vanes feed the ice flowers.","「他们都记成风声。转慢点儿，底下藏着一声钟！」把手上刻着白鹿。西三朵，东两朵，霜花结在刻筒两端。帐篷外，一对风标把风送进冰花。"),
             i=>{if(i==0)TestFlowers();},
             Pair("Play against the ice","与冰花合奏"),Pair("Inspect the vanes","去看风标"));
@@ -78,7 +78,7 @@ public sealed partial class Fernwake
         }
         pulseAt=time;pulseOrigin=W.Horn;
         soundscape?.IceFlute(1,.28f);ResolveStop(19);
-        Notice(Pair("One clear note. Snow slides off the sled trail to the west.","一声清鸣，西边雪橇道上的积雪滑开了。"));
+        Notice(Pair("A red-eyed kite sketch under the snow! Follow the runners west.","雪下露出红眼鸢星图！沿雪橇印往西。"));
     }
 
     void TurnStars()
@@ -112,7 +112,7 @@ public sealed partial class Fernwake
     }
     void RingSeats()
     {
-        LogEvent("hammer",20,0,"The observatory names a bare hill where Aurelia stands. I know the first twelve bells. The last seat is dark.","古观星台把奥蕾莉亚标作荒丘。前十二声钟，我都认得。最后一座没有亮。");
+        LogEvent("hammer",20,0,"The observatory names a bare hill where Aurelia stands. I know the first twelve bells. The empty seat sights the upper Court.","古观星台把奥蕾莉亚标作荒丘。前十二声钟，我都认得。空位指向天灯宫上方。");
         ResolveStop(20);bellWait=0;bellSeat=0;
         for(int i=1;i<13;i++)winter.tones[i].gameObject.SetActive(false);
         Notice(Pair("The map shows a bare hill where Aurelia stands. Count the lights.","星图上，奥蕾莉亚所在的地方还是荒丘。数数亮起的灯。"));
