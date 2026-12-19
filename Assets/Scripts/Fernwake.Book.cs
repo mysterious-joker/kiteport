@@ -75,9 +75,22 @@ public sealed partial class Fernwake
                 for(int s=-1;s<=1;s+=2){Edge(s*49,-40,s*54,51,6);Edge(s*10,-1,s*22,30);Edge(s*22,30,0,30);}
                 Edge(0,-26,0,-1);Disc(x,y+35,6,hot);break;
             case 5:
-                for(int k=0;k<7;k++)
-                    for(int s=-1;s<=1;s+=2)Engrave(p+new Vector2(s*(22+k*9),4-k*6),71-k*5,6,-s*(47-k*5),k%2==0?hot:tone);
-                Disc(x,y+18,10,hot);break;
+                Edge(-10,55,0,24,3);
+                for(int k=-3;k<=3;k++)
+                {
+                    float h=k*PI*.19f, r=82-12*Abs(k);
+                    var tip=new Vector2(r*Sin(h),24-r*Cos(h));
+                    Edge(0,24,tip.x,tip.y);
+                    for(int s=-1;s<=1;s+=2)
+                    {
+                        float a=h+s*.225f;
+                        float b=r*(.46f+.08f*Cos(h));
+                        Edge(tip.x,tip.y,b*Sin(a),24-b*Cos(a),2);
+                        Edge(b*Sin(a),24-b*Cos(a),0,24,1);
+                    }
+                }
+                Engrave(p+new Vector2(0,55),66,7,0,tone);
+                break;
             case 6:
                 for(int k=0;k<7;k++)Engrave(p+new Vector2(34*Cos(k*2*PI/7),34*Sin(k*2*PI/7)),23,23,0,k%2==0?hot:tone);
                 Disc(x,y,8,hot);break;
@@ -164,7 +177,11 @@ public sealed partial class Fernwake
             if(Button(a1,y+436,188,42,"Follow bearing",true)){Track(lead,false);return;}
             if(Button(a1+200,y+436,210,42,"Visit nearby stop")){Track(lead,true);return;}
         }
-        else if(Button(a1,y+436,410,42,Answered?"Watch the reply":"Listen to the Choir",true)){WatchReply();return;}
+        else
+        {
+            if(Button(a1,y+436,195,42,Answered?"Watch the reply":"Listen to the Choir",true)){WatchReply();return;}
+            if(Button(a1+205,y+436,205,42,"The other shore")){BeginFilm(ReturnCut);return;}
+        }
         if(Button(a1,y+518,114,37,"‹   Previous"))OpenBook((i+9)%10);
         if(Button(a1+127,y+518,114,37,"Next   ›"))OpenBook((i+1)%10);
         if(Button(a1+252,y+518,158,37,"J   Close"))Show(Page.Explore);
@@ -207,6 +224,9 @@ public sealed partial class Fernwake
         Plate(24,98,190,39,tint,14);
         Text(39,98,166,39,ReadLeaf(0)?$"J   Stone book    {LeafCount}/10":"J   The Second Sky",15,gilt,true);
         if(GUI.Button(new Rect(24,98,190,39),GUIContent.none,GUIStyle.none))Journal();
+        Plate(24,144,190,36,tint,12);
+        Text(39,144,166,36,"L   Field journal",15,patina,true);
+        if(GUI.Button(new Rect(24,144,190,36),GUIContent.none,GUIStyle.none))Notes();
         if(tracked<0 || pin>=0)return;
         Vector3 target=Objective(tracked);
         var d=target-Here;

@@ -41,8 +41,20 @@ public sealed partial class Fernwake
         float dt=Min(Time.deltaTime,.067f);
         if(nativeGestures) KitepadRead(out gesture.x,out gesture.y,out gesture.z);
         var k=Keyboard.current;
+        if(film!=0)
+        {
+            if(!testRun)
+            {
+                if(k!=null && (k.escapeKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame))EndFilm();
+                else ProjectFilm(filmTime+Min(.12f,Time.unscaledDeltaTime));
+            }
+            return;
+        }
         if(!testRun && !sailing && k!=null) ReadControls(k);
+        if(film!=0)return;
         MuteMotors(muted || page!=Page.Explore);
+        if(page==Page.Codex){PositionCover();return;}
+        if(!Inside && page!=Page.Menu)PersonTick(dt);
         if((page==Page.Menu || InStory) && !testRun) return;
         time+=dt;
         Advance(dt/68);
@@ -63,10 +75,11 @@ public sealed partial class Fernwake
 
         CheckPassages();
         StoryWorld(dt);
+        if(!Inside){CityTick(dt);bay.PetalfallDoors(Here,dt);SpiritTick(dt);}
         float speed=new Vector2(velocity.x,velocity.z).magnitude;
         bool grounded=sailing || body.isGrounded || swimming || !body.enabled;
         swimAmount=MoveTowards(swimAmount,swimming?1:0,dt*4);
-        avatar.Pose(speed,grounded,dt,swimAmount,seated,climbing,vertical,flightBlend);
+        avatar.Pose(speed,grounded,dt,swimAmount,seated,climbing,vertical,flightBlend,bankAngle);
         float falls=Min((Here-V(-16,0,30)).magnitude,(Here-V(-1160,5,228)).magnitude*.52f);
         falls=Min(falls,(Here-V(30,20,490)).magnitude*.6f);
         falls=Min(falls,(Here-BayIsland.Mill).magnitude*.41f);
@@ -79,6 +92,7 @@ public sealed partial class Fernwake
             new Vector4(Sin(Deg2Rad*heading),Cos(Deg2Rad*heading),1-daylight,Here.y) : Vector4.zero);
         Follow(dt);
         Weather(dt);
+        DrawTracks();
     }
 
     void ReadControls(Keyboard k)
@@ -88,7 +102,9 @@ public sealed partial class Fernwake
             if(k.escapeKey.wasPressedThisFrame || k.jKey.wasPressedThisFrame)Show(Page.Explore);
             return;
         }
+        if(page==Page.Codex){NotesKeys(k);return;}
         if(InStory){ReadStoryKeys(k);return;}
+        if(page==Page.Explore && !Inside && !building && k.lKey.wasPressedThisFrame){Notes();return;}
         if(k.jKey.wasPressedThisFrame && !Inside && !building){Journal();return;}
         if(k.escapeKey.wasPressedThisFrame)
         {
@@ -195,7 +211,7 @@ public sealed partial class Fernwake
         {
             stride+=new Vector2(moved.x,moved.z).magnitude;
             bool wood=Inside || (Abs(Here.y-1.02f)<.13f && (distanceToPier<8||distanceToFar<8));
-            if(stride>(fast?1.48f:1.10f)){ stride=0;StepSound(wood); }
+            if(stride>(fast?1.48f:1.10f)){ stride=0;StepSound(wood);if(!wood)Footfall(); }
         }
     }
 }

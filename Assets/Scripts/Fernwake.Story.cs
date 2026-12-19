@@ -38,7 +38,7 @@ public sealed partial class Fernwake
     bool ReadLeaf(int id)=>(progress.leaves&(1<<id))!=0;
     bool HaveFlight=>ReadLeaf(5);
     bool CanLift=>progress.liftLesson || HaveFlight;
-    bool InStory=>page==Page.Book || page==Page.Talk;
+    bool InStory=>page==Page.Codex || page==Page.Book || page==Page.Talk;
     int LeafCount
     {
         get{int n=0;for(int i=0;i<10;i++)if(ReadLeaf(i))n++;return n;}
@@ -175,6 +175,7 @@ public sealed partial class Fernwake
         pin=-1;
         Chime();Save();
         OpenBook(id);
+        if(id==9)BeginFilm(3);
     }
 
     void Pulse()
@@ -245,7 +246,10 @@ public sealed partial class Fernwake
                 break;
             case 5:
                 if((progress.leaves&31)!=31){Track(NextLeaf,false);return;}
-                progress.liftLesson=true;Save();Track(5,false);break;
+                bool first=!progress.liftLesson;
+                progress.liftLesson=true;Save();Track(5,false);
+                if(first)BeginFilm(2,true);
+                break;
             case 6:
                 if(pick==0 && !ReadLeaf(2)){response="I can hear a lie, little one. Go and ask the keeper of Sporelight.";return;}
                 if(pick==1 && progress.coins<18){response="Eighteen coins, or bring me Tavi's account of the roots.";return;}

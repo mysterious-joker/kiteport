@@ -6,7 +6,7 @@ Story bible for Kiteport. Contains the ending of the planetary arc.
 
 Two million years ago there was no land on Neral. There were people. The Choir lived as migrating pressure waves in a deep atmosphere of hydrogen, water, silicates and metallic dust. Their children inherited songs that could take centuries to sing.
 
-A dying stellar companion began stripping away the atmosphere. A second civilization, the sounders, answered the Choir's distress call with a beam that fixed the standing waves in place. Within the beam, matter could remember a pressure after the force that made it was gone. Dust fell along those seams and bound into rock. The first mountains were the ridges of a held note. It took another million years for the ocean to rain out. The first people went quiet beneath it.
+A dying stellar companion began stripping away the atmosphere. The Sounders heard the distress call. They opened a stone book above a small lake on their survey moon. The ten facing stones bent the light of the dying star into one narrow beam. That light fixed the standing waves in place. Within the beam, matter could remember a pressure after the force that made it was gone. Dust fell along those seams and bound into rock. The first mountains were the ridges of a held note. It took another million years for the ocean to rain out. The first people went quiet beneath it.
 
 This is the one impossible law of the story. A sealed crystal can borrow weight or heat if another part of the same network takes the difference. A practitioner learns to hear that exchange, then to redirect it. A machine can do the same thing. There is always another end.
 
@@ -20,9 +20,21 @@ This is the one impossible law of the story. A sealed crystal can borrow weight 
 
 ## The rain of amber
 
-Cartographer Asha disappeared tracing a response from inside the stone. Her child still carries the brass clasp of her notebook. A wandering moonlet arrives with an amber lake in its crater. The stone leaves inside it are a reply from the sounders, whose last ship burned its engines to make the beam. The instrument was designed to separate on arrival. Each landing lets an independent community decide whether to return its part.
+Cartographer Asha disappeared tracing a response from inside the stone. Her child still carries the brass clasp of her notebook. A wandering moonlet arrives with an amber lake in its crater. The stone leaves are the very instrument whose pages emitted the beam. The last Sounder ship carried the book to safety. For two million years it listened for ten independent echoes, proof that a world had formed and could answer for itself. The tenth was Asha tapping a child's lullaby on a sample jar. The survey moon set course for Neral. The instrument was designed to separate on arrival. Each landing lets an independent community decide whether to return its part.
 
 The civic Board wants the complete book to own the energy supply. Warden Vey wants to bury the last plate because she has seen the evacuation diagram. Asha hid her survey inside its margins. The diagram is also a plan for a listening vessel. The child can spend the power to send a reply or keep the line open to a familiar voice. Both choices preserve the inhabited surface. The fate of the other end remains open for a later voyage.
+
+## Who could have seen the light?
+
+The opening stays on Neral's side of the crossing. In the field the Sun Kings’ bedrock cuts, a pearl in the orrery, the archivist's unfinished drawing and the twin signals in the Maris laboratory can be discovered independently. Sen can prove that the materials match. Jian knows how to lift a leaf. The Choir can tell us what happened to the atmosphere. None of them witnessed the source.
+
+Only a reunited binding can play the record in the opposite direction. In either ending, repeat the blue-green storm and the inward fold. Draw the eye back to the open plates. Show them emitting the beam before Asha speaks. Their backs carry a second drawing, the listening vessel. A child has to decide how to use the last pulse before seeing what the first one did.
+
+The Sounders operated the instrument. Who made it, how many times it has opened, who might still be listening and whether the first use was an act of mercy remain open. Asha's tenth note and the voyage of the survey moon are background for future discoveries. Avoid putting the answer in a menu, achievement, early manuscript or shop description.
+
+## Two households
+
+En's sister went up to the Court to keep a ledger of rain. Sending a letter downhill costs the Court nothing if it is written in steam. Every spring one of the library seals appears in En's kettle. The little five-tailed guide knows where to look for it. This story crosses the same height difference as Jian's lesson without requiring the player to learn flight.
 
 ## Rules for new regions
 

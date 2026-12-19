@@ -31,7 +31,7 @@ public sealed partial class Fernwake
     }
     void UpdateSound(float dt,bool indoors,bool swimming,float movementSpeed,
                      float beachDistance,float fallsDistance,float daylight)
-        => soundscape?.Mix(dt,indoors,swimming,movementSpeed,beachDistance,fallsDistance,daylight,Here.y,storm);
+        => soundscape?.Mix(dt,indoors,swimming,movementSpeed,beachDistance,fallsDistance,daylight,Here.y,storm,flightBlend);
     void StepSound(bool pier) => soundscape?.Step(pier);
     void Chime() => soundscape?.Chime();
     void Splash() => soundscape?.Splash();
@@ -39,7 +39,7 @@ public sealed partial class Fernwake
 
 // Bake a small bank of acoustic samples over the first few frames. All continuous
 // playback, resampling, stereo mixing and note scheduling use Unity's native mixer.
-sealed class BayAudio
+sealed partial class BayAudio
 {
     const int Rate=24000;
     const int Polyphony=16;
@@ -80,7 +80,7 @@ sealed class BayAudio
         var src=bus.AddComponent<AudioSource>();
         src.playOnAwake=false;
         src.spatialBlend=0;
-        src.mute=muted;
+        src.mute=muted || filmCut!=0;
         sources.Add(src);
         return src;
     }
@@ -93,12 +93,13 @@ sealed class BayAudio
     public void Mute(bool value)
     {
         muted=value;
-        foreach(var source in sources) source.mute=value;
+        ApplyBusMute();
     }
 
     public void SetMusic(float value)
     {
         music=value;
+        MixOrchestra(AudioSettings.dspTime);
         for(int i=0;i<Polyphony;i++)
             if(voices[i]) voices[i].volume=music*levels[i];
     }
@@ -121,6 +122,14 @@ sealed class BayAudio
             yield return null;
         }
         nextNote=AudioSettings.dspTime+.16;
+        // Spread instrument preparation over several frames. An immediate
+        // opening can request a particular voice earlier through ScoreSample.
+        for(int i=0;i<library.Length;i++)
+        {
+            if(library[i])continue;
+            ScoreSample((Desk)i);
+            yield return null;
+        }
         bird=Call(true);
         cricket=Call(false);
         yield return null;
@@ -141,8 +150,9 @@ sealed class BayAudio
         if(source.clip) source.volume=Lerp(source.volume,target,k);
     }
 
-    public void Mix(float dt,bool inside,bool afloat,float movement,float beach,float waterfall,float daylight,float height,float storm)
+    public void Mix(float dt,bool inside,bool afloat,float movement,float beach,float waterfall,float daylight,float height,float storm,float flight)
     {
+        if(filmCut!=0)return;
         indoors=inside;
         swimming=afloat;
         wet=beach<.8f;
@@ -155,7 +165,9 @@ sealed class BayAudio
         waves.pitch=Lerp(1,.43f,submerged);
         float coast=1-SmoothStep(0,1,InverseLerp(1,28,beach));
         float cascade=1-SmoothStep(0,1,InverseLerp(2,39,waterfall));
-        Ease(leaves,(.025f+.022f*day+.049f*storm)*outside*(1-submerged),k);
+        float slipstream=flight*InverseLerp(3,48,movement);
+        leaves.pitch=Lerp(leaves.pitch,.95f+.47f*slipstream,k);
+        Ease(leaves,(.025f+.022f*day+.049f*storm+.19f*slipstream)*outside*(1-submerged),k);
         Ease(waves,(afloat?.105f:.072f*coast)*outside,k);
         Ease(falls,(.144f*cascade+.058f*storm)*outside*(1-submerged),k);
         if(indoors || submerged>.05f) wildlife.volume=MoveTowards(wildlife.volume,0,dt*3);
@@ -181,12 +193,12 @@ sealed class BayAudio
 
     public void Schedule()
     {
-        if(nextNote==0) return;
+        if(filmCut!=0 || nextNote==0) return;
         double now=AudioSettings.dspTime;
         // Skip missed subdivisions after a suspend rather than playing a backlog.
         if(nextNote<now+.02) nextNote=now+.08;
         if(nextNote>now+.20) return;
-        if(!muted && music>.001f) Score(now,nextNote);
+        if(!muted && music>.001f) CloudFerry(now,nextNote);
         nextNote+=Eighth;
         tick=(tick+1)%(ScoreBars.Length*8*2);
     }
@@ -281,7 +293,7 @@ sealed class BayAudio
         new[]{38,54,57,62,64,  0, 0, 0, 0,  0, 0, 0, 0}
     };
 
-    void Score(double now,double at)
+    void CloudFerry(double now,double at)
     {
         int bar=tick/8%ScoreBars.Length, sub=tick%8;
         var line=ScoreBars[bar];

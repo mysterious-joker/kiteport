@@ -26,12 +26,22 @@ public sealed partial class Fernwake
             File.WriteAllBytes(Path.Combine(folder,name+".png"),image.EncodeToPNG());
             Destroy(image);
         }
+        if(Reel)
+        {
+            BeginFilm(Prologue);
+            yield return PlayStudy(Photo,true);
+            Expect(film==0 && progress.watched && LeafCount==0,"first play of opening returns to unclaimed clasp");
+        }
         for(int i=0;i<4;i++) yield return null;
-        foreach(var shader in new[]{"Island","Lagoon","BaySky","Aurora","Spray","SkyVeil","Coachwork","Meridian","Lucent"})
+        foreach(var shader in new[]{"Island","Lagoon","BaySky","Aurora","Spray","SkyVeil","Coachwork","Meridian","Lucent","Mistral","Impressions","Siderite","AmberTide","Parallax","MeridianReflection"})
             Expect(Resources.Load<Shader>(shader).isSupported,shader+" shader");
         var bounds=new Bounds(Here,Vector3.zero);
         foreach(var renderer in avatar.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(renderer.bounds);
         Expect(bounds.size.y>1.25f && bounds.size.y<1.89f,"avatar height "+bounds.size.y);
+        BeginFilm(ReturnCut);
+        Expect(film==0,"the reverse angle is sealed on a new save");
+        BeginFilm(LessonCut);
+        Expect(film==0,"a memory cannot give flight before training");
         yield return Photo("Outlook");
         hud=false;
         yield return Photo("Bay");
@@ -551,7 +561,9 @@ public sealed partial class Fernwake
         Answer(1);Bound(4);
         Meet(5,V(937,215.15f,-1156),90);
         Answer(0);
-        Expect(CanLift && !HaveFlight,"Jian teaches lift");
+        Expect(CanLift && !HaveFlight && film==LessonCut,"Jian teaches lift");
+        yield return PlayStudy(Photo);
+        Expect(flying && (Here-Winds[0]).magnitude<12,"first flight starts in control facing ring one");
         SceneAt(V(1075,215.13f,-1020),0,-9,11);
         ToggleLift();
         for(int i=0;i<3;i++)
@@ -620,10 +632,15 @@ public sealed partial class Fernwake
         Expect(encounter==9 && page==Page.Talk,"reach Asha from the cloud bell without fast travel");
         yield return Photo("Reply");
         string finalBranch=File.ReadAllText(saveFile);
-        Answer(1);StoryWorld(0);
+        Answer(1);
+        Expect(film==ReturnCut,"listening restores the reverse angle");
+        EndFilm();StoryWorld(0);
         Expect(progress.ending==2 && !replyVessel.gameObject.activeSelf,"keep the line open ending");
         progress=JsonUtility.FromJson<SaveData>(finalBranch);
-        Show(Page.Explore);Interact();Answer(0);Bound(9);
+        Show(Page.Explore);Interact();Answer(0);
+        Expect(film==ReturnCut,"sending restores the reverse angle");
+        yield return PlayStudy(Photo);
+        Bound(9);
         StoryWorld(0);
         Expect(replyVessel.gameObject.activeSelf,"send the reply ending");
         var playerAtEnd=Here;
@@ -657,7 +674,15 @@ public sealed partial class Fernwake
             }
             Expect(solid,"solid landmark "+landmark);
         }
-        File.Delete(saveFile);
+        Show(Page.Explore);Dismount();
+        yield return DriveChecks(Expect,Photo);
+        Show(Page.Explore);Dismount();
+        yield return CityChecks(Expect,Photo);
+        Show(Page.Explore);Dismount();
+        yield return CourtChecks(Expect,Photo);
+        Show(Page.Explore);Dismount();
+        yield return Soundings(Expect,Photo);
+        if(saveFile!=null)File.Delete(saveFile);
         Debug.Log(failed?"BAY CHECKS FAILED":"BAY CHECKS COMPLETE");
         Application.Quit(failed?1:0);
     }

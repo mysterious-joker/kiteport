@@ -143,9 +143,10 @@ public sealed partial class BayIsland
         Tick(0);
     }
 
+    const int FineIntervals=460;
     void Terrain()
     {
-        const int n=460, tileSize=46;
+        const int n=FineIntervals, tileSize=46;
         float step=2f*Extent/n;
         var elevations=new float[n+3,n+3];
         for(int j=-1;j<=n+1;j++)
@@ -178,7 +179,10 @@ public sealed partial class BayIsland
                 Color col=Color.Lerp(sand,turf,Line(p.y+brush*.58f,1.08f,1.62f));
                 col=Color.Lerp(sand,col,Line(PathDistance(x,z)+brush*.44f,1.22f,1.87f));
                 if(x>=19 && x<44 && z>=-2 && z<38 && p.y>1) col=Color.Lerp(C(0xc5a176),C(0xffddad),patch);
-                int k=land.Point(p,normal,col*shading[j*(n+1)+i]);
+                col*=shading[j*(n+1)+i];
+                if(Max(Abs(x),Abs(z))>Extent-8)
+                    col=Color.Lerp(col,GroundTone(x,z,p.y,1-normal.y),Line(Tide(x,z),Extent-8,Extent));
+                int k=land.Point(p,normal,col);
                 if(p.y> -3.6f) visible=true;
                 if (i>x0 && j>z0) land.Quad(k-tileSize-2,k-1,k,k-tileSize-1);
             }

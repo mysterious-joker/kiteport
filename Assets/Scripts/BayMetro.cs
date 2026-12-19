@@ -15,7 +15,8 @@ public sealed partial class BayIsland
     static readonly int[] MHome = { 0xd89172,0xeeb866,0xe5d2b8,0x86bbb5,0xada0a0 };
     readonly System.Random metroRandom = new(91103);
     float MR(float a,float b) => Lerp(a,b,(float)metroRandom.NextDouble());
-    Material metroLights, signalMaterial, metroGlass;
+    Material metroLights, signalMaterial, metroGlass, wetRoad;
+    readonly List<Renderer> neonReflections=new();
     Transform metroTrain, metroWheel;
     Camera metroEye;
     readonly List<(Transform obj, Vector3 origin, float phase, float direction)> metroWalkers = new();
@@ -25,6 +26,7 @@ public sealed partial class BayIsland
     {
         var coastal=Resources.Load<Shader>("Meridian");
         metroLights=new Material(coastal){name="Meridian • night windows"};
+        wetRoad=new Material(Resources.Load<Shader>("MeridianReflection")){name="Meridian • wet asphalt"};
         signalMaterial=new Material(coastal){name="Meridian • vehicle lights"};
         signalMaterial.SetFloat("_Kind",1);
         metroGlass=new Material(coastal){name="Meridian • sun glass"};
@@ -36,7 +38,15 @@ public sealed partial class BayIsland
         for(int j=0;j<=8;j++)
         {
             float z=-1100+j*135;
-            MStrip(roads,V(-1170,MetroGrade,z),Vector3.right,980,22,C(0x394551));
+            // The old 980 m triangles exceeded the physics cooking limit.
+            // Reuse the exact edge indices across each of seven junctions.
+            for(int span=0;span<=7;span++)
+            {
+                float from=-1660+140*span;
+                int a=roads.Point(V(from,MetroGrade,z+11),Vector3.up,C(0x394551));
+                roads.Point(V(from,MetroGrade,z-11),Vector3.up,C(0x394551));
+                if(span>0)roads.Quad(a-2,a,a+1,a-1);
+            }
             for(int i=0;i<=6;i++)
             {
                 float x=-1580+i*140;
@@ -209,7 +219,17 @@ public sealed partial class BayIsland
                     homes ? "Terrace Gardens" : "Meridian";
         m.Finish(name,root,paint,true);
         if(downtown)glazing.Finish(name+" • glazing",root,metroGlass,false,false);
-        lights.Finish(name+" • lamps",root,metroLights,false,false);
+        var lamps=lights.Finish(name+" • lamps",root,metroLights,false,false);
+        if(j==3 || j==4 || i==0)
+        {
+            var mirror=new GameObject("Road reflections");
+            mirror.transform.SetParent(lamps,false);
+            mirror.AddComponent<MeshFilter>().sharedMesh=lamps.GetComponent<MeshFilter>().sharedMesh;
+            var renderer=mirror.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial=wetRoad;
+            renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            neonReflections.Add(renderer);
+        }
         var detail=street.Finish(name+" • street",root,paint,true);
         // Street furniture recedes independently of the skyline.
         var group=detail.gameObject.AddComponent<LODGroup>();
@@ -542,9 +562,16 @@ public sealed partial class BayIsland
     void MetroTick(float t)
     {
         metroLights.SetFloat("_Power",powerCut?.08f:1);
+        wetRoad.SetFloat("_Power",powerCut?.08f:1);
         metroTrain.position=V(-1600,16.96f,-560+472*Sin(t*.051f));
         metroWheel.localRotation=Quaternion.Euler(t*4,0,0);
         var eye=metroEye ? metroEye.transform.position : V(-1160,5,-560);
+        bool reflect=eye.y>5.15f && eye.y<77 && Shader.GetGlobalFloat("_LightLevel")<.88f;
+        foreach(var r in neonReflections)
+        {
+            bool near=reflect && r.bounds.SqrDistance(eye)<195*195;
+            if(r.enabled!=near)r.enabled=near;
+        }
         foreach(var (obj,origin,phase,direction) in metroWalkers)
         {
             bool near=!metroEye || (eye-origin).sqrMagnitude<210*210;

@@ -130,10 +130,16 @@ public sealed partial class BayIsland
         Shader.SetGlobalTexture("_ContinentalDepth",seaChart);
         Shader.SetGlobalFloat("_ContinentalScale",1/(step*(n+1)));
 
+        // Replace the first coarse cell outside Fernwake with a graded strip.
+        // Both resolutions use the exact positions of their existing edge vertices.
+        const int lo=n/2-rows, hi=n/2+rows;
+        bool BorderCell(int i,int j)=>
+            ((i==lo || i==hi+1) && j>lo && j<=hi) ||
+            ((j==lo || j==hi+1) && i>lo && i<=hi);
         for(int y=0;y<n;y+=rows)
         for(int x=0;x<n;x+=rows)
         {
-            if(x>=400 && x<480 && y>=400 && y<480)continue;
+            if(x>=lo && x<hi && y>=lo && y<hi)continue;
             var mesh=new BayMesh();
             bool dry=false;
             for(int j=y;j<=y+rows;j++)
@@ -143,10 +149,43 @@ public sealed partial class BayIsland
                 var normal=V(h[i,j+1]-h[i+2,j+1],2*step,h[i+1,j]-h[i+1,j+2]).normalized;
                 var k=mesh.Point(V(px,level,pz),normal,GroundTone(px,pz,level,1-normal.y));
                 dry|=level> -1;
-                if(i>x && j>y)mesh.Quad(k-rows-2,k-1,k,k-rows-1);
+                if(i>x && j>y && !BorderCell(i,j))mesh.Quad(k-rows-2,k-1,k,k-rows-1);
             }
             var land=mesh.Finish("Continental shelf",root,paint,true,dry);
             land.gameObject.layer=TerrainLayer;
+        }
+        for(int edge=0;edge<4;edge++)
+        {
+            bool alongX=edge<2, positive=(edge&1)==0;
+            int outer=positive?hi+1:lo-1;
+            var seam=new BayMesh();
+            float fine=2f*Extent/FineIntervals;
+            for(int i=0;i<=FineIntervals;i++)
+            {
+                float along=i*fine-Extent,cross=positive?Extent:-Extent;
+                float a=alongX?along:cross,b=alongX?cross:along;
+                float level=Height(a,b);
+                Vector3 normal=V(Height(a-fine,b)-Height(a+fine,b),2*fine,Height(a,b-fine)-Height(a,b+fine)).normalized;
+                seam.Point(V(a,level,b),normal,GroundTone(a,b,level,1-normal.y));
+            }
+            for(int k=lo;k<=hi;k++)
+            {
+                int i=alongX?k:outer,j=alongX?outer:k;
+                float a=i*step-Horizon,b=j*step-Horizon,level=h[i+1,j+1];
+                Vector3 normal=V(h[i,j+1]-h[i+2,j+1],2*step,h[i+1,j]-h[i+1,j+2]).normalized;
+                seam.Point(V(a,level,b),normal,GroundTone(a,b,level,1-normal.y));
+            }
+            // Connect the next closest pair, preserving upward winding on all sides.
+            const int coarseIntervals=hi-lo;
+            int u=0,v=0;
+            while(u<FineIntervals || v<coarseIntervals)
+            {
+                int a=u,b=FineIntervals+1+v;
+                int c=v==coarseIntervals || (u<FineIntervals && (2*u+1)*coarseIntervals<=(2*v+1)*FineIntervals)
+                    ?++u:FineIntervals+1+(++v);
+                if(alongX==positive)seam.Tri(a,b,c);else seam.Tri(a,c,b);
+            }
+            seam.Finish("Fernwake shoreline transition",root,paint,true).gameObject.layer=TerrainLayer;
         }
         Highways();
         Empires(); Realms(); Metro();

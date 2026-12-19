@@ -10,6 +10,7 @@ public sealed partial class BayIsland
     {
         if(x> -1638 || z< -1140 || z>10)return h;
         float sand=5-16*Line(-x+9*Sin(z*.034f)+4*Sin(z*.061f),1653,1742);
+        sand=Lerp(sand,5,Range(x,-1660,-1648,4)*Range(z,-262,-242,5));
         if(x< -1740)sand=Lerp(sand,h,Line(-x,1740,1820));
         float dx=(x+1835)/121,dz=(z+765)/172;
         float radius=Sqrt(dx*dx+dz*dz)+.016f*Sin(.098f*z);
@@ -155,7 +156,7 @@ public sealed partial class BayIsland
             }
             if(z< -408 || i%4==2)continue;
             var beach=Ground(-1662+MR(-6,7),z);
-            if(beach.y<1)continue;
+            if(beach.y<1 || Abs(z+252)<14)continue;
             var top=beach+V(0,3,0);
             sand.Pole(beach-Vector3.up,top,.09f,.06f,MStone,6);
             Color color=C(MNeon[i%5]);
@@ -186,6 +187,7 @@ public sealed partial class BayIsland
             sand.Box(p+V(0,6,0),V(6,.4f,5.44f),C(0xff674a),Quaternion.Euler(0,0,6));
             sand.Oval(p+V(0,.52f,-3.22f),V(.32f,.44f,2.14f),C(0xff8040),10,5);
         }
+        BeachVolley(sand,cloth);
         sand.Finish("Sun coral • palm beach",root,paint,true,false);
         cloth.Finish("Cabana parasols",root,paint);
     }

@@ -4,8 +4,9 @@ using static UnityEngine.Mathf;
 public sealed partial class Fernwake
 {
     AudioSource motor, tyreNoise;
-    readonly AudioClip[] intakes=new AudioClip[2];
+    readonly AudioClip[] intakes=new AudioClip[4];
     AudioClip roadBed, scrape;
+    static readonly float[] trailShift={0,6,11,17,24,31,39};
     static readonly float[] touringShift={0,8,16,23,31,38,45};
     static readonly float[] sportShift={0,12,22,31,39,47,54,62};
     int gear;
@@ -13,8 +14,9 @@ public sealed partial class Fernwake
     // A bank of close, periodic partials leaves room for the score and birds.
     // Saloon harmonics roll off quickly, while the supercar retains more valve
     // noise at high load. Build the samples once on first use of each vehicle.
-    static AudioClip EngineTone(bool sport)
+    static AudioClip EngineTone(int kind)
     {
+        bool sport=kind==1,trail=kind==3;
         const int rate=24000;
         var samples=new float[rate];
         var gen=new System.Random(sport?223:114);
@@ -22,8 +24,8 @@ public sealed partial class Fernwake
         for(int i=0;i<rate;i++)
         {
             float u=2*PI*i/rate;
-            float crank=(sport?32:23)*u+.054f*Sin(5*u)+.11f*Sin(3*u);
-            float exhaust=crank*(sport?4:6);
+            float crank=(trail?24:sport?32:22)*u+.054f*Sin(5*u)+.11f*Sin(3*u);
+            float exhaust=crank*(trail?3:sport?4:6);
             float beat=.88f+.071f*Cos(2*crank)+.046f*Sin(crank*2.5f);
             float pulse=.206f*Sin(crank*2)+.141f*Sin(exhaust)+.107f*Sin(exhaust*2+.76f)
                 +.059f*Sin(exhaust*3+.327f)+.076f*Sin(exhaust*.5f+crank*.5f);
@@ -31,10 +33,12 @@ public sealed partial class Fernwake
             filter+=.087f*(noise-filter);
             float valvetrain=.059f*Sin(crank*5)+.049f*Sin(exhaust*5+Sin(11*u))+
                              .042f*Sin(9*crank+.24f*Sin(4*u));
-            float texture=filter*(sport?.174f:.084f);
+            if(trail)pulse+=.28f*Sin(crank)+.136f*Sin(crank*1.5f+.15f*Sin(4*u));
+            if(sport)pulse+=.061f*Sin(crank*6+.22f*Cos(crank*2));
+            float texture=filter*(trail?.26f:sport?.174f:.084f);
             samples[i]=(pulse+valvetrain*(sport?1:.21f))*beat+texture*Clamp01(Min(i,rate-i)/138f);
         }
-        var clip=AudioClip.Create(sport?"Hot exhaust":"Silk exhaust",rate,1,rate,false);
+        var clip=AudioClip.Create(trail?"Low range":sport?"Hot exhaust":"Silk exhaust",rate,1,rate,false);
         clip.SetData(samples,0);
         return clip;
     }
@@ -73,7 +77,7 @@ public sealed partial class Fernwake
             roadBed=RoadTone(false);
             scrape=RoadTone(true);
         }
-        intakes[model]??=EngineTone(model==1);
+        intakes[model]??=EngineTone(model);
         gear=0;
         motor.clip=intakes[model];motor.volume=0;motor.pitch=.59f;
         tyreNoise.clip=roadBed;tyreNoise.volume=0;tyreNoise.pitch=.79f;
@@ -95,19 +99,21 @@ public sealed partial class Fernwake
     {
         float speed=Abs(mph);
         bool sport=model==1;
-        float[] ratios=sport?sportShift:touringShift;
+        float[] ratios=Offroad?trailShift:sport?sportShift:touringShift;
         while(gear<ratios.Length-2 && speed>ratios[gear+1])gear++;
         while(gear>0 && speed<ratios[gear]-1.7f)gear--;
         float engine=Lerp(gear==0?.08f:.47f,.94f,InverseLerp(ratios[gear],ratios[gear+1],speed));
         float load=braking?0:Abs(throttle);
         revs=Lerp(revs,engine*(.73f+.27f*load),1-Exp(-12*dt));
-        motor.pitch=Lerp(sport?.51f:.49f,sport?2.71f:1.74f,revs);
-        float volume=sport?.089f:.046f;
+        motor.pitch=Lerp(sport?.51f:.49f,Offroad?1.97f:sport?2.71f:1.74f,revs);
+        float volume=Offroad?.094f:sport?.105f:.04f;
         motor.volume=volume*(.44f+load*.69f+revs*.55f)*(cockpit?.68f:1);
         float speedFraction=Clamp01(speed/48);
-        tyreNoise.volume=Clamp01(speed*.22f)*(.031f+.097f*speedFraction+.046f*Abs(steering)
+        float rough=contactRumble*(Offroad?.105f:.067f);
+        float skid=Clamp01(Abs(driftAngle)*.061f);
+        tyreNoise.volume=Clamp01(speed*.22f)*(.027f+rough+.115f*skid+.09f*speedFraction+.046f*Abs(steering)
                             +(braking?.087f:0))*(cockpit?.67f:1);
-        tyreNoise.pitch=.77f+.56f*speedFraction;
+        tyreNoise.pitch=(Offroad?.64f:.77f)+.56f*speedFraction+skid*.72f;
         impactDelay-=dt;
         if(!muted && impact && Abs(before)>2 && impactDelay<=0)
         {

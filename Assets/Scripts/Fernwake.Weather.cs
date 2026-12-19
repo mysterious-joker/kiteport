@@ -27,6 +27,14 @@ public sealed partial class Fernwake
             precipitation=weather.Finish("Passing showers",transform,mat,false,false);
             precipitation.GetComponent<MeshFilter>().sharedMesh.bounds=new Bounds(Vector3.zero,Vector3.one*5000);
         }
+        float interval=progress.leaves==CompleteBook?39:87;
+        float eventTime=Repeat(time+interval-12,interval);
+        if(eventTime<2.38f && !Inside && daylight<.07f && storm<.3f && ReadLeaf(0))
+        {
+            float angle=Floor((time+interval-12)/interval)*2.4f;
+            Shader.SetGlobalVector("_Afterfall",new Vector4(eventTime/2.38f,Sin(angle),Cos(angle),progress.leaves==CompleteBook?2:1));
+        }
+        else Shader.SetGlobalVector("_Afterfall",Vector4.zero);
         bool winter=Here.z>852;
         float pressure=Sin(.023f*time+.0023f*Here.z+.0013f*Here.x-1)+.24f*Cos(.1f*time);
         float shower=SmoothStep(0,1,InverseLerp(.45f,1,pressure));

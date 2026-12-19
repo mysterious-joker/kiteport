@@ -114,6 +114,7 @@ public sealed partial class BayIsland
             }
             Flush("Southern gate • two dragons");
             ThroneDistrict();
+            Precincts();
             skyPool.Finish("Lotus channels",frame,VeilMaterial(3),false,false);
         }
 

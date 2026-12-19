@@ -11,11 +11,14 @@ Shader "Kiteport/Island"
         CBUFFER_START(UnityPerMaterial)
         half4 _Tint;
         CBUFFER_END
+        float4 _Zephyr;
         float3 bend(Input v)
         {
             float3 p=TransformObjectToWorld(v.pos.xyz);
             float breeze=sin(p.x*.64+p.z*.42+_Time.y*1.9)+.48*sin(p.z*1.54-_Time.y*2.7);
             p.xz+=v.col.a*breeze*float2(.11,.06);
+            float3 air=p-_Zephyr.xyz;
+            p.xz+=v.col.a*air.xz*_Zephyr.w*saturate(1.-dot(air,air)*.044)*.38;
             return p;
         }
         ENDHLSL

@@ -23,12 +23,12 @@ public sealed partial class Fernwake
         ("Glassback Pass",V(935,5.3f,-560),123,-6)
     };
     static readonly (Vector3 p,string thing,string story)[] Relics={
-        (V(620,7,587),"Open the sun seal","The seal shows a line of ships buried under the sand."),
+        (V(620,7,587),"Open the sun seal","Under the ships, five cuts cross the unworked bedrock."),
         (V(30,65,572),"Read the garden tablets","An inscription traces every canal to a frozen gate."),
-        (V(-490,8.6f,532),"Turn the orrery","A tiny pearl turns beneath the feet of the guardian."),
+        (V(-490,8.6f,532),"Turn the orrery","A pearl turns. A ray falls from an empty patch of sky."),
         (V(-490,-36,283),"Lift the pearl","A submerged bell answers from beyond the trench."),
         (V(620,32,1302),"Touch the ice throne","The throne is warm. A tiny sun burns under its seat."),
-        (V(1156,215,-1160),"Read the jade altar","Pilgrims tied wishes to the bell north of the court."),
+        (V(1156,215,-1160),"Read the jade altar","The first archivist drew the light. The margin above it is blank."),
         (V(1075,215,-924),"Ring the cloud bell","Across the pass, lanterns flicker in reply."),
         (V(-1330,14,602),"Grasp the sword","The blade sings when the windmills turn."),
         (V(-1270,16,-1353),"Examine the totem","Herd trails mark a river that vanished long ago."),
@@ -55,7 +55,7 @@ public sealed partial class Fernwake
         if(i!=4&&i!=5)body.Move(Vector3.down*.7f);
         if(i==4||i==5)
         {
-            swimming=true;vertical=0;
+            swimming=true;swimAmount=1;vertical=0;
             body.transform.position=i==4?V(-490,-.87f,158):port.spot;
         }
         pitch=port.pitch; zoom=desiredZoom=6.5f;

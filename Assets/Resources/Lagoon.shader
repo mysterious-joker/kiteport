@@ -35,7 +35,7 @@ Shader "Kiteport/Lagoon"
                 float2 p=v.world.xz;
                 float depth=max(0,SAMPLE_TEXTURE2D(_BayDepth,sampler_BayDepth,p*_BedScale+.5).r*5.-1.);
                 float offshore=SAMPLE_TEXTURE2D(_ContinentalDepth,sampler_ContinentalDepth,p*_ContinentalScale+.5).r;
-                if(max(abs(p.x),abs(p.y))>184.)depth=max(0,offshore*9.-1.);
+                depth=lerp(depth,max(0,offshore*9.-1.),smoothstep(181.,189.,max(abs(p.x),abs(p.y))));
                 float ripple=noise2(p*float2(.62,2.35)+float2(.29,-.66)*t);
                 float wave=noise2(p*.24+float2(-.06,.22)*t);
                 float surface=wave*.38+ripple*.62;

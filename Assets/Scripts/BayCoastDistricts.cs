@@ -60,7 +60,8 @@ public sealed partial class BayIsland
     {
         if(i==2 && j==4 || i==4 && j==7 || i==3 && j==3)return false;
         var glass=new BayMesh();
-        if(i==4 && j==4)Dynamo(m,glass,lights,p);
+        if(i==0 && j==4)SunsetRow(m,glass,lights,street);
+        else if(i==4 && j==4)Dynamo(m,glass,lights,p);
         else if(i==2 && j==1)Stadium(m,glass,lights,p);
         else if(i==0 && j==0)Yard(m,glass,lights,p);
         else if((j==3 || j==4) && i<5)

@@ -21,6 +21,8 @@ public sealed partial class Fernwake
         public int finds;
         // Zero is a new story on both fresh and pre-0.4 saves.
         public int leaves, blooms, currentGate, windGate, bargains, ending;
+        public bool watched, kettleSong, matchedSeal, metYoru;
+        public int samples;
         public bool rootRequest, divingLesson, liftLesson, reserveRequested, backup, gridCut, listened, translated, frost;
         public int coins, fruit, decor, loaves, bouquets, books, tea, lumber, dayNumber;
         public float hour;
@@ -41,11 +43,10 @@ public sealed partial class Fernwake
     string buildHint;
     const int Capacity=128;
 
-    void PreparePlots()
+    bool snapshotPending;
+    void ReadProgress()
     {
-        saveFile=Path.Combine(Application.persistentDataPath,"fernwake-01.json");
-        if(testRun) saveFile=Path.Combine(Application.temporaryCachePath,"fernwake-check-"+Guid.NewGuid().ToString("N")+".json");
-        progress=new SaveData();
+        snapshotPending=false;
         if(File.Exists(saveFile))
         {
             try
@@ -57,6 +58,9 @@ public sealed partial class Fernwake
                     if(p.id<1 || p.kind<0 || p.kind>=prefabs.Length || !IsPlot(p.position) || !ids.Add(p.id))
                         throw new InvalidDataException("Invalid piece");
                 progress=data;
+                // Only existing, validated, pre-opening saves need a snapshot.
+                // Keep the original bytes until the first successful atomic save.
+                snapshotPending=!data.watched && !File.Exists(saveFile+".pre-0.5");
             }
             catch(Exception ex)
             {
@@ -65,6 +69,14 @@ public sealed partial class Fernwake
                 Notice("Could not read the save. Playing without saving.");
             }
         }
+    }
+
+    void PreparePlots()
+    {
+        saveFile=Path.Combine(Application.persistentDataPath,"fernwake-01.json");
+        if(testRun) saveFile=Path.Combine(Application.temporaryCachePath,"fernwake-check-"+Guid.NewGuid().ToString("N")+".json");
+        progress=new SaveData();
+        ReadProgress();
         if(progress.version==0)
         {
             progress.version=2;
@@ -102,7 +114,12 @@ public sealed partial class Fernwake
         {
             string temp=saveFile+".tmp";
             File.WriteAllText(temp,JsonUtility.ToJson(progress));
-            if(File.Exists(saveFile)) File.Replace(temp,saveFile,null);
+            if(File.Exists(saveFile))
+            {
+                string backup=snapshotPending && !File.Exists(saveFile+".pre-0.5")?saveFile+".pre-0.5":null;
+                File.Replace(temp,saveFile,backup);
+                snapshotPending=false;
+            }
             else File.Move(temp,saveFile);
         }
         catch (IOException ex) { Debug.LogWarning(ex.Message); Notice("Could not write the local save."); }

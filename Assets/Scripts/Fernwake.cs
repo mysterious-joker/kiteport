@@ -7,7 +7,7 @@ using static BayMesh;
 // The scene has one persistent camera, sun and volume. Runtime art is seeded per island.
 public sealed partial class Fernwake : MonoBehaviour
 {
-    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag, Book, Talk, Coda }
+    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag, Book, Talk, Coda, Codex }
     Page page;
     Camera eye;
     Light sun;
@@ -72,8 +72,10 @@ public sealed partial class Fernwake : MonoBehaviour
         StartGestures();
         PrepareLife();
         SetUpStory();
+        for(int i=0;i<2;i++)bay.wavePlots[i].gameObject.SetActive((progress.samples&(1<<i))!=0);
         SetLight();
         if (testRun) StartCoroutine(CheckBay());
+        else if(!progress.watched) BeginFilm(1);
     }
 
     void OnApplicationFocus(bool focus)
@@ -111,7 +113,11 @@ public sealed partial class Fernwake : MonoBehaviour
         body.enabled=true;
         body.Move(Vector3.down*.22f);
         swimming=wading=climbing=gripping=flying=false;
-        launchVertical=0;
+        // Relocation has no intermediate frames to blend through.
+        // Discard an old swim stroke or bank before posing at the new stop.
+        launchVertical=flightBlend=swimAmount=bankAngle=0;
+        descending=false;
+        foreach(var trail in slip)if(trail){trail.emitting=false;trail.Clear();}
         yaw=heading; pitch=6; ResetView();
     }
 
@@ -158,6 +164,7 @@ public sealed partial class Fernwake : MonoBehaviour
     void Notice(string text){message=text;messageUntil=Time.unscaledTime+3.3f;}
     void Show(Page p)
     {
+        if(page==Page.Codex && p!=Page.Codex)PutAway();
         if (building) SetBuild(false);
         if(page==Page.Talk && p!=Page.Talk)
         {

@@ -9,13 +9,16 @@ public sealed partial class Fernwake
     const int WorldMask=ObstacleMask|(1<<3);
     const float Boundary=2000;
     Transform ride;
-    readonly BayCars[] garage=new BayCars[2];
+    // Preserve slot 2 for the sloop in map scripts and saved key bindings.
+    readonly BayCars[] garage=new BayCars[4];
     Transform sloop;
     BayCars car=>garage[model];
     bool cockpit;
     float externalFov,externalNear,lean,squat,bounce,travelSpeed,steerAngle,revs,impactDelay;
     int model;
     bool Afloat=>ride!=null && model==2;
+    bool Offroad=>ride!=null && model==3;
+    float driftAngle,contactRumble;
     float heading,steering,mph,wheelRoll,diveAxis;
 
     Transform Launch()
@@ -40,17 +43,40 @@ public sealed partial class Fernwake
         return m.Finish("Tangerine sloop",bay.root,bay.paint);
     }
 
-    bool RoadFloor(Vector3 at,out RaycastHit hit)=>Physics.Raycast(at+V(0,1.35f,0),Vector3.down,out hit,3.6f,1<<3) &&
-        hit.normal.y>.83f && hit.point.y>.08f;
+    static bool GroundAt(Vector3 at,out RaycastHit hit)=>
+        Physics.Raycast(at+V(0,1.18f,0),Vector3.down,out hit,4.8f,1<<3,QueryTriggerInteraction.Ignore);
+
+    static bool RoadFloor(Vector3 at,out RaycastHit hit,int kind=0)=>GroundAt(at,out hit) &&
+        hit.normal.y>(kind==3?.53f:.68f) && hit.point.y>-.035f;
+
+    static bool HasFooting(Vector3 p,Quaternion facing,int kind)
+    {
+        // The centre line alone is inadequate when summoning at a roof edge,
+        // bridge abutment or the lip of a ravine.
+        int contacts=0;
+        float axle=kind==3?1.539f:kind==1?1.358f:1.654f;
+        for(int i=0;i<4;i++)
+        {
+            var hub=p+facing*V(i%2==0?-.89f:.89f,0,i<2?axle:-axle);
+            if(GroundAt(hub,out var hit) && Abs(hit.point.y-hub.y)<(kind==3?.87f:.62f))contacts++;
+        }
+        return contacts>=3;
+    }
 
     bool Blocked(Vector3 p,Quaternion q,int kind)
     {
         if(kind==2)
             return Physics.CheckBox(p+V(0,.78f,0),V(1.02f,.52f,2.5f),q,WorldMask,QueryTriggerInteraction.Ignore);
-        float height=kind==1?.53f:.718f;
-        float length=kind==1?2.33f:2.81f;
-        return Physics.CheckBox(p+q*V(0,.159f+height,0),V(1.018f,height,length),q,
-                                ObstacleMask,QueryTriggerInteraction.Ignore);
+        // Trim the corners of the swept volume and clear kerbs. A full-height
+        // box would snag balconies above the bonnet and poles at the corners.
+        float clearance=kind==3?.39f:.217f;
+        float width=kind==1?1.063f:kind==3?1.076f:1.005f;
+        float length=kind==1?2.337f:kind==3?2.49f:2.817f;
+        float belt=kind==1?.76f:kind==3?1.278f:1.012f;
+        bool Box(float x,float z,float bottom,float top)=>Physics.CheckBox(
+            p+q*V(0,(bottom+top)*.5f,0),V(x,(top-bottom)*.5f,z),q,ObstacleMask,QueryTriggerInteraction.Ignore);
+        return Box(width,length-.264f,clearance,belt) || Box(width-.22f,length,clearance,belt)
+            || Box(width-.102f,kind==1?1.36f:kind==3?2.04f:1.89f,belt,kind==1?1.19f:kind==3?2.209f:1.64f);
     }
 
     int ParkedNearby()
@@ -58,7 +84,7 @@ public sealed partial class Fernwake
         if(ride!=null || swimming || Inside || building || flying)return -1;
         int found=-1;
         float distance=1.54f;
-        for(int i=0;i<2;i++)
+        for(int i=0;i<garage.Length;i++)
         {
             var auto=garage[i];
             if(auto==null || !auto.parked.enabled || !auto.root.gameObject.activeInHierarchy)continue;
@@ -79,6 +105,7 @@ public sealed partial class Fernwake
     {
         bool boat=kind==2;
         Vector3 pos=Here;
+        Vector3 surface=Vector3.up;
         float face=yaw;
         bool swap=ride!=null;
         if(swap)
@@ -100,14 +127,17 @@ public sealed partial class Fernwake
         }
         else
         {
-            if(swimming || !RoadFloor(pos,out var hit)){Notice("Find a level stretch of road");return;}
+            if(swimming || !RoadFloor(pos,out var hit,kind)){Notice("Find open, dry ground");return;}
             pos=hit.point;
+            surface=hit.normal;
         }
         var previous=boat?null:garage[kind];
-        if(previous!=null)previous.parked.enabled=false;
-        if(Blocked(pos,Yaw(face),kind))
+        bool wasParked=previous!=null && previous.parked.enabled;
+        if(wasParked)previous.parked.enabled=false;
+        var facing=Quaternion.FromToRotation(Vector3.up,surface)*Yaw(face);
+        if(Blocked(pos,facing,kind) || !boat && !board && !HasFooting(pos,facing,kind))
         {
-            if(previous!=null)previous.parked.enabled=true;
+            if(wasParked)previous.parked.enabled=true;
             Notice("Move into a wider space");return;
         }
         if(swap)
@@ -124,7 +154,7 @@ public sealed partial class Fernwake
         }
         else
         {
-            garage[kind]??=new BayCars(bay,kind==1);
+            garage[kind]??=new BayCars(bay,kind);
             ride=car.root;
             car.SetParked(false);
             StartMotor();
@@ -134,8 +164,14 @@ public sealed partial class Fernwake
         yaw=heading=face; pitch=boat?14:10;ResetView();
         velocity=Vector3.zero;mph=steering=wheelRoll=0;
         lean=squat=bounce=travelSpeed=steerAngle=revs=impactDelay=0;
+        driftAngle=contactRumble=0;
         swimming=wading=false; swimAmount=0;
-        ride.SetPositionAndRotation(pos,Yaw(heading));
+        ride.SetPositionAndRotation(pos,facing);
+        if(!boat)
+        {
+            FitAxles(pos,0,true);
+            car.Pose(0,0,0,0,0,0,0,0,false,time);
+        }
         body.transform.SetPositionAndRotation(pos+V(0,boat?.6f:0,0),Yaw(heading));
         Notice(boat?"Tangerine   /   W to catch the wind":car.name+"    /    K   Cockpit");
     }
@@ -149,7 +185,7 @@ public sealed partial class Fernwake
             var offset=i<4?V(i%2==0?-1.62f:1.62f,0,i<2?.17f:-1.05f):
                        V(0,0,(car.halfLength+.68f)*(i==4?-1:1));
             var at=ride.position+Yaw(heading)*offset;
-            if(!RoadFloor(at,out var floor) || Abs(floor.point.y-Here.y)>.94f)continue;
+            if(!RoadFloor(at,out var floor,model) || Abs(floor.point.y-Here.y)>(Offroad?1.73f:1.16f))continue;
             var p=floor.point;
             if(Physics.CheckCapsule(p+V(0,.37f,0),p+V(0,1.21f,0),.32f,ObstacleMask,
                                     QueryTriggerInteraction.Ignore))continue;
@@ -170,7 +206,16 @@ public sealed partial class Fernwake
         bool canPark=!sea && ExitSpot(out exit);
         if(fromKey && !sea && !canPark){Notice("Leave space beside a door to get out");return;}
         if(cockpit)ToggleCockpit();
-        if(canPark)car.SetParked(true);
+        if(canPark)
+        {
+            var door=ride.InverseTransformPoint(exit);
+            int side=door.x<0?-1:1;
+            bool open=fromKey && car.Sport && Abs(door.x)>1 &&
+                !Physics.CheckBox(ride.TransformPoint(V(side*1.08f,1.49f,.19f)),
+                    V(.359f,.947f,1.14f),ride.rotation,ObstacleMask,QueryTriggerInteraction.Ignore);
+            car.SetParked(true);
+            if(open)StartCoroutine(car.RaiseDoor(side));
+        }
         else ride.gameObject.SetActive(false);
         ride=null;
         StopMotor();
@@ -223,80 +268,176 @@ public sealed partial class Fernwake
         {
             if(k.cKey.wasPressedThisFrame||k.digit1Key.wasPressedThisFrame)Mount(0);
             else if(k.digit2Key.wasPressedThisFrame)Mount(1);
+            else if(k.digit3Key.wasPressedThisFrame)Mount(3);
             else if(k.vKey.wasPressedThisFrame)Mount(2);
             return ride!=null;
         }
         if(k.eKey.wasPressedThisFrame||k.cKey.wasPressedThisFrame||k.vKey.wasPressedThisFrame)Dismount(true);
         else if(!Afloat && k.kKey.wasPressedThisFrame)ToggleCockpit();
-        else if(!Afloat && (k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame))
-            Mount(k.digit1Key.wasPressedThisFrame?0:1);
+        else if(!Afloat && (k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame))
+            Mount(k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:3);
         return true;
     }
 
-    // Kinematic bicycle model in metres and seconds. Keep each contact probe
-    // under half a metre even on a slow frame at full throttle.
+    // The steering and collision sweep use the centre contact. Average all
+    // four tyre heights for the sprung mass, so individual terrain triangles
+    // and bridge seams don't jerk the view through large angles.
+    void FitAxles(Vector3 pos,float dt,bool snap=false)
+    {
+        var yawOnly=Yaw(heading);
+        float track=car.track;
+        float y=pos.y;
+        float Height(int side,int axle)
+        {
+            var offset=V(side*track,0,axle*car.axle);
+            var at=pos+ride.rotation*offset;
+            if(!GroundAt(at,out var hit) || Abs(hit.point.y-at.y)>1.06f)return at.y-y;
+            return hit.point.y-y;
+        }
+        float fl=Height(-1,1),fr=Height(1,1),rl=Height(-1,-1),rr=Height(1,-1);
+        float roll=(fr+rr-fl-rl)/(4*track);
+        float pitchSin=(fl+fr-rl-rr)/(4*car.axle);
+        var normal=yawOnly*V(-roll,Sqrt(Max(.22f,1-roll*roll-pitchSin*pitchSin)),-pitchSin).normalized;
+        if(!snap)normal=Vector3.Slerp(ride.up,normal,1-Exp(-(Offroad?15:21)*dt));
+        var rotation=Quaternion.FromToRotation(Vector3.up,normal)*yawOnly;
+        float lift=Clamp((fl+fr+rl+rr)*.25f,-.025f,Offroad?.22f:.125f);
+        ride.SetPositionAndRotation(pos,rotation);
+        float shock=0;
+        void Contact(int i,int side,int axle,float ground)
+        {
+            float deflection=ground-(rotation*V(side*track,0,axle*car.axle)).y;
+            car.Contact(i,deflection);
+            shock=Max(shock,Abs(deflection-lift));
+        }
+        Contact(0,-1,1,fl);Contact(1,1,1,fr);Contact(2,-1,-1,rl);Contact(3,1,-1,rr);
+        contactRumble=Lerp(contactRumble,Clamp01(shock*6),snap?1:1-Exp(-12*dt));
+        car.lift=lift;
+    }
+
+    void WashOut(Vector3 p)
+    {
+        // Enter directly at the waterline. An exit-space test here could
+        // strand a driver in shallow surf with every door underwater.
+        if(cockpit)ToggleCockpit();
+        ride.gameObject.SetActive(false);
+        ride=null;
+        StopMotor();
+        avatar.gameObject.SetActive(true);
+        float facing=yaw;
+        Place(V(p.x,-.79f,p.z),heading);
+        yaw=facing;pitch=8;
+        swimming=true;swimAmount=1;
+        velocity=Yaw(heading)*Vector3.forward*Clamp(mph*.2f,-2.4f,3.7f);
+        mph=vertical=driftAngle=0;
+        Burst();Splash();
+        Notice("Car recovered    /    Call it again on dry land");
+    }
+
+    // Kinematic bicycle, in metres and seconds. Slip rotates the velocity
+    // away from the nose under trail braking and decays as grip returns.
     void Drive(float throttle,float turn,bool brake,float dt)
     {
-        bool sea=Afloat;
+        if(!ride || dt<=0)return;
+        bool sea=Afloat,sport=model==1,trail=Offroad;
         float previousSpeed=mph;
-        float vmax=sea?16:model==0?42:59;
-        float acceleration=sea?4:model==0?8.65f:15;
-        float goal=brake?0:throttle<0?throttle*(sea?4:9):throttle*vmax;
+        float vmax=sea?16:trail?37:sport?59:42;
+        float acceleration=sea?4:trail?10.8f:sport?15:8.65f;
+        float goal=brake?0:throttle<0?throttle*(sea?4:trail?12:9):throttle*vmax;
         bool stopping=brake || goal*mph<0;
         float resistance=sea?2:1.25f+mph*mph*.00093f;
-        float rate=stopping?(sea?8:model==0?16:22):throttle==0?resistance:acceleration;
+        float rate=stopping?(sea?8:trail?19:sport?22:16):throttle==0?resistance:acceleration;
+        float incline=ride.forward.y*Sign(goal);
+        if(!sea && !stopping && goal!=0 && incline>.39f)
+        {
+            float climbing=InverseLerp(.39f,.88f,incline);
+            rate*=1-climbing*(trail?.19f:.65f);
+            goal*=1-climbing*(trail?.29f:.72f);
+        }
         mph=MoveTowards(mph,goal,rate*dt);
-        steering=MoveTowards(steering,turn,dt*(sea?4:model==0?3.65f:5.1f));
         float speed=Abs(mph);
-        // Ample lock for parking and a progressively shallower steering angle
-        // at speed to keep the driver in the lane on short keyboard taps.
-        float curve=sea?5.3f/(1+speed*.062f):Min((model==0?10.1f:12.5f)/(1+speed*.081f),
-            (model==0?17.4f:21.5f)*Rad2Deg/Max(1,speed*speed));
-        steerAngle=sea?0:Rad2Deg*Atan(steering*curve*Deg2Rad*car.axle*2);
+        bool reversing=turn*steering<0;
+        float rack=sea?4:turn==0?10.8f:reversing?13:sport?9.8f:trail?8.5f:7.7f;
+        steering=MoveTowards(steering,turn,dt*rack);
+        float slide=sea?0:steering*InverseLerp(6,21,speed)*(brake?(sport?22:trail?12:15):sport?3.8f:2.1f);
+        driftAngle=Lerp(driftAngle,slide,1-Exp(-(brake?7:4.85f)*dt));
+        float wheelbase=sea?1:car.axle*2;
+        float lockDeg=trail?39:sport?36:37;
+        float cornering=sport?23.5f:trail?15.8f:18.2f;
+        float parking=Tan(lockDeg*Deg2Rad)*Rad2Deg/wheelbase;
+        float curve=sea?5.3f/(1+speed*.062f):
+            Min(parking/(1+.027f*speed+.0017f*speed*speed),cornering*Rad2Deg/Max(1,speed*speed));
+        if(brake && !sea)curve*=1.19f;
+        steerAngle=sea?0:Rad2Deg*Atan(steering*curve*Deg2Rad*wheelbase);
         var pos=ride.position;
-        var normal=ride.up;
-        int n=CeilToInt(speed*dt/.42f)+1;
+        int n=Max(1,CeilToInt(speed*dt/.32f));
         bool impact=false;
-        for(int i=0;i<n;i++)
+        for(int i=0;i<n && speed>0;i++)
         {
             float move=mph*dt/n;
             float delta=move*steering*curve;
             var rot=Yaw(heading+delta);
-            var next=pos+rot*V(0,0,move);
+            var next=pos+Yaw(heading+delta*.5f-driftAngle)*V(0,0,move);
             bool valid=Abs(next.x)<Boundary && Abs(next.z)<Boundary;
             if(sea)
             {
                 next.y=0;
                 valid&=!Physics.CheckBox(next,V(.81f,.28f,2.24f),rot,WorldMask);
             }
-            else if(RoadFloor(next,out var hit))
+            else if(GroundAt(next,out var hit))
             {
-                next.y=hit.point.y; normal=hit.normal;
-                valid&=Abs(next.y-pos.y)<.68f;
-                rot=Quaternion.FromToRotation(Vector3.up,normal)*rot;
+                next.y=hit.point.y;
+                float rise=next.y-pos.y;
+                bool shallows=next.y<0 && rise<=0 && pos.y<.66f;
+                bool steady=Abs(rise)<(trail?.58f:.392f)+Abs(move)*(trail?1.72f:1.12f);
+                valid&=shallows || steady && (hit.normal.y>(trail?.51f:.656f) ||
+                        Abs(rise)<.03f+Abs(move)*(trail?1.54f:1.02f));
+                rot=Quaternion.FromToRotation(Vector3.up,hit.normal)*rot;
+            }
+            else if(pos.y<.55f && Physics.Raycast(next+Vector3.up,Vector3.down,out var below,
+                     72,1<<3,QueryTriggerInteraction.Ignore) && below.point.y< -1.1f)
+            {
+                // A shallow ledge can end over deep water (harbour steps).
+                // Check rails at the actual lip instead of at the seabed.
+                if(valid && !Blocked(next,rot,model)){WashOut(next);return;}
+                valid=false;
             }
             else valid=false;
             if(!valid || Blocked(next,rot,model))
             {
-                mph=0;impact=true;break;
+                // Unwind against the actual blocked direction rather than
+                // trying the same wedged steering angle on every frame.
+                if(!sea && !Blocked(pos,ride.rotation,model))
+                {
+                    var retreat=pos-Yaw(heading)*V(0,0,Sign(move)*Min(.156f,speed*.012f));
+                    if(GroundAt(retreat,out var floor) && Abs(floor.point.y-pos.y)<.38f &&
+                        !Blocked(floor.point,ride.rotation,model))pos=floor.point;
+                }
+                mph=driftAngle=0;impact=true;break;
             }
             pos=next;heading+=delta;
+            if(!sea && pos.y<-(trail?1.04f:.85f)){WashOut(pos);return;}
             if(!sea)wheelRoll=Repeat(wheelRoll+move/car.tyreRadius*Rad2Deg,360);
         }
-        if(sea)pos.y=.065f*Sin(time*2.4f);
-        else normal=Vector3.Slerp(ride.up,normal,1-Exp(-17*dt));
-        var q=sea?Yaw(heading)*Quaternion.Euler(Sin(time*2),0,2.6f*Sin(time*1.4f)-steering*5):
-            Quaternion.FromToRotation(Vector3.up,normal)*Yaw(heading);
-        float rise=pos.y-ride.position.y;
-        ride.SetPositionAndRotation(pos,q);
-        body.transform.SetPositionAndRotation(sea?pos+q*V(-.44f,.56f,-.72f):pos,Yaw(heading));
-        if(sea)return;
+        if(sea)
+        {
+            pos.y=.065f*Sin(time*2.4f);
+            var q=Yaw(heading)*Quaternion.Euler(Sin(time*2),0,2.6f*Sin(time*1.4f)-steering*5);
+            ride.SetPositionAndRotation(pos,q);
+            body.transform.SetPositionAndRotation(pos+q*V(-.44f,.56f,-.72f),Yaw(heading));
+            return;
+        }
+        float climb=pos.y-ride.position.y;
+        FitAxles(pos,dt);
+        WheelPrints();
+        body.transform.SetPositionAndRotation(pos,Yaw(heading));
         float load=Clamp((mph-previousSpeed)/Max(.001f,dt),-22,22);
-        float rateTilt=1-Exp(-(model==0?6.6f:9.5f)*dt);
-        lean=Lerp(lean,steering*(model==0?3.2f:1.68f)*Clamp01(speed*.086f),rateTilt);
-        squat=Lerp(squat,-load*(model==0?.153f:.078f),rateTilt);
+        float rateTilt=1-Exp(-(model==0?6.6f:trail?6.3f:9.5f)*dt);
+        float gravity=Clamp01(speed*speed*curve*Deg2Rad/cornering);
+        lean=Lerp(lean,steering*(trail?4.8f:sport?1.88f:3.2f)*gravity,rateTilt);
+        squat=Lerp(squat,-load*(trail?.208f:sport?.078f:.153f),rateTilt);
         travelSpeed+=(-178*bounce-20*travelSpeed)*dt;
-        bounce=Clamp(bounce+travelSpeed*dt-Clamp(MoveTowards(rise-ride.forward.y*mph*dt,0,.004f),-.022f,.022f),-.044f,.038f);
+        float kink=climb-ride.forward.y*mph*dt;
+        bounce=Clamp(bounce+travelSpeed*dt-Clamp(MoveTowards(kink,0,.004f),-.022f,.022f),-.044f,.038f);
         MotorSound(throttle,stopping,impact,previousSpeed,dt);
         car.Pose(mph,steering,wheelRoll,steerAngle,revs,lean,squat,bounce,stopping||impact,time);
     }

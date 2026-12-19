@@ -43,6 +43,25 @@ Shader "Kiteport/SkyVeil"
                     p.z+=.7*sin(uv.z*112.+t);
                     color.a*=smoothstep(0.,.14,f)*(1.-smoothstep(.79,1.,f));
                 }
+                else if (_Mode>4.5)
+                {
+                    // Tail coordinates store a circular section and a station
+                    // along the spine. Root remains attached to the pelvis.
+                    float u=position.z;
+                    float fan=uv.z;
+                    float a=t*1.66+fan*2.-u*4.;
+                    float flap=smoothstep(0.,.84,u);
+                    float radial=.068+.132*sin(3.14*u);
+                    float3 shape=float3(flap*(fan*1.58+.26*sin(a)),.78+u*(1.51-.69*abs(fan))+flap*.39*cos(a),-.66-1.85*u+.29*sin(5.7*u));
+                    shape.xy+=position.xy*radial*(1.-smoothstep(.81,1.,u));
+                    p=TransformObjectToWorld(shape);
+                    color.a*=.82+.16*cos(18.*u-3.*t+fan);
+                }
+                else if (_Mode>3.5)
+                {
+                    float wave=uv.y*uv.y*sin(uv.x*3.+uv.y*6.-t*2.4+p.x);
+                    p.xz+=wave*float2(.56,.38);
+                }
                 o.pos=TransformWorldToHClip(p);
                 o.world=p;
                 o.uv=uv.xy;
@@ -70,6 +89,17 @@ Shader "Kiteport/SkyVeil"
                     float streak=noise2(float2(uv.x*27.,uv.y*9.+t*3.7));
                     tint.rgb=lerp(tint.rgb,half3(.85,1.,1.),smoothstep(.38,.85,.45*streak+.55*fall));
                     tint.a*=(1.-smoothstep(.71,1.,abs(uv.x)))*(1.-smoothstep(.76,1.,uv.y))*(.61+.4*fall);
+                }
+                else if(_Mode>4.5)
+                {
+                    tint.rgb*=1.4+2.1*(1.-_LightLevel);
+                }
+                else if(_Mode>3.5)
+                {
+                    float2 crestAt=(uv-float2(0.,.42))*float2(.5,2.);
+                    float crest=abs(abs(crestAt.x)+abs(crestAt.y)-.31);
+                    float gold=max(step(.86,abs(uv.x)),max(step(.939,uv.y),1.-smoothstep(.024,.032,crest)));
+                    tint.rgb=lerp(tint.rgb,half3(1.,.72,.22),gold)*(.86+.14*cos(uv.x*6.+uv.y*3.-t));
                 }
                 else if(_Mode>2.5)
                 {

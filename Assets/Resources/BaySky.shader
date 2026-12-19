@@ -12,7 +12,7 @@ Shader "Kiteport/BaySky"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Weather.hlsl"
             float4 _Daylight;
-            float4 _SunVector, _Storm;
+            float4 _SunVector, _Storm, _Afterfall;
             struct VS { float4 pos:SV_POSITION; float3 ray:TEXCOORD0; };
             VS vert(float4 p:POSITION)
             {
@@ -48,6 +48,21 @@ Shader "Kiteport/BaySky"
                 clouds*=1.-.39*_Storm.x;
                 float star=step(.997,hash(floor(d.xz/(h+.16)*298.)))*smoothstep(.09,.45,h);
                 sky+=star*(1.-_Daylight.a)*.9;
+                // One brief return over the sea. A second, fainter streak
+                // takes the opposite course after the binding is whole.
+                if(_Afterfall.w>0.)
+                {
+                    float3 a=float3(_Afterfall.y,0.,_Afterfall.z);
+                    float3 tangent=float3(-a.z,0.,a.x);
+                    float2 arc=float2(dot(d,tangent),d.y);
+                    float age=_Afterfall.x;
+                    float dist=age*1.27-.64-arc.x;
+                    float y=abs(arc.y-.48+.42*arc.x);
+                    float glow=exp(-y*440.)*exp(-4.6*abs(dist))*smoothstep(-.008,.005,dist);
+                    float echo=abs(age*1.27-.64+arc.x);
+                    if(_Afterfall.w>1.)glow+=.68*exp(-echo*12.-abs(arc.y-.48-.42*arc.x)*350.);
+                    sky+=half3(.84,.94,1.43)*glow*step(0.,dot(d,a))*sin(age*3.141593);
+                }
                 return half4(lerp(sky,clouds*_Daylight.a*(_Daylight.a*.7+.3),shape),1);
             }
             ENDHLSL

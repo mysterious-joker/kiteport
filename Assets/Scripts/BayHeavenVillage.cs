@@ -13,7 +13,7 @@ public sealed partial class BayIsland
 
         // The shrine and the bell path use unpainted cedar, bark and braided
         // straw. Temple roofs and the fortified keep across the pond use slate.
-        sealed class Petalfall
+        sealed partial class Petalfall
         {
             readonly Transform frame;
             readonly Material paint;
@@ -47,11 +47,8 @@ public sealed partial class BayIsland
                 Castle();
                 Temple();
                 Pond();
-                for(int i=0;i<4;i++)
-                {
-                    House(V(-74+15*i,0,-61+2*Cos(i)),i);
-                    House(V(31+i*14,0,-65+3*Sin(i)),i+4);
-                }
+                for(int i=0;i<8;i++)House(Home(i),i);
+                TeaLane();
                 Grove();
                 ground.Finish("Stone lanterns and village walls",frame,paint,true);
                 roofs.Finish("Cedar, tile and bark",frame,paint,true);
@@ -270,24 +267,6 @@ public sealed partial class BayIsland
                     for(int k=0;k<20;k++)
                         ornaments.Pole(p+Ring(k*.314159f)*(4+r*.57f),p+Ring((k+1)*.314159f)*(4+r*.57f),.039f,.039f,stone,4);
                 }
-            }
-
-            void House(Vector3 centre,int i)
-            {
-                ground.Box(centre+V(0,2.36f,0),V(11,4.72f,9),cedar);
-                for(int s=-1;s<=1;s+=2)
-                {
-                    for(int j=-3;j<=3;j++)
-                    {
-                        var p=centre+V(j*1.41f,1.95f,4.58f*s);
-                        ornaments.Box(p,V(1.31f,3.42f,.2f),j==0?bark:plaster);
-                        ornaments.Box(p,V(.06f,3.46f,.23f),cedar);
-                        ornaments.Box(p,V(1.42f,.091f,.23f),cedar);
-                    }
-                    for(int j=-1;j<=1;j++)
-                        ornaments.Box(centre+V(j*.92f,3.54f,5.21f*s),V(.89f,.95f,.08f),cloth[i%cloth.Length]);
-                }
-                Gable(centre+V(0,7.51f,0),6.62f,5.78f,3.05f,i%2==0?slate:ink,true);
             }
 
             readonly Vector3 pond=V(32,0,-25);

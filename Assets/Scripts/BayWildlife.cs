@@ -8,7 +8,9 @@ public sealed partial class BayIsland
     // explorer while their feet stay planted on the slope.
     readonly Transform[] herdRoots=new Transform[3], heads=new Transform[3];
     readonly Transform[,] hooves=new Transform[3,4];
-    readonly float[] fedUntil=new float[3];
+    readonly float[] fedUntil=new float[3], hoofPhase=new float[3],herdMotion=new float[3];
+    readonly Transform[,] tailJoints=new Transform[3,5];
+    readonly Transform[] jaw=new Transform[3], mandarin=new Transform[3];
     int visiting=-1;
     public int NearbyAnimal=>visiting;
     Vector3 visitor;
@@ -32,7 +34,15 @@ public sealed partial class BayIsland
         var animal=new BayMesh();
         animal.Oval(V(0,.91f,0),V(.74f,.68f,1.22f),shade,17,11);
         animal.Oval(V(0,.72f,.03f),V(.65f,.43f,1.07f),C(0xf2c47e),14,8);
-        animal.Pole(V(0,.91f,-.71f),V(0,.55f,-2.11f),.42f,.025f,shade,10,dark);
+        for(int stripe=0;stripe<9;stripe++)
+        {
+            float z= -.83f+stripe*.19f, h=.91f+.68f*Sqrt(1-z*z/1.49f);
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                var ridge=V(.19f*sign,h-.046f,z);
+                animal.Pole(ridge,ridge+V(.057f*sign,.166f,-.167f),.099f,.018f,dark,7,C(0xe3bb60));
+            }
+        }
         for(int j=0;j<15;j++)
         {
             var p=V(.49f*Sin(j*2.4f),0,.68f*Cos(j*2.4f)*j/15);
@@ -43,6 +53,16 @@ public sealed partial class BayIsland
         t.localScale=Vector3.one*(index==0?1.2f:.77f);
         var hit=t.gameObject.AddComponent<CapsuleCollider>();
         hit.center=V(0,.85f,.27f); hit.radius=.73f; hit.direction=2; hit.height=2.9f;
+        Transform previous=t;
+        for(int j=0;j<5;j++)
+        {
+            var joint=new BayMesh();
+            float width=.416f-j*.077f;
+            joint.Pole(Vector3.zero,V(0,0,-.303f),width,width-.075f,shade,10,dark);
+            joint.Oval(V(0,width-.013f,-.08f),V(.087f,.062f,.089f),gold,7,4);
+            previous=tailJoints[index,j]=joint.Finish("Hornback • tail vertebra",previous,paint);
+            previous.localPosition=j==0?V(0,.91f,-.753f):V(0,0,-.276f);
+        }
         var skull=new BayMesh();
         skull.Oval(V(0,.35f,.13f),V(.83f,.80f,.21f),dark,20,12,.04f);
         skull.Oval(V(0,.25f,.19f),V(.74f,.78f,.22f),shade,19,12);
@@ -58,7 +78,9 @@ public sealed partial class BayIsland
         skull.Pole(V(0,.03f,1.12f),V(0,.34f,1.22f),.115f,.005f,trim);
         for(int s=-1;s<=1;s+=2)
         {
-            skull.Pole(V(s*.29f,.46f,.66f),V(s*.42f,.94f,1.02f),.14f,.012f,trim,10);
+            Vector3 Horn(float u)=>V(s*(.29f+.13f*u),.46f+.61f*u-.094f*u*u,.66f+.52f*u*u);
+            for(int k=0;k<6;k++)
+                skull.Pole(Horn(k/6f),Horn((k+1)/6f),.158f-.024f*k,.131f-.024f*k,trim,10,gold);
             var eye=V(s*.41f,.083f,.9f);
             skull.Oval(eye,V(.109f,.157f,.087f),C(0x2b2326),11,7);
             skull.Oval(eye+V(s*.012f,.06f,.076f),Vector3.one*.039f,trim,8,5);
@@ -66,6 +88,16 @@ public sealed partial class BayIsland
             skull.Oval(V(s*.47f,-.087f,.78f),V(.074f,.06f,.125f),C(0xf59268),9,5);
         }
         heads[index]=skull.Finish("Crown",t,paint);
+        var chin=new BayMesh();
+        chin.Oval(V(0,-.085f,.192f),V(.32f,.127f,.34f),dark,12,7);
+        chin.Oval(V(0,-.12f,.252f),V(.291f,.11f,.31f),C(0xf4c585),12,7);
+        jaw[index]=chin.Finish("Lower beak",heads[index],paint);
+        jaw[index].localPosition=V(0,-.303f,.739f);
+        var fruit=new BayMesh();
+        fruit.Oval(Vector3.zero,Vector3.one*.145f,C(0xff7d18));
+        fruit.Oval(V(.077f,.14f,0),V(.142f,.033f,.058f),C(0x73b646));
+        mandarin[index]=fruit.Finish("Mandarin",jaw[index],paint);
+        mandarin[index].localPosition=V(0,.12f,.548f);
         for(int j=0;j<4;j++)
         {
             var foot=new BayMesh();
@@ -83,22 +115,44 @@ public sealed partial class BayIsland
             float a=t*.105f+i*2*PI/3+1.65f;
             var obj=herdRoots[i];
             bool near=i==visiting, fed=Eating(i,t);
-            if(!near && !fed)
+            var old=obj.position;
+            float dt=Min(.1f,Time.deltaTime);
+            bool browsing=Repeat(t+i*6.3f,22)<3 && t>4;
+            if((!near && !fed && !browsing) || t<.03f)
             {
                 var goal=Ground(23+6.2f*Cos(a),103+3.25f*Sin(a));
-                var pos=t<.03f?goal:Vector3.MoveTowards(obj.position,goal,Time.deltaTime*.94f);
+                var tangent=V(-6.2f*Sin(a),0,3.25f*Cos(a));
+                var delta=goal-obj.position;delta.y=0;
+                var face=Quaternion.LookRotation(t<.03f?tangent:Vector3.Lerp(tangent.normalized,delta.normalized,Clamp01(delta.magnitude)));
+                obj.rotation=t<.03f?face:Quaternion.RotateTowards(obj.rotation,face,dt*77);
+                var pos=t<.03f?goal:Vector3.MoveTowards(obj.position,goal,dt*.94f*Clamp01(Vector3.Dot(obj.forward,delta.normalized)));
                 obj.position=Ground(pos.x,pos.z);
-                obj.rotation=Quaternion.LookRotation(V(-6.2f*Sin(a),0,3.25f*Cos(a)));
             }
+            float walked=t<.03f?0:Vector3.Distance(obj.position,old)/obj.localScale.x;
+            hoofPhase[i]+=walked/.7f;
+            herdMotion[i]=MoveTowards(herdMotion[i],walked>.0001f?1:0,dt*4);
             float look=near?Clamp(Vector3.SignedAngle(obj.forward,visitor-obj.position,Vector3.up),-49,49):13*Sin(1.34f*t+i);
-            heads[i].SetLocalPositionAndRotation(V(0,.99f+.038f*Sin(3*t+i),.73f),
-                Quaternion.Euler(fed?23+14*Cos(5*t):near?-9:8+5*Sin(1.98f*t),look,6*Cos(t*1.7f)));
+            float tilt=fed?16+7*Cos(5*t):near?-9:browsing?23:8+5*Sin(1.98f*t);
+            heads[i].localPosition=V(0,.99f+.038f*Sin(3*t+i),.73f);
+            heads[i].localRotation=Quaternion.Slerp(heads[i].localRotation,Quaternion.Euler(tilt,look,6*Cos(t*1.7f)),1-Exp(-dt*6));
+            jaw[i].localRotation=Quaternion.Euler((fed||browsing)?9+8*Sin(t*9):0,0,0);
+            float bite=Clamp01((fedUntil[i]-t-3)/6);
+            mandarin[i].gameObject.SetActive(bite>0);
+            mandarin[i].localScale=Vector3.one*SmoothStep(0,1,bite);
+            for(int j=0;j<5;j++)
+                tailJoints[i,j].localRotation=Quaternion.Euler((j-2)*3.3f+2.4f*Cos(t*1.52f-j*.67f),Sin(t*1.7f-j*.562f+i)*(fed?10:5.1f),0);
             for(int j=0;j<4;j++)
             {
-                float phase=t*3.9f+((j==0||j==3)?PI:0);
-                float stride=near||fed?0:1;
-                hooves[i,j].localPosition=V((j%2==0?-1:1)*.39f,.86f+stride*.11f*Max(0,Sin(phase)),
-                    (j<2?-.65f:.63f)+stride*.155f*Cos(phase));
+                float step=Repeat(hoofPhase[i]+(j%2)*.5f+(j>=2?.74f:0),1);
+                float swing=Clamp01((step-.61f)/.39f);
+                float stride=(step<.61f?step/.61f:1-SmoothStep(0,1,swing));
+                float lift=herdMotion[i]*.148f*Sin(PI*swing);
+                var at=V((j%2==0?-1:1)*.39f,0,(j<2?-.65f:.63f)+herdMotion[i]*.427f*(.5f-stride));
+                var foot=obj.TransformPoint(at);
+                if((visitor-obj.position).sqrMagnitude<72*72)
+                    at.y=Clamp((Height(foot.x,foot.z)-obj.position.y)/obj.localScale.y,-.23f,.23f);
+                hooves[i,j].localPosition=at+Vector3.up*(.872f+lift);
+                hooves[i,j].localRotation=Quaternion.Euler(42*lift,0,0);
             }
         }
     }

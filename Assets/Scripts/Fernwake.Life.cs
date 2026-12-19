@@ -136,7 +136,11 @@ public sealed partial class Fernwake
         string story=StoryPrompt(false);
         if(story!="")return story;
         if(flying)return "WASD   Fly    /    Space   Rise    /    Q   Descend    /    Shift   Soar    /    T   Land";
-        string local=FieldPrompt(false);
+        string local=CityPrompt(false);
+        if(!string.IsNullOrEmpty(local))return local;
+        local=CourtPrompt(false);
+        if(!string.IsNullOrEmpty(local))return local;
+        local=FieldPrompt(false);
         if(local!="")return local;
         int i=Door();
         if(i>=0) return "E    "+BayIsland.Shops[i]+(Open(i)?"":"   /   Closed   "+Hours(i));
@@ -147,7 +151,7 @@ public sealed partial class Fernwake
         if(SurfaceSpell)return "G   Raise ice    /    Q   Dive    /    Shift   Faster    /    V   Sail";
         if(swimming) return "Q   Dive    /    Space   Rise    /    Shift   Faster    /    V   Sail";
         if(ParkedPrompt() is string parked)return parked;
-        if(Max(Abs(Here.x),Abs(Here.z))>115)return "C   Drive    /    2   Supercar    /    M   Atlas";
+        if(Max(Abs(Here.x),Abs(Here.z))>115)return "1   Saloon    /    2   Hypercar    /    3   Off-road    /    M   Atlas";
         if(IsPlot(Here)) return "B    Build here";
         return "";
     }
@@ -163,6 +167,7 @@ public sealed partial class Fernwake
             return;
         }
         if(StoryPrompt(true)!="")return;
+        if(!string.IsNullOrEmpty(CityPrompt(true)) || !string.IsNullOrEmpty(CourtPrompt(true)))return;
         if(FieldPrompt(true)!="")return;
         int door=Door(), tree=Orchard();
         int animal=bay.Greeting(Here);

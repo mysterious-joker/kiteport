@@ -66,6 +66,7 @@ public sealed partial class Fernwake
 
     Transform Cast(int id)
     {
+        if(id>=2)return MakePerson(id);
         var m=new BayMesh();var lit=new BayMesh();
         Color dark=C(0x192e47),gold=C(0xf0b758),white=C(0xffe6c6),c=C(Dyes[id]);
         Vector3 up=Vector3.up;
@@ -110,76 +111,6 @@ public sealed partial class Fernwake
                 for(int k=0;k<(i==0?1:i==1?2:3);k++)
                     lit.Oval(p+up*2.2f+V((k-.6f)*.18f,0,0),Vector3.one*.078f,gold,6,4);
             }
-        }
-        else
-        {
-            bool spirit=id==2||id==3||id==6;
-            float size=id==2?.84f:id==5||id==8?1.22f:1;
-            Color skin=spirit?id==6?C(0xd48650):C(0x76cfc7):id==7?C(0xa95a3b):C(0xe6a171);
-            Color hair=id==5||id==8?C(0xf8eed5):C(0x322137);
-            for(int s=-1;s<=1;s+=2)
-            {
-                m.Oval(V(s*.15f,.11f,0),V(.14f,.115f,.24f),dark,7,4);
-                m.Pole(V(s*.14f,.12f,0),V(s*.13f,.65f,0),.09f,.11f,dark);
-            }
-            m.Pole(up*.24f,up*1.24f,id==7?.33f:.46f,.28f,c,12);
-            m.Pole(up*.24f,up*.32f,.47f,.46f,dark,12);
-            m.Pole(up*.91f,up*1.02f,.38f,.36f,gold,12);
-            m.Oval(up*1.27f,V(.43f,.17f,.36f),dark,11,5);
-            m.Oval(up*1.69f,V(.47f,.48f,.44f),skin,15,9);
-            m.Oval(V(0,1.91f,-.09f),V(.52f,.34f,.45f),hair,14,7,.11f);
-            for(int s=-1;s<=1;s+=2)
-            {
-                m.Pole(V(s*.28f,1.19f,0),V(s*.49f,.86f,.19f),.16f,.21f,c,9);
-                m.Oval(V(s*.5f,.82f,.24f),Vector3.one*.123f,skin,8,4);
-                m.Oval(V(s*.177f,1.692f,.398f),V(.073f,.108f,.046f),dark,9,6);
-                m.Oval(V(s*.157f,1.735f,.441f),Vector3.one*.023f,white,6,4);
-                if(spirit)
-                {
-                    m.Pole(V(s*.3f,1.86f,0),V(s*.67f,2.36f,.04f),.23f,.019f,skin,7);
-                    m.Pole(V(s*.36f,1.89f,.167f),V(s*.64f,2.32f,.07f),.099f,.01f,gold,6);
-                }
-                else m.Oval(V(s*.454f,1.62f,0),V(.09f,.12f,.08f),skin,7,4);
-                if(id==3 || id==2)
-                    for(int j=0;j<5;j++)
-                        lit.Pole(V(s*.21f,1,0),V(s*(.81f+.2f*Sin(j)),.52f+.31f*j,-.4f),.17f,.015f,c,6);
-                if(id==7)
-                    m.Pole(V(s*.18f,1.69f,.357f),V(s*.18f,1.69f,.422f),.158f,.153f,C(0x345373),12);
-                if(id==4 || id==9)m.Oval(V(.48f*s,1.93f,-.1f),Vector3.one*.2f,hair,9,6);
-            }
-            for(int s=-1;s<=1;s+=2)
-            {
-                var brow=V(s*.176f,1.826f,.399f);
-                m.Pole(brow+V(s*.083f,-.016f,-.023f),brow+V(-s*.064f,.013f,.049f),.012f,.017f,hair,7);
-                if(id==2 || id==3)
-                {
-                    for(int d=0;d<3;d++)
-                        lit.Oval(V(s*(.23f+.05f*d),1.585f+.028f*d,.376f-.034f*d),Vector3.one*.016f,C(0x6aebdf),6,3);
-                }
-                if(id==7||id==9)
-                {
-                    m.Pole(V(s*.13f,1.26f,.32f),V(s*.12f,.45f,.443f),.022f,.017f,white);
-                    m.Oval(V(s*.47f,1.53f,.035f),V(.035f,.068f,.033f),gold,8,5);
-                }
-                if(id==5||id==8)
-                    m.Pole(V(s*.39f,1.87f,-.19f),V(s*.31f,.51f,-.47f),.14f,.068f,hair,9);
-            }
-            var lips=C(0x713c39);
-            for(int j=-3;j<3;j++)
-            {
-                Vector3 Lip(int n)=>V(n*.029f,1.52f+((id==1||id==8)?-.002f:.0025f)*n*n,.432f);
-                m.Pole(Lip(j),Lip(j+1),.012f,.012f,lips,6);
-            }
-            if(id==5)m.Pole(V(0,1.43f,.28f),V(0,.72f,.56f),.28f,.035f,hair,11);
-            if(id==6||id==4)m.Pole(up*2.11f,up*2.39f,.78f,.17f,id==4?C(0xc58445):c,15);
-            if(id==8||id==5)
-                for(int k=0;k<11;k++)
-                {
-                    var at=Ring(k*.5712f)*.36f+up*2.08f;
-                    m.Pole(at,at+up*(.38f+.16f*Cos(2*k)),.115f,.018f,gold,6);
-                }
-            lit.Oval(V(0,1.25f,.354f),V(.08f,.11f,.05f),gold,7,4);
-            if(id!=3)BayIsland.Block(bay.root,Stations[id].at+up*.81f*size,V(.64f,1.62f,.64f)*size);
         }
         var actor=m.Finish(Stations[id].speaker,bay.root,bay.paint);
         actor.position=Stations[id].at;

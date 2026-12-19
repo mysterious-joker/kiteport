@@ -4,7 +4,7 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 // Positions for each model are in metres, in its own rest frame (+Z forward).
-public static class BayCreatures
+public static partial class BayCreatures
 {
     const float Turn = 2 * PI;
     static Vector3 V(float x, float y, float z) => new Vector3(x,y,z);
@@ -190,7 +190,7 @@ public static class BayCreatures
             for(int i=0;i<poses.Length;i++)
                 poses[i]=Matrix4x4.Translate(-bones[i].localPosition);
             mesh.bindposes=poses; mesh.boneWeights=weights.ToArray();
-            var mat=new Material(Shader.Find("Universal Render Pipeline/Lit")) { name=root.name };
+            var mat=new Material(motion.actor==BayCreatureMotion.Actor.Spirit?Resources.Load<Shader>("BaySpirit"):Shader.Find("Universal Render Pipeline/Lit")) { name=root.name };
             var texture=Atlas();
             mat.SetTexture("_BaseMap",texture);
             mat.SetFloat("_Smoothness",.24f);
@@ -586,16 +586,18 @@ public static class BayCreatures
 
 // Rest-frame offsets drive the skinned models while the world moves their roots.
 // Each bone is a direct child of the actor, so steps need no world-space IK target.
-public sealed class BayCreatureMotion : MonoBehaviour
+public sealed partial class BayCreatureMotion : MonoBehaviour
 {
-    public enum Actor { Dinosaur, Otter, Ferry }
+    public enum Actor { Dinosaur, Otter, Ferry, Spirit }
     public Actor actor;
     Transform[] bones;
     Vector3[] rest;
     Material material;
     Mesh mesh;
     Texture2D texture;
-    float phase;
+    float phase,stepDistance;
+    Vector3 previousRoot;
+    bool planted;
 
     public void Init(SkinnedMeshRenderer rendererComponent, Material paint, Mesh shape, Texture2D image)
     {
@@ -625,6 +627,7 @@ public sealed class BayCreatureMotion : MonoBehaviour
     {
         if(bones==null) return;
         float t=Time.time;
+        if(actor==Actor.Spirit){SpiritPose(t);return;}
         if(actor==Actor.Ferry)
         {
             Pose(0,Vector3.up*(.046f*Sin(t*1.66f)),.57f*Sin(t*1.2f),0,.91f*Sin(t*1.43f));
@@ -645,7 +648,12 @@ public sealed class BayCreatureMotion : MonoBehaviour
         }
 
         float size=Max(.1f,transform.lossyScale.y);
-        float stride=t/(3.2f*Pow(size,.67f))+phase;
+        // The calf takes shorter strides. Advance by actual ground distance
+        // so the planted foot moves back at the speed of the root.
+        float walked=Vector3.Distance(previousRoot,transform.position);
+        if(planted && walked<1)stepDistance+=walked/(size*3);
+        previousRoot=transform.position;planted=true;
+        float stride=stepDistance+phase;
         float a=stride*2*PI;
         var sway=new Vector3(.083f*Sin(a),-.061f*Cos(2*a),0);
         Pose(0,sway,1.15f*Cos(a),0,-1.6f*Sin(a));

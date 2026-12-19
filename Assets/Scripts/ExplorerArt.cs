@@ -95,7 +95,7 @@ public sealed class ExplorerArt : MonoBehaviour
         blinkAt = clock + 2.4f;
     }
 
-    public void Pose(float speed, bool grounded, float deltaTime, float swim=0, bool sitting=false, bool climbing=false,float vertical=0,float flight=0)
+    public void Pose(float speed, bool grounded, float deltaTime, float swim=0, bool sitting=false, bool climbing=false,float vertical=0,float flight=0,float bank=0,float focus=0)
     {
         float dt = Mathf.Clamp(deltaTime, 0, .1f);
         clock += dt;
@@ -111,28 +111,29 @@ public sealed class ExplorerArt : MonoBehaviour
         float beat = Mathf.Cos(phase * 2);
         stroke = Mathf.Repeat(stroke + dt * (2.55f + pace*.52f), 2*Mathf.PI);
         float glide = Mathf.SmoothStep(0,1,pace*.5f);
-        float lean = swim*(19+42*glide+Mathf.Clamp(-vertical*3,-18,18))+flight*(12+29*glide);
+        float wind=Mathf.Clamp01(speed/46f);
+        float lean = swim*(19+42*glide+Mathf.Clamp(-vertical*3,-18,18))+flight*(3+wind*36+glide*10);
         float wave=swim*Mathf.Sin(stroke);
 
-        transform.localRotation = Quaternion.Euler(lean,0,wave*7+flight*3*Mathf.Sin(clock*1.4f));
+        transform.localRotation = Quaternion.Euler(lean,0,wave*7+flight*(bank+1.4f*Mathf.Sin(clock*1.4f)));
         transform.localPosition = new Vector3(0,swim*(.06f+.37f*glide)+flight*(.18f+.045f*Mathf.Sin(clock*2.1f)),-.44f*swim*glide);
-        float ground = walk * (1 - air)*(1-swim);
+        float ground = walk * (1 - air)*(1-swim)*(1-flight);
         float sway = stride * ground;
         float breath = Mathf.Sin(clock * 2.7f) * (1 - walk);
         float lift = ground * (.012f * (beat - 1) + run * (.027f * beat + .009f));
         hips.Part.localPosition = hipRest + hipUp * (lift - landing * .036f);
         hips.Turn(0, -5 * sway, 1.6f * sway);
-        coat.Turn(2 * breath + 10 * run + 8 * landing, 12 * sway, -3.5f * sway);
-        head.Turn(-lean*.84f-1.8f * breath - 7 * run - 10 * air + beat * ground * 2,
+        coat.Turn(2 * breath + 10 * run*(1-flight) + 8 * landing+flight*wind*(2+2*Mathf.Sin(clock*6)), 12 * sway, -3.5f * sway);
+        head.Turn(-lean*.76f-1.8f * breath - (7 * run + 10 * air)*(1-flight)+focus*12 + beat * ground * 2,
                   -6 * sway + 6 * Mathf.Sin(clock * 1.24f) * (1 - walk),
                   2.5f * Mathf.Sin(clock * 1.6f) * (1 - walk));
         float bounce = Mathf.Sin(phase * 2 - .8f) * ground;
         pack.Turn(3 * bounce - 5 * air);
-        hair.Turn(.75f * breath + 2 * bounce + 4 * air - 5 * landing);
+        hair.Turn(.75f * breath + 2 * bounce + 4 * air - 5 * landing+flight*wind*(-8+4*Mathf.Sin(clock*11)));
         sprout.Turn(4 * breath + 11 * bounce - 12 * air + 14 * landing, 0, 6 * sway);
         if (clock > blinkAt + .1f) blinkAt = clock + 3.6f + Mathf.Sin(clock);
         float blink = Mathf.SmoothStep(1, 0, Mathf.Abs(clock - blinkAt) / .085f);
-        eyes.localScale = Vector3.Lerp(open, closed, blink);
+        eyes.localScale = Vector3.Lerp(open, closed, Mathf.Max(blink,focus));
 
         foreach (var side in sides)
         {
@@ -161,9 +162,14 @@ public sealed class ExplorerArt : MonoBehaviour
             side.elbow.Turn(-4 - ground * (9 + run * 37 + 7 * reach) - air * 23 - swim*(31+15*Mathf.Cos(sweep)));
             if(flight>.01f)
             {
-                side.sleeve.Turn(-18+6*Mathf.Sin(clock),s*10,s*(78+8*Mathf.Cos(clock*2)));
-                side.elbow.Turn(-18);side.thigh.Turn(11+6*s);side.shin.Turn(19-7*s);
-                side.boot.Turn(-19);
+                float f=Mathf.SmoothStep(0,1,flight);
+                float arm=8+wind*26+4*Mathf.Sin(clock*1.7f+s);
+                side.sleeve.Turn(Mathf.Lerp(shoulder-air*(5+23*s),arm,f),s*8*f,
+                    s*Mathf.Lerp(ground*3+air*43,19+wind*11+bank*s*.35f,f));
+                side.elbow.Turn(Mathf.Lerp(-4-air*23,-21+wind*12,f));
+                side.thigh.Turn(Mathf.Lerp(thigh+air*(-22-34*s),5+s*(10-5*wind),f));
+                side.shin.Turn(Mathf.Lerp(knee+air*(55-16*s),19-8*s,f));
+                side.boot.Turn(-22*f);
             }
             if(climbing)
             {

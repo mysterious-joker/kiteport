@@ -79,7 +79,7 @@ public sealed partial class Fernwake
                 }
             }
             else if(ride!=null && !freeLook)
-                yaw=LerpAngle(yaw,heading,1-Exp(-9*dt));
+                yaw=LerpAngle(yaw,heading,1-Exp(-(Afloat?9:14)*dt));
         }
         yaw=Inside?Clamp(yaw,-38,38):DeltaAngle(0,yaw);
         pitch=Inside?Clamp(pitch,13,49):Clamp(pitch,-52,68);
@@ -100,7 +100,7 @@ public sealed partial class Fernwake
         if(person||encounter==0)actor.rotation=Quaternion.LookRotation(to);
         var focus=actor.position+Vector3.up*(person?1.68f*scale:encounter==0?.4f:1.3f);
         Vector3 front=encounter==1?Vector3.back:to.normalized;
-        float distance=person?3.12f*scale:encounter==0?2.53f:5.5f;
+        float distance=person?1.38f*scale:encounter==0?2.53f:5.5f;
         Vector3 sight=front;
         foreach(float a in new[]{14f,-14,32,-32,0})
         {
@@ -114,7 +114,7 @@ public sealed partial class Fernwake
             break;
         }
         eye.transform.SetPositionAndRotation(focus+sight*distance,
-            Quaternion.LookRotation(-sight)*Quaternion.Euler(12.5f,0,0));
+            Quaternion.LookRotation(-sight)*Quaternion.Euler(person?10:12.5f,0,0));
     }
 
     void Follow(float dt)
@@ -130,7 +130,7 @@ public sealed partial class Fernwake
         Vector3 pivot=Here;
         if(ride!=null)
         {
-            pivot=ride.position+Vector3.up*(Afloat?2.24f:1.45f);
+            pivot=ride.position+Vector3.up*(Afloat?2.24f:Offroad?1.92f:1.45f);
             reach+=(Afloat?5.7f:3.3f)+Abs(mph)*.031f;
         }
         else if(Inside)
@@ -162,7 +162,7 @@ public sealed partial class Fernwake
         if(Inside)verticalOffset=Max(verticalOffset,RoomBase+2.6f-pivot.y);
         else
         {
-            float floor=ride!=null?(Afloat?.32f:ride.position.y+.42f):Here.y+.33f;
+            float floor=flying && Here.y>4?0:ride!=null?(Afloat?.32f:ride.position.y+.42f):Here.y+.33f;
             float above=Max(verticalOffset,Max(.3f,floor)-pivot.y);
             float below=Min(verticalOffset,-.21f-pivot.y);
             float immersion=swimming?SmoothStep(0,1,InverseLerp(1.25f,2.45f,-Here.y)):0;

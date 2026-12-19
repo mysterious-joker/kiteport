@@ -1,10 +1,12 @@
 # Kiteport · The Second Sky
 
-A single-player adventure for Apple silicon Macs. Version 0.4.1.
+A single-player adventure for Apple silicon Macs. Version 0.5.0. [Development notes and remaining work](docs/iteration-05.md).
 
 Four years after your mother disappeared on a survey flight, a book falls from the sky. It lands in ten pieces. A fragment hanging over the path at Fernwake Bay fits the brass clasp she left behind.
 
 ![Flying to the high observatory above the Court of Lanterns](docs/skyward.png)
+
+The opening plays once, including on an existing save. Press **Esc** or **Space** to skip. Press **L** outdoors and choose **Memories** to replay the opening or an unlocked scene. Open **Bearings** in the journal for your collection of fourteen rubbings. The journal and the stone book have separate bindings.
 
 **Start at the overlook.** Press **E** to examine the amber and fit the clasp. The first page teaches you to send out an echo. Press **J** to read the book, choose a clue and follow its bearing. Use **Visit nearby stop** if you want a shorter journey. You can close the bearing with **×** and keep exploring on your own.
 
@@ -32,7 +34,7 @@ These are gameplay captures. See the [original concept paintings](concepts/READM
 
 ## Play
 
-Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build it first](#build-from-source). The app targets 30 frames per second and pauses gameplay in the background. Keep the Unity Editor closed when playing to reduce load.
+Open `Builds/0.5.0/Kiteport.app` for the side-by-side build, or `Builds/Kiteport.app` for the default build. Close the older version before playing. Both use the same save. If you just cloned the repository, [build it first](#build-from-source). The app targets 30 frames per second and pauses gameplay in the background. Keep the Unity Editor closed when playing to reduce load.
 
 | Control | Action |
 | --- | --- |
@@ -41,11 +43,12 @@ Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build 
 | R | Recenter behind your character. On the road or water, looking around suspends automatic camera turns until you press R. In build mode R still rotates the item. |
 | Pinch • Option + scroll • + and − | Zoom. A conventional mouse wheel also zooms in the Mac build. |
 | E • 1–3 | Interact. Choose a numbered response or click the answer. E selects the first answer. |
+| L • Left and right arrows | Open Asha’s field journal outdoors. Browse clues, abilities, field observations, vehicles and memories. |
 | J • A and D | Open or close the stone book. Turn pages with A and D, arrow keys or the numbered tabs. |
 | G | Cast an echo. Reveal a translation, wake a flower or activate an ancient device. After learning borrowed ice, cast at the surface of open water to raise an ice floe for 18 seconds. |
 | T • Space • Q | After training, press T to take off or land. Space rises and Q descends. Hold Shift for faster flight. |
 | M | Open the world atlas. Switch from Travel to Pin to follow a bearing and distance. The Fernwake Bay button opens the local map. |
-| C or 1 • 2 | Call the midnight Rolls-Royce or silver McLaren on level ground. Change cars when stopped. |
+| 1 • 2 • 3 | Call the Rolls-Royce, silver hybrid or Ridgeback on clear dry ground. C also calls the saloon. Stop before switching. Deep surf returns the vehicle to the garage and starts swimming. |
 | W A S D • Space • K • E | Accelerate, steer, slow or reverse. Hold Space to brake. K switches cockpit and chase views. Press E when stopped to park, or beside a parked car to get back in. |
 | Q • Space | Dive or ascend while swimming. Release to hover at depth. Hold Shift to swim faster. |
 | V | Raise the sail in open water near the surface. Steer with WASD and press E to swim again. |
@@ -61,11 +64,27 @@ Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build 
 
 | Silver supercar | Behind the wheel | Midnight saloon |
 | --- | --- | --- |
-| ![Silver McLaren](docs/silver.png) | ![In the cockpit](docs/cockpit.png) | ![Midnight Rolls-Royce](docs/midnight.png) |
+| ![Silver hybrid](docs/silver.png) | ![In the cockpit](docs/cockpit.png) | ![Midnight Rolls-Royce](docs/midnight.png) |
+| **Ridgeback** | **Maris Hotel** | **Canna** |
+| ![Ridgeback on the sand](docs/ridgeback.png) | ![Maris Hotel entrance](docs/maris.png) | ![The café on Neon Mile](docs/canna.png) |
 
 Drive west at sunset past the hotels and the marina. Follow the curved causeway to the villas on Starling Key. **N** brings up the neon and the night shift. In town, 63 junctions share a signal cycle. Traffic queues at lights and responds to vehicles ahead. Roads are open to the player throughout the cycle.
 
 ![Night on Neon Mile](docs/meridian.png)
+
+### New stops
+
+| The first light | The amber lake | Asha’s journal |
+| --- | --- | --- |
+| ![Neral before there was ground](docs/first-light.png) | ![The arrival of the book](docs/amber-lake.png) | ![Natural history](docs/journal.png) |
+| **Yoru** | **En’s tea room** | **Master Jian** |
+| ![Following the little star](docs/yoru.png) | ![The tea house in Petalfall](docs/tea.png) | ![The maple lesson](docs/maple.png) |
+
+
+- **Floor 22.** On Neon Mile keep heading west, towards the ocean. Look on the right for the Maris marquee just before the last boulevard. Walk straight through the lobby into the lift and use **E**. Take readings from both samples upstairs. Walk east along the same pavement for a cane latte.
+- **Beach volleyball.** Walk north along the sand from the big wheel. On the south half of the court, press **E** to serve. Stand in the mint ring and press **E** again as the ball drops.
+- **The tea correspondence.** Arrive at Petalfall after 8 pm. A visitor waits near the southern gates. Approach the paper screens on foot and speak to En. The second half of the story is in the Court's north library.
+- **The maple bridge.** New pupils finish the lesson already hovering near the first ring. If you've learned to fly, you can watch it in the journal from anywhere outdoors without losing your position.
 
 ### Four more journeys
 
@@ -76,7 +95,7 @@ Drive west at sunset past the hotels and the marina. Follow the curved causeway 
 
 The continuous terrain measures 4,048 metres on each side, including sea. The 16 atlas stops are optional shortcuts. Moving between outdoor regions uses the same scene. The map is finite, with a turnaround at the ocean edge. Interacting with discoveries grants coins once per save. Spend them at the stalls by the Hanging Gardens or in Seven Wells. Approach an otter during trading hours and press **E** to buy the item shown.
 
-This is a stylized prototype with a short planetary story. Sporelight's six houses are open to the path. Fernwake shops, homes and selected remote doors use separate room interiors. Most city buildings, the stadium and the yachts are exterior scenery. Traffic follows seven fixed routes. The central street grid remains, and crowds and trains are ambient. The two cars are original interpretations with simplified handling and synthesized sound. Parking lasts for the current session. Building and piloting a starship is reserved for a future chapter.
+This is a stylized prototype with a short planetary story. Sporelight's six houses are open to the path. Fernwake shops, homes and selected remote doors use separate room interiors. Most city buildings, the stadium and the yachts are exterior scenery. Traffic follows seven fixed routes. The central street grid remains, and crowds and trains are ambient. The three cars are original interpretations with simplified handling and synthesized sound. Parking lasts for the current session. Building and piloting a starship is reserved for a future chapter.
 
 ### Back in Fernwake Bay
 
@@ -88,7 +107,7 @@ This is a stylized prototype with a short planetary story. Sporelight's six hous
 - Cross Blossom River, visit the pool at Cedar Springs, climb the museum steps, or swim under the offshore arch.
 - Hearth Meadow and Wildwood Frontier support 128 outdoor items. Building elsewhere is disabled. Terrain excavation and freeform interior placement are outside this prototype.
 
-Your story decisions, recovered leaves, lessons, discoveries, plot, purchases, day, harvests and furnishings save locally at `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. Older saves start with an empty book. Each visit starts at the overlook.
+The first time 0.5 updates a valid older save, it keeps the previous file alongside it as `fernwake-01.json.pre-0.5`. Your story decisions, recovered leaves, lessons, discoveries, plot, purchases, day, harvests and furnishings save locally at `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. Version 0.4 saves keep their restored leaves and training. Pre-story saves begin with an empty book. Each visit starts at the overlook.
 
 ## Build from source
 
@@ -110,7 +129,7 @@ To run the short self-test, use the following command from the project directory
 Builds/Kiteport.app/Contents/MacOS/Kiteport -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
 ```
 
-The self-test uses an isolated temporary save. It stages the player at sites across the map and exercises local routes, driving, flight, interiors, dialogue branches and save round trips. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder.
+The self-test uses an isolated temporary save. It stages the player at sites across the map and exercises local routes, driving, flight, interiors, dialogue branches and save round trips. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder. Add `-bayReel` to play all three scenes at normal speed, capture their key frames and sample nine seconds of the score in `Overture.wav`. Without that flag the test steps through each timeline faster.
 
 ## Project layout
 
