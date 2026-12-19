@@ -132,7 +132,10 @@ public sealed partial class Fernwake
             return "Walk up to the "+(room switch {5 or 6=>"bed",7=>"exhibit",8=>"bath",_=>"counter"});
         }
         if(climbing)return "F   Keep climbing    /    Shift   Faster";
-        if(ride!=null)return RoundToInt(Abs(mph)*3.6f)+" km/h    /    WASD   Steer    /    Space   Brake"+(freeLook?"    /    R   Face forward":"")+"    /    E   Exit";
+        if(ride!=null)return RoundToInt(Abs(mph)*3.6f)+" km/h    /    WASD   Steer    /    Space   Brake"+(Afloat?"":"    /    K   View")+(freeLook?"    /    R   Face forward":"")+"    /    E   Exit";
+        string story=StoryPrompt(false);
+        if(story!="")return story;
+        if(flying)return "WASD   Fly    /    Space   Rise    /    Q   Descend    /    Shift   Soar    /    T   Land";
         string local=FieldPrompt(false);
         if(local!="")return local;
         int i=Door();
@@ -141,7 +144,9 @@ public sealed partial class Fernwake
         if(animal>=0) return bay.Eating(animal,time)?"Enjoying a mandarin":progress.fruit>0?"E    Feed a hornback":"E    Greet a hornback";
         if(Orchard()>=0) return "E    Pick mandarins";
         if(distanceToPier<3.8f || distanceToFar<4.1f) return "E    "+(distanceToPier<3.8f?"Talk to Pip":"Ferry to Otter Pier");
+        if(SurfaceSpell)return "G   Raise ice    /    Q   Dive    /    Shift   Faster    /    V   Sail";
         if(swimming) return "Q   Dive    /    Space   Rise    /    Shift   Faster    /    V   Sail";
+        if(ParkedPrompt() is string parked)return parked;
         if(Max(Abs(Here.x),Abs(Here.z))>115)return "C   Drive    /    2   Supercar    /    M   Atlas";
         if(IsPlot(Here)) return "B    Build here";
         return "";
@@ -157,6 +162,7 @@ public sealed partial class Fernwake
             else Notice(Prompt());
             return;
         }
+        if(StoryPrompt(true)!="")return;
         if(FieldPrompt(true)!="")return;
         int door=Door(), tree=Orchard();
         int animal=bay.Greeting(Here);
@@ -176,6 +182,7 @@ public sealed partial class Fernwake
             Notice("3 mandarins    /    Sell at the market");
         }
         else if(distanceToPier<3.8f || distanceToFar<4.1f) Show(Page.Ferryman);
+        else if(ParkedNearby()>=0)Mount(ParkedNearby());
     }
 
     void EnterRoom(int id)

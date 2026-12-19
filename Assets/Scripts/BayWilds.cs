@@ -14,6 +14,7 @@ public sealed partial class BayIsland
     public static string Region(Vector3 p)
     {
         float x=p.x,z=p.z;
+        if((p-Mill).sqrMagnitude<46*46)return "Counterflow Falls";
         if(p.y< -4)return x< -580 && z>188 && z<320?"Midnight Trench":"Pearl Sanctuary";
         if(z>848)return "Winterglass";
         if(x< -1080 && x> -1240 && z>230 && z<340)return "The Singing Vault";
@@ -45,6 +46,7 @@ public sealed partial class BayIsland
         Woodlands();
         RainVault();
         Approaches();
+        Headwater();
         var lava=new BayMesh();
         var spires=new BayMesh();
         var coal=C(0x261d32);
@@ -129,7 +131,7 @@ public sealed partial class BayIsland
     {
         if(Patch(x,z,-1240,-1080,225,340,14)>0)return true;
         if(Tide(x,z)<208 || Roadside(x,z,out _)<14)return true;
-        if(Patch(x,z,-1688,-660,-1132,12,9)>0 || Patch(x,z,-715,170,394,741,14)>0 ||
+        if(Patch(x,z,-2000,-660,-1132,12,9)>0 || Patch(x,z,-715,170,394,741,14)>0 ||
            Patch(x,z,-1510,-1200,490,710,15)>0 || Patch(x,z,-1460,-1100,-1560,-1260,15)>0 ||
            Patch(x,z,-540,-330,-865,-656,15)>0 || Patch(x,z,300,603,-914,-676,15)>0 ||
            Patch(x,z,860,1300,-1345,-828,18)>0 || Patch(x,z,375,925,1028,1512,18)>0)return true;

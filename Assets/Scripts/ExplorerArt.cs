@@ -34,7 +34,7 @@ public sealed class ExplorerArt : MonoBehaviour
     Joint hips, coat, head, hair, sprout, pack;
     Transform eyes;
     Vector3 open, closed, hipRest, hipUp;
-    float phase, clock, pace, air, landing, blinkAt;
+    float phase, stroke, clock, pace, air, landing, blinkAt;
     bool airborne;
 
     public static ExplorerArt Create(Transform parent)
@@ -95,7 +95,7 @@ public sealed class ExplorerArt : MonoBehaviour
         blinkAt = clock + 2.4f;
     }
 
-    public void Pose(float speed, bool grounded, float deltaTime, float swim=0, bool sitting=false, bool climbing=false)
+    public void Pose(float speed, bool grounded, float deltaTime, float swim=0, bool sitting=false, bool climbing=false,float vertical=0,float flight=0)
     {
         float dt = Mathf.Clamp(deltaTime, 0, .1f);
         clock += dt;
@@ -109,11 +109,13 @@ public sealed class ExplorerArt : MonoBehaviour
         phase = Mathf.Repeat(phase + dt * (4.5f + pace * 1.57f) * (1 - air), 2 * Mathf.PI);
         float stride = Mathf.Sin(phase);
         float beat = Mathf.Cos(phase * 2);
-        float stroke = clock * (3.4f + pace*.66f);
+        stroke = Mathf.Repeat(stroke + dt * (2.55f + pace*.52f), 2*Mathf.PI);
         float glide = Mathf.SmoothStep(0,1,pace*.5f);
-        float lean = swim*(17+36*glide);
-        transform.localRotation = Quaternion.Euler(lean,0,swim*7*Mathf.Sin(stroke));
-        transform.localPosition = new Vector3(0,swim*(.06f+.37f*glide),-.44f*swim*glide);
+        float lean = swim*(19+42*glide+Mathf.Clamp(-vertical*3,-18,18))+flight*(12+29*glide);
+        float wave=swim*Mathf.Sin(stroke);
+
+        transform.localRotation = Quaternion.Euler(lean,0,wave*7+flight*3*Mathf.Sin(clock*1.4f));
+        transform.localPosition = new Vector3(0,swim*(.06f+.37f*glide)+flight*(.18f+.045f*Mathf.Sin(clock*2.1f)),-.44f*swim*glide);
         float ground = walk * (1 - air)*(1-swim);
         float sway = stride * ground;
         float breath = Mathf.Sin(clock * 2.7f) * (1 - walk);
@@ -144,6 +146,7 @@ public sealed class ExplorerArt : MonoBehaviour
                 side.elbow.Turn(-55);
                 continue;
             }
+            float sweep = stroke + (s>0 ? Mathf.PI:0);
             float kick = Mathf.Sin(stroke*2)*s*swim;
             float reach = s * stride;
             float recover = Mathf.Max(0, s * Mathf.Cos(phase));
@@ -153,9 +156,15 @@ public sealed class ExplorerArt : MonoBehaviour
             side.shin.Turn(knee + swim*24 + kick*16 + air * (55 - 16 * s));
             side.boot.Turn(-.65f * (thigh + knee) + 12 * air, s * 6);
             float shoulder = reach * ground * (24 + 21 * run) + run * 11 + breath * 2;
-            side.sleeve.Turn(shoulder-air*(5+23*s)-swim*(33+54*Mathf.Cos(stroke)),
-                -s*swim*22, s*(ground*3+air*43+swim*(53+31*Mathf.Sin(stroke))));
-            side.elbow.Turn(-4 - ground * (9 + run * 37 + 7 * reach) - air * 23 - swim*(31+15*Mathf.Cos(stroke)));
+            side.sleeve.Turn(shoulder-air*(5+23*s)-swim*(42+62*Mathf.Cos(sweep)),
+                -s*swim*22, s*(ground*3+air*43+swim*(42+26*Mathf.Sin(sweep))));
+            side.elbow.Turn(-4 - ground * (9 + run * 37 + 7 * reach) - air * 23 - swim*(31+15*Mathf.Cos(sweep)));
+            if(flight>.01f)
+            {
+                side.sleeve.Turn(-18+6*Mathf.Sin(clock),s*10,s*(78+8*Mathf.Cos(clock*2)));
+                side.elbow.Turn(-18);side.thigh.Turn(11+6*s);side.shin.Turn(19-7*s);
+                side.boot.Turn(-19);
+            }
             if(climbing)
             {
                 float reachUp=s*Mathf.Sin(clock*6.7f);

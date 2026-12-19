@@ -8,7 +8,7 @@ public sealed partial class BayIsland
     void Outposts() => sites=new OutlyingSites(root,paint);
     void OutpostsTick(float t) => sites.Animate(t);
 
-    sealed class OutlyingSites
+    sealed partial class OutlyingSites
     {
         static readonly Color stone=C(0xa59682), pale=C(0xfce8c8), ink=C(0x25334b), navy=C(0x335884),
             brass=C(0xffb83d), butter=C(0xffea89), vermilion=C(0xdd4431), bark=C(0x683734),
@@ -42,6 +42,7 @@ public sealed partial class BayIsland
                 trunks[i].localRotation=Quaternion.Euler(9*Sin(1.2f*t+i),0,11*Sin(t*.87f+2*i));
             gem.localRotation=Quaternion.Euler(0,t*24,0);
             gem.localPosition=V(453,16+.63f*Sin(t*1.83f),-792);
+            petalfall.Tick(t);
             chime.localRotation=Quaternion.Euler(0,0,5.4f*Sin(t*1.8f));
         }
         Transform Finish(string name,bool casts=true)
@@ -323,94 +324,8 @@ public sealed partial class BayIsland
 
         void Blossom(Vector3 p)
         {
-            Pave(p+Vector3.back*81,6,78,stone);
-            // Tiled, upturned eaves. Each roof has four curved slopes.
-            var keep=p+V(0,0,44);
-            for(int floor=0;floor<5;floor++)
-            {
-                float r=20-floor*2.94f;
-                var at=keep+Vector3.up*floor*10;
-                Box(at+Vector3.up*4.92f,2*r,9.84f,2*r,pale,true);
-                for(int i=0;i<4;i++)
-                {
-                    var q=Yaw(i*90);
-                    Vector3 Roof(float x,float t)
-                    {
-                        float width=Lerp(r+4,r-2.6f,t);
-                        float y=7.3f+4.37f*t*t+2.43f*Pow(Abs(x),5)*(1-t);
-                        return at+q*V(width*x,y,width);
-                    }
-                    for(int j=-6;j<6;j++)
-                    {
-                        float a=j/6f,c=(j+1)/6f;
-                        b.Pole(Roof(a,0),Roof(c,0),.26f,.26f,brass,6);
-                        for(int k=0;k<3;k++)
-                            b.Face(Roof(a,k/3f),Roof(a,(k+1)/3f),Roof(c,(k+1)/3f),Roof(c,k/3f),ink);
-                    }
-                    for(int j=-2;j<=2;j++)
-                    {
-                        var window=at+q*V(j*r*.39f,4,r);
-                        b.Box(window,V(.29f*r,3.02f,.38f),navy,q);
-                        b.Box(window,V(.3f,3.16f,.51f),wood,q);
-                        b.Box(window,V(.31f*r,.24f,.52f),wood,q);
-                    }
-                    b.Box(at+q*V(0,1,r),V(2*r,1.32f,.62f),vermilion,q);
-                }
-            }
-            Post(keep+Vector3.up*50,8,9,.11f,ink,4);
-            Post(keep+Vector3.up*57,6,.48f,.148f,brass);
-            for(int j=0;j<6;j++)
-            {
-                var q=p+V(0,0,-12*j);
-                for(int s=-1;s<=1;s+=2)
-                {
-                    var foot=q+Vector3.right*s*5;
-                    Post(foot,10,.58f,.49f,vermilion,10);
-                    Post(foot,1.77f,.64f,.64f,ink);
-                    Block(root,foot+Vector3.up*5,V(1.16f,10,1.16f));
-                    Blob(q+V(s*3.6f,6.45f,0),.53f,.83f,.54f,amber);
-                    var beam=q+V(s*7.1f,10,0);
-                    b.Pole(beam,beam+V(s*2.39f,.86f,0),.44f,.41f,ink);
-                }
-                Box(q+Vector3.up*7.77f,14,.61f,.63f,vermilion);
-                Box(q+Vector3.up*9.42f,16.2f,.86f,.97f,vermilion);
-                Box(q+Vector3.up*10,14.52f,.54f,1.26f,ink);
-            }
-            for(int i=0;i<26;i++)
-            {
-                var trunk=p+V((i%2==0?-1:1)*R(10,21),0,-74+5.31f*Floor(i*.5f));
-                float h=R(7,12);
-                Post(trunk,h,.82f,.31f,bark);
-                Block(root,trunk+Vector3.up*4,V(1.44f,8,1.44f));
-                for(int j=0;j<6;j++)
-                {
-                    var bloom=trunk+Ring(j*2.4f)*4.08f+Vector3.up*(h+R(-1,4));
-                    b.Pole(trunk+Vector3.up*4.3f,bloom,.36f,.14f,bark,6);
-                    Blob(bloom,4.69f,2.71f,4.25f,Color.Lerp(rose,C(0xffdfdf),R(.21f,1)),8,.23f);
-                }
-            }
-            for(int i=0;i<112;i++)
-            {
-                var q=p+V((i%2==0?-1:1)*R(33,76),0,R(-66,71));
-                var tip=q+V(R(-2,2),R(9,22),R(-1,1));
-                b.Pole(q,tip,.24f,.17f,green,6);
-                Block(root,q+Vector3.up*3,V(.39f,6,.39f));
-                for(int j=0;j<4;j++)
-                {
-                    var leaf=Vector3.Lerp(tip,q,j*.13f);
-                    var dir=Ring(i*2.4f+j*2.5f);
-                    b.Pole(leaf,leaf+dir*2.86f+Vector3.up*.93f,.31f,.021f,mint,5);
-                }
-            }
-            Box(p+Vector3.up*.63f,3.2f,1.26f,2.5f,bark,true);
-            for(int j=-3;j<=3;j++) Box(p+V(j*.4f,1.38f,0),.17f,.16f,2.47f,wood);
-            Finish("Court of the flowering gate");
-            Post(V(0,-4,0),1.57f,1.14f,.76f,brass,14);
-            Blob(V(0,-2.42f,0),.76f,.62f,.76f,brass);
-            Post(V(0,-1.85f,0),1.89f,.09f,.09f,wood);
-            Post(V(0,-5.77f,0),1.79f,.12f,.12f,brass);
-            chime=Finish("Offering bell");
-            chime.localPosition=p+Vector3.up*7.71f;
+            petalfall=new Petalfall(root,paint,p);
+            chime=petalfall.chime;
         }
 
         void Grove(Vector3 p)
@@ -420,6 +335,7 @@ public sealed partial class BayIsland
                 for(int i=0;i<48;i++)
                 {
                     var at=p+V(s*R(21,128),0,R(-111,97));
+                    if(Abs(at.x-p.x)<48 && at.z< -763)continue;
                     float h=R(9,32);
                     Mushroom(at,h,cloth[i%6]);
                     if(i%3==0)
@@ -452,8 +368,7 @@ public sealed partial class BayIsland
                 var pedestal=p+V(5.44f*s,0,4.2f);
                 Post(pedestal,4.19f,1.19f,.77f,navy);
                 Block(root,pedestal+Vector3.up*2,V(2.15f,4,2.15f));
-                for(int i=0;i<12;i++)
-                    Mushroom(p+V(s*R(5,10),0,-24-5*i),R(1.74f,6),cloth[i%6]);
+
             }
             Post(p,1.31f,2.31f,1.97f,navy,12);
             Post(p+Vector3.up*1.31f,.29f,2.22f,2.22f,butter,12);

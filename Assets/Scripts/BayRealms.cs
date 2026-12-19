@@ -8,9 +8,18 @@ public sealed partial class BayIsland
     void Realms() => distantRealms=new DistantRealms(root,paint);
     void RealmsTick(float t) => distantRealms?.Tick(t);
 
+    static void RoofTriangle(BayMesh mesh,Vector3 a,Vector3 b,Vector3 c,Color tint)
+    {
+        var normal=Vector3.Cross(b-a,c-a).normalized;
+        int index=mesh.Point(a,normal,tint);
+        mesh.Point(b,normal,tint);
+        mesh.Point(c,normal,tint);
+        mesh.Tri(index,index+1,index+2);
+    }
+
     // Each realm is drawn in its own coordinates. +Z always leads from the
     // approach into the great hall. Only substantial forms get collision meshes.
-    sealed class DistantRealms
+    sealed partial class DistantRealms
     {
         readonly Transform root;
         readonly Material paint;
@@ -346,7 +355,9 @@ public sealed partial class BayIsland
                     {
                         float from=.2f*j,to=.2f*(j+1);
                         var v0=Surface(a,from); var v1=Surface(a,to);
-                        detail.Face(v0,v1,Surface(b,to),Surface(b,from),tiles*(.87f+.13f*(k%2)));
+                        Color tint=tiles*(.87f+.13f*(k%2));
+                        if(j==4 && side%2==1)RoofTriangle(body,v0,v1,Surface(b,from),tint);
+                        else body.Face(v0,v1,Surface(b,to),Surface(b,from),tint);
                         if(k==0)
                             detail.Pole(v0,v1,.035f*rise,.035f*rise,light,5);
                     }
@@ -413,78 +424,6 @@ public sealed partial class BayIsland
             }
         }
 
-        void SkyCourt()
-        {
-            Road(-180,75,23,pearl,gold);
-            // Central opening remains clear along the entire processional way.
-            foreach(int s in sides)
-            {
-                Pillar(V(s*14,0,-105),19,1.41f);
-                Pillar(V(s*33,0,-105),12.6f,1.1f);
-                detail.Box(V(s*23.5f,12,-105),V(19,2.5f,3.74f),red);
-                Roof(V(s*23.5f,14,-105),23,12,5,gold);
-                Lantern(V(s*23.5f,10.8f,-105),1.32f);
-                Lantern(V(s*10.7f,16.8f,-105),1.5f);
-                Pagoda(V(s*87,0,26),14,5);
-                Pagoda(V(s*127,0,99),9,4);
-                Pagoda(V(s*74,0,-99),9,3);
-                // Long vermilion galleries are fully open between the columns.
-                for(int n=0;n<4;n++)
-                {
-                    var p=V(s*53,0,-67+22*n);
-                    for(int k=0;k<2;k++)
-                    foreach(int a in sides) Pillar(p+V(a*5,0,k*11-10.5f),8.1f,.56f);
-                    detail.Box(p+Up(8.41f),V(12,1.56f,22),red);
-                    Roof(p+Up(9.15f),19,23,4.9f,C(0x339e95));
-                    Lantern(p+V(-s*6.5f,8,0),.82f);
-                }
-                for(int i=0;i<7;i++)
-                {
-                    float z=-144+i*25;
-                    if(Abs(z+105)<12) continue;
-                    var p=V(15*s,0,z);
-                    body.Pole(p,p+Up(5),.31f,.27f,red,6);
-                    detail.Pole(p+Up(5),p+Up(6.2f),.9f,.76f,light,6);
-                    detail.Pole(p+Up(6.17f),p+Up(7.25f),1.13f,.041f,gold,6);
-                }
-            }
-            detail.Box(V(0,18.83f,-105),V(35,3.94f,5.7f),red);
-            detail.Box(V(0,18.3f,-108),V(31,2.17f,.61f),green);
-            Medallion(V(0,18.68f,-108.42f),2.56f,gold,green,8);
-            Roof(V(0,21,-105),42,17,7,gold);
-            // Open-front audience hall with a double gilded roof and a sun disk.
-            Pagoda(V(0,0,132),19,6);
-            for(int k=-4;k<=4;k++)
-            {
-                if(k==0) continue;
-                Pillar(V(k*11,0,45),25,1.53f);
-                Lantern(V(k*11,23,40),1.66f);
-            }
-            foreach(int side in sides)
-            {
-                for(int i=0;i<4;i++) Pillar(V(side*44,0,57+12*i),25,1.52f);
-                body.Box(V(34*side,10,93),V(24,20,2),red);
-                for(int i=-3;i<=3;i++) detail.Box(V(side*34+i*3,10,91.9f),V(1.52f,13,.42f),gold);
-                Pillar(V(side*16,0,83),25,1.5f);
-            }
-            body.Box(V(0,25,69),V(94,3.83f,55),green);
-            detail.Box(V(0,27.6f,69),V(103,2.4f,59),red);
-            Roof(V(0,29,69),114,68,18,gold);
-            detail.Box(V(0,40,69),V(75,12,35),red);
-            detail.Box(V(0,43,69),V(79,3,37),green);
-            Roof(V(0,46,69),90,47,17,gold);
-            Medallion(V(0,14.2f,88),9.42f,gold,red,12);
-            Halo(detail,V(0,14.2f,86.98f),10.55f,.28f,light,42);
-            body.Pole(V(0,0,81),V(0,1.14f,81),3.74f,3.32f,pearl,12);
-            detail.Pole(V(0,1.14f,81),V(0,1.39f,81),3.55f,3.55f,gold,12);
-            for(int j=0;j<12;j++)
-            {
-                var d=Ring(j*PI/6);
-                detail.Pole(V(0,1.31f,81)+d*1.61f,V(0,3.64f,81)+d*3.09f,.92f,.094f,rose,7,pearl);
-            }
-            detail.Oval(V(0,3.61f,81),Vector3.one*1.61f,light,14,8);
-        }
-
         void CloudBridge()
         {
             // X decreases towards the northern edge. The bridge meets the terrace
@@ -533,39 +472,6 @@ public sealed partial class BayIsland
                 }
             }
             if(tower) Pagoda(top,r*.33f,3);
-        }
-
-        void HangingPeaks()
-        {
-            for(int i=0;i<12;i++)
-            {
-                float a=i*2*PI/12;
-                if(i==9 || i==6) continue;
-                var p=Vector3.Scale(Ring(a),V(242,0,257))+Up(4+42*Sin(3.57f*i));
-                float r=Rand(15,38);
-                Peak(p,r,i%3==0);
-                var d=-Ring(a);
-                var side=Vector3.Cross(Vector3.up,d);
-                for(int j=-4;j<=4;j++)
-                {
-                    var color=Color.Lerp(C(0x68d3ed),snow,Rand());
-                    var lip=p+d*(r*.86f)+side*j*1.06f;
-                    var drop=lip+d*(r*.25f)-Up(5);
-                    detail.Pole(lip,drop,.91f,1.16f,color,6);
-                    detail.Pole(drop,drop-Up(65+Rand(0,25))+d*4,.91f,.28f,color,6,snow);
-                }
-                var baseCloud=p-Up(r*1.5f);
-                for(int j=0;j<10;j++)
-                {
-                    var q=baseCloud+V(Rand(-31,31),Rand(-6,6),Rand(-31,31));
-                    detail.Oval(q,V(Rand(14,34),Rand(6,19),Rand(13,26)),snow,9,5,.16f);
-                }
-            }
-            for(int i=0;i<42;i++)
-            {
-                var q=Ring(i*.762f)*Rand(221,270)-Up(Rand(30,62));
-                detail.Oval(q,V(47,13,32),C(0xe1e6ff),10,5,.12f);
-            }
         }
 
         void NorthernLights()
@@ -748,7 +654,7 @@ public sealed partial class BayIsland
                         float r=Rand(.37f,1.46f);
                         var end=q+Up(Rand(1.4f,5.08f));
                         var paint=Color.Lerp(violet,rose,Rand());
-                        detail.Pole(q,end,r*.4f,r,paint,7);
+                        body.Pole(q,end,r*.4f,r,paint,7);
                         detail.Pole(end,end+Up(.29f),r*.97f,r*1.04f,light,7);
                         detail.Pole(end+Up(.3f),end+Up(.343f),r*.77f,r*.77f,violet,7);
                     }
@@ -764,7 +670,7 @@ public sealed partial class BayIsland
                     body.Pole(p,bend,.74f,.52f,violet,6);
                     body.Pole(bend,cap,.52f,.31f,violet,6,color);
                     float r=Rand(2.04f,4.51f);
-                    detail.Oval(cap,V(r,r*.38f,r),color,10,5,.13f);
+                    body.Oval(cap,V(r,r*.38f,r),color,10,5,.13f);
                     Glimmer(cap+Vector3.back*r*.77f,r*2.2f,color);
                     for(int j=0;j<7;j++)
                     {
@@ -889,6 +795,7 @@ public sealed partial class BayIsland
 
         public void Tick(float t)
         {
+            PalaceTick(t);
             float a=t*.108f+.19f;
             manta.localPosition=V(-14+23*Cos(a),21.21f+1.14f*Sin(t*.68f),-58-15*Sin(a));
             manta.localRotation=Quaternion.LookRotation(V(-23*Sin(a),.9f*Cos(t*.68f),-15*Cos(a)));

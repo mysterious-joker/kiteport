@@ -96,6 +96,12 @@ public sealed partial class BayIsland
             for(int j=0;j<n;j++)
             {
                 var p=start+V((j%2==0?1:-1)*R(width,width+10),0,R(-7,span));
+                if(start.x==453)
+                {
+                    bool indoors=false;
+                    for(int i=0;i<6;i++)indoors|=(p-CapOrigin(i)).sqrMagnitude<34;
+                    if(indoors)continue;
+                }
                 float size=R(.24f,1.26f);
                 var c=Color.Lerp(C(colour),C(0x527643),R());
                 m.Oval(p,V(.68f,.44f,.62f)*size,c,7,4,.26f,.45f);
@@ -110,7 +116,7 @@ public sealed partial class BayIsland
             }
             m.Finish("Border garden",root,paint,false,false).gameObject.layer=6;
         }
-        Verge(V(453,12,-876),521,2.4f,101,0x30cda9,true);
+        Verge(V(453,12,-876),291,4.9f,101,0x30cda9,true);
         Verge(V(-435,9,-851),572,4.2f,84,0xe56093,true);
         Verge(V(-1330,14,511),312,6,91,0xded64a,true);
         Verge(V(-1270,16,-1410),246,4,50,0xf2bc53);
@@ -132,6 +138,7 @@ public sealed partial class BayIsland
             p.y=Height(p.x,p.z);
             if(p.y>0 && p.y<7)Tree(copse,p,R(8,20),true);
         }
+        var stones=new BayMesh();
         for(int i=0;i<44;i++)
         {
             Vector3 p=V(737,7,464)+Yaw(-39)*V((i%2==1?1:-1)*R(5.8f,28),0,R(-2,46));
@@ -139,7 +146,7 @@ public sealed partial class BayIsland
             if(i%7==0)Tree(copse,p,R(6,13),true);
             else
             {
-                copse.Oval(p,V(1.7f,.73f,1.56f)*R(.5f,1.77f),C(0xcb844a),8,4,.3f);
+                stones.Oval(p,V(1.7f,.73f,1.56f)*R(.5f,1.77f),C(0xcb844a),8,4,.3f);
                 Fern(copse,p+V(0,.24f,0),R(.7f,2.4f),false);
             }
         }
@@ -151,9 +158,10 @@ public sealed partial class BayIsland
                 var p=Ground(at.x,at.z);
                 if(k==1)Tree(copse,p,12,true);
                 else if(k%3==0)Fern(copse,p,R(.7f,1.4f),false);
-                else copse.Oval(p,V(1.5f,.92f,1.4f)*R(.42f,1.3f),C(0xaa6d45),7,5,.29f);
+                else stones.Oval(p,V(1.5f,.92f,1.4f)*R(.42f,1.3f),C(0xaa6d45),7,5,.29f);
             }
         }
+        stones.Finish("Oasis boulders",root,paint,true);
         copse.Finish("Oasis and snow avenue",root,paint);
     }
 }

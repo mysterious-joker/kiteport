@@ -42,8 +42,8 @@ public sealed partial class Fernwake
         if(nativeGestures) KitepadRead(out gesture.x,out gesture.y,out gesture.z);
         var k=Keyboard.current;
         if(!testRun && !sailing && k!=null) ReadControls(k);
-        if(motor!=null)motor.mute=muted || page!=Page.Explore;
-        if(page==Page.Menu && !testRun) return;
+        MuteMotors(muted || page!=Page.Explore);
+        if((page==Page.Menu || InStory) && !testRun) return;
         time+=dt;
         Advance(dt/68);
         SetLight();
@@ -59,14 +59,17 @@ public sealed partial class Fernwake
             if(page==Page.Explore) Walk(k,dt);
             if(building && page==Page.Explore && k!=null) PlotInput(k);
         }
-        else if(!swimming && !seated && ride==null) body.Move(Vector3.down*.12f);
+        else if(!swimming && !seated && ride==null && !flying) body.Move(Vector3.down*.12f);
 
+        CheckPassages();
+        StoryWorld(dt);
         float speed=new Vector2(velocity.x,velocity.z).magnitude;
         bool grounded=sailing || body.isGrounded || swimming || !body.enabled;
         swimAmount=MoveTowards(swimAmount,swimming?1:0,dt*4);
-        avatar.Pose(speed,grounded,dt,swimAmount,seated,climbing);
+        avatar.Pose(speed,grounded,dt,swimAmount,seated,climbing,vertical,flightBlend);
         float falls=Min((Here-V(-16,0,30)).magnitude,(Here-V(-1160,5,228)).magnitude*.52f);
         falls=Min(falls,(Here-V(30,20,490)).magnitude*.6f);
+        falls=Min(falls,(Here-BayIsland.Mill).magnitude*.41f);
         float coast=Max(0,Here.y)*3.2f;
         if(Max(Abs(Here.x),Abs(Here.z))>184 && !swimming && !Afloat)coast*=2;
         UpdateSound(dt,Inside,swimming||wading,speed,coast,falls,daylight);
@@ -80,6 +83,13 @@ public sealed partial class Fernwake
 
     void ReadControls(Keyboard k)
     {
+        if(page==Page.Coda)
+        {
+            if(k.escapeKey.wasPressedThisFrame || k.jKey.wasPressedThisFrame)Show(Page.Explore);
+            return;
+        }
+        if(InStory){ReadStoryKeys(k);return;}
+        if(k.jKey.wasPressedThisFrame && !Inside && !building){Journal();return;}
         if(k.escapeKey.wasPressedThisFrame)
         {
             if(building) SetBuild(false);
@@ -97,8 +107,13 @@ public sealed partial class Fernwake
         }
         if(k.tabKey.wasPressedThisFrame) hud=!hud;
         if(k.hKey.wasPressedThisFrame && !Inside) Travel(2);
-        if(TransportKeys(k))return;
-        if(k.bKey.wasPressedThisFrame && !Inside && !swimming) SetBuild(!building);
+        if(!Inside && ride==null && !building)
+        {
+            if(k.gKey.wasPressedThisFrame)Pulse();
+            if(k.tKey.wasPressedThisFrame)ToggleLift();
+        }
+        if(!flying && TransportKeys(k))return;
+        if(k.bKey.wasPressedThisFrame && !Inside && !swimming && !flying) SetBuild(!building);
         if(!building && k.eKey.wasPressedThisFrame) Interact();
     }
 
@@ -115,6 +130,7 @@ public sealed partial class Fernwake
         }
         ReadView(k,dt);
         diveAxis=Held(Key.Space)-Held(Key.Q);
+        if(flying){Fly(axis,fast,dt);return;}
         gripping=Held(Key.F)>0 && !building && !Inside;
         if(seated)
         {
@@ -126,8 +142,9 @@ public sealed partial class Fernwake
 
     void Move(Vector3 direction,bool fast,bool jump,float dt)
     {
-        float speed=swimming?(fast?8.3f:3.6f):Inside?3.2f:wading?2.6f:fast?(Energized?9.3f:7.2f):3.9f;
-        velocity=Vector3.MoveTowards(velocity,direction*speed,(swimming?9:body.isGrounded?30:13)*dt);
+        float speed=swimming?(fast?(ReadLeaf(3)?13.2f:8.3f):3.6f):Inside?3.2f:wading?2.6f:fast?(Energized?9.3f:7.2f):3.9f;
+        if(swimming)velocity=Vector3.Lerp(velocity,direction*speed,1-Exp(-(direction.sqrMagnitude>.02f?5.4f:3.7f)*dt));
+        else velocity=Vector3.MoveTowards(velocity,direction*speed,(body.isGrounded?30:13)*dt);
         if(velocity.sqrMagnitude>.03f)
             body.transform.rotation=Quaternion.Slerp(body.transform.rotation,Quaternion.LookRotation(velocity),1-Exp(-15*dt));
         if(swimming)
@@ -136,8 +153,10 @@ public sealed partial class Fernwake
             // the depth control to hover beside a ruin or animal.
             float error=-.87f+.041f*Sin(3.4f*time)-Here.y;
             float lift=diveAxis<0 || Here.y< -1.31f ? diveAxis*(fast?7.6f:4.3f) : Clamp(7*error,-1.7f,3);
-            vertical=Lerp(vertical,lift,1-Exp(-11*dt));
-            if(jump && Here.y> -1.32f && diveAxis>=0) {swimming=false;vertical=6.9f; Splash();}
+            if(Here.y< -1.7f && diveAxis==0 && direction.sqrMagnitude>0)
+                lift-=Sin(Deg2Rad*pitch)*Vector3.Dot(direction,Aim)*speed*.81f;
+            vertical=Lerp(vertical,lift,1-Exp(-10*dt));
+            if(jump && Here.y> -1.1f && diveAxis>=0) {swimming=false;vertical=6.9f; Splash();}
         }
         else if(jump && body.isGrounded) vertical=6.35f;
         else vertical=body.isGrounded && vertical<0 ? -3.7f:Max(-19,vertical-19*dt);
@@ -157,11 +176,12 @@ public sealed partial class Fernwake
         {
             if(Here.y<-.72f && !swimming && vertical<=0)
             {
-                swimming=true; vertical=-.45f;
+                swimming=true; vertical=Max(-3,vertical*.22f);
+                Burst();
                 if(building) SetBuild(false);
                 Splash();
             }
-            if(swimming && Here.y>-.64f && body.isGrounded) swimming=false;
+            if(swimming && Here.y>-.64f && body.isGrounded){swimming=false;Burst();}
             wading=!swimming && Here.y<-.03f;
             if(Abs(Here.x)>Boundary || Abs(Here.z)>Boundary)
             {

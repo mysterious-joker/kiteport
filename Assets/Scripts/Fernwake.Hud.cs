@@ -46,7 +46,7 @@ public sealed partial class Fernwake
         Rect r=new(x,y,w,h);
         var col=primary?sea:C(0xd7ccb4);
         if(r.Contains(Event.current.mousePosition)) col=primary?C(0x328679):C(0xf8cf72);
-        Fill(r,col,12);
+        Fill(r,primary?col.linear:col,12);
         Text(x,y,w,h,text,16,primary?paper:ink,true,TextAnchor.MiddleCenter);
         return GUI.Button(r,GUIContent.none,GUIStyle.none);
     }
@@ -70,7 +70,10 @@ public sealed partial class Fernwake
         float scale=Max(.4f,Min(Screen.width/1200f,Screen.height/690f));
         GUI.matrix=Matrix4x4.Scale(V(scale,scale,1));
         width=Screen.width/scale; height=Screen.height/scale;
-        if(page!=Page.Explore) Panel();
+        if(page==Page.Coda)CodaCaption();
+        else if(page==Page.Book)StoneBook();
+        else if(page==Page.Talk)Talking();
+        else if(page!=Page.Explore) Panel();
         else if(hud || building) HeadsUp();
         GUI.matrix=previous;
     }
@@ -83,6 +86,7 @@ public sealed partial class Fernwake
         Text(84,29,197,28,region,18,paper,true);
         Text(84,55,195,23,$"{(int)Day:00}:{FloorToInt(Day*60)%60:00}    /    Day {DayNumber}",14,mint,true);
         Wayfinder();
+        BookHud();
         if(sailing) {Hint("Crossing to "+(outbound?"Harbour market":"Otter Pier"),height-75,314,paper);return;}
         float rx=width-267;
         Plate(rx,22,243,49,tint,18);
@@ -233,7 +237,7 @@ public sealed partial class Fernwake
         {
             Text(x,y,470,26,"WASD   Move     Shift   Run     Space   Jump     E   Interact",15,ink,true);
             Text(x,y+29,477,25,"Swipe or drag to look. Pinch to zoom. R to recenter.",15,ink);
-            Text(x,y+57,470,25,"C   Drive     V   Sail     Q   Dive     M   Atlas     F   Climb     N   Time",15,ink);
+            Text(x,y+57,470,25,"J   Book     G   Echo     T   Flight     C   Car     K   View     V   Sail",15,ink);
             y+=95;
             Text(x,y,191,26,$"Look speed   {sensitivity:0.00}×",16,ink,true);
             sensitivity=GUI.HorizontalSlider(new Rect(x+198,y+7,254,22),sensitivity,.3f,2.2f);

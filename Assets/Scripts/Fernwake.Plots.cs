@@ -19,6 +19,9 @@ public sealed partial class Fernwake
     {
         public int version;
         public int finds;
+        // Zero is a new story on both fresh and pre-0.4 saves.
+        public int leaves, blooms, currentGate, windGate, bargains, ending;
+        public bool rootRequest, divingLesson, liftLesson, reserveRequested, backup, gridCut, listened, translated, frost;
         public int coins, fruit, decor, loaves, bouquets, books, tea, lumber, dayNumber;
         public float hour;
         public List<int> harvested=new();

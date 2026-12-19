@@ -75,11 +75,12 @@ public sealed partial class BayIsland
         facingDoor[id]=yaw;
         const float depth=4.8f;
         Box(0,h*.5f-1,0,w,h+2,depth,plaster);
-        Block(root,W(0,h*.5f,0),V(w,h+2,depth),q);
+        Block(root,W(0,h*.5f-1,0),V(w,h+2,depth),q);
         for(int side=-1;side<=1;side+=2)
         {
             Vector3 a=W(-w*.57f,h-.1f,side*2.95f), d=W(w*.57f,h-.1f,side*2.95f);
             Vector3 r=W(-w*.57f,h+1.52f,0),t=W(w*.57f,h+1.52f,0);
+            Block(root,(a+d+r+t)*.25f,V(w*1.14f,.24f,3.37f),q*Quaternion.Euler(side*28.77f,0,0));
             if(side<0) b.Face(a,r,t,d,roof); else b.Face(d,t,r,a,roof);
             for(int k=0;k<=18;k++)
             {
@@ -155,13 +156,13 @@ public sealed partial class BayIsland
         facingDoor[7]=0;
         Waterfront(town);
         MuseumGardens(town);
+        var shell=new BayMesh();
         void Drum(float y,float next,float r,float end, Color c)
         {
-            town.Pole(museum+Vector3.up*y,museum+Vector3.up*next,r,end,c,36);
+            shell.Pole(museum+Vector3.up*y,museum+Vector3.up*next,r,end,c,36);
         }
         Drum(-9,0,8,8,C(0x958271));
         Drum(0,7,7.5f,7.5f,plaster);
-        Block(root,museum+Vector3.up*3,V(13,15,13));
         Drum(6.8f,7.6f,7.98f,7.81f,gold);
         for(int i=0;i<20;i++)
         {
@@ -177,7 +178,8 @@ public sealed partial class BayIsland
                 town.Pole(Dome(j*PI/16),Dome((j+1)*PI/16),.095f,.095f,gold,6);
             }
         }
-        town.Oval(museum+Vector3.up*7.5f,V(7.3f,6,7.3f),tile,40,22);
+        shell.Oval(museum+Vector3.up*7.5f,V(7.3f,6,7.3f),tile,40,22);
+        shell.Finish("Bay Museum rotunda",root,paint,true);
         town.Box(museum+V(0,1.8f,-7.61f),V(4.3f,3.65f,.46f),lagoon);
         for(int i=-1;i<=1;i+=2)
         {

@@ -598,6 +598,7 @@ public sealed partial class BayIsland
                 {
                     var col=stage+d*51;
                     Pillar(col,21,.91f,.8f,marble);
+                    Block(parent,col+Vector3.up*10.5f,V(1.7f,21,1.7f));
                     Pillar(col+Vector3.up*21,1.2f,.79f,1.35f,limestone);
                 }
             }
@@ -641,7 +642,7 @@ public sealed partial class BayIsland
                 }
                 Coin(knee+Vector3.back*5.33f,2.22f,.39f,sun);
             }
-            Batch("Harbor guardian • pylons and greaves");
+            Batch("Harbor guardian • pylons and greaves",true);
             // Pleated skirt and armor.
             Pillar(p+Vector3.up*37,17,18.42f,11,shadow,24);
             for(int i=0;i<30;i++)
@@ -690,7 +691,7 @@ public sealed partial class BayIsland
                 b.Pole(face+V(0,3.51f,-2)+d*7,face+V(0,3.51f,-2)+d*(15-Abs(i)*.63f),1.26f,.052f,sun,8);
             }
             Coin(face+V(0,4.12f,-8.48f),1.56f,.58f,whitegold);
-            Batch("Harbor guardian • sun crown");
+            Batch("Harbor guardian • sun crown",true);
             for(int s=-1;s<=1;s+=2)
             {
                 Vector3 elbow=p+(s<0?V(-27,85,-3):V(27,61,0));
@@ -721,7 +722,7 @@ public sealed partial class BayIsland
                     Egg(hand+Vector3.back*7.32f,5.01f,5.01f,3.12f,whitegold,14);
                 }
             }
-            Batch("Harbor guardian • the beacon");
+            Batch("Harbor guardian • the beacon",true);
             for(int j=0;j<7;j++)
             {
                 var a=Ring(j*2.4f)*(j==0?0:4.11f);

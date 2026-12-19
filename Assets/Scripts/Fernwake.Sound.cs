@@ -58,7 +58,7 @@ sealed class BayAudio
     readonly GameObject bus;
     readonly AudioSource leaves, waves, falls, wildlife, feet, effects, water;
     readonly System.Random variation=new(4103);
-    AudioClip cue,plunge,bird,cricket;
+    AudioClip cue,plunge,bird,cricket,replySong,choirSong;
     bool muted,indoors,swimming,wet;
     int footprint,stroke,tick;
     float music,room,day=1,speed,untilBird=3.7f,untilStroke;
@@ -127,6 +127,10 @@ sealed class BayAudio
         Bed(waves,1,9.23f);
         yield return null;
         Bed(falls,2,5.57f);
+        yield return null;
+        replySong=ClosingTheme(true);
+        yield return null;
+        choirSong=ClosingTheme(false);
     }
 
     static void Ease(AudioSource source,float target,float k)
@@ -421,6 +425,30 @@ sealed class BayAudio
             stereo[i*2+1]=fade*(k+.119f*(b-d)+.09f*c);
         }
         return Sample(name,stereo,2);
+    }
+
+    public void Refrain(bool answer)
+    {
+        var song=answer?replySong:choirSong;
+        if(song && !muted)effects.PlayOneShot(song,.22f*music);
+    }
+
+    AudioClip ClosingTheme(bool answer)
+    {
+        // The same opening three notes resolve upwards in the vessel scene,
+        // down to a sustained human register when Asha stays on the line.
+        var s=Mono(14.9f);
+        int[] last=answer?new[]{62,69,73,74,78,81,85,86}:new[]{62,69,73,71,66,62,57,50};
+        for(int i=0;i<last.Length;i++)
+        {
+            float f=440*Pow(2,(last[i]-69)/12f);
+            float start=i*1.62f;
+            Mode(s,start,f,.64f,1.33f,.52f);
+            Mode(s,start+.31f,f*1.002f,.39f,1.06f,.35f);
+            Mode(s,start+.07f,f*2.001f,.16f,.56f,.028f);
+            Mode(s,start+.03f,f*.5f,.47f,1.47f,.54f);
+        }
+        return Space(answer?"Where the last light went":"Fourth beat",s);
     }
 
     AudioClip Bell()

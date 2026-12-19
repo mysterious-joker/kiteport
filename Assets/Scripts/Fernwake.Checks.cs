@@ -27,7 +27,7 @@ public sealed partial class Fernwake
             Destroy(image);
         }
         for(int i=0;i<4;i++) yield return null;
-        foreach(var shader in new[]{"Island","Lagoon","BaySky","Aurora","Spray"})
+        foreach(var shader in new[]{"Island","Lagoon","BaySky","Aurora","Spray","SkyVeil","Coachwork","Meridian","Lucent"})
             Expect(Resources.Load<Shader>(shader).isSupported,shader+" shader");
         var bounds=new Bounds(Here,Vector3.zero);
         foreach(var renderer in avatar.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(renderer.bounds);
@@ -266,7 +266,7 @@ public sealed partial class Fernwake
         Dismount();
         worldHours=10;
         Visit(6);Mount(0);RunMotor(6);
-        Expect(ride!=null && Here.z< -152,"Tern drives on main avenue "+Here);
+        Expect(ride!=null && Here.z< -152,"Saloon drives on main avenue "+Here);
         yield return Photo("Drive");
         RunMotor(.72f,1,1);
         Expect(heading>188,"steering");
@@ -343,7 +343,10 @@ public sealed partial class Fernwake
         Expect(Here.y>64 && Here.z>557,"climb hanging gardens "+Here);
         Place(V(286,12.1f,-1160),90);
         for(int i=0;i<3000;i++)Move(Vector3.right,true,false,1/30f);
-        Expect(Here.x>880 && Here.y>214,"walk up incense steps "+Here);
+        Expect(ParkedNearby()==1 && Here.x>832 && Here.x<835,"parked car blocks foot travel at top of stairs "+Here);
+        for(int i=0;i<23;i++)Move(Vector3.forward,true,false,frame);
+        for(int i=0;i<280;i++)Move(Vector3.right,true,false,frame);
+        Expect(Here.x>880 && Here.y>214,"walk around car and finish incense steps "+Here);
         // Probe the landward face of the eastern highlands for a steep
         // section. The actual terrain collider is used for the handhold.
         bool foundGrip=false;
@@ -388,6 +391,256 @@ public sealed partial class Fernwake
             Expect(progress.coins==coins+12 && (progress.finds&(1<<i))!=0,"discovery once "+Relics[i].thing);
         }
         Expect(JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile)).finds==progress.finds,"discovery persistence");
+        // The campaign is played against the same temporary save as the older
+        // sandbox checks. Actions use the normal interact, dialogue and motor paths.
+        void Meet(int id,Vector3 position,float facing=0)
+        {
+            Show(Page.Explore);
+            Place(position,facing);
+            if(id==3)swimming=true;
+            Interact();
+            Expect(page==Page.Talk && encounter==id,"meet "+Stations[id].speaker+" at "+Here);
+        }
+        void Bound(int id)
+        {
+            Expect(ReadLeaf(id) && reading==id && page==Page.Book,"bind "+Titles[id]);
+            Show(Page.Explore);
+        }
+        void SceneAt(Vector3 spot,float bearing,float tilt,float hour,float distance=5)
+        {
+            Show(Page.Explore);
+            Place(spot,bearing);pitch=tilt;cameraReady=false;
+            zoom=desiredZoom=distance;worldHours=hour;
+        }
+        Expect(BayIsland.Signal(0,true)==2 && BayIsland.Signal(12,true)==1 &&
+               BayIsland.Signal(15,true)==0 && BayIsland.Signal(15,false)==0 &&
+               BayIsland.Signal(18,false)==2,"intersection phases include amber and clearance");
+        Expect(bay.TrafficWaiting>0 && bay.TrafficMoving>0,"signal queues while cross streets flow "+bay.TrafficWaiting+"/"+bay.TrafficMoving);
+        SceneAt(V(-1638,5.2f,-465),-90,-1,17.4f);
+        yield return Photo("Marina");
+        SceneAt(V(-930,5.15f,-560),-90,-6,20);
+        yield return Photo("Night");
+        SceneAt(V(-970,5.14f,-560),0,-8,17);
+        yield return Photo("Generator");
+        SceneAt(V(-740,5.17f,-21),180,4,15);
+        Mount(1);
+        Expect(ride!=null && Here.y>=5.03f,"wheels rest on Meridian asphalt "+Here);
+        yaw=heading+148;pitch=9;zoom=desiredZoom=2.35f;cameraReady=false;
+        yield return Photo("Silver");
+        Mount(0);
+        Expect(ride!=null && model==0 && !Afloat,"garage changes cars at rest");
+        yaw=heading-146;pitch=10;zoom=desiredZoom=3.54f;cameraReady=false;
+        yield return Photo("Royal");
+        yaw=heading;pitch=3;
+        ToggleCockpit();
+        yield return Photo("Cabin");
+        Expect(cockpit && eye.fieldOfView>70 && !car.parked.enabled,"driver viewpoint and near clip");
+        ToggleCockpit();
+        Dismount(true);
+        Expect(ParkedNearby()==0 && garage[0].parked.enabled,"park beside a solid car");
+        Interact();
+        Expect(ride!=null && model==0,"re-enter parked car");
+        Dismount();
+        Travel(0);hud=true;
+        Expect(!CanLift && !ReadLeaf(0),"existing sandbox can start the story");
+        ToggleLift();
+        Expect(!flying,"flight locked before training");
+        Interact();
+        Expect(page==Page.Talk && encounter==0,"discover clasp from overlook");
+        yield return Photo("Clasp");
+        Answer(0);flick=-10;
+        yield return Photo("Book");
+        Bound(0);
+        hud=false;
+        Meet(1,V(620,7.12f,578),90);
+        Answer(0);
+        Expect(!ReadLeaf(1) && page==Page.Explore,"tomb needs translation");
+        Pulse();Interact();Answer(0);
+        Expect(progress.translated && sequence==0 && !ReadLeaf(1),"wrong seal can be retried");
+        Answer(1);Answer(2);Answer(0);Bound(1);
+        SceneAt(V(453,12.12f,-855),0,-13,21,7);
+        yield return Photo("Rootlights");
+        Meet(2,V(453,12.1f,-850),55);
+        yield return Photo("Tavi");
+        Answer(0);
+        for(int i=0;i<3;i++)
+        {
+            Place(Roots[i]-Vector3.up*.68f,0);
+            Pulse();
+            Expect((progress.blooms&(1<<i))!=0,"wake flower "+i);
+        }
+        Meet(2,V(453,12.1f,-850));
+        Answer(0);Bound(2);
+        SceneAt(V(454,12.1f,-812),0,-26,8,6);
+        yield return Photo("Tree");
+        for(int i=0;i<6;i++)
+        {
+            float face=i%2==0?-61:53;
+            var inward=Yaw(face)*Vector3.forward;
+            var door=BayIsland.CapDoor(i);
+            Place(door-inward*2,face);
+            for(int j=0;j<51;j++)Move(inward,false,false,frame);
+            float into=Vector3.Dot(Here-door,inward);
+            Expect(body.isGrounded && into>2.1f && into<6,"walk into mushroom "+i+" depth "+into);
+            if(i==0){zoom=desiredZoom=2.5f;yield return Photo("Kitchen");}
+            for(int j=0;j<66;j++)Move(inward,false,false,frame);
+            Expect(Vector3.Dot(Here-door,inward)<9.55f,"back wall holds "+i);
+            for(int j=0;j<124;j++)Move(-inward,false,false,frame);
+            Expect(Vector3.Dot(Here-door,inward)<0,"leave mushroom "+i);
+        }
+        Meet(3,V(-490,-22,194));
+        Answer(0);pitch=0;
+        for(int i=0;i<3;i++)
+        {
+            var ring=Currents[i];
+            for(int j=0;j<250 && progress.currentGate==i;j++)
+            {
+                var d=ring-Here;
+                diveAxis=Mathf.Clamp(d.y,-1,1);
+                Move(Vector3.ClampMagnitude(V(d.x,0,d.z),1),true,false,frame);
+                CheckPassages();
+            }
+            Expect(progress.currentGate>i,"swim through ring "+i+" at "+Here);
+            if(i==0)yield return Photo("Lesson");
+        }
+        diveAxis=0;
+        Meet(3,V(-490,-22,194));
+        Answer(0);Bound(3);
+        Track(3,false);
+        Expect(Objective(3)==BayIsland.Mill,"salt map points to the headwater");
+        SceneAt(V(265,-.8f,797),2,-17,11,6);
+        swimming=true;swimAmount=1;
+        yield return Photo("Sluice");
+        pitch=0;
+        for(int j=0;j<65 && !NearMill;j++)Move(Vector3.forward,true,false,frame);
+        Pulse();flick=-10;
+        Expect(progress.frost && margin && page==Page.Book,"swim to the wheel and learn borrowed ice");
+        yield return Photo("Salt");
+        Show(Page.Explore);
+        Pulse();
+        for(int j=0;j<35;j++)
+        {
+            time+=frame;Move(Vector3.zero,false,false,frame);Melt();
+        }
+        Expect(!swimming && floe.gameObject.activeSelf && body.isGrounded && Here.y>.13f,"land on a frozen crest "+Here);
+        pitch=16;swimAmount=0;cameraReady=false;
+        yield return Photo("Floe");
+        time+=18;
+        Melt();
+        for(int j=0;j<49;j++)Move(Vector3.zero,false,false,frame);
+        Expect(swimming && !floe.gameObject.activeSelf,"return to swimming when the floe thaws");
+        SceneAt(V(-403,9.18f,-823),12,-14,9);
+        yield return Photo("Garden");
+        Meet(4,V(-433.2f,9.14f,-795),90);
+        Answer(2);Answer(0);Answer(1);Bound(4);
+        Meet(5,V(937,215.15f,-1156),90);
+        Answer(0);
+        Expect(CanLift && !HaveFlight,"Jian teaches lift");
+        SceneAt(V(1075,215.13f,-1020),0,-9,11);
+        ToggleLift();
+        for(int i=0;i<3;i++)
+        {
+            for(int j=0;j<210 && progress.windGate==i;j++)
+            {
+                diveAxis=Mathf.Clamp(Winds[i].y-Here.y,-1,1);
+                Fly(Here.z<Winds[i].z?Vector3.forward:Vector3.zero,false,frame);
+                CheckPassages();
+            }
+            Expect(progress.windGate>i,"fly through ring "+i+" at "+Here);
+            if(i==1)yield return Photo("Flight");
+        }
+        Bound(5);
+        Expect(HaveFlight && flying,"full flight after last gate");
+        int beforeTrade=progress.coins;
+        string tradeBranch=File.ReadAllText(saveFile);
+        Meet(6,V(1251,9.1f,108),90);Answer(1);
+        Expect(ReadLeaf(6) && progress.coins==beforeTrade-18,"pay Kos in coin");
+        progress=JsonUtility.FromJson<SaveData>(tradeBranch);
+        Meet(6,V(1251,9.1f,108),90);
+        Answer(0);Bound(6);
+        Expect(progress.coins==beforeTrade && progress.bargains==1,"account of the vents buys the page");
+        SceneAt(V(-970,5.16f,-557),0,-8,11);
+        for(int i=0;i<160 && AtStation()!=7;i++)Move(Vector3.forward,true,false,frame);
+        Interact();
+        Expect(page==Page.Talk && encounter==7,"walk to Dr Sen from Neon Mile "+Here);
+        Answer(0);
+        Expect(!ReadLeaf(7) && page==Page.Explore,"day shift refuses access");
+        worldHours=21;
+        Interact();
+        string branch=File.ReadAllText(saveFile);
+        Answer(1);
+        Expect(bay.powerCut && ReadLeaf(7) && progress.gridCut,"cut supply branch");
+        progress=JsonUtility.FromJson<SaveData>(branch);bay.powerCut=progress.gridCut;
+        Meet(7,V(-970,5.16f,-529));Answer(0);
+        Expect(!ReadLeaf(7) && RegionStop(7)==3 && Objective(7)==Relics[1].p,"canal power detour");
+        Place(Relics[1].p,0);Pulse();
+        Meet(7,V(-970,5.16f,-529));Answer(0);Bound(7);
+        Expect(progress.backup && !bay.powerCut,"alternate supply keeps lights on");
+        Meet(8,V(622,32.1f,1287),90);
+        Answer(0);
+        Expect(!ReadLeaf(8),"Vey rejects forged seal");
+        Answer(1);Bound(8);
+        SceneAt(V(1075,215.1f,-925),90,0,16);
+        ToggleLift();
+        diveAxis=1;
+        for(int i=0;i<300 && Here.y<421;i++)Fly(Vector3.zero,true,frame);
+        diveAxis=0;
+        Expect(Here.y>420 && flying,"ascend above clouds");
+        var dest=Stations[9].at-Vector3.right*2.5f;
+        for(int i=0;i<300;i++)
+        {
+            Vector3 d=dest-Here;
+            d.y=0;
+            if(d.sqrMagnitude<1)break;
+            yaw=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg;
+            Fly(Vector3.forward,d.magnitude>22,frame);
+            if(i==66){pitch=3;cameraReady=false;yield return Photo("Skyward");pitch=0;}
+        }
+        for(int i=0;i<30;i++)Fly(Vector3.zero,false,frame);
+        ToggleLift();
+        for(int i=0;i<150 && flying;i++)Fly(Vector3.zero,false,frame);
+        Expect(!flying && Here.y>396 && (Stations[9].at-Here).magnitude<6,"land at high observatory "+Here);
+        Interact();
+        Expect(encounter==9 && page==Page.Talk,"reach Asha from the cloud bell without fast travel");
+        yield return Photo("Reply");
+        string finalBranch=File.ReadAllText(saveFile);
+        Answer(1);StoryWorld(0);
+        Expect(progress.ending==2 && !replyVessel.gameObject.activeSelf,"keep the line open ending");
+        progress=JsonUtility.FromJson<SaveData>(finalBranch);
+        Show(Page.Explore);Interact();Answer(0);Bound(9);
+        StoryWorld(0);
+        Expect(replyVessel.gameObject.activeSelf,"send the reply ending");
+        var playerAtEnd=Here;
+        WatchReply();
+        time+=4.8f;
+        yield return Photo("Coda");
+        var projected=eye.WorldToViewportPoint(replyVessel.position);
+        Expect(page==Page.Coda && projected.z>0 && Mathf.Abs(projected.x-.5f)<.1f,"frame the departing reply");
+        time+=CodaLength;
+        yield return null;
+        yield return null;
+        Expect(page==Page.Explore && (Here-playerAtEnd).sqrMagnitude<.1f,"return control at the observatory");
+        copy=JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile));
+        Expect(copy.leaves==CompleteBook && copy.ending==1 && copy.windGate==3 && copy.currentGate==3 &&
+            copy.blooms==7 && copy.frost && copy.backup && !copy.gridCut,"all ten leaves, lessons and ending persist");
+        pitch=-25;cameraReady=false;
+        yield return Photo("Observatory");
+        // Probe remote meshes as well as the walkable paths above. This catches
+        // accidental promotion of a solid landmark back to decoration.
+        var contacts=bay.root.GetComponentsInChildren<MeshCollider>();
+        foreach(string landmark in new[]{"Oasis boulders","Bay Museum rotunda","Harbor guardian • sun crown",
+          "Harbor guardian • the beacon","Winterglass • western lip","Hollow mother • twisted heartwood",
+          "Vent house • interior","Dappled cap","Coast road and key bridges","Causeway rails"})
+        {
+            bool solid=false;
+            foreach(var mesh in contacts)
+            {
+                if(!mesh.name.Contains(landmark))continue;
+                solid=mesh.enabled && mesh.sharedMesh && mesh.bounds.size.sqrMagnitude>1 && !mesh.isTrigger;
+                if(solid)break;
+            }
+            Expect(solid,"solid landmark "+landmark);
+        }
         File.Delete(saveFile);
         Debug.Log(failed?"BAY CHECKS FAILED":"BAY CHECKS COMPLETE");
         Application.Quit(failed?1:0);

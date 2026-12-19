@@ -1,15 +1,34 @@
-# Kiteport · Meridian
+# Kiteport · The Second Sky
 
-A single-player exploration game for Apple silicon Macs. In version 0.3.0 the road out of Fernwake Bay leads across a continent. Follow the melting ice to a desert river, sail through the Bronze Strait or take a sports car up Glassback Pass. There are no required objectives, accounts or network sessions.
+A single-player adventure for Apple silicon Macs. Version 0.4.0.
 
-![Looking across the desert to the Winter Divide](docs/sun-kings.png)
+Four years after your mother disappeared on a survey flight, a book falls from the sky. It lands in ten pieces. A fragment hanging over the path at Fernwake Bay fits the brass clasp she left behind.
 
-| Bronze Strait | Pearl Sanctuary | Winterglass |
+![Flying to the high observatory above the Court of Lanterns](docs/skyward.png)
+
+**Start at the overlook.** Press **E** to examine the amber and fit the clasp. The first page teaches you to send out an echo. Press **J** to read the book, choose a clue and follow its bearing. Use **Visit nearby stop** if you want a shorter journey. You can close the bearing with **×** and keep exploring on your own.
+
+| The falling lake | The stone book | A keeper of the vents |
 | --- | --- | --- |
-| ![The harbour guardian](docs/bronze.png) | ![A manta above the coral city](docs/pearl.png) | ![Aurora over the castle](docs/winterglass.png) |
-| ![Hanging Gardens](docs/gardens.png) | ![Night drive in Port Meridian](docs/meridian.png) | ![Court of Lanterns](docs/lanterns.png) |
+| ![A stone leaf suspended in amber](docs/amber.png) | ![The first page and a lead in the desert](docs/stone-book.png) | ![Meeting Tavi](docs/tavi.png) |
 
-These images are from the game. See the [original concept paintings](concepts/README.md) for the long-term direction.
+## Five chapters on Neral
+
+You can find several leaves out of order. A completed page may read differently depending on a conversation, a trade or a decision you made along the way.
+
+1. **The falling lake.** Enter the pyramid through its southern face. Cast an echo beside the three seals. Listen to the order of the words before you touch them.
+2. **The breathing wood.** Follow the path through the mushroom workshops and help Tavi revive the vents. Below the Bronze Strait, Iru will teach you to ride three currents. Check the margin of the fourth leaf for a second, optional map.
+3. **A borrowed sky.** Count the stars on Petalfall’s gates from south to north. Bring the first five leaves to Master Jian. The wind rings above the cloud bridge teach lift, gliding and free flight.
+4. **The price of light.** Bargain with Kos at Seven Wells. Meet Dr Sen beneath the wheel on Neon Mile at night. The hospital depends on her fragment. An older source of power might still work.
+5. **The reply.** Take your evidence to Winterglass and fly over the cloud bell to the high observatory. Your last decision unlocks a short scene in the book. Free exploration continues afterward.
+
+| Sporelight | At night | Petalfall |
+| --- | --- | --- |
+| ![Walk-in mushroom houses](docs/sporelight.png) | ![Village beneath the roots](docs/sporelight-night.png) | ![The bells of the spring path](docs/petalfall.png) |
+| **Pearl Sanctuary** | **Counterflow Falls** | **Court of Lanterns** |
+| ![The three currents](docs/currents.png) | ![The head of the meltwater river](docs/counterflow.png) | ![The southern gate](docs/lanterns.png) |
+
+These are gameplay captures. See the [original concept paintings](concepts/README.md) for the long-term direction. The [world history](docs/world-history.md) contains major story spoilers.
 
 ## Play
 
@@ -21,9 +40,13 @@ Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build 
 | Two-finger swipe | Swipe right to look right or up to look up. Mouse drag and arrow keys also work. |
 | R | Recenter behind your character. On the road or water, looking around suspends automatic camera turns until you press R. In build mode R still rotates the item. |
 | Pinch • Option + scroll • + and − | Zoom. A conventional mouse wheel also zooms in the Mac build. |
-| E | Interact with the nearest door, counter, fruit tree, hornback, sofa, bed, exhibit or ferry. |
+| E • 1–3 | Interact. Choose a numbered response or click the answer. E selects the first answer. |
+| J • A and D | Open or close the stone book. Turn pages with A and D, arrow keys or the numbered tabs. |
+| G | Cast an echo. Reveal a translation, wake a flower or activate an ancient device. After learning borrowed ice, cast at the surface of open water to raise an ice floe for 18 seconds. |
+| T • Space • Q | After training, press T to take off or land. Space rises and Q descends. Hold Shift for faster flight. |
 | M | Open the world atlas. Switch from Travel to Pin to follow a bearing and distance. The Fernwake Bay button opens the local map. |
-| C or 1 • 2 | Call the Tern GT or Manta V12 on open, level ground. Use W to accelerate, A and D to steer, S to slow down or reverse, Space to brake and E to get out. |
+| C or 1 • 2 | Call the midnight Rolls-Royce or silver McLaren on level ground. Change cars when stopped. |
+| W A S D • Space • K • E | Accelerate, steer, slow or reverse. Hold Space to brake. K switches cockpit and chase views. Press E when stopped to park, or beside a parked car to get back in. |
 | Q • Space | Dive or ascend while swimming. Release to hover at depth. Hold Shift to swim faster. |
 | V | Raise the sail in open water near the surface. Steer with WASD and press E to swim again. |
 | F • N | Hold F and move into a steep slope to climb. N advances time to evening or morning. |
@@ -34,7 +57,17 @@ Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build 
 
 [See the world atlas](docs/world-atlas.png) · [Walk through Sporelight](docs/sporelight.png)
 
-### Four journeys
+### Port Meridian
+
+| Silver supercar | Behind the wheel | Midnight saloon |
+| --- | --- | --- |
+| ![Silver McLaren](docs/silver.png) | ![In the cockpit](docs/cockpit.png) | ![Midnight Rolls-Royce](docs/midnight.png) |
+
+Drive west at sunset past the hotels and the marina. Follow the curved causeway to the villas on Starling Key. **N** brings up the neon and the night shift. In town, 63 junctions share a signal cycle. Traffic queues at lights and responds to vehicles ahead. Roads are open to the player throughout the cycle.
+
+![Night on Neon Mile](docs/meridian.png)
+
+### Four more journeys
 
 1. **Ice and sand.** Start at Sun Kings’ Road in the atlas. Look for the entrance in the south face of the large pyramid. Walk inside and examine the seal. Drive north on the road east of the plateau, pass beneath the ice arch and switch to night with **N** at Winterglass.
 2. **Below the guardian.** From Bronze Strait, sail north under the bridge and the statue. Return south of the bridge and dive. Follow the luminous columns to the pearl shrine. Try sailing west along the narrow waterway and listen for falling water on the northern shore.
@@ -43,7 +76,7 @@ Open `Builds/Kiteport.app` in Finder. If you just cloned the repository, [build 
 
 The continuous terrain measures 4,048 metres on each side, including sea. The 16 atlas stops are optional shortcuts. Moving between outdoor regions uses the same scene. The map is finite, with a turnaround at the ocean edge. Interacting with discoveries grants coins once per save. Spend them at the stalls by the Hanging Gardens or in Seven Wells. Approach an otter during trading hours and press **E** to buy the item shown.
 
-This is a playable prototype. Some buildings have interiors, while many skyline buildings are scenery. Traffic, crowds, the train and the wheel are ambient animations. Vehicles use simplified road and water handling. Weather, distant clouds and reflected light are stylized shader effects. Dense districts, mountain roads and the outer wilderness vary in detail.
+This is a stylized prototype with a short planetary story. Sporelight's six houses are open to the path. Fernwake shops, homes and selected remote doors use separate room interiors. Most city buildings, the stadium and the yachts are exterior scenery. Traffic follows seven fixed routes. The central street grid remains, and crowds and trains are ambient. The two cars are original interpretations with simplified handling and synthesized sound. Parking lasts for the current session. Building and piloting a starship is reserved for a future chapter.
 
 ### Back in Fernwake Bay
 
@@ -55,7 +88,7 @@ This is a playable prototype. Some buildings have interiors, while many skyline 
 - Cross Blossom River, visit the pool at Cedar Springs, climb the museum steps, or swim under the offshore arch.
 - Hearth Meadow and Wildwood Frontier support 128 outdoor items. Building elsewhere is disabled. Terrain excavation and freeform interior placement are outside this prototype.
 
-Your discoveries, plot, purchases, day, harvests and furnishings save locally at `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. Existing 0.1 plots carry over. The old stamp journal and multiplayer sessions are retired. Each visit starts at the overlook.
+Your story decisions, recovered leaves, lessons, discoveries, plot, purchases, day, harvests and furnishings save locally at `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. Older saves start with an empty book. Each visit starts at the overlook.
 
 ## Build from source
 
@@ -77,12 +110,12 @@ To run the short self-test, use the following command from the project directory
 Builds/Kiteport.app/Contents/MacOS/Kiteport -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
 ```
 
-The self-test uses an isolated temporary save. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder.
+The self-test uses an isolated temporary save. It stages the player at sites across the map and exercises local routes, driving, flight, interiors, dialogue branches and save round trips. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder.
 
 ## Project layout
 
 Open `Assets/Scenes/FernwakeBay.unity` in Unity and press Play. The generated landscape appears in Play mode. The packaged player uses the local AppKit gesture reader in `Tools/Kitepad.m`. Editor play mode falls back to Unity input.
 
 - `Assets/Scripts/Fernwake*.cs` handles motion, interactions, local saves, building, menus, music and self-tests.
-- `Assets/Scripts/Bay*.cs` generates scenery, animals and interiors. Only the occupied interior is loaded. The outdoor scene is disabled indoors.
+- `Assets/Scripts/Bay*.cs` generates scenery, animals and interiors. Shop and home rooms load on entry. Sporelight uses continuous geometry for its interiors.
 - `Tools/Art/explorer.py` is the Blender source for the default explorer. Git LFS tracks FBX, Blend and WAV files.

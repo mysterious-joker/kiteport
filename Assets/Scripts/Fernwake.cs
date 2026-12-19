@@ -7,7 +7,7 @@ using static BayMesh;
 // The scene has one persistent camera, sun and volume. Runtime art is seeded per island.
 public sealed partial class Fernwake : MonoBehaviour
 {
-    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag }
+    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag, Book, Talk, Coda }
     Page page;
     Camera eye;
     Light sun;
@@ -71,6 +71,7 @@ public sealed partial class Fernwake : MonoBehaviour
         SetupSounds();
         StartGestures();
         PrepareLife();
+        SetUpStory();
         SetLight();
         if (testRun) StartCoroutine(CheckBay());
     }
@@ -109,7 +110,8 @@ public sealed partial class Fernwake : MonoBehaviour
         velocity=Vector3.zero; vertical=-1;
         body.enabled=true;
         body.Move(Vector3.down*.22f);
-        swimming=wading=climbing=gripping=false;
+        swimming=wading=climbing=gripping=flying=false;
+        launchVertical=0;
         yaw=heading; pitch=6; ResetView();
     }
 
@@ -157,6 +159,12 @@ public sealed partial class Fernwake : MonoBehaviour
     void Show(Page p)
     {
         if (building) SetBuild(false);
+        if(page==Page.Talk && p!=Page.Talk)avatar.gameObject.SetActive(true);
         page=p; GUIUtility.keyboardControl=0;
+        if(p==Page.Talk)
+        {
+            avatar.gameObject.SetActive(false);
+            Portrait();
+        }
     }
 }

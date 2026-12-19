@@ -15,15 +15,20 @@ public sealed partial class BayIsland
     static readonly int[] MHome = { 0xd89172,0xeeb866,0xe5d2b8,0x86bbb5,0xada0a0 };
     readonly System.Random metroRandom = new(91103);
     float MR(float a,float b) => Lerp(a,b,(float)metroRandom.NextDouble());
-    Material metroLights;
+    Material metroLights, signalMaterial, metroGlass;
     Transform metroTrain, metroWheel;
     Camera metroEye;
     readonly List<(Transform obj, Vector3 origin, float phase, float direction)> metroWalkers = new();
-    readonly List<(Transform obj, int route, int lane, float offset)> metroCars = new();
+
 
     void Metro()
     {
-        metroLights = new Material(paint) {name="Meridian • night windows"};
+        var coastal=Resources.Load<Shader>("Meridian");
+        metroLights=new Material(coastal){name="Meridian • night windows"};
+        signalMaterial=new Material(coastal){name="Meridian • vehicle lights"};
+        signalMaterial.SetFloat("_Kind",1);
+        metroGlass=new Material(coastal){name="Meridian • sun glass"};
+        metroGlass.SetFloat("_Kind",2);
         // Continuous asphalt along east-west streets. Clip the perpendicular
         // asphalt to each junction's edge so intersecting streets cannot flicker.
         metroEye=Camera.main;
@@ -46,7 +51,9 @@ public sealed partial class BayIsland
                 }
             }
         }
-        roads.Finish("Meridian • six boulevards",root,paint,false,false);
+        // The terrain is graded below road level at highway junctions.
+        // Use the asphalt as the driving and walking surface there too.
+        roads.Finish("Meridian • six boulevards",root,paint,true,false).gameObject.layer=TerrainLayer;
         var park=new BayMesh();
         for(int j=0;j<8;j++)
         {
@@ -60,11 +67,12 @@ public sealed partial class BayIsland
             }
             MStrip(park,p+V(0,.16f,0),Vector3.forward,109,6,C(0xeeae86));
         }
-        park.Finish("Atelier garden walk",root,paint);
+        park.Finish("Atelier garden walk",root,paint,true);
         for(int j=0;j<8;j++)
         for(int i=0;i<6;i++)
             MBlock(i,j,V(-1510+140*i,5,-1032.5f+135*j));
         MWaterfront();
+        Bayfront();
         MTraffic();
     }
 
@@ -88,6 +96,24 @@ public sealed partial class BayIsland
             Vector3 crossing=p+side*along*(length*.5f-2.5f);
             for(int k=-8;k<=8;k++) MStrip(roads,crossing+v*(k*1.13f),along,3.7f,.52f,white);
             MStrip(roads,crossing+side*(v*5-along*3.5f),along,.4f,9.7f,white);
+            // The curb lane continues ahead. The median lane feeds left turns.
+            var advance=side*along;
+            var beside=side*v;
+            var arrow=crossing+beside*7.55f-advance*13;
+            MStrip(roads,arrow-advance*1.9f,advance,3.8f,.38f,white);
+            foreach(int wing in new[]{-1,1})
+            {
+                var arm=advance*1.64f+beside*(.95f*wing);
+                MStrip(roads,arrow-arm*.5f,arm.normalized,arm.magnitude,.38f,white);
+            }
+            arrow=crossing+beside*2.55f-advance*13;
+            MStrip(roads,arrow-advance*1.9f,advance,3.8f,.38f,white);
+            MStrip(roads,arrow-beside*.56f,beside,1.48f,.38f,white);
+            foreach(int wing in new[]{-1,1})
+            {
+                var arm=beside*.9f+advance*(.82f*wing);
+                MStrip(roads,arrow-beside*1.28f+arm*.5f,arm.normalized,arm.magnitude,.38f,white);
+            }
         }
     }
 
@@ -129,11 +155,23 @@ public sealed partial class BayIsland
                 Vector3 p=center+V(55*s,0,40*k);
                 MLamp(street,lights,p,Vector3.right*s);
                 MLamp(street,lights,center+V(k*40,0,53*s),Vector3.forward*s);
-                if(k!=0) MTree(street,p+V(0,0,-k*13),homes || luxury);
+                if(k!=0)
+                {
+                    var planter=p+V(0,0,-k*13);
+                    if(homes && j!=3 && j!=4)MTree(street,planter,false);
+                    else StreetPalm(street,planter,11+2*Sin(.45f*planter.x+planter.z));
+                }
+            }
+            if(j==4 && s<0 || j==3 && s>0)
+            {
+                for(int k=-3;k<=3;k+=2)
+                    StreetPalm(street,center+V(10*k,0,53*s),12+2*Cos(k+center.x));
             }
         }
-        if(plaza) MBeacon(m,lights,center);
-        else for(int n=0;n<4;n++)
+        bool downtown=!plaza && !Quarter(i,j,center,m,street,lights);
+        var glazing=downtown?new BayMesh():null;
+        if(plaza)MBeacon(m,lights,center);
+        if(downtown)for(int n=0;n<4;n++)
         {
             int sx=n%2*2-1,sz=n/2*2-1;
             Vector3 basePos=center+V(sx*25,0,sz*24);
@@ -141,7 +179,6 @@ public sealed partial class BayIsland
             float district=Clamp01(1-Vector2.Distance(new Vector2(i,j),new Vector2(2.6f,4.3f))/4);
             float h=homes ? MR(22,52) : MR(40,87)+district*MR(22,143);
             if(i==4 && j==7 && n==2) h=112;
-            if(i==1 && j==4 && sz==1) h=181;
             Color accent=C(MNeon[(n+2*i+j)%5]);
             Color glass=C(MFacade[style]);
             Color trim=homes ? C(MHome[(j+i+n)%5]) : style%2==0 ? MStone : MSteel;
@@ -149,10 +186,10 @@ public sealed partial class BayIsland
             m.Box(basePos+Vector3.up*5,podium,trim);
             m.Box(basePos+Vector3.up*9.75f,podium+V(.7f,-9.3f,.7f),MStone);
             Block(root,basePos+Vector3.up*5,podium);
-            MTower(m,lights,basePos+Vector3.up*10,h,style,glass,trim,accent,homes);
+            MTower(m,lights,glazing,basePos+Vector3.up*10,h,style,glass,trim,accent,homes);
             Color sign=nightlife ? accent : luxury ? MGold : MFrost;
-            MShop(street,lights,basePos,Vector3.forward*sz,23,sign,luxury,nightlife,homes,n+i+j);
-            MShop(street,lights,basePos,Vector3.right*sx,22,sign,luxury,nightlife,homes,n+i+j+1);
+            MShop(street,lights,glazing,basePos,Vector3.forward*sz,23,sign,luxury,nightlife,homes,n+i+j);
+            MShop(street,lights,glazing,basePos,Vector3.right*sx,22,sign,luxury,nightlife,homes,n+i+j+1);
             if(nightlife)
             {
                 Vector3 face=Vector3.forward*sz;
@@ -168,26 +205,19 @@ public sealed partial class BayIsland
                 }
             }
         }
-        if(i==1 && j==4)
-        {
-            // Twin hotel sky lobby spans only the pedestrian arcade.
-            var p=center+V(0,139,24);
-            m.Box(p,V(54,9,14),MGlass);
-            m.Box(p+V(0,4.6f,0),V(54,.7f,15),MStone);
-            lights.Box(p-V(0,4.6f,0),V(54,.5f,15),MGold);
-        }
         string name=plaza ? "Beacon Plaza" : nightlife ? "Prism Row" : luxury ? "Atelier Mile" :
                     homes ? "Terrace Gardens" : "Meridian";
-        m.Finish(name,root,paint);
+        m.Finish(name,root,paint,true);
+        if(downtown)glazing.Finish(name+" • glazing",root,metroGlass,false,false);
         lights.Finish(name+" • lamps",root,metroLights,false,false);
-        var detail=street.Finish(name+" • street",root,paint);
+        var detail=street.Finish(name+" • street",root,paint,true);
         // Street furniture recedes independently of the skyline.
         var group=detail.gameObject.AddComponent<LODGroup>();
         group.SetLODs(new[]{new LOD(.25f,new[]{detail.GetComponent<Renderer>()})});
         group.RecalculateBounds();
     }
 
-    void MTower(BayMesh m,BayMesh lights,Vector3 p,float height,int style,
+    void MTower(BayMesh m,BayMesh lights,BayMesh glazing,Vector3 p,float height,int style,
                 Color glass,Color trim,Color accent,bool homes)
     {
         float w=MR(30,41),d=MR(29,41);
@@ -213,7 +243,7 @@ public sealed partial class BayIsland
                 {
                     var row=face+Vector3.up*((k+.5f)*pitch-h*.5f);
                     float glint=.81f+.31f*(k+1)/floors+.09f*Sin(k*.8f+j);
-                    MPanel(m,row,f,span-.25f,pitch*(homes ? .67f : .82f),glass*glint);
+                    MPanel(glazing,row,f,span-.25f,pitch*(homes ? .67f : .82f),glass*glint);
                     int count=metroRandom.Next(1,4);
                     int start=metroRandom.Next(bays);
                     for(int b=0;b<count;b++)
@@ -301,7 +331,10 @@ public sealed partial class BayIsland
         ['R']="00063645433303 2340",['U']="060110304146",
         ['N']="00064046",['V']="062046",['E']="46060040 0333",
         ['I']="0646 2620 0040",['P']="00063645433303",['X']="0640 0046",
-        ['M']="0006234640",['F']="000646 0333",['C']="46060040"
+        ['M']="0006234640",['F']="000646 0333",['C']="46060040",
+        ['D']="00062645311100",['W']="0600234046",['B']="00063645443303 3342413000",
+        ['Y']="062346 2320",['H']="0006 0333 4640",['K']="0006 0346 0340",
+        ['G']="460600404323",['J']="01304146",['Z']="06460040"
     };
     static void MWord(BayMesh m,Vector3 p,Vector3 normal,string word,Color ink,float scale)
     {
@@ -328,7 +361,7 @@ public sealed partial class BayIsland
         }
     }
 
-    static void MShop(BayMesh m,BayMesh lights,Vector3 p,Vector3 f,float depth,
+    static void MShop(BayMesh m,BayMesh lights,BayMesh glazing,Vector3 p,Vector3 f,float depth,
                       Color ink,bool luxury,bool nightlife,bool homes,int index)
     {
         var right=Vector3.Cross(Vector3.up,f);
@@ -339,7 +372,7 @@ public sealed partial class BayIsland
         for(int b=-4;b<=4;b++)
         {
             Vector3 shop=front+right*(4.54f*b)+f*.049f;
-            MPanel(m,shop+V(0,2.76f,0),f,4.23f,4.8f,C(b==0 ? 0x183344 : 0x326280));
+            MPanel(glazing,shop+V(0,2.76f,0),f,4.23f,4.8f,C(b==0 ? 0x183344 : 0x326280));
             MPanel(lights,shop+V(0,4.94f,0)+f*.04f,f,4.22f,.25f,ink);
             if(b!=0)
                 MPanel(m,shop+V(0,1.14f,0)+f*.04f,f,3.45f,1.4f,wall);
@@ -403,7 +436,7 @@ public sealed partial class BayIsland
         {
             BayMesh deck=new(), lamps=new();
             Vector3 p=V(-1600,5,-1032.5f+j*135);
-            deck.Box(p+V(-26,0,0),V(68,.21f,113),MStone);
+            deck.Box(p+V(-7,0,0),V(32,.21f,113),MStone);
             deck.Box(p+V(0,11,0),V(7,1.4f,135),MSteel);
             for(int s=-1;s<=1;s+=2)
             {
@@ -415,7 +448,7 @@ public sealed partial class BayIsland
                     deck.Pole(post,post+V(0,11,0),1,1.45f,MSteel,8);
                     Block(root,post+V(0,5.2f,0),V(2.2f,10.4f,2.2f));
                     MTree(deck,post+V(-12,0,0),false);
-                    MLamp(deck,lamps,post+V(-52,0,0),Vector3.right);
+                    MLamp(deck,lamps,post+V(-19,0,0),Vector3.right);
                 }
             }
             if(j==0 || j==7)
@@ -426,7 +459,7 @@ public sealed partial class BayIsland
                 MWord(lamps,p+V(4,16,0),Vector3.right,"COAST",MFrost,.4f);
                 deck.Box(p+V(3.7f,16,0),V(.47f,3.8f,14),MSteel);
             }
-            deck.Finish("Tidewater railway",root,paint);
+            deck.Finish("Tidewater railway",root,paint,true);
             lamps.Finish("Promenade lights",root,metroLights,false,false);
         }
         var train=new BayMesh();
@@ -465,41 +498,15 @@ public sealed partial class BayIsland
             }
         }
         frame.Pole(origin-V(7,0,0),origin+V(7,0,0),3,3,MGold,16);
-        frame.Finish("Tidewheel pier",root,paint);
+        frame.Finish("Tidewheel pier",root,paint,true);
         metroWheel=wheel.Finish("Meridian Eye",root,metroLights,false,false);
         metroWheel.position=origin;
     }
 
     void MTraffic()
     {
-        // Through traffic uses three nested circuits so the streams never
-        // cross. Keep each direction in a dedicated lane through turns.
         int[] colors={0x13bdbe,0xff7047,0xedbf45,0x4d6283,0xe2ece4,0xab3959};
-        var fleet=new Transform[colors.Length];
-        for(int i=0;i<96;i++)
-        {
-            int model=i%colors.Length;
-            Transform car;
-            if(!fleet[model])
-            {
-                BayMesh m=new();
-                MCarShell(m,C(colors[model]),model%2!=0,false);
-                for(int w=0;w<4;w++)
-                {
-                    var p=MWheelPos(w);
-                    m.Pole(p-Vector3.right*.14f,p+Vector3.right*.14f,.345f,.345f,C(0x172333),10);
-                    m.Pole(p-Vector3.right*.16f,p+Vector3.right*.16f,.21f,.21f,MStone,8);
-                }
-                car=fleet[model]=m.Finish("Meridian traffic",root,paint);
-            }
-            else car=Object.Instantiate(fleet[model],root);
-            int route=i%3,lane=(i/3)%2==0 ? 1 : -1;
-            metroCars.Add((car,route,lane,(i/6+MR(.02f,.61f))/16));
-        }
-        // A shuttle stream along the neon shopping avenue turns around
-        // beyond the covered blocks, out of the central plaza sight line.
-        for(int i=0;i<14;i++)
-            metroCars.Add((Object.Instantiate(fleet[i%fleet.Length],root),3,i%2==0?1:-1,i/14f));
+        TrafficFleet(colors);
         var citizens=new Transform[4];
         for(int i=0;i<54;i++)
         {
@@ -534,8 +541,7 @@ public sealed partial class BayIsland
 
     void MetroTick(float t)
     {
-        float dark=1-InverseLerp(.32f,1,Shader.GetGlobalFloat("_LightLevel"));
-        metroLights.SetColor("_Tint",Color.white*Lerp(1.06f,2.1f,dark));
+        metroLights.SetFloat("_Power",powerCut?.08f:1);
         metroTrain.position=V(-1600,16.96f,-560+472*Sin(t*.051f));
         metroWheel.localRotation=Quaternion.Euler(t*4,0,0);
         var eye=metroEye ? metroEye.transform.position : V(-1160,5,-560);
@@ -549,39 +555,8 @@ public sealed partial class BayIsland
             obj.SetPositionAndRotation(origin+V(direction*x,.063f*Abs(Sin(4*a)),0),
                 Quaternion.Euler(0,direction*(a<84 ? 90 : -90),4*Sin(4*a)));
         }
-        foreach(var (obj,route,lane,offset) in metroCars)
-        {
-            if(route==3)
-            {
-                float u=Repeat(offset*900+t*16,900);
-                var at=V(-1130+lane*(u-450),MetroGrade,-560-lane*6.7f);
-                bool active=(eye-at).sqrMagnitude<410*410;
-                if(obj.gameObject.activeSelf!=active)obj.gameObject.SetActive(active);
-                if(active)obj.SetPositionAndRotation(at,Yaw(90*lane));
-                continue;
-            }
-            const float radius=13;
-            float width=840-route*280-2*radius,depth=1080-route*270-2*radius;
-            float bendRadius=radius+lane*6.7f,turn=PI*.5f*bendRadius;
-            float length=2*(width+depth+2*turn);
-            float distance=Repeat(offset*length+t*lane*(16+route*1.8f),length);
-            Vector3 center=V(-1160,MetroGrade,-560);
-            for(int side=0;side<4;side++)
-            {
-                float straight=side%2==0 ? width : depth;
-                if(distance>straight+turn) {distance-=straight+turn; continue;}
-                Vector3 dir=Ring((1-side)*PI*.5f);
-                Vector3 outwards=Vector3.Cross(Vector3.up,dir);
-                float bend=Max(0,distance-straight)/bendRadius;
-                Vector3 radial=outwards*Cos(bend)+dir*Sin(bend);
-                Vector3 pos=center+outwards*((side%2==0 ? depth : width)*.5f)
-                           +dir*(Min(straight,distance)-straight*.5f)+radial*bendRadius;
-                bool near=!metroEye || (eye-pos).sqrMagnitude<480*480;
-                if(obj.gameObject.activeSelf!=near) obj.gameObject.SetActive(near);
-                if(near) obj.SetPositionAndRotation(pos,Quaternion.LookRotation((dir*Cos(bend)-outwards*Sin(bend))*lane));
-                break;
-            }
-        }
+        TrafficStep(t,eye);
+        CoastTick(t);
     }
 
     static Vector3 MWheelPos(int i) => V(i%2==0 ? -.886f : .886f,.345f,i<2 ? 1.4f : -1.37f);

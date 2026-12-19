@@ -13,7 +13,7 @@ public sealed partial class Fernwake
         ("Pearl Sanctuary",V(-490,-22,173),0,-3),
         ("Port Meridian",V(-740,5.2f,-20),180,-5),
         ("Neon Mile",V(-1020,5.2f,-560),-80,-8),
-        ("Court of Lanterns",V(918,215.3f,-1160),90,-10),
+        ("Court of Lanterns",V(918,215.3f,-1160),90,-15),
         ("Incense Steps",V(285,12.3f,-1160),90,-15),
         ("Petalfall",V(-435,9.2f,-850),0,-8),
         ("Sporelight",V(453,12.2f,-873),0,-8),
@@ -177,6 +177,7 @@ public sealed partial class Fernwake
             Text(row.x+39,row.y,195,24,dest.name,15,ink,true);
             if(GUI.Button(row,GUIContent.none,GUIStyle.none)||GUI.Button(r,GUIContent.none,GUIStyle.none))
             {
+                tracked=-1;
                 if(marking){pin=i;Show(Page.Explore);}else Visit(i);
                 return;
             }

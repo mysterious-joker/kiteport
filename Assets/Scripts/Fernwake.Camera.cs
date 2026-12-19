@@ -87,11 +87,45 @@ public sealed partial class Fernwake
         zoom=Lerp(zoom,desiredZoom,1-Exp(-19*dt));
     }
 
+    // Frame each speaker above the lower dialogue panel. A close foreground
+    // lamp must not hide them. Never change the player's yaw or swipe settings.
+    void Portrait()
+    {
+        var actor=actors[encounter];
+        float scale=actor.localScale.x;
+        bool person=encounter>=2;
+        var to=Here-actor.position;
+        to.y=0;
+        if(to.sqrMagnitude<.01f)to=-Aim;
+        if(person||encounter==0)actor.rotation=Quaternion.LookRotation(to);
+        var focus=actor.position+Vector3.up*(person?1.68f*scale:encounter==0?.4f:1.3f);
+        Vector3 front=encounter==1?Vector3.back:to.normalized;
+        float distance=person?3.12f*scale:encounter==0?2.53f:5.5f;
+        Vector3 sight=front;
+        foreach(float a in new[]{14f,-14,32,-32,0})
+        {
+            var arm=(Yaw(a)*front+Vector3.up*.055f).normalized;
+            float safe=distance;
+            if(Physics.SphereCast(focus+arm*.58f,.17f,arm,out var hit,distance-.58f,WorldMask,QueryTriggerInteraction.Ignore))
+                safe=hit.distance+.49f;
+            if(safe<distance*.78f)continue;
+            sight=arm;
+            distance=safe;
+            break;
+        }
+        eye.transform.SetPositionAndRotation(focus+sight*distance,
+            Quaternion.LookRotation(-sight)*Quaternion.Euler(12.5f,0,0));
+    }
+
     void Follow(float dt)
     {
+        if(page==Page.Coda){EchoCamera();return;}
+        if(page==Page.Talk){Portrait();return;}
+        if(CockpitView())return;
         float angle=building?Max(31,pitch):pitch;
         var look=Quaternion.Euler(angle,yaw,0);
-        float reach=zoom;
+        float reach=zoom+flightBlend*(1.15f+velocity.magnitude*.048f);
+        eye.fieldOfView=Lerp(eye.fieldOfView,56+flightBlend*Min(8,velocity.magnitude*.25f),1-Exp(-5*dt));
         float shoulder=0;
         Vector3 pivot=Here;
         if(ride!=null)
