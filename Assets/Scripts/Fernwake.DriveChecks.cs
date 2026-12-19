@@ -95,6 +95,69 @@ public sealed partial class Fernwake
             }
         }
 
+        // Reconstruct the player's HUD on the *actual* Seven Wells slope.
+        // The prior build could follow a contour sideways at walking speed.
+        Vector3 well=Stations[6].at;
+        RaycastHit cliff=default;
+        float best=float.MaxValue;
+        for(int x=1125;x<=1380;x++)
+        for(int z=0;z<46;z++)
+        {
+            if(!Physics.Raycast(V(x,160,338.1f+z*.5f),Vector3.down,out var wall,170,1<<3) ||
+                wall.normal.y>.53f || wall.normal.y<.05f)continue;
+            var d=wall.point-well;
+            float error=Abs(d.magnitude-256)+Abs(d.y-42);
+            if(error>=best)continue;
+            best=error;cliff=wall;
+        }
+        expect(best<12,"find the Jade Oasis cliff near the reported bearing "+cliff.point+" error "+best);
+        if(best<12)
+        {
+            var road=V(cliff.point.x,9.15f,365);
+            Place(road,180);Mount(1);
+            expect(ride && model==1,"start beside the Oasis cut");
+            if(ride)
+            {
+                Run(185);
+                expect(Here.z>cliff.point.z && mph==0,"cut stops the hypercar below the cliff "+Here);
+                float bank=Here.z;
+                Run(65,-1);
+                expect(Here.z>bank+2,"can reverse away from the steep shoulder");
+                var moving=Here;
+                RecoverCar();
+                expect(Here==moving && mph<0,"recovery never moves a running car");
+                float tangent=Atan2(cliff.normal.z,-cliff.normal.x)*Rad2Deg;
+                var q=Quaternion.FromToRotation(Vector3.up,cliff.normal)*Yaw(tangent);
+                // Recreate a previously stranded driver with no usable history.
+                StartDriveAt(cliff.point,tangent,q);
+                for(int j=0;j<20;j++)Drive(1,0,false,1/60f);
+                expect(mph==0 && Vector3.Distance(Here,cliff.point)<.1f,"no low-speed sideways creep up rock");
+                tracked=6;
+                Dismount(true);
+                expect(ride!=null,"unsafe doors stay shut on the Oasis cliff");
+                if(ride)
+                {
+                    ToggleCockpit();
+                    RecoverCar();
+                    expect(ride && model==1 && mph==0 && !cockpit && tracked==6 && Abs(Here.y-9)<.4f &&
+                        ExitSpot(Here,heading,out _),"recover on an open road with the same car and objective "+Here);
+                    hud=true;yield return photo("OasisRecovery");hud=false;
+                    Dismount(true);
+                    expect(!ride && body.enabled && avatar.gameObject.activeSelf,"safe exit after recovery");
+                }
+                Dismount();
+                Place(road,90);Mount(1);
+                if(ride)
+                {
+                    StartDriveAt(cliff.point,tangent,q);
+                    Track(6,true);
+                    expect(!ride && body.enabled && tracked==6 && (Here-Ports[12].spot).sqrMagnitude<2,
+                        "visit nearby stop releases a stranded driver at Seven Wells");
+                }
+                tracked=-1;
+            }
+        }
+
         // A temporary proving ground high above the sea isolates grade, input
         // and impacts from the random pedestrians on real-world roads.
         var track=new GameObject("Drive test fixtures");
@@ -120,6 +183,11 @@ public sealed partial class Fernwake
         expect(Here.z-origin.z<34 && Here.z-origin.z>30 && Abs(mph)<1,"halt at a thin solid wall "+Here);
         Run(58,-1);Run(30,0,0,true);
         expect(Here.z-origin.z<29 && Abs(mph)<.1f,"reverse clear and brake to rest");
+        var beforeRecovery=Here;
+        expect(!PlaceOnRoad(origin+V(0,0,31),0) && Here==beforeRecovery,"reject a clear parking spot with an obstructed departure");
+        RecoverCar();
+        expect(ride && Here.z<beforeRecovery.z-2 && Abs(Here.x-origin.x)<5 && mph==0 &&
+            ExitSpot(Here,heading,out _),"rewind along previously drivable ground "+beforeRecovery+" to "+Here);
         Dismount();
         Place(origin+V(52,0,0),0);Mount(0);Run(72);
         expect(ride && Here.y>origin.y+2,"saloon handles a 37 degree incline "+Here);

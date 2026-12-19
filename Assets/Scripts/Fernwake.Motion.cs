@@ -97,6 +97,10 @@ public sealed partial class Fernwake
 
     void ReadControls(Keyboard k)
     {
+        if(page==Page.Menu && ride!=null && !Afloat && k.uKey.wasPressedThisFrame)
+        {
+            Show(Page.Explore);RecoverCar();return;
+        }
         if(page==Page.Coda)
         {
             if(k.escapeKey.wasPressedThisFrame || k.jKey.wasPressedThisFrame)Show(Page.Explore);

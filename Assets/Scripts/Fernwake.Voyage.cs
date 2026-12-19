@@ -161,6 +161,13 @@ public sealed partial class Fernwake
         }
         ride.gameObject.SetActive(true);
         body.enabled=false;avatar.gameObject.SetActive(boat);
+        StartDriveAt(pos,face,facing);
+        Notice(boat?"Tangerine   /   W to catch the wind":car.name+"    /    K   Cockpit");
+    }
+
+    void StartDriveAt(Vector3 pos,float face,Quaternion facing)
+    {
+        bool boat=Afloat;
         yaw=heading=face; pitch=boat?14:10;ResetView();
         velocity=Vector3.zero;mph=steering=wheelRoll=0;
         lean=squat=bounce=travelSpeed=steerAngle=revs=impactDelay=0;
@@ -173,10 +180,14 @@ public sealed partial class Fernwake
             car.Pose(0,0,0,0,0,0,0,0,false,time);
         }
         body.transform.SetPositionAndRotation(pos+V(0,boat?.6f:0,0),Yaw(heading));
-        Notice(boat?"Tangerine   /   W to catch the wind":car.name+"    /    K   Cockpit");
+        if(!boat)
+        {
+            axleMark=pos-ride.forward*car.axle;
+            RememberRoad(true);
+        }
     }
 
-    bool ExitSpot(out Vector3 exit)
+    bool ExitSpot(Vector3 position,float angle,out Vector3 exit)
     {
         // Prefer the driver's door. If it's against a wall, try the other side
         // and then the bumpers. Keep the whole capsule on dry ground.
@@ -184,15 +195,15 @@ public sealed partial class Fernwake
         {
             var offset=i<4?V(i%2==0?-1.62f:1.62f,0,i<2?.17f:-1.05f):
                        V(0,0,(car.halfLength+.68f)*(i==4?-1:1));
-            var at=ride.position+Yaw(heading)*offset;
-            if(!RoadFloor(at,out var floor,model) || Abs(floor.point.y-Here.y)>(Offroad?1.73f:1.16f))continue;
+            var at=position+Yaw(angle)*offset;
+            if(!RoadFloor(at,out var floor,model) || Abs(floor.point.y-position.y)>(Offroad?1.73f:1.16f))continue;
             var p=floor.point;
             if(Physics.CheckCapsule(p+V(0,.37f,0),p+V(0,1.21f,0),.32f,ObstacleMask,
                                     QueryTriggerInteraction.Ignore))continue;
-            if(Physics.Linecast(Here+Vector3.up,p+Vector3.up,ObstacleMask,QueryTriggerInteraction.Ignore))continue;
+            if(Physics.Linecast(position+Vector3.up,p+Vector3.up,ObstacleMask,QueryTriggerInteraction.Ignore))continue;
             exit=p;return true;
         }
-        exit=ride.position;return false;
+        exit=position;return false;
     }
 
     // Map travel must always be able to release the driver. If every door
@@ -203,8 +214,8 @@ public sealed partial class Fernwake
         if(fromKey && !Afloat && Abs(mph)>.65f){Notice("Hold Space to stop, then E to park");return;}
         bool sea=Afloat;
         Vector3 exit=ride.position;
-        bool canPark=!sea && ExitSpot(out exit);
-        if(fromKey && !sea && !canPark){Notice("Leave space beside a door to get out");return;}
+        bool canPark=!sea && ExitSpot(ride.position,heading,out exit);
+        if(fromKey && !sea && !canPark){Notice("No safe exit    /    U   Recover car    /    M   Map");return;}
         if(cockpit)ToggleCockpit();
         if(canPark)
         {
@@ -272,7 +283,8 @@ public sealed partial class Fernwake
             else if(k.vKey.wasPressedThisFrame)Mount(2);
             return ride!=null;
         }
-        if(k.eKey.wasPressedThisFrame||k.cKey.wasPressedThisFrame||k.vKey.wasPressedThisFrame)Dismount(true);
+        if(!Afloat && k.uKey.wasPressedThisFrame)RecoverCar();
+        else if(k.eKey.wasPressedThisFrame||k.cKey.wasPressedThisFrame||k.vKey.wasPressedThisFrame)Dismount(true);
         else if(!Afloat && k.kKey.wasPressedThisFrame)ToggleCockpit();
         else if(!Afloat && (k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame))
             Mount(k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:3);
@@ -389,8 +401,7 @@ public sealed partial class Fernwake
                 float rise=next.y-pos.y;
                 bool shallows=next.y<0 && rise<=0 && pos.y<.66f;
                 bool steady=Abs(rise)<(trail?.58f:.392f)+Abs(move)*(trail?1.72f:1.12f);
-                valid&=shallows || steady && (hit.normal.y>(trail?.51f:.656f) ||
-                        Abs(rise)<.03f+Abs(move)*(trail?1.54f:1.02f));
+                valid&=shallows || steady && SupportsCar(hit,model);
                 rot=Quaternion.FromToRotation(Vector3.up,hit.normal)*rot;
             }
             else if(pos.y<.55f && Physics.Raycast(next+Vector3.up,Vector3.down,out var below,
@@ -410,7 +421,7 @@ public sealed partial class Fernwake
                 {
                     var retreat=pos-Yaw(heading)*V(0,0,Sign(move)*Min(.156f,speed*.012f));
                     if(GroundAt(retreat,out var floor) && Abs(floor.point.y-pos.y)<.38f &&
-                        !Blocked(floor.point,ride.rotation,model))pos=floor.point;
+                        SupportsCar(floor,model) && !Blocked(floor.point,ride.rotation,model))pos=floor.point;
                 }
                 mph=driftAngle=0;impact=true;break;
             }
@@ -428,6 +439,7 @@ public sealed partial class Fernwake
         }
         float climb=pos.y-ride.position.y;
         FitAxles(pos,dt);
+        RememberRoad(false);
         WheelPrints();
         body.transform.SetPositionAndRotation(pos,Yaw(heading));
         float load=Clamp((mph-previousSpeed)/Max(.001f,dt),-22,22);

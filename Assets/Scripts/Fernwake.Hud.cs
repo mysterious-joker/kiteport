@@ -252,7 +252,11 @@ public sealed partial class Fernwake
             SetMusicVolume(GUI.HorizontalSlider(new Rect(x+215,y+11,237,22),musicVolume,0,1));
             y+=53;
             if(Button(x,y,224,41,Inside?"Leave building":"Back to overlook")){if(Inside)ExitRoom();else Travel(0);}
-            if(Button(x+235,y,231,41,"Wait until morning"))Rest();
+            if(ride!=null && !Afloat)
+            {
+                if(Button(x+235,y,231,41,"U    Recover car")){Show(Page.Explore);RecoverCar();}
+            }
+            else if(Button(x+235,y,231,41,"Wait until morning"))Rest();
             y+=53;
             if(Button(x,y,466,44,"Resume",true)) Show(Page.Explore);
             if(Button(x,y+55,466,41,"Save and quit"))

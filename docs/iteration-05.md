@@ -2,6 +2,12 @@
 
 An Apple silicon development build. The setting, ten recoverable leaves, both choices at the observatory, local building and previously earned abilities carry over. The planetary story still fits a short playthrough. The map still covers 4,048 metres per side. This iteration adds density and improves movement inside that footprint.
 
+## 0.5.1 • Jade Oasis vehicle recovery
+
+Stop and press **U** or choose **Recover car** in the pause menu. Recovery uses the same vehicle and keeps your active objective. It checks recent dry ground, nearby road lanes and local terrain for tyre support, room to pull away and a safe door. No suitable spot means the vehicle stays put. Use **J → Visit nearby stop** or **M → Travel** to leave the area.
+
+A sideways crawl used to pass the slope test on steep rock when vertical displacement per frame was tiny. The car now checks the grade across the terrain and distinguishes a small lip from an extended wall. The version 0.5.1 player passed 337 scripted checks on an isolated save. The test located a cliff matching the reported distance and elevation near Seven Wells, checked driving into and reversing off the shoulder, then simulated a stranded car. It returned to the highway with its objective intact. A separate test checked that a recovery point near a barrier was rejected. The starting point was inferred from the HUD.
+
 ## Where to begin
 
 - If you already have flight, press **L → Memories** to watch Jian's lesson. You return to the place you opened the journal. For a new pupil, Jian starts the lesson on the bridge and hands over control in a hover. Use **W + Space** to reach the first ring.

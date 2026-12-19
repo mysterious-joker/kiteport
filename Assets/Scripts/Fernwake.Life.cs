@@ -132,6 +132,8 @@ public sealed partial class Fernwake
             return "Walk up to the "+(room switch {5 or 6=>"bed",7=>"exhibit",8=>"bath",_=>"counter"});
         }
         if(climbing)return "F   Keep climbing    /    Shift   Faster";
+        if(ride!=null && !Afloat && Abs(mph)<=.65f)
+            return "W / S   Drive or reverse    /    E   Exit    /    U   Recover car    /    K   View";
         if(ride!=null)return RoundToInt(Abs(mph)*3.6f)+" km/h    /    WASD   Steer    /    Space   Brake"+(Afloat?"":"    /    K   View")+(freeLook?"    /    R   Face forward":"")+"    /    E   Exit";
         string story=StoryPrompt(false);
         if(story!="")return story;
