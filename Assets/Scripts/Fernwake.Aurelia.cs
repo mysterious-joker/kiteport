@@ -140,6 +140,7 @@ public sealed partial class Fernwake
     int FirstDisplayed(){for(int i=9;i>0;i--)if(ReadLeaf(i))return i;return 0;}
     void NeighborTalk(int id)
     {
+        LogEvent("resident."+id,16,1,"I visited "+names[id]+".","我去见了"+Zh(names[id])+"。");
         if(Stage==5)
         {
             progress.goodbye|=1<<id;Save();

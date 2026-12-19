@@ -195,7 +195,9 @@ public sealed partial class Fernwake
         }
         if(section==2)
         {
-            Entry(0,progress.metYoru?"Yoru   /   Petalfall":"Unknown tracks   /   Petalfall",progress.metYoru?"The five tails move like the points of a compass. Yoru knows an old path to the tea room.":"Five tails, one shadow. Look near the path after eight in the evening. If you stop, the guide will wait for you.");
+            Entry(0,progress.metYoru?"Yoru   /   Petalfall":"Unknown tracks   /   Petalfall",progress.metYoru?
+                Words.Pair("Yoru’s white socks pick up the scent of mint. Follow the tabby through the herb garden to En’s tea room.","夜罗四只白爪都沾着薄荷香。跟着这只橘猫穿过药圃，就能找到恩的茶屋。"):
+                Words.Pair("Small paw prints by the southern gate. After eight at night the cat leads the way. Stop and it waits.","南门旁有串小爪印。晚上八点过后，猫儿会来引路。你停下，它也会等你。"));
             Entry(1,"Hornbacks   /   Copper Plains","When one kneels to eat, look at the others. An orange on the ground does not stay there long.");
             Entry(2,"Vents   /   Sporelight",ReadLeaf(2)?"The caps breathe in time with the children inside them. Tavi left a lamp on the highest roof.":"A keeper tends three vent flowers. What happens to the village when they close?");
         }
@@ -207,9 +209,19 @@ public sealed partial class Fernwake
         }
         if(section==4)
         {
-            Entry(0,"1    /    Rolls-Royce","An effortless coastal drive. Use K for the view over the bonnet. A and D steer, Space brakes and E parks when stationary.");
-            Entry(1,"2    /    Papaya orange","A low hybrid with active aero. Open up on the long salt road. Brake before a bend, then accelerate through the turn.");
-            Entry(2,"3    /    Ridgeback","Choose the high-clearance four-wheel drive for hills. Deep water returns the car to the garage. Swim to clear ground to call it back.");
+            for(int key=1;key<=3;key++)
+            {
+                int carID=CarKey(key);
+                bool empty=carID<0;
+                var spec=empty?null:CoastCar.Fleet[carID];
+                string assigned=Words.Pair(key+"    /    "+(empty?"Empty slot":spec.en),key+"    /    "+(empty?"空车位":spec.zh));
+                Entry(key-1,assigned,key==1?
+                    Words.Pair("Press 1–3 on open ground. A and D steer, Space brakes, K changes view and E parks at a stop.","在空地按 1–3 召唤。A、D 转向，空格刹车，K 切换视角。停稳后按 E 下车。"):
+                    key==2?Words.Pair("Take the coast run opposite Solana at Port Meridian. Drive south past the wheel and cross to Starling Key for a test drive.",
+                    "在子午港晴湾旅馆门前接下海岸试车委托。向南驶过摩天轮，过桥到椋鸟岛，进店免费试驾。"):
+                    Words.Pair("Assign owned cars at home or at the club. Changing a key keeps the previous car. U recovers a stuck vehicle.",
+                    "在家里车库或车行分配快捷键。换车不会丢失原有车辆。车辆卡住时按 U 脱困。"));
+            }
         }
         if(section==5)
         {

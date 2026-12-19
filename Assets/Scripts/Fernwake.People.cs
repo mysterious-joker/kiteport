@@ -20,6 +20,7 @@ public sealed partial class Fernwake
         {
             var p=castRig[i];
             if(p==null || (Here-p.actor.position).sqrMagnitude>75*75)continue;
+            if(i==8)p.Listen(Here,dt);
             p.Perform(dt,page==Page.Talk && encounter==i);
         }
     }
@@ -27,7 +28,7 @@ public sealed partial class Fernwake
     sealed partial class Figure
     {
         public readonly Transform actor;
-        readonly Transform head,eyes,body,gesture;
+        readonly Transform head,eyes,body,gesture,support;
         readonly int id;
         readonly bool elder,aquatic,suit,robe;
         readonly Color skin,cloth,hair,iris;
@@ -54,10 +55,10 @@ public sealed partial class Fernwake
             iris=C(id==8?0x5549b7:id==2||id==3?0x15605f:0x533323);
             if(royal)
             {
-                skin=C(0xf6c7b1);
+                skin=C(0xffc29a);
                 cloth=C(0x205691);
-                hair=C(0x34305c);
-                iris=C(0x236395);
+                hair=C(0x673747);
+                iris=C(0x175782);
             }
             if(Villager)
             {
@@ -73,12 +74,12 @@ public sealed partial class Fernwake
             actor.SetParent(bay.root,false);
             actor.position=Stations[id].at;
             actor.rotation=Yaw(id==5||id==4?-90:180);
-            float size=id switch {2=>.86f,3=>1.04f,4=>.94f,5=>1.06f,6=>1.01f,7=>.96f,8=>1.11f,_=>.964f};
+            float size=id switch {2=>.86f,3=>1.04f,4=>.94f,5=>1.06f,6=>1.01f,7=>.96f,8=>.647f,_=>.964f};
             actor.localScale=Vector3.one*size;
             if(!aquatic && !Villager)BayIsland.Block(bay.root,actor.position+Vector3.up*.855f*size,V(.473f,1.71f,.404f)*size);
             var baseMesh=new BayMesh();var coat=new BayMesh();
             var face=new BayMesh();var light=new BayMesh();var sight=new BayMesh();
-            var hand=new BayMesh();
+            var hand=new BayMesh();var offHand=Villager?new BayMesh():coat;
             Face(face,sight,light);
             if(royal)
             {
@@ -89,7 +90,7 @@ public sealed partial class Fernwake
             {
                 if(Villager)TownLocks(face);
                 else Locks(face,light);
-                Tailor(baseMesh,coat,hand);
+                Tailor(baseMesh,coat,hand,offHand);
                 if(Villager)
                 {
                     AtWork(coat);
@@ -98,7 +99,16 @@ public sealed partial class Fernwake
             }
             baseMesh.Finish("Hem and boots",actor,finish);
             body=coat.Finish("Coat",actor,finish);
-            var pivot=V(.225f,1.423f,0);
+            // The shoulder pivot is the true sleeve centre. Each townsperson
+            // can counter-swing both arms without pulling away from the collar.
+            var pivot=V(royal?.175f:elder||id==6?.199f:.179f,1.414f,0);
+            if(Villager)
+            {
+                support=new GameObject("Balancing arm").transform;
+                support.SetParent(body,false);
+                support.localPosition=V(-pivot.x,pivot.y,0);
+                offHand.Finish("Left sleeve",support,finish).localPosition=-support.localPosition;
+            }
             gesture=new GameObject("Speaking arm").transform;
             gesture.SetParent(body,false);gesture.localPosition=pivot;
             hand.Finish("Sleeve",gesture,finish).localPosition=-pivot;
@@ -108,7 +118,8 @@ public sealed partial class Fernwake
             pupils=pupilMesh.Finish("Iris",eyes,finish,false,false);
             brows=browMesh.Finish("Brow",head,finish,false,false);
             mouth=mouthMesh.Finish("Speech",head,finish,false,false);
-            mouth.localPosition=V(0,-.066f,0);
+            mouth.localPosition=V(0,-MouthLine,0);
+            if(royal)head.localScale=Vector3.one*1.82f;
             if(!Villager)light.Finish("Jewels",head,lit,false,false);
             if(royal)Drape();
         }
@@ -294,7 +305,7 @@ public sealed partial class Fernwake
             }
         }
 
-        void Tailor(BayMesh baseMesh,BayMesh coat,BayMesh hand)
+        void Tailor(BayMesh baseMesh,BayMesh coat,BayMesh hand,BayMesh offHand)
         {
             Color dye=elder?C(0xf6efda):id==7?C(0xb6cdda):id==9?C(0x506077):cloth;
             Color facing=elder?C(0x18666c):id==4?C(0x72253d):navy;
@@ -362,28 +373,32 @@ public sealed partial class Fernwake
             foreach(int s in both)
             {
                 Vector3 X(float x,float y,float z)=>V(x*s,y,z);
-                var sleeve=s>0?hand:coat;
+                var sleeve=s>0?hand:offHand;
                 var shoulder=X(width-.023f,1.414f,0);
-                var elbow=X(.287f,1.119f,.055f);
-                var wrist=X(.282f,.942f,.235f);
-                var cuff=robe?.151f:.078f;
+                var elbow=X(robe?.287f:.246f,1.119f,.043f);
+                var wrist=X(robe?.282f:.219f,.916f,robe?.233f:.146f);
+                var cuff=robe?.14f:.059f;
                 sleeve.Oval(shoulder,V(.093f,.086f,.089f),dye,16,9);
                 Strand(sleeve,dye,.093f,robe?.116f:.076f,shoulder,X(.23f,1.36f,0),
                     X(.272f,1.229f,.01f),elbow,11,1.03f);
                 sleeve.Oval(elbow,Vector3.one*(robe?.118f:.077f),dye,15,9);
-                Strand(sleeve,dye,robe?.117f:.078f,cuff,elbow,X(.29f,1.05f,.089f),
-                    X(.297f,.971f,.172f),wrist,10,1);
+                Strand(sleeve,dye,robe?.117f:.078f,cuff,elbow,elbow+X(.008f,-.064f,.023f),
+                    wrist+X(.013f,.067f,-.053f),wrist,10,1);
                 var axis=(wrist-elbow).normalized;
                 sleeve.Pole(wrist-axis*.061f,wrist,cuff+.014f,cuff+.012f,facing,18);
                 sleeve.Pole(wrist-axis*.021f,wrist-axis*.009f,cuff+.014f,cuff+.014f,gold,18);
-                sleeve.Oval(wrist+axis*.032f,V(.037f,.067f,.051f),skin,14,8);
+                var palm=wrist+axis*.043f;
+                sleeve.Oval(palm,V(.028f,.059f,.045f),skin,16,10);
                 for(int i=0;i<4;i++)
                 {
-                    var knuckle=wrist+axis*.047f+X(.006f,.038f-.018f*i,.032f-.008f*i);
-                    Strand(sleeve,skin,.0115f,.008f,knuckle,knuckle+X(-.008f,-.014f,.039f),
-                        knuckle+X(-.021f,-.048f,.052f),knuckle+X(-.049f,-.053f,.044f),7);
+                    float span=.071f-.005f*Abs(1-i)-.011f*(i==3?1:0);
+                    var knuckle=palm+axis*.028f+X(.003f,.008f,.023f-.017f*i);
+                    Strand(sleeve,skin,.01f,.0066f,knuckle,knuckle+X(-.002f,-.025f,.016f),
+                        knuckle+X(-.012f,-span,.015f),knuckle+X(-.03f,-span,.01f),9);
                 }
-                sleeve.Oval(wrist+X(-.03f,.005f,.045f),V(.021f,.015f,.044f),skin,12,6);
+                Strand(sleeve,skin,.018f,.009f,palm+X(-.01f,.005f,.018f),
+                    palm+X(-.032f,.013f,.034f),palm+X(-.042f,-.023f,.039f),
+                    palm+X(-.035f,-.033f,.045f),9);
                 // Faced collar, narrow braid and hanging ties.
                 var cross=robe?X(-.11f,1.071f,.132f):X(.066f,1.077f,.135f);
                 var collar=X(.086f,1.49f,.048f);

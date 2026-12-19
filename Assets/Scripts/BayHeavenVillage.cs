@@ -25,7 +25,6 @@ public sealed partial class BayIsland
             float Drift(float a,float b)=>Lerp(a,b,(float)seed.NextDouble());
             public readonly Transform chime;
             readonly Transform[] carp=new Transform[7];
-            readonly Transform[] spirits=new Transform[6];
 
             public Petalfall(Transform parent,Material paint,Vector3 origin)
             {
@@ -58,7 +57,6 @@ public sealed partial class BayIsland
                 spray.Finish("Sacred cascade",frame,VeilMaterial(1),false,false);
                 petals.Finish("Drifting cherry petals",frame,VeilMaterial(2),false,false);
                 water.Finish("Reflecting pools",frame,VeilMaterial(3),false,false);
-                Foxfire();
             }
 
             void Torii(float z,int stars)
@@ -373,32 +371,12 @@ public sealed partial class BayIsland
                 }
             }
 
-            void Foxfire()
-            {
-                var spirit=new BayMesh();
-                spirit.Oval(Vector3.zero,V(.32f,.31f,.56f),plaster,8,4);
-                spirit.Oval(V(0,.29f,.46f),V(.37f,.34f,.32f),plaster,8,5);
-                spirit.Pole(V(0,0,-.35f),V(0,.41f,-1.1f),.12f,.21f,amber,6,plaster);
-                for(int s=-1;s<=1;s+=2)
-                {
-                    spirit.Pole(V(.18f*s,.39f,.42f),V(.31f*s,.89f,.36f),.184f,.024f,plaster,6,rose);
-                    spirit.Oval(V(.16f*s,.32f,.72f),V(.077f,.04f,.043f),lacquer,6,3);
-                }
-                spirits[0]=spirit.Finish("Lantern fox",frame,paint);
-                for(int i=1;i<spirits.Length;i++)spirits[i]=Object.Instantiate(spirits[0],frame);
-            }
             public void Tick(float t)
             {
                 for(int i=0;i<carp.Length;i++)
                 {
                     float a=t*(.15f+i*.01f)+i*2.4f;
                     carp[i].SetLocalPositionAndRotation(pond+Ring(a)*(5+i*1.97f)+V(0,.15f,0),Yaw(a*Rad2Deg+90));
-                }
-                for(int i=0;i<spirits.Length;i++)
-                {
-                    float a=t*.46f+i*2.17f;
-                    var pos=V((i%2==0?1:-1)*(1.75f+.41f*Sin(a)),.69f+.21f*Cos(a*4),-57+18*i*.54f+5*Cos(a));
-                    spirits[i].SetLocalPositionAndRotation(pos,Yaw(90+90*Sin(a)));
                 }
             }
         }

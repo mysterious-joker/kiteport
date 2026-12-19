@@ -16,6 +16,9 @@ public sealed partial class BayIsland
         float radius=Sqrt(dx*dx+dz*dz)+.016f*Sin(.098f*z);
         float island=5-24*Line(radius,.72f,1.14f);
         if(radius<1.14f)sand=Max(sand,island);
+        // An inlet branches north between the villas and the key's high street.
+        float cut=Max(Range(x,-1820,-1812,5)*Range(z,-811,-716,8),Range(z,-787,-777,6)*Range(x,-1815,-1715,7));
+        sand=Lerp(sand,Min(-4,sand),cut);
         return Lerp(h,sand,Range(z,-1090,-42,46)*Line(-x,1638,1651));
     }
 
@@ -100,30 +103,25 @@ public sealed partial class BayIsland
             crescent[j]=V(-1835-68*Sin(a),5.15f,-762.5f+67.5f*Cos(a));
         }
         DriveLine(crescent,false,false);
-        for(int j=0;j<7;j++)
-        {
-            float x=-1835+6*Sin(j*1.4f);
-            var p=V(x,5,-830+22.5f*j);
-            if(j>0)
-            {
-                float last=-1835+6*Sin((j-1)*1.4f);
-                DriveLine(new[]{V(last,5.18f,p.z-22.5f),p+V(0,.18f,0)},false,false);
-            }
-        }
+        // One ribbon with shared vertex normals through the slalom. Separate
+        // segments left a triangular wedge open at the outside of each bend.
+        var canal=new Vector3[37];
+        for(int j=0;j<canal.Length;j++)
+            canal[j]=V(-1835+6*Sin(j*1.4f/6),5.18f,-830+3.75f*j);
+        DriveLine(canal,false,false);
         var villas=new BayMesh();
         var glass=new BayMesh();
         for(int j=0;j<3;j++)
         {
-            var a=V(-1865,5,-803+40*j);
-            Villa(villas,glass,lights,a,Yaw(73+14*j),C(MHome[j]));
-            Pool(villas,lights,glass,a+V(-17,0,0),Yaw(0),7,13);
+
             var b=V(-1791,5,-801+39*j);
-            Villa(villas,glass,lights,b,Yaw(259+10*j),MStone);
+            var angle=Yaw(259+10*j);
+            Villa(villas,glass,lights,b,angle,j==1?C(0xf0c1ae):MStone);
+            CanalHouse(villas,glass,lights,b,angle,j);
             Pool(villas,lights,glass,b+V(20,0,0),Yaw(0),9,19);
             for(int s=-1;s<=1;s+=2)
             {
-                FanPalm(villas,a+V(16,0,s*10),11+j);
-                FanPalm(villas,b+V(-17,0,s*9),13+j);
+                FanPalm(villas,b+V(-14,0,s*8),13+j);
             }
         }
         var watch=V(-1835,5,-857);
@@ -132,13 +130,14 @@ public sealed partial class BayIsland
         villas.Pole(watch+V(0,42,0),watch+V(0,43,0),5,5,MSteel,14);
         lights.Pole(watch+V(0,43,0),watch+V(0,46,0),3.4f,3.4f,MGold,14);
         villas.Pole(watch+V(0,46,0),watch+V(0,50,0),5,.4f,MSteel,14);
-        villas.Finish("Starling Key • six villas",root,paint,true);
+        villas.Finish("Starling Key • canal villas",root,paint,true);
         glass.Finish("Starling Key • glazing",root,metroGlass,false,false);
         road.Finish("Coast road and key bridges",root,paint,true).gameObject.layer=TerrainLayer;
         rims.Finish("Causeway rails",root,paint,true);
         lights.Finish("Starling lights",root,metroLights,false,false);
         Beach();
         Marina();
+        Signature();
     }
 
     void Beach()
@@ -152,7 +151,7 @@ public sealed partial class BayIsland
             for(int s=-1;s<=1;s+=2)
             {
                 var p=Ground(x+s*MR(9,12),z);
-                if(p.y>2)FanPalm(sand,p,MR(8,16));
+                if(p.y>2){float high=MR(8,16);if(z< -420 || s<0)FanPalm(sand,p,high);}
             }
             if(z< -408 || i%4==2)continue;
             var beach=Ground(-1662+MR(-6,7),z);

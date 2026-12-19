@@ -35,7 +35,7 @@ Shader "Kiteport/AmberTide"
                 float tide=noise2(2.*q+.16*facet+.14*t);
                 float light=.5+.5*sin(tide*52.+noise2(11.*q+tide)*3.+.45*t);
                 float filament=pow(light,7.)*smoothstep(.15,.94,1.-grazing);
-                float rim=pow(1.-grazing,2.3);
+                float rim=pow(saturate(1.-grazing),2.3);
                 float glare=pow(saturate(dot(reflect(-e,n),normalize(float3(-.42,.45,-.91)))),94.);
                 float seam=abs(noise2(q*5.+facet*.23)-.5);
                 float fissure=(1.-smoothstep(.005,.018,seam))*smoothstep(0.,.4,_Cracking-tide*.49);

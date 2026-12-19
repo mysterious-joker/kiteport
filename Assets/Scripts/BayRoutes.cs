@@ -20,7 +20,7 @@ public sealed partial class BayIsland
             if(x<left||x>right||z<bottom||z>top)return 100;
             float t=Clamp01(((x-a.x)*(b.x-a.x)+(z-a.z)*(b.z-a.z))*inv);
             float dx=x-Lerp(a.x,b.x,t),dz=z-Lerp(a.z,b.z,t);
-            deck=Lerp(a.y,b.y,t);
+            deck=a.x==285 && b.x==818?IncenseHeight(x):Lerp(a.y,b.y,t);
             return Sqrt(dx*dx+dz*dz);
         }
     }
@@ -63,6 +63,17 @@ public sealed partial class BayIsland
     {
         float dist=Roadside(x,z,out float deck);
         if(dist>=34)return;
+        // A coarse terrain triangle spanning the start of a flight would
+        // cut through the nosings at the concave join. Remove exactly the
+        // excess from the two grid columns either side of that join.
+        if(x>FootX-3 && x<FootX+Run*Flights && Abs(z-ProcessionZ)<27)
+        {
+            const float spacing=184f/40;
+            float start=FootX+RestPad+Run*Round((x-FootX-RestPad)/Run);
+            float d=Abs(x-start);
+            if(start<FootX+Run*Flights && d<spacing)
+                deck-=(Rise/SlopeRun)*d*(1-d/spacing);
+        }
         float t=1-Line(dist,12,34);
         bool bridge=(x< -678 && z>145 && z<255) || (Abs(z-365)<34 && x> -675&&x< -320) ||
             (Abs(x-268)<60 && z>330) || (Abs(x+215)<32 && z>175 && z<298) ||
@@ -80,29 +91,24 @@ public sealed partial class BayIsland
             Vector3 a=link.a,b=link.b,dir=(b-a).normalized,mid=(a+b)*.5f;
             float len=Vector3.Distance(a,b);
             var rot=Quaternion.LookRotation(dir);
-            bool steps=a.x==285 && b.x==818;
+            if(a.x==285 && b.x==818){IncenseSteps();id++;continue;}
             var road=new BayMesh();
-            float width=steps?12:17;
+            float width=17;
             var size=V(width,.65f,len+1);
             // Small offset between crossing decks prevents fighting at intersections.
             var centre=mid+rot*V(0,-.325f-.002f*(id++%7),0);
-            road.Box(centre,size,steps?C(0xe0c9a9):asphalt,rot);
+            road.Box(centre,size,asphalt,rot);
             Block(root,centre,size,rot);
             root.GetChild(root.childCount-1).gameObject.layer=TerrainLayer;
             for(int s=-1;s<=1;s+=2)
             {
-                road.Box(mid+rot*V(s*(width*.5f-.45f),.017f,0),V(.26f,.03f,len),steps?gold:white,rot);
+                road.Box(mid+rot*V(s*(width*.5f-.45f),.017f,0),V(.26f,.03f,len),white,rot);
                 road.Box(mid+rot*V(s*width*.5f,-.33f,0),V(.22f,.64f,len),facing,rot);
             }
-            if(steps)
-            {
-                for(float j=0;j<len;j+=.77f)
-                    road.Box(a+dir*j,V(11.4f,.29f,.75f),C(0xeadcbb));
-            }
-            else for(float j=6;j<len-5;j+=9)
+            for(float j=6;j<len-5;j+=9)
                 road.Box(a+dir*j,V(.19f,.03f,4.3f),gold,rot);
             var details=new BayMesh();
-            for(float j=21;j<len-12;j+=steps?19:42)
+            for(float j=21;j<len-12;j+=42)
             {
                 var p=a+dir*j;
                 if(Height(p.x,p.z)<p.y-2 && Abs(p.x+490)>19 && Abs(p.x-268)>26 && !(p.x< -680 && Abs(p.z-202)<32))
@@ -112,29 +118,21 @@ public sealed partial class BayIsland
                 }
                 for(int s=-1;s<=1;s+=2)
                 {
-                    if(!steps && s<0)continue;
+                    if(s<0)continue;
                     var l=p+rot*V(s*(width*.5f-.2f),0,0);
                     bool junction=false;
                     foreach(var other in Roads)
                         if(other.a!=a || other.b!=b)
                             junction|=other.Distance(l.x,l.z,out _)<11;
                     if(junction)continue;
-                    float ht=steps?3.4f:6;
+                    float ht=6;
                     var pole=l+V(0,ht,0);
-                    details.Pole(l-V(0,.3f,0),pole,.15f,.09f,steps?C(0xb73319):C(0x304055),6);
-                    if(steps)
-                    {
-                        details.Box(pole,V(1.1f,1.15f,1.1f),C(0xffc151));
-                        details.Box(pole+V(0,.61f,0),V(1.52f,.24f,1.52f),C(0x43675e));
-                    }
-                    else
-                    {
-                        details.Pole(pole,pole-rot*V(1.9f,0,0),.1f,.1f,C(0x344652),5);
-                        details.Box(pole-rot*V(1.48f,.08f,0),V(1,.17f,.48f),white,rot);
-                    }
+                    details.Pole(l-V(0,.3f,0),pole,.15f,.09f,C(0x304055),6);
+                    details.Pole(pole,pole-rot*V(1.9f,0,0),.1f,.1f,C(0x344652),5);
+                    details.Box(pole-rot*V(1.48f,.08f,0),V(1,.17f,.48f),white,rot);
                 }
             }
-            road.Finish(steps?"Stairway of incense":"Meridian road",root,paint,false,false);
+            road.Finish("Meridian road",root,paint,false,false);
             details.Finish("Guide lights and piers",root,paint,true);
         }
         // A stone saddle with an open, ribbed tunnel. Its vault is also a walkable ridge.

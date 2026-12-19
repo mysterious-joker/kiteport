@@ -18,6 +18,16 @@ public sealed partial class Fernwake
     [Serializable] sealed class SaveData
     {
         public int version;
+        public int ownedCars, carOne, carTwo, carThree, coastRuns;
+        public int frostNotes,windWest,windEast,starWheel;
+        public bool stagSafe;
+        public int reached, resolved, apples, pears, harvestMask, pickedDay;
+        public float health, spirit, stairYaw;
+        public double surge;
+        public int surgeStone;
+        public bool onStair, hasSafe, reefSong, bridgeEcho;
+        public Vector3 stair, safe;
+        public List<Record> records=new();
         public int finds;
         // New fields default to zero for a 0.4/0.5 save. Never derive rewards from locale.
         public int windLeads, vane, iceEvidence, iceChoice, clockRepair, goodbye, homecoming, waterOath, canopyPact;
@@ -47,10 +57,10 @@ public sealed partial class Fernwake
     string buildHint;
     const int Capacity=128;
 
-    bool snapshotPending, archive06;
+    bool snapshotPending, archive06, archive07, resetting;
     void ReadProgress()
     {
-        snapshotPending=false;
+        snapshotPending=archive06=archive07=false;
         if(File.Exists(saveFile))
         {
             try
@@ -62,7 +72,15 @@ public sealed partial class Fernwake
                     if(p.id<1 || p.kind<0 || p.kind>=prefabs.Length || !IsPlot(p.position) || !ids.Add(p.id))
                         throw new InvalidDataException("Invalid piece");
                 progress=data;
+                progress.records??=new();
+                progress.harvested??=new();
                 archive06=data.version<3 && !File.Exists(saveFile+".pre-0.6");
+                if(data.version<4)
+                {
+                    archive07=!File.Exists(saveFile+".pre-0.7");
+                    MigrateJourney();
+                }
+                NormalizeGarage();
                 // Only existing, validated, pre-opening saves need a snapshot.
                 // Keep the original bytes until the first successful atomic save.
                 snapshotPending=!data.watched && !File.Exists(saveFile+".pre-0.5");
@@ -84,7 +102,7 @@ public sealed partial class Fernwake
         ReadProgress();
         if(progress.version==0)
         {
-            progress.version=3;
+            NewAdventure();
             progress.coins=42;
             progress.hour=9.5f;
             progress.dayNumber=1;
@@ -113,7 +131,9 @@ public sealed partial class Fernwake
 
     void Save()
     {
-        if(saveFile==null) return;
+        if(saveFile==null || resetting) return;
+        progress.onStair=body && body.enabled && !swimming && !flying && ride==null && BayIsland.OnIncenseSteps(Here);
+        if(progress.onStair){progress.stair=Here;progress.stairYaw=yaw;}
         progress.hour=Day; progress.dayNumber=DayNumber;
         try
         {
@@ -122,7 +142,12 @@ public sealed partial class Fernwake
                 if(!File.Exists(saveFile+".pre-0.6"))File.Copy(saveFile,saveFile+".pre-0.6");
                 archive06=false;
             }
-            progress.version=3;
+            if(archive07 && File.Exists(saveFile))
+            {
+                if(!File.Exists(saveFile+".pre-0.7"))File.Copy(saveFile,saveFile+".pre-0.7");
+                archive07=false;
+            }
+            progress.version=4;
             string temp=saveFile+".tmp";
             File.WriteAllText(temp,JsonUtility.ToJson(progress));
             if(File.Exists(saveFile))

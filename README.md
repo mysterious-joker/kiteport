@@ -1,22 +1,32 @@
 # Kiteport · The Second Sky
 
-A single-player adventure for Apple silicon Macs. Version 0.6.0. [Development notes and remaining work](docs/iteration-06.md).
+A single-player adventure for Apple silicon Macs. Version 0.7.0. [Playtest report](docs/iteration-07.md) · [21 stops / 旅行路线](docs/routes-07.md) · [Winter field notes / 雪原](docs/ice-07.md) · [Starling Motor Club / 车行](docs/starling-07.md) · [Character work](docs/veil-07.md)
 
 Four years after your mother disappeared on a survey flight, a book falls from the sky. It lands in ten pieces. A fragment hanging over the path at Aurelia’s stone bridge fits the brass clasp she left behind.
 
-![The stone bridge in Aurelia](docs/aurelia/bridge.png)
+![The stone bridge in Aurelia](docs/next/NewAdventure.png)
 
-Choose **English** or **简体中文** at startup or in settings. Press **F2** or the backtick key to switch at any point. The opening plays once per save. Press **Esc** or **Space** to skip. Press **L** outdoors and choose **Memories** to replay the opening or an unlocked scene. Open **Bearings** in the journal for your collection of fourteen rubbings. The journal and the stone book have separate bindings.
+Choose **English** or **简体中文** at startup or in settings. Press **F2** or the backtick key to switch at any point. The opening plays once per save. Press **Esc** or **Space** to skip. Press **L → Field notes & films → Memories** to replay the opening or an unlocked scene. Open **Bearings** under **Field notes & films** for your collection of fourteen rubbings. The journal and the stone book have separate bindings.
 
-**Cross the bridge into Aurelia.** Press **E** to examine the amber and fit the clasp. The first page teaches you to send out an echo. Press **J** to read the book, choose a clue and follow its bearing. Look in **L → Voyage → Evidence & optional hints** for graduated help. Use **Visit nearby stop** if you want a shorter journey. You can close the bearing with **×** and keep exploring on your own.
+**Cross the bridge into Aurelia.** Press **E** to examine the amber and fit the clasp. The first page teaches you to send out an echo. After your first fragment, press **J** to see the stone. Return to the bridge to hear what happened. **L** records events in your own order. Open it for a hint or follow a lead. **M → Aurelia** has a street index. Use **M → Travel** to make a shorter trip or switch to Pin to take the long way.
+
+**Five minutes of light.** Each new stone fills Spirit and grants five active minutes of free learned magic. Holding G previews a spell. Esc cancels. Release G to cast. If you run out of spirit in flight, steer toward the shore while you glide down. Pick apples and star pears near town, then eat them with I. Esc → Return home is free from safe ground. Rest in your room to restore both bars.
+
+**First car.** Start a new adventure with a Jeep on 1. At 16 Port Meridian, drive from Solana to the rooftop car park for 75 coins. At Starling Motor Club on the canal, compare and test-drive the collection before you buy. Existing adventures keep the Rolls-Royce, McLaren and Jeep on 1, 2 and 3.
 
 | The falling lake | The stone book | A keeper of the vents |
 | --- | --- | --- |
-| ![A stone leaf suspended in amber](docs/amber.png) | ![The first page and a lead in the desert](docs/aurelia/book.png) | ![Meeting Tavi](docs/aurelia/tavi.png) |
+| ![A stone leaf suspended in amber](docs/amber.png) | ![The first page](docs/next/FirstStone.png) | ![Meeting Tavi](docs/aurelia/tavi.png) |
 
 ## 从奥蕾莉亚出发
 
 标题画面可以选择简体中文。游戏中随时按 **F2** 或反引号键切换语言，任务、物品和存档共用。过石桥后，沿路左侧寻找发光的琥珀，按 **E** 调查。按 **J** 读石书，按 **L** 翻手记，按 **M** 查看地图。已学会御空的玩家仍可按 **T** 起飞。出发前的最后一夜没有倒计时。
+
+新冒险只有一辆越野车，按 **1** 召唤。原有冒险保留三辆车和已学能力。在 **16 子午港** 参加海滨驾车挑战，沿运河到椋鸟岛试车。石片会恢复灵力，接下来五分钟使用已学法术不消耗灵力。按住 **G** 预览，松开施法，按 **Esc** 取消。背包里的红苹果和星梨分别恢复生命和灵力。站在安全地面上可在设置中选择回家。
+
+| Winterglass | Bellflower Glacier | Starling Key |
+|---|---|---|
+| ![Vey](docs/next/VeySpeaking.png) | ![Camp](docs/next/BellflowerArch.png) | ![Canal](docs/next/CoastCanal.png) |
 
 ## Five chapters on Neral
 
@@ -26,7 +36,7 @@ You can find several leaves out of order. A completed page may read differently 
 2. **The breathing wood.** Follow the path through the mushroom workshops and help Tavi revive the vents. Below the Bronze Strait, Iru will teach you to ride three currents. Check the margin of the fourth leaf for a second, optional map.
 3. **A borrowed sky.** Count the stars on Petalfall’s gates from south to north. With Sayo, press **G** to hear or see the count for the current gate. Answer one gate at a time with **1**, **2** or **3**. Bring the first five leaves to Master Jian. Investigate the strange current at the foot of the bell bridge. The wind rings above the cloud bridge teach lift, gliding and free flight.
 4. **The price of light.** Bargain with Kos at Seven Wells. Meet Dr Sen beneath the wheel on Neon Mile at night. The hospital depends on her fragment. An older source of power might still work.
-5. **The reply.** Investigate the missing expedition with Princess Vey. Fly over the cloud bell to the high observatory. When your book is complete, take it home to Aurelia. You can continue exploring from the last night at home.
+5. **The reply.** Help Vey investigate the expedition, listen for the glacier’s hidden note and align the chart below the ice. Visit Asha high above the Court. Return to Aurelia when you have ten pieces and all 21 local insights. Let the old clock guide you home.
 
 | Sporelight | At night | Petalfall |
 | --- | --- | --- |
@@ -38,7 +48,7 @@ These are gameplay captures. See the [original concept paintings](concepts/READM
 
 ## Play
 
-Open `Builds/0.6.0/Kiteport.app` for this release. Close the older version before playing. Both use the same save. If you just cloned the repository, [build it first](#build-from-source). The app targets 30 frames per second and pauses gameplay in the background. Keep the Unity Editor closed when playing to reduce load.
+Open `Builds/0.7.0/Kiteport.app` for this release. Close the older version before playing. Both use the same save. If you just cloned the repository, [build it first](#build-from-source). The app targets 30 frames per second and pauses gameplay in the background. Keep the Unity Editor closed when playing to reduce load.
 
 | Control | Action |
 | --- | --- |
@@ -47,12 +57,12 @@ Open `Builds/0.6.0/Kiteport.app` for this release. Close the older version befor
 | R | Recenter behind your character. On the road or water, looking around suspends automatic camera turns until you press R. In build mode R still rotates the item. |
 | Pinch • Option + scroll • + and − | Zoom. A conventional mouse wheel also zooms in the Mac build. |
 | E • 1–3 | Interact. Choose a numbered response or click the answer. E selects the first answer. |
-| L • Left and right arrows | Open Asha’s field journal outdoors. Browse clues, abilities, field observations, vehicles and memories. |
+| L • Left and right arrows | Personal journal, timeline and hints. Open Field notes & films here for the earlier handbook. |
 | J • A and D | Open or close the stone book. Turn pages with A and D, arrow keys or the numbered tabs. |
-| G | Cast an echo. Reveal a translation, wake a flower or activate an ancient device. After learning borrowed ice, cast at the surface of open water to raise an ice floe for 18 seconds. |
+| G | Hold to preview, release to cast. Read an echo, investigate a vent, or lay ice for 18 seconds at the surface after learning the spell. |
 | T • Space • Q | After training, press T to take off or land. Space rises and Q descends. Hold Shift for faster flight. |
-| M | Open the world atlas. Switch from Travel to Pin to follow a bearing and distance. The Fernwake Bay button opens the local map. |
-| 1 • 2 • 3 | Call the Rolls-Royce, papaya hybrid or Ridgeback on clear dry ground. C also calls the saloon. Stop before switching. Deep surf returns the vehicle to the garage and starts swimming. |
+| M | World map and bearings. Choose Aurelia or Fernwake Bay for a local chart. |
+| 1 • 2 • 3 | Call an assigned car on clear dry ground. Stop before switching. Manage slots at home or at Starling. Deep surf returns the vehicle to the collection and starts swimming. |
 | U | Recover a stopped car on recently driven ground or a nearby clear road. The pause menu also has **Recover car**. If there’s no safe spot, use **M** to travel or choose **Visit nearby stop** from a clue in **J**. |
 | W A S D • Space • K • E | Accelerate, steer, slow or reverse. Hold Space to brake. K switches cockpit and chase views. Press E when stopped to park, or beside a parked car to get back in. |
 | Q • Space | Dive or ascend while swimming. Release to hover at depth. Hold Shift to swim faster. |
@@ -63,7 +73,7 @@ Open `Builds/0.6.0/Kiteport.app` for this release. Close the older version befor
 | 1–5 • R • F • Backspace | Select a piece, rotate, place or remove it. |
 | Tab • Esc | Toggle hints, close a panel or open settings. Adjust look speed, either swipe direction and music there. |
 
-[See the world atlas](docs/world-atlas.png) · [Walk through Sporelight](docs/sporelight.png)
+[See the world atlas](docs/next/JourneyMap.png) · [Walk through Sporelight](docs/sporelight.png)
 
 ### Port Meridian
 
@@ -83,7 +93,7 @@ Drive west at sunset past the hotels and the marina. Follow the curved causeway 
 | --- | --- | --- |
 | ![Neral before there was ground](docs/first-light.png) | ![The arrival of the book](docs/amber-lake.png) | ![Natural history](docs/journal.png) |
 | **Yoru** | **En’s tea room** | **Master Jian** |
-| ![Following the little star](docs/yoru.png) | ![The tea house in Petalfall](docs/tea.png) | ![The maple lesson](docs/maple.png) |
+| ![Yoru the tabby](docs/next/YoruDay.png) | ![The tea house in Petalfall](docs/tea.png) | ![The maple lesson](docs/maple.png) |
 
 
 - **Floor 22.** On Neon Mile keep heading west, towards the ocean. Look on the right for the Maris marquee just before the last boulevard. Walk straight through the lobby into the lift and use **E**. Take readings from both samples upstairs. Walk east along the same pavement for a cane latte.
@@ -98,9 +108,9 @@ Drive west at sunset past the hotels and the marina. Follow the curved causeway 
 3. **A night in Port Meridian.** Drive west on Neon Mile toward the big wheel. Follow the waterfront and the elevated train. The florist and tea shop open directly onto the pavement during business hours. Walk up to the counter to trade.
 4. **Above the clouds.** Start at Incense Steps and climb east to the Court of Lanterns. Search the northern gardens for a bridge to the bell. A longer road winds south of the palace and descends past the caldera.
 
-The continuous terrain measures 4,048 metres on each side, including sea. The 19 atlas stops are optional shortcuts. Moving between outdoor regions uses the same scene. The map is finite, with a turnaround at the ocean edge. Interacting with discoveries grants coins once per save. Spend them at the stalls by the Hanging Gardens or in Seven Wells. Approach a merchant during trading hours and press **E** to buy the item shown.
+The continuous terrain measures 4,048 metres on each side, including sea. Travel between the 21 numbered stops by road, air, water or optional map shortcuts. Visiting a stop and resolving its lead are separate actions. Moving between outdoor regions uses the same scene. The map is finite, with a turnaround at the ocean edge. Interacting with discoveries grants coins once per save. Spend them at the stalls by the Hanging Gardens or in Seven Wells. Approach a merchant during trading hours and press **E** to buy the item shown.
 
-This is a stylized prototype with a short planetary story. Sporelight's six houses are open to the path. The town doors in Aurelia, Fernwake and Winterglass open onto the actual streets. Most city buildings, the stadium and the yachts are exterior scenery. Traffic follows seven fixed routes. The central street grid remains, and crowds and trains are ambient. The three cars are original interpretations with simplified handling and synthesized sound. Parking lasts for the current session. The first planet ends with a cinematic departure. Piloting in space is outside this chapter.
+This is a stylized prototype with a short planetary story. Sporelight's six houses are open to the path. The town doors in Aurelia, Fernwake and Winterglass open onto the actual streets. Most city buildings, the stadium and the yachts are exterior scenery. Traffic follows seven fixed routes. The central street grid remains, and crowds and trains are ambient. The fourteen cars are original interpretations with simplified handling and synthesized sound. Parking lasts for the current session. The first planet ends with a cinematic departure. Piloting in space is outside this chapter.
 
 ### Back in Fernwake Bay
 
@@ -112,7 +122,7 @@ This is a stylized prototype with a short planetary story. Sporelight's six hous
 - Cross Blossom River, visit the pool at Cedar Springs, climb the museum steps, or swim under the offshore arch.
 - Hearth Meadow and Wildwood Frontier support 128 outdoor items. Building elsewhere is disabled. Terrain excavation and freeform interior placement are outside this prototype.
 
-The first 0.6 write to a valid older save preserves the old bytes as `fernwake-01.json.pre-0.6`. The night before departure has a separate `.last-night` copy. Your story decisions, recovered leaves, lessons, discoveries, plot, purchases, day, harvests and furnishings save locally at `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. Version 0.4 saves keep their restored leaves and training. Pre-story saves begin with an empty book. A visit begins on Aurelia’s bridge, or in your bedroom on the last night.
+On first write after upgrading a validated older profile, the game copies it to `fernwake-01.json.pre-0.7` if that archive does not exist. Settings → New Game / Reset Progress requires two steps to delete Adventure 01 including its local backups. Use a separate backup outside the game folder if you plan to keep an old adventure after a reset. The night before departure has a separate `.last-night` copy. Your story decisions, recovered leaves, lessons, discoveries, plot, purchases, day, harvests and furnishings save locally at `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json`. Version 0.4 saves keep their restored leaves and training. Pre-story saves begin with an empty book. A visit begins on Aurelia’s bridge, or in your bedroom on the last night.
 
 ## Build from source
 
@@ -134,7 +144,7 @@ To run the gameplay self-test, use the following command from the project direct
 Builds/Kiteport.app/Contents/MacOS/Kiteport -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
 ```
 
-The self-test uses an isolated temporary save. It stages the player at sites across the map and exercises local routes, driving, flight, interiors, dialogue branches and save round trips. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayCN` to start checks in Chinese. Keep `-bayCheck` and add `-bayPerf` to replace the normal checks with a benchmark, and `-bayWalk` to include two timed walks. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder. Add `-bayReel` to play the opening, training and reverse-angle scenes at normal speed, capture their key frames and sample nine seconds of the score in `Overture.wav`. Without that flag the test steps through each timeline faster.
+The self-test uses an isolated temporary save. It stages the player at sites across the map and exercises local routes, driving, flight, interiors, dialogue branches and save round trips. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayCN` to start checks in Chinese. Keep `-bayCheck` and add `-bayPerf` to replace the normal checks with a benchmark, and `-bayWalk` to include two timed walks. Use `-bayCheck -bayPerf -bayTraverse` for two matched city and snow circuits. Use `-bayCheck -bayRestart` for a separate reset and scene restart on disposable data. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder. Add `-bayReel` to play the opening, training and reverse-angle scenes at normal speed, capture their key frames and sample nine seconds of the score in `Overture.wav`. Without that flag the test steps through each timeline faster.
 
 ## Project layout
 

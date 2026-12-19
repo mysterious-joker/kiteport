@@ -47,6 +47,8 @@ public sealed partial class Fernwake
             EndFilm();
         }
         Words.Set(lang);
+        Expect(progress.ownedCars==8 && progress.carOne==3 && progress.carTwo==-1 && progress.carThree==-1 && LeafCount==0,"fresh adventure only owns the Jeep");
+        progress.ownedCars=11;progress.carOne=0;progress.carTwo=1;progress.carThree=3;
         Place(BayIsland.Spawn,0);
         for(int i=0;i<4;i++) yield return null;
         foreach(var shader in new[]{"Island","Lagoon","BaySky","Aurora","Spray","SkyVeil","Coachwork","Meridian","Lucent","Mistral","Impressions","Siderite","AmberTide","Parallax","MeridianReflection"})
@@ -287,7 +289,7 @@ public sealed partial class Fernwake
         yield return Photo("Menu");Words.Set(true);yield return Photo("MenuCN");Words.Set(lang);
         Show(Page.Explore);
         hud=false;
-        string[] names={"Bay","Suns","Winter","Gardens","Bronze","Pearl","Meridian","Neon","Court","Climb","Petal","Grove","Wells","Keep","Elephants","Pass","BridgeView","RowanLane","Canals"};
+        string[] names={"Bay","Suns","Winter","Gardens","Bronze","Pearl","Meridian","Neon","Court","Climb","Petal","Grove","Wells","Keep","Elephants","Pass","BridgeView","RowanLane","Canals","Bellflower","BorrowedStars"};
         for(int i=1;i<Ports.Length;i++)
         {
             worldHours=i==7?20.7f:9.4f;
@@ -447,6 +449,7 @@ public sealed partial class Fernwake
         }
         void Bound(int id)
         {
+            FinishPickup();
             Expect(ReadLeaf(id) && reading==id && page==Page.Book,"bind "+Titles[id]);
             Show(Page.Explore);
         }
@@ -496,7 +499,7 @@ public sealed partial class Fernwake
         Expect(page==Page.Talk && encounter==0,"discover clasp from bridge "+Here);
         yield return Photo("Clasp");
         Words.Set(true);yield return Photo("ClaspCN");
-        Answer(0);flick=-10;
+        Answer(0);PickupFrame(.47f);yield return Photo("Pickup");FinishPickup();flick=-10;
         yield return Photo("BookCN");Words.Set(false);
         yield return Photo("Book");
         Bound(0);
@@ -574,6 +577,7 @@ public sealed partial class Fernwake
         {
             time+=frame;Move(Vector3.zero,false,false,frame);Melt();
         }
+        Expect(iceCount==3 && frostPath[2].gameObject.activeSelf,"three successive stones over open water");
         Expect(!swimming && floe.gameObject.activeSelf && body.isGrounded && Here.y>.13f,"land on a frozen crest "+Here);
         pitch=16;swimAmount=0;cameraReady=false;
         yield return Photo("Floe");
@@ -676,6 +680,7 @@ public sealed partial class Fernwake
         Expect(sequence==1 && !ReadLeaf(8),"language keeps Vey decision intact");
         Answer(1);Bound(8);Words.Set(false);
         yield return RoyalChecks(Expect,Photo);
+        yield return PortraitTrial(Expect,Photo);
         SceneAt(V(1075,215.1f,-925),90,0,16);
         ToggleLift();
         diveAxis=1;
@@ -705,8 +710,15 @@ public sealed partial class Fernwake
         Expect(film==0 && progress.ending==2 && Inscription(9)=="" && !slipway.gameObject.activeSelf,"keep the line open without leaking the ending");
         progress=JsonUtility.FromJson<SaveData>(finalBranch);
         Show(Page.Explore);Interact();Answer(0);Bound(9);
-        yield return LastChecks(Expect,Photo);
         yield return CrossingChecks(Expect,Photo);
+        yield return WinterTrial(Expect,Photo);
+        foreach(int p in new[]{0,6,9}){
+            Show(Page.Explore);Place(GoalPoint(p)+Vector3.right*1.25f,0);Interact();
+            if(page==Page.Inquiry)Decide(p==9?0:1);
+            Show(Page.Explore);
+        }
+        Expect(!Charting && progress.resolved==2097151,"All 21 story actions before home "+progress.resolved);
+        yield return LastChecks(Expect,Photo);
         Words.Set(lang);
         copy=JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFile));
         Expect(copy.leaves==CompleteBook && copy.ending==1 && copy.windGate==3 && copy.currentGate==3 &&
@@ -736,7 +748,9 @@ public sealed partial class Fernwake
         Show(Page.Explore);Dismount();
         yield return CourtChecks(Expect,Photo);
         Show(Page.Explore);Dismount();
+        yield return GarageTrial(Expect,Photo);
         yield return Soundings(Expect,Photo);
+        yield return JourneyChecks(Expect,Photo);
         Expect(Words.Missing==0,"no missing translations on the route");
         Debug.Log("WORDS ACTIVE "+Words.Count+" MISSING "+Words.Missing);
         if(saveFile!=null)File.Delete(saveFile);

@@ -25,7 +25,7 @@ public sealed partial class Fernwake
         Pair("Stay as long as you like. Say goodbye, pet Marmalade or visit your collection. Sleep in your bedroom when you are ready to leave.","想待多久都可以。和街坊道别，摸摸橘酱，看看收藏。准备好出发了，就回卧室睡一觉。");
     void HomeStep(int s)
     {
-        progress.homecoming=s;tracked=9;pin=-1;
+        progress.homecoming=s;LogHome(s);tracked=9;pin=-1;
         Save();Chime();
         pulseAt=time;pulseOrigin=Here;
         AureliaTime(0);
@@ -58,6 +58,7 @@ public sealed partial class Fernwake
     }
     void Fountain()
     {
+        if(Charting){Ask(HomeTitle,Pair("There’s a gap in the chain of echoes. Follow the unfinished lead in your journal.","回声里还有空缺。看看手记里没解开的线索。"),_=>FollowLead(),Pair("Follow the echo","追踪回声"));return;}
         if(!progress.clockProof){Ask(HomeTitle,HomeClue,null);return;}
         if(Stage==0)
         {
@@ -86,7 +87,7 @@ public sealed partial class Fernwake
     }
     void SleepAtHome()
     {
-        if(Stage!=5){Ask(Pair("Home","家"),Pair("The sheets smell of lavender. Morning light reaches this room first.","被褥有薰衣草的气味。清晨的第一缕光总是先落在这间屋里。"),_=>Rest(),"Sleep until morning");return;}
+        if(Stage!=5){Ask(Pair("Home","家"),Pair("The sheets smell of lavender. Morning light reaches this room first.","被褥有薰衣草的气味。清晨的第一缕光总是先落在这间屋里。"),p=>{if(p==0)BeginRest();else{Rest();RefillBoth();Save();}},Pair("Rest 30 minutes","小憩半小时"),"Sleep until morning");return;}
         Ask(HomeTitle,Pair("There is time for another walk. If you sleep now, we sail at dawn. Continue will bring you back to this night.","还可以再走一走。若现在入睡，天亮就启航。选择「继续旅程」可以回到今夜。"),i=>{
             if(i==0)return;
             if(!Checkpoint()){Notice(Pair("Unable to save the last night. Check available storage.","无法保存最后一夜，请检查可用空间。"));return;}

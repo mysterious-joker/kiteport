@@ -34,8 +34,8 @@ public sealed partial class Fernwake
         if(ReadLeaf(encounter))
         {
             if(encounter==8 && progress.iceChoice>0)return progress.iceChoice==1?
-                Pair("We left them their silence. Each winter I shall skate to the seam and read them the names of the newborn.","我们把宁静留给了他们。每年冬天，我都会滑到冰缝前，念给他们听这一年新生儿的名字。"):
-                Pair("At dawn the children heard their grandmothers singing through the ice. So did the Board. The channel needs a guard now.","天亮时，孩子们听见祖母在冰下唱歌。理事会也听见了。现在，那道缝得有人守着。");
+                Pair("I skated out and read him a whole story. I did the wolf's voice, too. The seal stayed shut. Up on Bellflower, there's a bell hiding in the wind. Want to hear it?","我滑过去给哥哥念了整整一个故事，还学了狼叫。封印好好的。铃花冰川的风里也藏着一声钟响，想去听听吗？"):
+                Pair("I heard Gran singing through the crack. She still gets the last bit wrong! The Board heard it too. I'm taking first watch. Try the listening horn up on Bellflower.","我听见奶奶在冰缝里唱歌啦。最后一句还是唱错了！理事会也听见了。今晚我先守着，你去铃花冰川试试听音筒吧。");
             if(encounter==9 && !Revealed)return Pair("The last sheet is blank on my side too. Do you remember the clock we used to set our watches by?","我这边看到的最后一页也是空的。还记得我们常用来对表的那座钟吗？");
             return null;
         }
@@ -43,7 +43,9 @@ public sealed partial class Fernwake
         if(encounter==5 && (progress.leaves&31)==31 && !CanLift)return Pair("The warden calls it bad weather. I have yet to see a storm lift a stone and leave a silk flag alone. Go north to the bell bridge. Find out what the water obeys.","守门人说是风大。老夫倒没见过哪阵风，能吹起石头，却吹不动一面绢旗。往北去钟桥吧，看看那水究竟听谁的。");
         if(encounter==8 && ReadLeaf(6) && ReadLeaf(7))
         {
-            if(!progress.expedition)return Pair("My brother led the last survey. The Board says the lake broke beneath them in spring. I can read every winter in that ice. Will you listen for what I cannot see? The lake lies west.","最后一次勘测是我哥哥带的队。理事会说他们开春时踏破了冰。我认得湖里每一层冬冰。你愿意替我听一听冰下的动静吗？湖在宫殿西边。");
+            if(!progress.expedition)return ResolvedStop(20)?Pair("You heard the twelve too? I counted on both hands. Had to borrow two toes! They say my brother fell through the west lake in spring. Check the tracks. I'll read the ice.","你也听见十二声了？我两只手都数完了，还得借两根脚趾！他们说哥哥开春时掉进了西边的冰镜湖。你去找脚印，我来读冰层。"):
+                ResolvedStop(19)?Pair("You got the flowers to sing! Did you hear a bell under the wind? My brother taught me to listen for it. They say he fell through the lake in spring. Look west for his tracks.","你让冰花唱歌啦！听见风里的钟声了吗？是哥哥教我听的。他们说他开春时掉进了冰镜湖。去西边找找他的脚印吧。"):
+                Pair("They say ice remembers every sound. Even my hiccups. The Board says my brother fell through the west lake in spring. I don't think so. You find his tracks. I'll read the winters.","听说冰记得所有声音，连我打嗝都记得。理事会说哥哥开春时掉进了西边的冰镜湖。我才不信。你找脚印，我来数数冰里有几个冬天。");
             if(progress.iceEvidence!=3)return IceClue;
             if(sequence==0)return Pair("Spring ice is clear. The white layer over those prints is the first snow of winter. And my brother always knocked twice to be let in, three times to lock up. What really happened?","春冰清透，盖住脚印的白层却是入冬的第一场雪。哥哥从小敲两下是叫我开门，敲三下，是让我锁好。那晚到底发生了什么？");
             return Pair("They sealed the Choir away from the Board’s receivers. My brother is safe. I could hear his voice again if we pierced the ice… but others could listen too. The page is yours either way.","他们封住密室，是怕理事会偷听和声众。哥哥平安就好。凿开一道缝，我就能再听听他的声音……可别人也能听见。无论你怎么选，石页都归你。");
@@ -64,7 +66,7 @@ public sealed partial class Fernwake
         }
         if(i==8 && ReadLeaf(6) && ReadLeaf(7))
         {
-            if(!progress.expedition || progress.iceEvidence!=3){progress.expedition=true;Save();Track(8,false);return true;}
+            if(!progress.expedition || progress.iceEvidence!=3){progress.expedition=true;LogEvent("vey",2,2,"Vey doubts the report. We split the work. She reads winters, I look for the tracks.","薇雅不信那份报告。我们分好了工，她读冰层，我找脚印。");Save();Track(8,false);return true;}
             if(sequence==0)
             {
                 if(pick==0)response=Pair("No broken edge. The prints go both ways. Count the knocks again. Three, all from below.","没有碎冰，脚印有去有回。再数数那三声，全是从下面传来的。");
@@ -78,6 +80,8 @@ public sealed partial class Fernwake
     void IceTrace(int bit)
     {
         progress.iceEvidence|=bit;
+        if(bit==1)LogEvent("prints",2,0,"Two sets of tracks. The split heel came back.","两行脚印。裂跟的靴子走回来了。");
+        else LogEvent("knocks",2,0,"Three knocks from under the ice.","冰下传来三声敲击。");
         if(progress.expedition){tracked=8;pin=-1;}
         pulseAt=time;pulseOrigin=Here;
         Save();

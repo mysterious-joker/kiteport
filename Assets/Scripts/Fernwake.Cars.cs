@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 public sealed partial class Fernwake
 {
     AudioSource motor, tyreNoise;
-    readonly AudioClip[] intakes=new AudioClip[4];
+    readonly AudioClip[] intakes=new AudioClip[CoastCar.Fleet.Length];
     AudioClip roadBed, scrape;
     static readonly float[] trailShift={0,6,11,17,24,31,39};
     static readonly float[] touringShift={0,8,16,23,31,38,45};
@@ -16,7 +16,8 @@ public sealed partial class Fernwake
     // noise at high load. Build the samples once on first use of each vehicle.
     static AudioClip EngineTone(int kind)
     {
-        bool sport=kind==1,trail=kind==3;
+        var tune=CoastCar.Fleet[kind];
+        bool sport=tune.Race,trail=kind==3;
         const int rate=24000;
         var samples=new float[rate];
         var gen=new System.Random(sport?223:114);
@@ -24,8 +25,8 @@ public sealed partial class Fernwake
         for(int i=0;i<rate;i++)
         {
             float u=2*PI*i/rate;
-            float crank=(trail?24:sport?32:22)*u+.054f*Sin(5*u)+.11f*Sin(3*u);
-            float exhaust=crank*(trail?3:sport?4:6);
+            float crank=(kind>=4?(sport?26:18)+(kind%6)*2:trail?24:sport?32:22)*u+.054f*Sin(5*u)+.11f*Sin(3*u);
+            float exhaust=crank*tune.cylinders*.5f;
             float beat=.88f+.071f*Cos(2*crank)+.046f*Sin(crank*2.5f);
             float pulse=.206f*Sin(crank*2)+.141f*Sin(exhaust)+.107f*Sin(exhaust*2+.76f)
                 +.059f*Sin(exhaust*3+.327f)+.076f*Sin(exhaust*.5f+crank*.5f);
@@ -36,6 +37,12 @@ public sealed partial class Fernwake
             if(trail)pulse+=.28f*Sin(crank)+.136f*Sin(crank*1.5f+.15f*Sin(4*u));
             if(sport)pulse+=.061f*Sin(crank*6+.22f*Cos(crank*2));
             float texture=filter*(trail?.26f:sport?.174f:.084f);
+            if(tune.Electric)
+            {
+                float rotor=(kind==14?221:167)*u;
+                samples[i]=.169f*Sin(rotor)+.084f*Sin(rotor*2+.24f*Sin(3*u))+.128f*Sin(62*u)+.064f*filter;
+                continue;
+            }
             samples[i]=(pulse+valvetrain*(sport?1:.21f))*beat+texture*Clamp01(Min(i,rate-i)/138f);
         }
         var clip=AudioClip.Create(trail?"Low range":sport?"Hot exhaust":"Silk exhaust",rate,1,rate,false);
@@ -98,15 +105,17 @@ public sealed partial class Fernwake
     void MotorSound(float throttle,bool braking,bool impact,float before,float dt)
     {
         float speed=Abs(mph);
-        bool sport=model==1;
+        var tune=CoastCar.Fleet[model];
+        bool sport=tune.Race;
         float[] ratios=Offroad?trailShift:sport?sportShift:touringShift;
         while(gear<ratios.Length-2 && speed>ratios[gear+1])gear++;
         while(gear>0 && speed<ratios[gear]-1.7f)gear--;
         float engine=Lerp(gear==0?.08f:.47f,.94f,InverseLerp(ratios[gear],ratios[gear+1],speed));
+        if(tune.Electric)engine=Lerp(.09f,1,speed/tune.top);
         float load=braking?0:Abs(throttle);
         revs=Lerp(revs,engine*(.73f+.27f*load),1-Exp(-12*dt));
         motor.pitch=Lerp(sport?.51f:.49f,Offroad?1.97f:sport?2.71f:1.74f,revs);
-        float volume=Offroad?.094f:sport?.105f:.04f;
+        float volume=tune.Electric?.048f:model==6?.034f:Offroad?.094f:sport?.105f:.04f;
         motor.volume=volume*(.44f+load*.69f+revs*.55f)*(cockpit?.68f:1);
         float speedFraction=Clamp01(speed/48);
         float rough=contactRumble*(Offroad?.105f:.067f);

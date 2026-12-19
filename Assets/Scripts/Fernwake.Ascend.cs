@@ -16,10 +16,13 @@ public sealed partial class Fernwake
         if(!CanLift){Notice("Master Jian teaches flight at the Court of Lanterns");return;}
         if(flying)
         {
+            if(glideLock)return;
             descending=!descending;
             if(descending)Notice("Landing    /    Space to rise again");
             return;
         }
+        if(!Surging && progress.spirit<3){Notice(Words.Pair("Breathe for a moment before taking off.","调息片刻再御空。"));return;}
+        fallDistance=0;glideLock=false;
         if(swimming || wading){Burst();Splash();launchVertical=11;}
         else launchVertical=7.9f;
         swimming=wading=false;
@@ -31,7 +34,8 @@ public sealed partial class Fernwake
     }
     void Fly(Vector3 axis,bool fast,float dt)
     {
-        if(diveAxis>0)descending=false;
+        if(glideLock){descending=true;fast=false;}
+        else if(diveAxis>0)descending=false;
         float horizontal=HaveFlight?(fast?49:18):progress.windGate==0?8:13;
         float climb=HaveFlight?(fast?25:12):7;
         var desired=Yaw(yaw)*axis.normalized*horizontal;
@@ -49,6 +53,7 @@ public sealed partial class Fernwake
             float intent=Sign(pitch)*Max(0,Abs(pitch)-9);
             lift-=Clamp01(axis.z)*Sin(intent*Deg2Rad)*horizontal*.82f;
         }
+        if(glideLock){lift=-3.6f;launchVertical=Clamp(launchVertical,-4,0);}
         launchVertical=Lerp(launchVertical,lift,1-Exp(-dt*(descending?10:6)));
         float limit=HaveFlight?585:248;
         launchVertical=Min(launchVertical,Max(0,(limit-Here.y)*2));

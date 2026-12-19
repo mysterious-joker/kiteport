@@ -11,7 +11,7 @@ public sealed partial class Fernwake
         ("Hanging Gardens",V(-37,5.14f,437),37,-8),
         ("Bronze Strait",V(-490,-.87f,158),0,-15),
         ("Pearl Sanctuary",V(-490,-22,173),0,-3),
-        ("Port Meridian",V(-740,5.2f,-20),180,-5),
+        ("Port Meridian",V(-1633,5.16f,-88),180,-5),
         ("Neon Mile",V(-1020,5.2f,-560),-80,-8),
         ("Court of Lanterns",V(918,215.3f,-1160),90,-15),
         ("Incense Steps",V(285,12.3f,-1160),90,-15),
@@ -23,7 +23,9 @@ public sealed partial class Fernwake
         ("Glassback Pass",V(935,5.3f,-560),123,-6),
         ("Aurelia",BayIsland.AureliaSpawn,0,3),
         ("Rowanweald",V(238,7.2f,-477),0,-7),
-        ("Saffron Court",V(335,8.25f,511),0,-8)
+        ("Saffron Court",V(335,8.25f,511),0,-8),
+        ("Bellflower Glacier",V(823,70.16f,1428),0,-23),
+        ("Lake of Borrowed Stars",V(526,32.16f,1419),0,14)
     };
     static readonly (Vector3 p,string thing,string story)[] Relics={
         (V(620,7,587),"Open the sun seal","Under the ships, five cuts cross the unworked bedrock."),
@@ -42,7 +44,6 @@ public sealed partial class Fernwake
         (V(-1160,4,315),"Strike the tuning stone","The cascade falls silent for a heartbeat. The vault hums.")
     };
     bool localChart,marking;
-    int pin=-1;
     Texture2D atlas;
 
     void Visit(int i)
@@ -71,7 +72,12 @@ public sealed partial class Fernwake
             bool taken=(progress.finds&(1<<i))!=0;
             if(use)
             {
-                if(!taken){progress.finds|=1<<i;progress.coins+=12;Chime();Save();}
+                if(!taken){
+                    progress.finds|=1<<i;progress.coins+=12;
+                    LogEvent("relic."+i,MarkPorts[i],4,item.story,Words.Zh(item.story));
+                    if(i is 1 or 2 or 7 or 8 or 12)ResolveStop(MarkPorts[i]);
+                    Chime();Save();
+                }
                 Notice(item.story+(taken?"":"    +12 coins"));
             }
             return "E    "+item.thing+(taken?"":"    /    Unexplored");
@@ -99,13 +105,14 @@ public sealed partial class Fernwake
     {
         if(Inside||pin<0)return;
         var target=Ports[pin];
-        var delta=target.spot-Here;
+        if(townPin>=0){var local=Town[townPin];target.name=Words.Pair(local.en,local.zh);target.spot=local.p;}
+        var delta=(routePin?GoalPoint(pin):target.spot)-Here;
         float bearing=DeltaAngle(yaw,Atan2(delta.x,delta.z)*Rad2Deg);
         float distance=delta.magnitude;
         string direction=Abs(bearing)<9?"Ahead":bearing<0?"Left  "+RoundToInt(-bearing)+"°":"Right  "+RoundToInt(bearing)+"°";
-        if(distance<12){pin=-1;Notice(target.name);return;}
+        if(distance<(routePin||townPin>=0?2.5f:12)){Notice(target.name);pin=-1;routePin=false;return;}
         Plate(width*.5f-184,22,368,44,tint,20);
-        Text(width*.5f-184,22,368,44,target.name+"    /    "+RoundToInt(distance)+" m    /    "+direction,15,amber,true,TextAnchor.MiddleCenter);
+        Text(width*.5f-184,22,368,44,Words.FrameLabel($"{NumberFor(pin):00}  {target.name}   /   {RoundToInt(distance)} m   /   {direction}",$"{NumberFor(pin):00}  {Words.Zh(target.name)}   /   {RoundToInt(distance)} 米   /   "+(Abs(bearing)<9?"正前方":(bearing<0?"向左 ":"向右 ")+RoundToInt(Abs(bearing))+"°")),15,amber,true,TextAnchor.MiddleCenter);
     }
     void WorldMap(float x,float y)
     {
@@ -134,24 +141,33 @@ public sealed partial class Fernwake
         for(int i=0;i<7;i++)Line(Pixel(V(-1580+140*i,0,-1100)),Pixel(V(-1580+140*i,0,-20)),1,paper);
         for(int j=0;j<9;j++)Line(Pixel(V(-1580,0,-1100+135*j)),Pixel(V(-680,0,-1100+135*j)),1,paper);
         Line(Pixel(V(285,0,850)),Pixel(V(1670,0,850)),3,C(0xe0f8ff));
-        for(int i=0;i<Ports.Length;i++)
+        for(int order=0;order<Journey.Length;order++)
         {
+            int i=Journey[order].port;
             var dest=Ports[i];
             var p=Pixel(dest.spot);
             if(i==5)p+=new Vector2(-14,10);
             if(i==2)p+=new Vector2(0,-5);
+            if(i==20)p+=new Vector2(-3,-2);
             var r=new Rect(p.x-9,p.y-9,18,18);
-            var row=new Rect(x+435,y+(421f/Ports.Length)*i,238,21);
+            var row=new Rect(x+435,y+20*order,238,19);
             bool over=r.Contains(Event.current.mousePosition)||row.Contains(Event.current.mousePosition);
-            Fill(r,over||pin==i?amber:ink,9);
+            if(Seen(i) || i==OpenStop || i==pin)
+            {
+                Fill(r,over||pin==i||i==OpenStop?amber:ResolvedStop(i)?sea:ink,9);
             Fill(row,over||pin==i?amber:C(0xebe4d3),8);
-            Text(r.x,r.y,18,18,(i+1).ToString(),11,over||pin==i?ink:paper,true,TextAnchor.MiddleCenter);
-            Text(row.x+9,row.y,30,21,(i+1).ToString("00"),12,sea,true);
-            Text(row.x+39,row.y,195,21,dest.name,15,ink,true);
+            Text(r.x,r.y,18,18,(order+1).ToString("00"),11,over||pin==i||i==OpenStop?ink:paper,true,TextAnchor.MiddleCenter);
+            }
+            else Disc(p.x,p.y,3,sea);
+            Text(row.x+9,row.y,30,21,(order+1).ToString("00"),12,sea,true);
+            Text(row.x+39,row.y,176,19,dest.name,14,ink,Seen(i)||i==OpenStop);
+            if(ResolvedStop(i))Text(row.x+219,row.y,19,19,"✓",15,sea,true);
+            else if(i==OpenStop)Text(row.x+219,row.y,19,19,"◆",14,ink,true);
             if(GUI.Button(row,GUIContent.none,GUIStyle.none)||GUI.Button(r,GUIContent.none,GUIStyle.none))
             {
                 tracked=-1;
-                if(marking){pin=i;Show(Page.Explore);}else Visit(i);
+                routePin=i==OpenStop;pin=-1;
+                if(marking){pin=i;Show(Page.Explore);}else {Visit(i);if(routePin)pin=i;}
                 return;
             }
         }

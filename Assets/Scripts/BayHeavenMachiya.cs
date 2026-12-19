@@ -58,7 +58,7 @@ public sealed partial class BayIsland
                 var floor=p+V(0,.24f,0);
                 // Continuous engawa. The first step and the rush mats all
                 // remain below the player controller's single step height.
-                joinery.Box(p+V(0,.063f,0),V(11.48f,.326f,11.18f),wood);
+                joinery.Box(p+V(0,.063f,0),V(11.48f,.401f,11.18f),wood);
                 for(int i=0;i<4;i++)
                 for(int j=0;j<4;j++)
                 {
@@ -220,6 +220,27 @@ public sealed partial class BayIsland
             }
             void TeaLane()
             {
+                // Walking planes at the path height keep toes above the flagstones.
+                joinery.Box(V(-43,.027f,-71.86f),V(76,.101f,3.66f),granite);
+                joinery.Box(V(0,.019f,-39),V(5.816f,.097f,86),granite);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var bed=CatGarden-frame.position+V(side*2.34f,0,0);
+                    ground.Box(bed+V(0,.13f,0),V(1.81f,.26f,3.24f),cedar);
+                    ornaments.Box(bed+V(0,.26f,0),V(1.71f,.05f,3.12f),ink);
+                    for(int i=0;i<26;i++)
+                    {
+                        var p=bed+V(Drift(-.76f,.76f),.28f,Drift(-1.43f,1.43f));
+                        var tip=p+V(Drift(-.1f,.1f),Drift(.23f,.54f),0);
+                        trees.Pole(p,tip,.014f,.009f,pine,5);
+                        for(int j=0;j<4;j++)
+                        {
+                            var leaf=Ring(i+j*PI*.5f);
+                            trees.Pole(p+V(0,.07f,0),p+leaf*.13f+V(0,.29f,0),.062f,.007f,j%2==0?pine:C(0x6e994b),6);
+                            trees.Oval(tip+leaf*.028f,Vector3.one*.029f,i%2==0?plaster:rose,5,3);
+                        }
+                    }
+                }
                 // A path off the bell avenue leads first to the kettle.
                 for(int i=-40;i<=40;i++)
                 {
@@ -231,7 +252,7 @@ public sealed partial class BayIsland
                 {
                     var p=Home(i);
                     for(float z=p.z-6.5f;z>(i<4?-71.86f:-76.4f);z-=.93f)
-                        ornaments.Box(V(p.x,.067f,z),V(1.77f,.098f,.84f),stone);
+                        joinery.Box(V(p.x,.067f,z),V(1.77f,.098f,.84f),stone);
                     var a=p+V(-3,0,7.32f);
                     for(int j=0;j<6;j++)
                     {

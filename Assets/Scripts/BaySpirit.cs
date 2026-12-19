@@ -9,7 +9,7 @@ public static partial class BayCreatures
 
     public static BayCreatureMotion Spirit(Transform parent)
     {
-        var s=new Sculpt(parent,"Yoru • the five-tailed star");
+        var s=new Sculpt(parent,"Flying star • guardian of the cloud register");
         var motion=s.root.gameObject.AddComponent<BayCreatureMotion>();
         motion.actor=BayCreatureMotion.Actor.Spirit;
         int hips=s.Bone("Pelvis",V(0,.72f,-.54f));

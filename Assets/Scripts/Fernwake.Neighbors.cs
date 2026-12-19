@@ -26,13 +26,15 @@ public sealed partial class Fernwake
         void Stroll(float dt,float walking)
         {
             float stride=Clamp01(walking);
-            stepCycle+=dt*5.7f*stride;
+            stepCycle+=dt*(5.61f+.26f*Cos(role*2.41f))*stride;
             float swing=Sin(stepCycle)*stride;
             leftHip.localRotation=Quaternion.Euler(21*swing,0,0);
             rightHip.localRotation=Quaternion.Euler(-21*swing,0,0);
             leftHip.localPosition=V(-.109f,.907f-.057f*swing*swing+.045f*Max(0,Cos(stepCycle))*stride,0);
             rightHip.localPosition=V(.109f,.907f-.057f*swing*swing+.045f*Max(0,-Cos(stepCycle))*stride,0);
-            gesture.localRotation*=Quaternion.Euler(-13*swing,0,0);
+            float twist=(elder?10:14)*swing;
+            gesture.localRotation*=Quaternion.Euler(-twist,0,1.2f*stride);
+            support.localRotation=Quaternion.Euler(twist-2-1.4f*Sin(phase*2.1f),3,-1.2f*stride);
             body.localPosition+=V(0,.021f*Sin(stepCycle*2)*stride,0);
             body.localRotation=Quaternion.Euler(stride*4,swing*6,stride*2*Cos(stepCycle));
         }

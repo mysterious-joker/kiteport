@@ -70,70 +70,182 @@ Shader "Kiteport/Parallax"
                 return gas*lum+float3(1.,.66,.32)*(.077/(.018+6.*d*d)+.66*exp(-d*8.))
                     +stars(194.*st,t,.6)*8.*lum;
             }
+            // Storms belong to the rotating sphere. The outer cloud deck lags
+            // the copper belts, breaking into streamers around each eyewall.
+            float2 cyclone(float2 uv,float2 center,float size,float torque,float time)
+            {
+                float2 d=(uv-center)*float2(.78,1.);
+                float r2=dot(d,d)/(size*size);
+                float falloff=rcp(1.+r2*r2);
+                d=spin(d,torque*falloff*(1.+.025*time));
+                return center+d*float2(1.28205,1.);
+            }
+            float discharge(float2 p,float tick)
+            {
+                float envelope=exp(-abs(tick)*13.)+.55*exp(-abs(tick-.21)*18.);
+                return envelope*exp(-dot(p,p)*22.);
+            }
+            float3 cloudsOfGas(float2 uv,float day,float t,float gather)
+            {
+                float2 core=float2(-.26,-.18);
+                float2 eye=(uv-core)*float2(.78,1.);
+                float r=length(eye);
+                float2 wind=cyclone(uv,core,.302,4.8,t);
+                wind=cyclone(wind,float2(.68,.37),.207,-4.5,t);
+                wind=cyclone(wind,float2(-.82,.49),.183,-3.1,t);
+                float shear=.017*sin(wind.y*14.+.43)+.01*cos(wind.y*27.);
+                float2 v=wind+float2(shear*t,0.);
+                float eddy=fb(v*4.8+3.71);
+                float eddy2=noise2(v*14.+eddy*3.);
+                float y=v.y+.186*(eddy-.5)+.039*(eddy2-.5);
+                float2 deepUV=float2(v.x*2.6,y*14.);
+                float deep=fb(deepUV+eddy*.9);
+                float ridge=sin(32.*y+deep*4.+.15*t);
+                float belt=.28*sin(12.*y+.42)+.11*ridge;
+                float mask=smoothstep(.18,.8,deep*.84+.16*eddy+belt);
+                float3 vapor=lerp(float3(.008,.021,.078),float3(.058,.365,.445),mask);
+                float2 threads=float2(6.*v.x-.046*t,36.*y+deep*2.6);
+                float plumes=fb(threads);
+                float cloudTop=noise2(threads*2.4+plumes*2.7);
+                float fringe=noise2(threads*5.29-.036*t+plumes*2.4);
+                float height=.33*deep+.42*plumes+.15*cloudTop+.1*fringe+.087*ridge;
+                // Tiny directional offset approximates the broad shadow cast
+                // by the high cloud deck on the next layer down.
+                float shade=noise2(threads+float2(-.16,.29));
+                vapor*=1.-.52*smoothstep(.41,.84,shade);
+                float collar=exp(-36.*abs(r-.188+.044*(eddy-.5)));
+                float sunlit=smoothstep(.41,.69,height+.12*collar);
+                float3 copper=lerp(float3(.48,.14,.05),float3(1.27,.83,.45),plumes);
+                float3 cirrus=lerp(copper,float3(1.1,1.,.89),smoothstep(.54,.68,height));
+                float3 clouds=lerp(vapor,cirrus,sunlit);
+                clouds+=float3(.31,.48,.54)*smoothstep(.52,.81,fringe)*smoothstep(.44,.64,height);
+                clouds=lerp(clouds,float3(.042,.012,.03),1.-smoothstep(.013,.079,r));
+                float3 lit=clouds*(float3(.023,.049,.095)+1.27*day);
+                // Light diffuses through two heights before it reaches the
+                // observer. Discharges are local, irregular and asynchronous.
+                float beat=frac((t+9.)/6.7)*6.7;
+                float burst=discharge(uv-float2(.68,.37),beat-4.99)
+                           +discharge(uv-float2(.37,-.46),beat-3.3)
+                           +discharge(uv-float2(-.02,.51),beat-1.02);
+                float channel=1.-smoothstep(.003,.047,abs((eddy2-.5)+.66*(fringe-.5)));
+                lit+=float3(.46,.78,1.46)*burst*(.2+.91*plumes+2.3*channel)*(1.-sunlit*.64);
+                // The shock front pushes dense glowing seams towards the cores.
+                float compressed=pow(saturate(1.-abs(deep-.51)*4.),4.);
+                lit+=float3(1.7,.42,.067)*compressed*gather*(.31+.69*plumes);
+                return lit;
+            }
+
+            float3 coolingWorld(float2 ll,float3 n,float3 sun,float day,float t,float age)
+            {
+                // The same ridges persist from magma to dry land. Water fills
+                // depressions, then snow gathers above the emerging tree line.
+                float2 ground=ll*3.5;
+                float silt=fb(ground*1.13+float2(7.24,4.6));
+                float rock=fb(ground+1.67*silt);
+                float grit=noise2(ll*121.+silt*5.);
+                float land=.93*rock+.056*grit+.014*noise2(ll*279.);
+                float flood=smoothstep(.265,.622,age);
+                float coastLevel=.168+.344*flood;
+                float relief=land-coastLevel;
+                float coast=smoothstep(-.008,.006,relief);
+                float moss=smoothstep(.39,.83,age);
+                float3 basalt=lerp(float3(.026,.017,.024),float3(.38,.255,.154),smoothstep(.11,.79,land));
+                float3 leaf=lerp(float3(.012,.137,.092),float3(.39,.252,.094),smoothstep(.47,.67,silt));
+                float3 earth=lerp(basalt,leaf,moss);
+                float peaks=smoothstep(.677,.76,land+.19*pow(saturate(abs(ll.y)),4.));
+                earth=lerp(earth,float3(.91,.875,.78),peaks*flood);
+                earth=lerp(earth,float3(.58,.421,.216),.6*flood*exp(-64.*abs(relief)));
+                earth*=.63+.64*grit;
+                float shallows=exp(-27.*abs(relief));
+                float3 ocean=lerp(float3(.001,.031,.122),float3(.022,.43,.472),shallows);
+                float3 lit=lerp(ocean,earth,coast)*(float3(.021,.038,.066)+1.32*day);
+                float reflection=saturate(dot(reflect(float3(0,0,-1),n),sun));
+                lit+=float3(.99,.91,.72)*flood*(1.-coast)*(.27*pow(reflection,17.)+.81*pow(reflection,132.));
+                float cool=smoothstep(.092,.48,age+.112*(silt-.51));
+                float faultGap=abs(.51-rock+.045*(grit-.5));
+                float fracture=exp(-faultGap*88.)+.25*exp(-faultGap*24.);
+                float lava=(1.-cool)*(.32+2.76*fracture)*(.44+.92*grit);
+                lit+=float3(1.29,.247,.031)*lava+float3(1.,.76,.18)*max(0.,lava-1.1);
+                float city=pow(saturate(noise2(315.*ll)),18.)*exp(-19.*abs(relief));
+                lit+=float3(1.,.53,.19)*coast*smoothstep(.85,1.,age)*(1.-day)*city*3.;
+                if(age>.26)
+                {
+                    float2 cloudUV=cyclone(ll+float2(t*.018,0.),float2(.31,.32),.28,3.4,t*.33);
+                    float wind=fb(cloudUV*float2(3.2,7.6)+2.);
+                    float lace=fb(cloudUV*float2(10.,19.)+wind*2.52);
+                    float cloud=smoothstep(.47,.711,wind*.61+lace*.39)*smoothstep(.26,.73,age);
+                    lit=lerp(lit,float3(.89,.935,1.)*(.062+day*1.15),.89*cloud);
+                }
+                return lit;
+            }
+
             float3 globe(float2 q,float t,float age,float flash,float front)
             {
-                float r2=dot(q,q);
-                float3 n=float3(q,sqrt(saturate(1.-r2)));
+                float3 n=float3(q,sqrt(saturate(1.-dot(q,q))));
                 float3 sun=normalize(float3(-.79,.44,.31));
                 float day=saturate(dot(n,sun));
-                float2 ll=float2(atan2(n.x,n.z)+t*.044,asin(clamp(n.y,-1.,1.)));
-                float2 v=ll*float2(1.9,5.1);
-                float bands=fb(v+fb(2.*ll)*.8);
-                float2 swirl=v*float2(1.16,3.94);
-                swirl.x+=t*.023;
-                swirl.y+=bands*4.5;
-                float d=fb(swirl);
-                float f=fb(swirl*2.6+d*3.4);
-                float3 col=lerp(float3(.009,.033,.12),float3(.06,.36,.46),smoothstep(.2,.72,d));
-                col=lerp(col,float3(.98,.6,.26),smoothstep(.42,.81,.62*f+.38*d+.099*sin(13.*bands)));
-                col+=.28*smoothstep(.6,.67,f)*float3(1,.91,.76);
-                float storm=pow(saturate(.54+.55*sin(t*8.5+floor(ll.x*4.)*34.42)),21.);
-                float crack=1.-smoothstep(.002,.015,abs(fb(ll*12.+d*.32)-.53));
-                col+=storm*crack*float3(.76,1.17,1.54)*(1.-smoothstep(.09,.6,age));
-                if(age>0.)
+                float2 from=q-float2(-.61,.34);
+                float radius=length(from)+.21*abs(from.x)*sin(6.*from.y);
+                float gap=radius-2.33*front;
+                float turn=smoothstep(0.,.12,front)*(1.-smoothstep(.95,1.,front));
+                // A high white lip catches the light. Directly behind it the
+                // cloud image curls back into a narrow, colder underside.
+                float fold=turn*exp(-abs(gap)*11.);
+                float3 axis=n;
+                axis.xy+=.153*fold*float2(-1.,.29*sin(from.y*6.));
+                axis.xy=spin(axis.xy,-.18);
+                axis.yz=spin(axis.yz,-.23);
+                axis=normalize(axis);
+                float2 ll=float2(atan2(axis.x,axis.z),asin(clamp(axis.y,-1.,1.)));
+                float sinceImpact=t-32.;
+                ll.x+=sinceImpact*.029;
+                float3 lit=0.;
+                float solid=smoothstep(.031,.211,age);
+                if(solid<1.)
                 {
-                    float land=fb(ll*3.4+1.52*fb(4.*ll));
-                    float coast=smoothstep(.50,.54,land);
-                    float3 rock=lerp(float3(.137,.065,.038),float3(.41,.28,.17),land);
-                    float3 grass=lerp(float3(.013,.095,.066),float3(.37,.26,.105),smoothstep(.48,.76,land));
-                    float3 earth=lerp(rock,grass,smoothstep(.43,.82,age));
-                    earth=lerp(earth,float3(.64,.74,.8),smoothstep(.69,.77,land));
-                    earth=lerp(lerp(rock,float3(.002,.055,.154)+.12*pow(land*1.9,8.),smoothstep(.18,.62,age)),earth,coast);
-                    float clouds=smoothstep(.45,.7,fb(ll*7.7+float2(t*.047,2.1)+f))*.81;
-                    earth=lerp(earth,float3(.85,.9,.93),clouds);
-                    col=lerp(col,earth,smoothstep(.03,.42,age));
-                    col+=float3(1.,.5,.08)*coast*(1.-clouds)*smoothstep(.75,1.,age)*pow(noise2(310.*ll),21.)*2.;
+                    float press=saturate(front-smoothstep(.081,.25,age));
+                    float2 gasUV=ll;
+                    gasUV.y*=1.+.18*press;
+                    lit=cloudsOfGas(gasUV,day,sinceImpact,press);
                 }
-                float limb=pow(1.-n.z,2.5);
-                float3 lit=col*(.045+day*1.25)+limb*float3(.12,.52,1.)*(.27+day*2.1);
+                if(age>.031)
+                    lit=lerp(lit,coolingWorld(ll,n,sun,day,sinceImpact,age),solid);
+                float haze=pow(1.-n.z,2.75);
+                lit+=float3(.126,.56,1.)*haze*(.16+day*1.68);
                 if(front>0.)
                 {
-                    float2 from=q-float2(-.61,.34);
-                    float radius=length(from)+.21*abs(from.x)*sin(6.*from.y);
-                    float gap=abs(radius-2.33*front);
-                    lit+=(exp(-43.*gap)*2.3+exp(-9.*gap)*.75)*float3(1,.64,.3);
+                    lit*=1.-.45*fold*(1.-smoothstep(-.026,0.,gap));
+                    float rim=exp(-60.*abs(gap))*2.64+exp(-11.*abs(gap))*.82;
+                    float echo=exp(-85.*abs(gap+.108))*turn;
+                    lit+=float3(1,.64,.3)*rim+float3(.13,.54,.93)*echo;
                 }
-                return lit+flash*float3(1,.81,.51)*exp(-length(q-float2(-.61,.34))*4.);
+                return lit+flash*float3(1,.81,.51)*exp(-length(from)*4.);
             }
             half4 frag(Vert i):SV_Target
             {
                 float2 p=i.uv;float t=_Era;
                 float birth=smoothstep(1.9,6.,t);
-                float3 col=vault(p/(1.+.95*smoothstep(4.,21.,t)),t)*birth;
-                if(t<23.)
+                // The approach fills the screen. Avoid shading the galaxy
+                // behind the globe, particularly during the cooling overlap.
+                float2 q=(p-_WorldDisc.xy)/max(.001,_WorldDisc.z);
+                float r=length(q);
+                bool insideWorld=r<1. && _WorldDisc.z>.001;
+                float3 col=0.;
+                if(!insideWorld)col=vault(p/(1.+.95*smoothstep(4.,21.,t)),t)*birth;
+                if(t<23. && !insideWorld)
                 {
-                    float r=length(p);
+                    float reach=length(p);
                     float u=smoothstep(3.4,21.,t);
                     col+=spiral((p-float2(.25-.4*u,.03))/(.046+2.4*u*u),u)*smoothstep(3.,8.,t)*(1.-smoothstep(16.,23.,t));
                     float b=max(0.,t-2.6);
-                    col+=float3(1.,.65,.29)*smoothstep(.4,2.6,t)*exp(-r*(33./(.13+3.*b)))*exp(-b*.58)*8.;
-                    col+=float3(.29,.69,1)*exp(-45.*abs(r-b*.38))*exp(-b*.85)*smoothstep(2.3,2.6,t);
+                    col+=float3(1.,.65,.29)*smoothstep(.4,2.6,t)*exp(-reach*(33./(.13+3.*b)))*exp(-b*.58)*8.;
+                    col+=float3(.29,.69,1)*exp(-45.*abs(reach-b*.38))*exp(-b*.85)*smoothstep(2.3,2.6,t);
                 }
                 if(_WorldDisc.z>.001)
                 {
-                    float2 q=(p-_WorldDisc.xy)/_WorldDisc.z;
-                    float r=length(q);
-                    float3 rim=float3(.052,.31,.85)*exp(-abs(r-1.)*29.)*(.5+saturate(-q.x+q.y));
+                    float air=abs(r-1.);
+                    float3 rim=float3(.052,.31,.85)*(.61*exp(-air*34.)+.16*exp(-air*13.))*(.26+saturate(-q.x+q.y));
+                    rim+=float3(.83,.74,.51)*exp(-air*173.)*saturate(-q.x+.38*q.y);
                     if(r<1.)col=globe(q,t,_WorldDisc.w,_Event.x,_Event.y);
                     col+=rim;
                     float2 hit=_WorldDisc.xy+float2(-.61,.34)*_WorldDisc.z;

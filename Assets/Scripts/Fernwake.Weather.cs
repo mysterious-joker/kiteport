@@ -40,6 +40,7 @@ public sealed partial class Fernwake
         float pressure=Sin(.023f*time+.0023f*Here.z+.0013f*Here.x-1)+.24f*Cos(.1f*time);
         float shower=SmoothStep(0,1,InverseLerp(.45f,1,pressure));
         if(winter)shower=.48f+.52f*shower;
+        else if(Here.x< -1300 && Here.z<0 && Here.z> -1100)shower=SmoothStep(0,1,1-Abs(Day-15.5f)/.32f);
         else if(Here.x>300 && Here.z> -500)shower=0;
         storm=MoveTowards(storm,shower,dt*.29f);
         bool show=storm>.01f && Here.y> -1.6f && !(Abs(Here.x+740)<12 && Here.z>58 && Here.z<280);
@@ -84,6 +85,8 @@ public sealed partial class BayIsland
         foreach(var lodge in SnowLodges)list.Add(Cover(lodge,16,5.3f,12));
         for(int i=0;i<2;i++)list.Add(new Bounds(ArcadeFront(i)+V(0,2.3f,-7.2f),V(14.65f,5.4f,14.44f)));
         aurelia.AppendRoofs(list);
+        AppendWinterRoofs(list);
+        AppendCoastRoofs(list);
         return list;
     }
     sealed partial class BellTown

@@ -274,8 +274,11 @@ for s,label in [(-1,'A'),(1,'B')]:
     for i in range(4):
         z = 25-i*10.7
         h = [302,296,298,305][i]
-        line('skin',[(s*149,335,z,6.4),(s*153,318,z,6.35),(s*149,h+7,z+1,5.8),
-                     (s*139,h,z+2,5),(s*136,h,z+2,.85)],9,2)
+        # A relaxed half-grip. The finger pads curl a little further
+        # towards the palm on the little-finger side.
+        line('skin',[(s*148,335,z,6.1),(s*151,319,z,5.9),(s*(150-i),h+8,z+1,5.4),
+                     (s*(141-i),h+2,z+2,4.8),(s*(137-i),h+3,z+2,2)],10,3)
+        roundel('skin',(s*(140-i),h+3,z+2),(4.7,4.5,4.9),10,6)
     line('skin',[(s*137,352,16,9),(s*130,341,27,8.3),(s*127,320,30,7),(s*127,315,30,1)],10,3)
 
     pivot('Thigh'+label,(s*45,333,0),'Hips')
@@ -314,26 +317,49 @@ for s,label in [(-1,'A'),(1,'B')]:
     roundel('tan',(f,93,49),(6,5,5))
 
 pivot('Head',(0,629,2),'Coat')
-def cheeks(x,y,z):
-    return (1,.82*exp(-((abs(x)-41)/19)**2-((y-676)/13)**2) if z > 20 else 0)
-form('skin',[(624,8,12,0,42),(628,27,33,0,34),(638,46,53,0,25),(653,59,62,0,20),
-             (672,66,65,0,17),(696,66,68,0,14),(727,70,70,0,9),
-             (760,66,61,0,5),(791,34,34,0,3)],48,.87,3,cheeks)
+# An elliptical jaw flows into the cheeks. Facial landmarks are
+# sampled from this same surface so the nose, mouth and lashes remain
+# attached when viewed in profile.
+contours = profile([
+    (623,2,3,43),(625,15,18,41),(632,30,36,35),(642,44,49,28),
+    (656,57,60,21),(671,65.5,66,16),(683,68,67,15),
+    (702,68,69,12),(729,71,70,9),(755,68,65,5),(788,39,36,3),
+    (796,6,8,4)],5)
+def relief(x,y):
+    def bump(cx,cy,w,h):
+        return exp(-((abs(x)-cx)/w)**2-((y-cy)/h)**2)
+    return (2.6*bump(43,674,18,15)-1.2*bump(31,699,14,11)
+            +2.2*bump(0,689,8,15)+6.2*bump(0,676,7.8,5.6)
+            +2.3*bump(5,674,4,3)+1.65*bump(0,652,19,9))
+def portrait_depth(x,y):
+    for a,b in zip(contours,contours[1:]):
+        if a[0]<=y<=b[0]:
+            u=(y-a[0])/(b[0]-a[0])
+            rx,rz,centre=(v+(w-v)*u for v,w in zip(a[1:],b[1:]))
+            return centre+rz*sqrt(max(0,1-(x/rx)**2))+relief(x,y)
+    raise ValueError((x,y))
+rows=[]
+for y,w,d,centre in contours:
+    row=[]
+    for j in range(84):
+        a=j*2*pi/84
+        x,z=w*sin(a),centre+d*cos(a)
+        z+=relief(x,y)*max(0,min(1,cos(a)*2))
+        blush=.59*exp(-((abs(x)-42)/19)**2-((y-673)/13)**2) if z>20 else 0
+        row.append(point((x,y,z),'skin',1,blush))
+    rows.append(row)
+join(rows)
 for s in (-1,1):
-    roundel('skin',(s*68,671,11),(23,23,14),16,10,s*.3)
-    roundel('ear',(s*71,673,22),(13,14,5),14,8,s*.25)
-    roundel('skin',(s*66,669,26),(7,8,4))
+    roundel('skin',(s*68,672,9),(19,22,13),18,10,s*.3)
+    roundel('ear',(s*71,673,20),(11,14,5),14,8,s*.25)
+    roundel('skin',(s*66,669,24),(6,7,4))
     for x,y,r in [(32,677,1.2),(42,673,1.4),(47,681,1.3),(38,680,.85),(25,673,.9)]:
-        z = 16+66*(1-(x/66)**2.3)**.435
-        roundel('freckles',(s*x,y,z),(r,r,1.3),8,5)
-    line('hair',[(s*18,729,81,1),(s*23,732,80,4.6),(s*36,733,74,5),
-                 (s*49,727,65,3),(s*53,722,57,.7)],9,3)
-roundel('skin',(0,675,81),(9,6.6,7),16)
-for s in (-1,1):
-    roundel('freckles',(s*4,673,86),(1.25,.9,1.3),8,6)
-line('lip',[(-24,658,78,.6),(-18,655,80,1.25),(0,653,82.2,1.4),(18,655,80,1.25),
-            (24,658,78,.6)],8,4)
-
+        roundel('freckles',(s*x,y,portrait_depth(x,y)),(r,r,1.1),8,5)
+    line('hair',[(s*x,y,portrait_depth(x,y)+.4,r) for x,y,r in
+        [(17,727,1.1),(25,730,3.3),(35,731,3.6),(45,728,2.5),(53,721,.6)]],10,3)
+    roundel('freckles',(s*4.1,673.2,portrait_depth(4.1,673.2)),(1.4,.8,1.1),8,6)
+line('lip',[(x,y,portrait_depth(x,y)+.38,r) for x,y,r in
+     [(-21,658,.32),(-14,655.7,.99),(0,654,1.21),(14,655.9,1.02),(21,659,.34)]],10,4)
 pivot('Eyes',(0,697,77),'Head')
 for s in (-1,1):
     # Concentric curved patches conform to the cheeks.
@@ -344,18 +370,18 @@ for s in (-1,1):
             for j in range(24):
                 a = j*pi/12
                 px,py = x+w*k*cos(a),y+h*k*sin(a)
-                z = 85.3-.0059*px*px-.012*(py-697)**2+depth-(8 if k>1 else 0)
+                z = portrait_depth(px,py)+3.6-.009*(px-34)**2-.012*(py-697)**2+depth-(6 if k>1 else 0)
                 ring.append(point((s*px,py,z),c))
             rings.append(ring)
         join(rings,False,s>0)
     eye('eye',34,697,17,14,0)
-    eye('pupil',31,697,10.8,13,.45)
-    eye('iris',31,696,9,11,.85)
-    eye('honey',31,692,7.8,6,1.15)
-    eye('pupil',31,699,7.4,9.8,1.55)
-    eye('eye',31-3.5*s,702,2.85,2.85,2.2)
-    eye('eye',31+4.5*s,694,1.15,1.15,2.25)
-    line('dark',[(s*x,y,86-.0059*x*x-.012*(y-697)**2+1,r)
+    eye('pupil',32.5,697,11.1,12.8,.58)
+    eye('iris',32.5,696,9.7,11.1,1)
+    eye('honey',32.5,692,7.8,6,1.15)
+    eye('pupil',32.5,699,7.4,9.8,1.55)
+    eye('eye',32.5-3.5*s,702,2.85,2.85,2.2)
+    eye('eye',32.5+4.5*s,694,1.15,1.15,2.25)
+    line('dark',[(s*x,y,portrait_depth(x,y)+4.3-.009*(x-34)**2-.012*(y-697)**2,r)
                  for x,y,r in [(17,700,.55),(22,708,1.7),(33,712,2.1),(44,709,2.3),
                                (51,701,1.8),(52,694,.7)]],8,3)
 

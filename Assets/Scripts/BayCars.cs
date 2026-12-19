@@ -2,7 +2,7 @@ using UnityEngine;
 using static BayMesh;
 using static UnityEngine.Mathf;
 
-// Three player-owned vehicles. The chassis moves on its suspension independently
+// The player fleet. The chassis moves on its suspension independently
 // of the axles. Only the active car renders its high-detail interior.
 sealed partial class BayCars
 {
@@ -25,6 +25,8 @@ sealed partial class BayCars
         chrome=C(0xe0ebf6), steel=C(0x7a8da1), ivory=C(0xf9e9c8), ice=C(0xb3f6ff),
         garnet=C(0xff183a), orange=C(0xff8e19), gilt=C(0xe0b571), glass=C(0x132540);
     readonly Color shell;
+    readonly CoastCar spec;
+    readonly Vector4[] lines;
     static readonly int[] sides={-1,1};
     // Longitudinal station, body half breadth, top centre, shoulder.
     static readonly Vector4[] sportLines={
@@ -52,15 +54,17 @@ sealed partial class BayCars
     {
         bool sport=Sport=kind==1;
         Trail=kind==3;
-        name=Trail?"Ridgeback   /   Alpine bronze":sport?"McLaren   /   Papaya orange":"Rolls-Royce   /   Midnight blue";
+        spec=CoastCar.Fleet[kind];
+        name=spec.Name;
         root=Child(island.root,name);
         chassis=Child(root,"Coachwork");
-        tyreRadius=Trail?.483f:sport?.352f:.405f;
-        halfLength=Trail?2.5f:sport?2.34f:2.82f;
-        axle=Trail?1.539f:sport?1.358f:1.654f;
-        halfWidth=Trail?1.08f:sport?1.072f:1.012f;
-        driver=Trail?V(-.456f,1.654f,.028f):sport?V(-.402f,.984f,-.11f):V(-.431f,1.342f,.071f);
-        shell=C(Trail?0xb97a43:sport?0xff7411:0x192d55);
+        tyreRadius=Trail?.483f:spec.Race?.352f:.405f;
+        halfLength=spec.length;
+        axle=spec.axle;
+        halfWidth=Trail?1.08f:spec.Race?1.072f:1.012f;
+        driver=kind>=4?V(-.416f,spec.canopy-(spec.Race?.175f:.228f),spec.Race?-.108f:.047f):Trail?V(-.456f,1.654f,.028f):sport?V(-.402f,.984f,-.11f):V(-.431f,1.342f,.071f);
+        shell=C(spec.paint);
+        lines=Trail?trailLines:Sport?sportLines:kind==0?touringLines:Stations();
         paint=island.paint;
         var shader=Resources.Load<Shader>("Coachwork");
         Material Finish(float kind,float power=1)
@@ -71,11 +75,11 @@ sealed partial class BayCars
         }
         coat=Finish(0);optic=Finish(1);brake=Finish(2);lamps=Finish(2,1.5f);
         parked=root.gameObject.AddComponent<BoxCollider>();
-        parked.size=V(halfWidth*1.95f,Trail?2.09f:sport?1.12f:1.54f,halfLength*1.97f);
+        parked.size=V(halfWidth*1.95f,Trail?2.09f:spec.canopy-.06f,halfLength*1.97f);
         parked.center=Vector3.up*(parked.size.y*.5f+.09f);
         parked.enabled=false;
-        Shell();Cab();
-        if(Trail)Summit();else if(sport){Aero();Performance();ButterflyDoors();}else GrandTourer();
+        Shell();Cab();ContactShade();
+        if(kind>=4)Commission();else if(Trail)Summit();else if(sport){Aero();Performance();ButterflyDoors();}else GrandTourer();
         for(int i=0;i<4;i++)Wheel(i);
         metal.Finish("Enamel and polished trim",chassis,coat);
         detail.Finish("Body insets",chassis,paint);
@@ -90,7 +94,6 @@ sealed partial class BayCars
 
     Vector3 Surface(float z,int band,int side)
     {
-        var lines=Trail?trailLines:Sport?sportLines:touringLines;
         int i=0;
         while(i<lines.Length-2 && z>lines[i+1].x)i++;
         var p=lines[Max(0,i-1)];var a=lines[i];var b=lines[i+1];var q=lines[Min(i+2,lines.Length-1)];
@@ -118,7 +121,6 @@ sealed partial class BayCars
 
     void Shell()
     {
-        var lines=Trail?trailLines:Sport?sportLines:touringLines;
         float start=lines[0].x,end=lines[lines.Length-1].x;
         const int length=116, bands=9;
         foreach(int side in sides)
@@ -127,13 +129,13 @@ sealed partial class BayCars
             for(int i=0;i<=length;i++)
             {
                 float z=Lerp(start,end,i/(float)length);
-                bool cockpit=Trail?z> -2.04f && z<1.02f:Sport?z> -1.23f && z<.88f:z> -1.97f && z<1.02f;
+                bool cockpit=spec.id>=4?z> BackScreen+.055f && z<1.035f:Trail?z> -2.04f && z<1.02f:Sport?z> -1.23f && z<.88f:z> -1.97f && z<1.02f;
                 for(int j=0;j<bands;j++)
                 {
                     var p=Surface(z,j,side);
                     Vector3 across=Surface(z,Min(8,j+1),side)-Surface(z,Max(0,j-1),side);
                     Vector3 along=Surface(z+.018f,j,side)-Surface(z-.018f,j,side);
-                    Color hue=!Sport && !Trail && j<=1?steel:Sport && j==7?graphite:shell;
+                    Color hue=(spec.id==0 || spec.id==6) && j<=1?(spec.id==6?champagne:steel):Sport && j==7?graphite:shell;
                     var n=Vector3.Cross(along,across).normalized*side;
                     int id=metal.Point(p,n,hue);
                     // Duplicate the common edge vertices so the door closes
@@ -180,6 +182,12 @@ sealed partial class BayCars
         float y=Trail?1.297f:Sport?.716f:1.053f,cap=Trail?1.969f:Sport?1.15f:1.599f;
         float w=Trail?.922f:Sport?.848f:.883f,top=Trail?.874f:Sport?.63f:.746f;
         Color roof=Trail||Sport?carbon:C(0x899eb3);
+        if(spec.id>=4)
+        {
+            zA=spec.roofFront;zC=spec.roofBack;zBack=BackScreen;
+            y=Belt;cap=spec.canopy;top=spec.Race?.651f:.74f;
+            roof=spec.id==6?champagne:spec.Race||spec.Electric?carbon:shell;
+        }
         Vector3 RoofPoint(float u,float v)=>V(top*u,cap+.042f*(1-u*u)+.015f*Sin(PI*v),
             Lerp(zA,zC,v)+.038f*(1-u*u)*(1-2*v));
         // A cambered screen with continuous normals prevents the long
@@ -500,7 +508,7 @@ sealed partial class BayCars
         var m=new BayMesh();
         m.Box(front,V(.092f,.037f,.043f),orange);
         m.Box(rear,V(.115f,.032f,.041f),orange);
-        m.Box(V(s*1.112f,Trail?1.415f:Sport?.834f:1.173f,Trail?.959f:Sport?.964f:1.003f),V(.168f,.022f,.02f),orange);
+        m.Box(V(s*1.112f,Trail?1.415f:Sport?.834f:spec.id>=4?Belt+.12f:1.173f,Trail?.959f:Sport?.964f:1.003f),V(.168f,.022f,.02f),orange);
         indicators[s>0?1:0]=m.Finish("Turn signal",chassis,lamps,false,false);
     }
 
@@ -518,7 +526,7 @@ sealed partial class BayCars
         Disc(.139f,.003f,r*.744f,graphite);
         Disc(.142f,.004f,r*.56f,C(0x5f6974));
         if(Trail)Tread(m,s);
-        int count=Trail?8:Sport?10:17;
+        int count=Trail?8:Sport?10:spec.id==6?24:spec.id>=4?6+spec.id%7:17;
         for(int i=0;i<count;i++)
         {
             float u=i*PI*2/count;

@@ -6,6 +6,12 @@ public sealed partial class Fernwake
 {
     IEnumerator Benchmark()
     {
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayTraverse")>=0)
+        {
+            yield return Traverse();
+            Application.Quit(0);
+            yield break;
+        }
         for(int loop=0;loop<3;loop++)
         foreach(int port in new[]{0,6,8,2})
         {

@@ -19,6 +19,8 @@ public sealed partial class BayIsland
         if(Abs(x)<162 && z< -220 && z> -461)return "Aurelia";
         if((p-Mill).sqrMagnitude<46*46)return "Counterflow Falls";
         if(p.y< -4)return x< -580 && z>188 && z<320?"Midnight Trench":"Pearl Sanctuary";
+        if(Abs(x-823)<88 && Abs(z-1450)<84)return "Bellflower Glacier";
+        if(Abs(x-526)<107 && Abs(z-1468)<76)return "Lake of Borrowed Stars";
         if(z>848)return "Winterglass";
         if(x< -1080 && x> -1240 && z>230 && z<340)return "The Singing Vault";
         if(z>338)
@@ -170,10 +172,29 @@ public sealed partial class BayIsland
                     if((Abs(z-537)<7 && x>=157 && x<=318) || (Abs(x-238)<52 && Abs(z+458)<48) ||
                        (z< -206 && z> -455 && x> -169 && x<148) ||
                        (z< -440 && z> -550 && Abs(x)<14))continue;
+                    if(z>1514 && z<1590 && x>356 && x<945)
+                    {
+                        float rise=Height(x,z)-p.y;
+                        p.y+=rise;crown.y+=rise;
+                    }
                     if(z< -184 && z> -725 && x> -189 && x<411)
                     {
                         float rise=Height(x,z)-p.y;
                         p.y+=rise;crown.y+=rise;
+                    }
+                    if(x>265 && x<840 && Abs(z+1160)<58)
+                    {
+                        // The cut is steeper across the stair than along it.
+                        // Reject a root ball that would hang over a near-vertical
+                        // face. Continue after consuming the woodland seed.
+                        if(Abs(Elevation(x,z+2,false)-p.y)>2.4f ||
+                           Abs(Elevation(x,z-2,false)-p.y)>2.4f)continue;
+                        if(Physics.Raycast(p+Vector3.up*18,Vector3.down,out var soil,36,1<<TerrainLayer))
+                        {
+                            if(soil.normal.y<.58f)continue;
+                            crown.y+=soil.point.y-p.y;
+                            p.y=soil.point.y;
+                        }
                     }
                     bark.Pole(p-Vector3.up*3,crown,h*.052f,h*.017f,trunk,5);
                     if(fir)Needles(leaves,p,h,snow?C(0x205372):leaf,snow,5);

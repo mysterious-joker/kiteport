@@ -86,7 +86,7 @@ public sealed partial class BayIsland
             h=Lerp(h,28+10*knoll,Line(knoll,0,.98f));
         }
         h=Coastline(x,z,h);
-        if(settled)h=CrossingGrade(x,z,AureliaGrade(x,z,h));
+        if(settled)h=WinterGrade(x,z,CrossingGrade(x,z,AureliaGrade(x,z,h)));
         RouteGrade(ref h,x,z);
         return h;
     }
@@ -98,7 +98,12 @@ public sealed partial class BayIsland
         float t=.59f*p+.41f*m;
         Color rock=Color.Lerp(C(0x484251),C(0xa9937e),t);
         Color dirt=Color.Lerp(C(0x286340),C(0xb0bf59),t);
-        if(z>848) {dirt=Color.Lerp(C(0x84bcdd),C(0xffffff),p+.13f);rock=C(0x6493af);}
+        if(z>848)
+        {
+            dirt=Color.Lerp(C(0x84bcdd),C(0xffffff),p+.13f);rock=C(0x6493af);
+            if(h<32 && x>435 && x<583 && z>1421 && z<1518)
+                dirt=Color.Lerp(Color.Lerp(C(0x164071),C(0x3591b8),p),dirt,Line(h,27,32));
+        }
         else if(x>295 && z> -370)
         {
             dirt=Color.Lerp(C(0xcd7330),C(0xffde82),p*.48f+.35f*m+.18f*Sin(x*.35f+5*m+z*.1f));

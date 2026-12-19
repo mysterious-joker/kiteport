@@ -10,9 +10,9 @@ public sealed partial class Fernwake
     const float Boundary=2000;
     Transform ride;
     // Preserve slot 2 for the sloop in map scripts and saved key bindings.
-    readonly BayCars[] garage=new BayCars[4];
+    readonly BayCars[] garage=new BayCars[CoastCar.Fleet.Length];
     Transform sloop;
-    BayCars car=>garage[model];
+    BayCars car=>loaner??garage[model];
     bool cockpit;
     float externalFov,externalNear,lean,squat,bounce,travelSpeed,steerAngle,revs,impactDelay;
     int model;
@@ -54,7 +54,7 @@ public sealed partial class Fernwake
         // The centre line alone is inadequate when summoning at a roof edge,
         // bridge abutment or the lip of a ravine.
         int contacts=0;
-        float axle=kind==3?1.539f:kind==1?1.358f:1.654f;
+        float axle=CoastCar.Fleet[kind].axle;
         for(int i=0;i<4;i++)
         {
             var hub=p+facing*V(i%2==0?-.89f:.89f,0,i<2?axle:-axle);
@@ -70,13 +70,14 @@ public sealed partial class Fernwake
         // Trim the corners of the swept volume and clear kerbs. A full-height
         // box would snag balconies above the bonnet and poles at the corners.
         float clearance=kind==3?.39f:.217f;
-        float width=kind==1?1.063f:kind==3?1.076f:1.005f;
-        float length=kind==1?2.337f:kind==3?2.49f:2.817f;
-        float belt=kind==1?.76f:kind==3?1.278f:1.012f;
+        var tune=CoastCar.Fleet[kind];
+        float width=tune.Race?1.063f:kind==3?1.076f:1.005f;
+        float length=tune.length-.006f;
+        float belt=tune.Race?.76f:kind==3?1.278f:1.012f;
         bool Box(float x,float z,float bottom,float top)=>Physics.CheckBox(
             p+q*V(0,(bottom+top)*.5f,0),V(x,(top-bottom)*.5f,z),q,ObstacleMask,QueryTriggerInteraction.Ignore);
         return Box(width,length-.264f,clearance,belt) || Box(width-.22f,length,clearance,belt)
-            || Box(width-.102f,kind==1?1.36f:kind==3?2.04f:1.89f,belt,kind==1?1.19f:kind==3?2.209f:1.64f);
+            || Box(width-.102f,tune.Race?1.36f:kind==3?2.04f:1.89f,belt,kind==3?2.209f:tune.canopy+.04f);
     }
 
     int ParkedNearby()
@@ -98,12 +99,17 @@ public sealed partial class Fernwake
     string ParkedPrompt()
     {
         int i=ParkedNearby();
-        return i<0?null:"E    Enter "+garage[i].name;
+        return i<0?null:Words.Pair("E    Enter "+garage[i].name,"E    驾驶"+CoastCar.Fleet[i].zh);
     }
 
     void Mount(int kind)
     {
+        if(InTestDrive){Notice(Words.Pair("E   Return the demonstration car","E   归还试驾车"));return;}
         bool boat=kind==2;
+        if(!boat && !OwnCar(kind))
+        {
+            Notice(Words.Pair("Empty slot    /    Assign a car at home or at Starling Key","空车位    /    在家中车库或椋鸟岛车行分配座驾"));return;
+        }
         Vector3 pos=Here;
         Vector3 surface=Vector3.up;
         float face=yaw;
@@ -162,7 +168,7 @@ public sealed partial class Fernwake
         ride.gameObject.SetActive(true);
         body.enabled=false;avatar.gameObject.SetActive(boat);
         StartDriveAt(pos,face,facing);
-        Notice(boat?"Tangerine   /   W to catch the wind":car.name+"    /    K   Cockpit");
+        Notice(boat?"Tangerine   /   W to catch the wind":Words.Pair(car.name+"    /    K   Cockpit",CoastCar.Fleet[model].zh+"    /    K   驾驶舱"));
     }
 
     void StartDriveAt(Vector3 pos,float face,Quaternion facing)
@@ -211,6 +217,7 @@ public sealed partial class Fernwake
     void Dismount(bool fromKey=false)
     {
         if(ride==null)return;
+        if(InTestDrive){ReturnDemo();return;}
         if(fromKey && !Afloat && Abs(mph)>.65f){Notice("Hold Space to stop, then E to park");return;}
         bool sea=Afloat;
         Vector3 exit=ride.position;
@@ -277,9 +284,9 @@ public sealed partial class Fernwake
         if(Inside||building)return false;
         if(ride==null)
         {
-            if(k.cKey.wasPressedThisFrame||k.digit1Key.wasPressedThisFrame)Mount(0);
-            else if(k.digit2Key.wasPressedThisFrame)Mount(1);
-            else if(k.digit3Key.wasPressedThisFrame)Mount(3);
+            if(k.cKey.wasPressedThisFrame||k.digit1Key.wasPressedThisFrame)Mount(progress.carOne);
+            else if(k.digit2Key.wasPressedThisFrame)Mount(progress.carTwo);
+            else if(k.digit3Key.wasPressedThisFrame)Mount(progress.carThree);
             else if(k.vKey.wasPressedThisFrame)Mount(2);
             return ride!=null;
         }
@@ -287,7 +294,7 @@ public sealed partial class Fernwake
         else if(k.eKey.wasPressedThisFrame||k.cKey.wasPressedThisFrame||k.vKey.wasPressedThisFrame)Dismount(true);
         else if(!Afloat && k.kKey.wasPressedThisFrame)ToggleCockpit();
         else if(!Afloat && (k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame))
-            Mount(k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:3);
+            Mount(k.digit1Key.wasPressedThisFrame?progress.carOne:k.digit2Key.wasPressedThisFrame?progress.carTwo:progress.carThree);
         return true;
     }
 
@@ -328,6 +335,7 @@ public sealed partial class Fernwake
 
     void WashOut(Vector3 p)
     {
+        if(InTestDrive){ReturnDemo();return;}
         // Enter directly at the waterline. An exit-space test here could
         // strand a driver in shallow surf with every door underwater.
         if(cockpit)ToggleCockpit();
@@ -350,31 +358,32 @@ public sealed partial class Fernwake
     void Drive(float throttle,float turn,bool brake,float dt)
     {
         if(!ride || dt<=0)return;
-        bool sea=Afloat,sport=model==1,trail=Offroad;
+        var tune=CoastCar.Fleet[model];
+        bool sea=Afloat,sport=!sea&&tune.Race,trail=Offroad;
         float previousSpeed=mph;
-        float vmax=sea?16:trail?37:sport?59:42;
-        float acceleration=sea?4:trail?10.8f:sport?15:8.65f;
+        float vmax=sea?16:tune.top;
+        float acceleration=sea?4:tune.run;
         float goal=brake?0:throttle<0?throttle*(sea?4:trail?12:9):throttle*vmax;
         bool stopping=brake || goal*mph<0;
-        float resistance=sea?2:1.25f+mph*mph*.00093f;
-        float rate=stopping?(sea?8:trail?19:sport?22:16):throttle==0?resistance:acceleration;
+        float resistance=sea?2:tune.Electric?4.34f:1.25f+mph*mph*.00093f;
+        float rate=stopping?(sea?8:tune.brake):throttle==0?resistance:acceleration;
         float incline=ride.forward.y*Sign(goal);
         if(!sea && !stopping && goal!=0 && incline>.39f)
         {
             float climbing=InverseLerp(.39f,.88f,incline);
-            rate*=1-climbing*(trail?.19f:.65f);
-            goal*=1-climbing*(trail?.29f:.72f);
+            rate*=1-climbing*(trail?.19f:model==13?.38f:.65f);
+            goal*=1-climbing*(trail?.29f:model==13?.48f:.72f);
         }
         mph=MoveTowards(mph,goal,rate*dt);
         float speed=Abs(mph);
         bool reversing=turn*steering<0;
-        float rack=sea?4:turn==0?10.8f:reversing?13:sport?9.8f:trail?8.5f:7.7f;
+        float rack=sea?4:turn==0?10.8f:reversing?13:model>=4?tune.turn*.45f:sport?9.8f:trail?8.5f:7.7f;
         steering=MoveTowards(steering,turn,dt*rack);
         float slide=sea?0:steering*InverseLerp(6,21,speed)*(brake?(sport?22:trail?12:15):sport?3.8f:2.1f);
         driftAngle=Lerp(driftAngle,slide,1-Exp(-(brake?7:4.85f)*dt));
         float wheelbase=sea?1:car.axle*2;
         float lockDeg=trail?39:sport?36:37;
-        float cornering=sport?23.5f:trail?15.8f:18.2f;
+        float cornering=sea?5.3f:tune.turn;
         float parking=Tan(lockDeg*Deg2Rad)*Rad2Deg/wheelbase;
         float curve=sea?5.3f/(1+speed*.062f):
             Min(parking/(1+.027f*speed+.0017f*speed*speed),cornering*Rad2Deg/Max(1,speed*speed));
@@ -443,11 +452,11 @@ public sealed partial class Fernwake
         WheelPrints();
         body.transform.SetPositionAndRotation(pos,Yaw(heading));
         float load=Clamp((mph-previousSpeed)/Max(.001f,dt),-22,22);
-        float rateTilt=1-Exp(-(model==0?6.6f:trail?6.3f:9.5f)*dt);
+        float rateTilt=1-Exp(-tune.damping*dt);
         float gravity=Clamp01(speed*speed*curve*Deg2Rad/cornering);
         lean=Lerp(lean,steering*(trail?4.8f:sport?1.88f:3.2f)*gravity,rateTilt);
         squat=Lerp(squat,-load*(trail?.208f:sport?.078f:.153f),rateTilt);
-        travelSpeed+=(-178*bounce-20*travelSpeed)*dt;
+        travelSpeed+=(-(74+12*tune.damping)*bounce-(12+tune.damping)*travelSpeed)*dt;
         float kink=climb-ride.forward.y*mph*dt;
         bounce=Clamp(bounce+travelSpeed*dt-Clamp(MoveTowards(kink,0,.004f),-.022f,.022f),-.044f,.038f);
         MotorSound(throttle,stopping,impact,previousSpeed,dt);

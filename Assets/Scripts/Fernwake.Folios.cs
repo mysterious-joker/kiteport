@@ -122,7 +122,7 @@ public sealed partial class Fernwake
         {
             float a=i*2.39996f;
             var p=V(Sin(a),Cos(a),.42f*Cos(a*9))*(.43f+.5f*Abs(Sin(a*2.1f)));
-            shards.Pole(p,p*1.45f,.0014f,.012f,i%2==0?gold:jade,5);
+            shards.Oval(p,Vector3.one*(.002f+.003f*Abs(Sin(a))),i%2==0?gold:jade,5,3);
         }
         fracture=SkyPart(shards,eye.transform,lightInk,"Dispersal");
         HideOrbit();

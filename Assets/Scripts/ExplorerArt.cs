@@ -95,6 +95,14 @@ public sealed class ExplorerArt : MonoBehaviour
         blinkAt = clock + 2.4f;
     }
 
+    public void ReachStone(float amount)
+    {
+        foreach(var side in sides)
+        {
+            side.sleeve.Turn(-53*amount,side.sign*amount*7,side.sign*amount*9);
+            side.elbow.Turn(-42*amount);
+        }
+    }
     public void Pose(float speed, bool grounded, float deltaTime, float swim=0, bool sitting=false, bool climbing=false,float vertical=0,float flight=0,float bank=0,float focus=0)
     {
         float dt = Mathf.Clamp(deltaTime, 0, .1f);

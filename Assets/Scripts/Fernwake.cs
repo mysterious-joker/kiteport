@@ -5,9 +5,11 @@ using static UnityEngine.Mathf;
 using static BayMesh;
 
 // The scene has one persistent camera, sun and volume. Runtime art is seeded per island.
+// Route tables are immutable. The reset marker must survive the single-scene reload.
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public sealed partial class Fernwake : MonoBehaviour
 {
-    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag, Book, Talk, Coda, Codex, Inquiry }
+    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag, Book, Talk, Coda, Codex, Inquiry, Garage, FieldLog, Help, Reset, LastChance, Recovery, Repose, Taking }
     Page page;
     Camera eye;
     Light sun;
@@ -69,20 +71,29 @@ public sealed partial class Fernwake : MonoBehaviour
         PreparePlots();
         Place(Stage==5?BayIsland.AureliaBed:BayIsland.AureliaSpawn,Stage==5?90:0);
         pitch=3; zoom=desiredZoom=4.35f;
+        if(progress.onStair && Stage!=5 && BayIsland.OnIncenseSteps(progress.stair))Place(progress.stair,progress.stairYaw);
         SetupSounds();
         StartGestures();
         PrepareLife();
         Furnish();
         SetUpStory();
         PrepareAurelia();
+        MakeWinter();
+        MakeJourney();
         for(int i=0;i<2;i++)bay.wavePlots[i].gameObject.SetActive((progress.samples&(1<<i))!=0);
         SetLight();
-        if (testRun) StartCoroutine(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayPerf")>=0 ? Benchmark() : CheckBay());
-        else {Follow(.1f);welcome=true;}
+        if(returnToBridge){
+            returnToBridge=false;
+            Follow(.1f);welcome=true;StartJourney();
+        }
+        else if(!testRun){Follow(.1f);welcome=true;}
+        if(ResetTrial)StartCoroutine(RestartCheck());
+        else if(testRun)StartCoroutine(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayPerf")>=0 ? Benchmark() : CheckBay());
     }
 
     void OnApplicationFocus(bool focus)
     {
+        if(!focus)previewCast=false;
         Application.targetFrameRate=focus ? 30 : 10;
         if(nativeGestures)KitepadRead(out _,out _,out _);
         gesture=Vector3.zero;
@@ -110,6 +121,7 @@ public sealed partial class Fernwake : MonoBehaviour
 
     void Place(Vector3 p, float heading)
     {
+        fallDistance=0;
         seated=false;
         body.enabled=false;
         body.transform.SetPositionAndRotation(p+Vector3.up*.07f,Yaw(heading));
@@ -175,6 +187,8 @@ public sealed partial class Fernwake : MonoBehaviour
             if(encounter==4)soundscape?.GateCall(0);
             avatar.gameObject.SetActive(true);
         }
+        previewCast=false;
+        if(p==Page.FieldLog)hintLevel=0;
         page=p; GUIUtility.keyboardControl=0;
         if(p==Page.Talk)
         {

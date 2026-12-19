@@ -11,7 +11,7 @@ public sealed partial class Fernwake
     IEnumerator PlayStudy(System.Func<string,IEnumerator> photo,bool premiere=false)
     {
         float[] marks=film==LessonCut?new[]{2f,4,6,9.1f,13.8f,17.5f}:film==ReturnCut?
-            new[]{1.1f,9.5f,13.87f,15.04f,20}:new[]{2.9f,10.8f,23.5f,28,31.8f,32.5f,34,42,49,54,59,65,71,76,81.6f,83.5f,86.6f,90.7f,94.2f,98,101,105,107.9f};
+            new[]{1.1f,9.5f,13.87f,15.04f,20}:new[]{2.9f,10.8f,23.5f,28,31.85f,33.35f,34,37.6f,42,49,54,59,65,71,76,81.6f,83.5f,86.6f,90.7f,94.2f,98,101,105,107.9f};
         string prefix=film==LessonCut?"Maple":film==ReturnCut?"Shore":"Birth";
         int index=0;
         bool show=Reel && (film!=Prologue || premiere);
@@ -176,5 +176,7 @@ public sealed partial class Fernwake
         string previous=saveFile+".pre-0.6";
         expect(File.Exists(previous) && File.ReadAllText(previous)==legacy,"0.6 migration preserves original");
         if(File.Exists(previous))File.Delete(previous);
+        expect(File.ReadAllText(saveFile+".pre-0.7")==legacy,"0.7 archive contains unchanged legacy bytes");
+        File.Delete(saveFile+".pre-0.7");
     }
 }

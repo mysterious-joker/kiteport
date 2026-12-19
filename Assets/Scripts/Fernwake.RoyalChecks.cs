@@ -46,6 +46,10 @@ public sealed partial class Fernwake
         hud=false;worldHours=11.8f;storm=.22f;pitch=0;zoom=desiredZoom=2.44f;
         for(int i=0;i<6;i++)yield return null;
         yield return photo("VeyStreet");
+        var streetFace=eye.WorldToViewportPoint(actor.Find("Coat/Portrait").position);
+        var explorerFace=eye.WorldToViewportPoint(Here+Vector3.up*1.25f);
+        expect(streetFace.z>0 && Mathf.Abs(streetFace.x-explorerFace.x)>.085f,
+            "Both characters visible before speaking "+streetFace+" "+explorerFace);
         Interact();
         expect(page==Page.Talk && encounter==8,"Vey greets returning visitor");
         if(page==Page.Talk && encounter==8)

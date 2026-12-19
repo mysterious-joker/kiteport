@@ -10,7 +10,8 @@ public sealed partial class Fernwake
     {
         if(!welcome)return;
         welcome=false;
-        if(!progress.watched)BeginFilm(Prologue);
+        if(progress.health<=0){restAt=Time.unscaledTime;Show(Page.Recovery);}
+        else if(!progress.watched)BeginFilm(Prologue);
     }
     void SwitchLabel()
     {

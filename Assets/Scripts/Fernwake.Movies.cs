@@ -12,7 +12,7 @@ public sealed partial class Fernwake
     Vector4 previousStorm;
     Quaternion priorLook;
     bool takeControl, hadWeather, showAvatar;
-    Transform shower, lastStar, shoreWave;
+    Transform shoreWave;
     static float Ease(float a,float b,float t)=>SmoothStep(0,1,InverseLerp(a,b,t));
     float Duration => film==Prologue?108:film==LessonCut?18:22;
     void BeginFilm(int cut,bool first=false)
@@ -47,12 +47,8 @@ public sealed partial class Fernwake
         if(film==0)return;
         soundscape?.Score(0,0);
         HideOrbit();
-        if(shower)
-        {
-            shower.gameObject.SetActive(false);
-            shoreWave.gameObject.SetActive(false);
-            lastStar.gameObject.SetActive(false);
-        }
+        HideStones();
+        if(shoreWave)shoreWave.gameObject.SetActive(false);
         if(lessonStage)lessonStage.gameObject.SetActive(false);
         if(film==LessonCut)for(int k=0;k<3;k++)
         {
@@ -79,6 +75,7 @@ public sealed partial class Fernwake
         if(finished==DepartureCut){AureliaTime(0);welcome=true;}
         if(finished==Prologue)
         {
+            actors[0].gameObject.SetActive(!ReadLeaf(0));
             if(!progress.watched){progress.watched=true;Save();}
             if((Here-BayIsland.AureliaSpawn).sqrMagnitude<20)
             {
@@ -164,6 +161,7 @@ public sealed partial class Fernwake
         fracture.localPosition=bind.localPosition;
         fracture.localRotation=Quaternion.Euler(12,16,8+5*breakup);
         fracture.localScale=Vector3.one*(.38f+4.3f*breakup);
+        Split(t);
     }
     void OtherBank(float t)
     {
@@ -182,29 +180,8 @@ public sealed partial class Fernwake
     }
     void PrepareRain()
     {
-        if(shower)return;
-        var rain=new BayMesh();
-        for(int i=0;i<57;i++)
-        {
-            float a=2.399963f*i;
-            var p=V(149*Sin(a),38+69*Cos(a*5),120+66*Sin(7*a));
-            float r=.112f+.16f*Abs(Sin(4*a));
-            var color=i%3==0?C(0x79d4ff):C(0xffb74e);
-            rain.Pole(p,p+V(23,36,17)*(.36f+.47f*Abs(Cos(3*a))),r,.001f,color,6);
-            rain.Oval(p,Vector3.one*(r*1.82f),C(0xfff0c2),6,4);
-        }
-        shower=rain.Finish("Stones of the lake",bay.root,lightInk,false,false);
-        var seed=new BayMesh();
-        for(int i=0;i<13;i++)
-        {
-            var a=Ring(i*2.39996f)*(.023f*i);
-            seed.Pole(a,a+V(5,12,3)*(1-.07f*i),.06f,.003f,i<4?C(0xffce71):C(0x7fbfff),5);
-        }
-        lastStar=seed.Finish("One voice",bay.root,lightInk,false,false);
-        shoreWave=Instantiate(seal,bay.root);
-        shower.gameObject.SetActive(false);
+        if(!shoreWave)shoreWave=Instantiate(seal,bay.root);
         shoreWave.gameObject.SetActive(false);
-        lastStar.gameObject.SetActive(false);
     }
     void SunAt(float hour)
     {
@@ -221,9 +198,11 @@ public sealed partial class Fernwake
     {
         // Actual geography, so later world art changes appear in the prologue.
         bool fall=t>=85 && t<100;
-        shower.gameObject.SetActive(fall);
+
+        actors[0].gameObject.SetActive(t>=Touchdown[0] && !ReadLeaf(0));
+        if(t>=85)Firefall(t);
         if(t<74)SunAt(Lerp(6.8f,18.5f,(t-47)/27));
-        if(t<52)Dolly(V(211,142,695),V(242,65,755),V(266,53,825),(t-47)/5,54);
+        if(t<52)Dolly(V(243,83,770),V(255,17,795),V(266,25,825),(t-47)/5,47);
         else if(t<57)Dolly(V(432,19,-863),V(461,43,-831),V(453,49,-733),(t-52)/5,58);
         else if(t<62)Dolly(V(452,41,442),V(550,68,431),V(620,57,590),(t-57)/5,51);
         else if(t<68)Dolly(V(871,224,-1137),V(927,248,-1166),V(1090,259,-1160),(t-62)/6,60);
@@ -232,27 +211,24 @@ public sealed partial class Fernwake
         {
             SunAt(19.36f);
             float u=Repeat(t-85,3.75f)/3.75f;
-            if(t<88.75f)Dolly(V(-330,14,102),V(-358,10,125),V(-485,60,224),u,66);
-            else if(t<92.5f)Dolly(V(600,37,417),V(636,27,454),V(620,83,592),u,60);
-            else if(t<96.25f)Dolly(V(501,45,1138),V(528,50,1176),V(636,95,1284),u,66);
-            else Dolly(V(-919,43,-564),V(-942,24,-559),V(-1123,79,-508),u,68);
-            shower.SetPositionAndRotation(eye.transform.position+eye.transform.rotation*V(44-78*u,41-109*u,0),eye.transform.rotation);
+            int id=t<88.75f?3:t<92.5f?7:t<96.25f?8:0;
+            Vector3 p=Descent(id,t);
+            Vector3 arm=id==7?V(-9,67,-19):id==8?V(38,41,11):V(-36,38,23);
+            Dolly(p+arm*1.6f,p+arm*.62f,p,u,53);
         }
         else
         {
             SunAt(Lerp(6.3f,Day,Ease(100,106,t)));
             var spot=Stations[0].at;
             float u=1-Pow(1-Clamp01((t-100)/6),3);
-            var focus=spot+V(8,77,6)*(1-u)+Vector3.up;
-            lastStar.gameObject.SetActive(t<105);
-            lastStar.position=focus;
-            lastStar.localScale=Vector3.one*(1-Ease(103,105,t));
-            float ring=Ease(104,106.6f,t);
+            var focus=Descent(0,t);
+            if(!ReadLeaf(0))actors[0].SetPositionAndRotation(spot+Vector3.up*.62f,Yaw(203));
+            float ring=Ease(Touchdown[0],106.6f,t);
             shoreWave.gameObject.SetActive(ring>0 && ring<1);
             shoreWave.position=spot+Vector3.up*.4f;
             shoreWave.localScale=Vector3.one*12f*ring;
-            Dolly(focus+V(-14,32,-32),focus+V(-2,1,-6),spot+V(0,24*(1-u),0),u,55);
-            float ease=Ease(103,108,t);
+            Dolly(focus+V(-14,32,-32),focus+V(-2,1,-6),focus,u,55);
+            float ease=Ease(104.4f,108,t);
             if((Here-BayIsland.AureliaSpawn).sqrMagnitude<8)
             {
                 eye.transform.position=Vector3.Lerp(eye.transform.position,priorEye,ease);
@@ -286,6 +262,7 @@ public sealed partial class Fernwake
             LineAt(21,28,"Neral, before there was ground",20);
             LineAt(39,46,"In the oldest songs, the rain lasted a million years.");
             LineAt(75,81,"Millions of years later, a lake fell out of the sky.");
+            LineAt(81.2f,85,Words.Pair("The wave doubled back. The amber split.","波浪折返，琥珀裂开了。"));
             LineAt(100,105.5f,Words.Pair("Aurelia     /     The morning of the fall","奥蕾莉亚     /     星陨之晨"),18);
         }
         else if(film==LessonCut)

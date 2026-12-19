@@ -116,6 +116,8 @@ public sealed partial class Fernwake
     }
     void OpenBook(int id)
     {
+        if(!ReadLeaf(0)){Notice(Words.Pair("The clasp is empty. Look for the glow by the bridge.","书扣里还没有石片。找找桥头的微光。"));return;}
+        if(!ReadLeaf(id))id=FirstDisplayed();
         margin=false;
         reading=Clamp(id,0,9);
         flick=Time.unscaledTime;
@@ -124,17 +126,18 @@ public sealed partial class Fernwake
     void Journal()
     {
         if(tracked==3 && ReadLeaf(3)){OpenBook(3);margin=true;return;}
-        OpenBook(tracked>=0?tracked:NextLeaf);
+        OpenBook(tracked>=0 && ReadLeaf(tracked)?tracked:LastLeaf());
     }
     void ReadStoryKeys(Keyboard k)
     {
         if(k.escapeKey.wasPressedThisFrame || k.jKey.wasPressedThisFrame){Show(Page.Explore);return;}
         if(page==Page.Book)
         {
-            if(k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame)OpenBook((reading+9)%10);
-            if(k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame)OpenBook((reading+1)%10);
+            if(k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame)TurnStone(-1);
+            if(k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame)TurnStone(1);
             if(k.enterKey.wasPressedThisFrame && margin)Track(3,false);
-            else if(k.enterKey.wasPressedThisFrame && LeafCount<10)Track(ReadLeaf(reading)?NextLeaf:reading,false);
+            else if(k.enterKey.wasPressedThisFrame && Charting)FollowLead();
+            else if(k.enterKey.wasPressedThisFrame && LeafCount<10)Track(NextLeaf,false);
         }
         else
         {
@@ -174,6 +177,7 @@ public sealed partial class Fernwake
         if(id<0)return "";
         if(use)
         {
+            if(id>0)LogEvent("speaker."+id,Stations[id].port,1,"I spoke with "+Stations[id].speaker+".","我见到了"+Words.Zh(Stations[id].speaker)+"。");
             encounter=id; sequence=0; showGateHint=false; response="";
             Show(Page.Talk);
         }
@@ -185,20 +189,28 @@ public sealed partial class Fernwake
         progress.leaves|=1<<id;
         tracked=NextLeaf;
         pin=-1;
+        progress.spirit=100;progress.surge=300;progress.surgeStone=id;
+        LogEvent("leaf."+id,Stations[id].port,6,"I joined “"+Titles[id]+"” to the binding.","我拼回了《"+Words.Zh(Titles[id])+"》。");
+        LearnStone(id);
+        ResolveStop(Stations[id].port);
+        if(Charting){tracked=-1;pin=OpenStop;routePin=true;}
         Chime();Save();
-        OpenBook(id);
+        BeginPickup(id);
 
     }
 
     void Pulse()
     {
         if(!ReadLeaf(0)){Track(0,false);return;}
+        if(SurfaceSpell){BorrowHeat();return;}
+        if(!SpendSpirit(6))return;
+        if(At(FirstEcho,2.65f)){BridgeMemory();return;}
         if((Here-IceSeam).sqrMagnitude<24 && !ReadLeaf(8)){IceTrace(2);return;}
         pulseAt=time;pulseOrigin=Here;
         Chime();
         if(!ReadLeaf(1) && (Here-Stations[1].at).sqrMagnitude<28*28)
         {
-            progress.translated=true;Save();
+            progress.translated=true;LogEvent("tomb",1,0,"The lock sang reed, tide, star.","石锁唱出芦苇、潮汐和星。");Save();
             Notice("The stones sing in order    /    Reed     Tide     Star");return;
         }
         if(progress.rootRequest && !ReadLeaf(2))
@@ -223,6 +235,7 @@ public sealed partial class Fernwake
             progress.listened=true; Save();Notice("A second voice says your mother's name. Vey knows it.");return;
         }
         if(BorrowHeat())return;
+        if(tracked<0 && Charting){FollowLead();Notice(AimText());return;}
         if(tracked<0 && LeafCount<10){tracked=NextLeaf;pin=-1;}
         Notice(tracked>=0?"Echo    /    "+Destination(tracked):"Echo    /    The air is full of voices");
     }
@@ -252,11 +265,11 @@ public sealed partial class Fernwake
                 break;
             case 2:
                 if(progress.blooms==7)Restore(2);
-                else {progress.rootRequest=true;Save();Track(2,false);}
+                else {progress.rootRequest=true;LogEvent("tavi",11,2,"I promised to trace the stale air.","我答应去找空气不流通的原因。");Save();Track(2,false);}
                 break;
             case 3:
                 if(progress.currentGate==3)Restore(3);
-                else {progress.divingLesson=true;Save();Track(3,false);}
+                else {progress.divingLesson=true;LogEvent("iru",5,2,"Iru offered to teach me the currents.","伊露答应教我辨认洋流。");Save();Track(3,false);}
                 break;
             case 5:
                 if((progress.leaves&31)!=31){Track(NextLeaf,false);return;}

@@ -18,7 +18,21 @@ Shader "Kiteport/Cameo"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             float _LightLevel, _CameoLantern;
-            float4 _Storm;
+            float4 _Storm, _StoryPose;
+            float3 expression(float3 p)
+            {
+                if(_StoryPose.w<.5)return p;
+                float3 q=p-float3(0,_StoryPose.z*.048,0);
+                if(q.z<.075 || q.y>-.009 || q.y<-.096)return p;
+                float2 d=(float2(abs(q.x),q.y)-float2(.041,-.036))*float2(41,43);
+                float cheek=exp(-dot(d,d))*_StoryPose.x;
+                p.y+=.0043*cheek;
+                p.z+=.0031*cheek;
+                float corner=smoothstep(.006,.023,abs(q.x));
+                p.y+=.0025*corner*_StoryPose.x*(1.-smoothstep(.0,.019,abs(q.y+.048)));
+                p.y-=.0048*_StoryPose.y*_StoryPose.z*(1.-corner)*smoothstep(.048,.051,-q.y);
+                return p;
+            }
             struct Varyings {
                 float4 pos:SV_POSITION;
                 float3 world:TEXCOORD0;
@@ -28,7 +42,7 @@ Shader "Kiteport/Cameo"
             Varyings vert(float4 pos:POSITION,half3 n:NORMAL,half4 c:COLOR)
             {
                 Varyings o;
-                o.world=TransformObjectToWorld(pos.xyz);
+                o.world=TransformObjectToWorld(expression(pos.xyz));
                 o.pos=TransformWorldToHClip(o.world);
                 o.n=TransformObjectToWorldNormal(n);
                 o.palette=half4(SRGBToLinear(c.rgb),c.a);
@@ -55,6 +69,8 @@ Shader "Kiteport/Cameo"
                 light+=half3(.99,.81,.63)*(.08+.36*close)*saturate(dot(n,key)*.67+.33);
                 light+=half3(.13,.037,.018)*skin*saturate(.36-d)*_LightLevel;
                 light+=_CameoLantern*half3(.39,.188,.072)*saturate(.62+.38*n.y);
+                // Diffused fill softens the cheek-to-jaw terminator on snow.
+                light=lerp(light,.77*light+half3(.227,.189,.17)*(.54+.46*_LightLevel),skin*close);
                 half3 color=base*light;
                 half gloss=saturate(dot(n,normalize(eye+sun.direction)));
                 color+=sun.shadowAttenuation*sun.color*((.012+skin*.055)*pow(gloss,29.)+lens*lerp(1.23,.051,step(.9,i.palette.a))*pow(gloss,80.));

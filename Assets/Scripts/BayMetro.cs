@@ -142,6 +142,7 @@ public sealed partial class BayIsland
 
     void MBlock(int i,int j,Vector3 center)
     {
+        if(i==1 && j==1){SkyParking();return;}
         var m=new BayMesh();
         var lights=new BayMesh();
         var street=new BayMesh();
@@ -475,6 +476,7 @@ public sealed partial class BayIsland
                     Vector3 post=p+V(0,0,s*(16.875f+k*33.75f));
                     deck.Pole(post,post+V(0,11,0),1,1.45f,MSteel,8);
                     Block(root,post+V(0,5.2f,0),V(2.2f,10.4f,2.2f));
+                    if(j>=5)continue;
                     MTree(deck,post+V(-12,0,0),false);
                     MLamp(deck,lamps,post+V(-19,0,0),Vector3.right);
                 }

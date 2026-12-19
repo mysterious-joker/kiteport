@@ -242,6 +242,21 @@ sealed partial class BayAudio
         gateBell.Play();
     }
 
+    public void StoneChord(int count)
+    {
+        if(nextNote==0 || muted)return;
+        double t=AudioSettings.dspTime;
+        Tone(Instrument.Felt,74,.27f,.16f,t,t+.05);
+        Tone(Instrument.Felt,81,.20f,-.23f,t,t+.35);
+        Tone(Instrument.Felt,73,.17f,-.08f,t,t+.71);
+        Tone(Instrument.Felt,74,.28f,.1f,t,t+.94);
+        if(count>=2)Tone(Instrument.Nylon,62,.20f,-.2f,t,t+.09);
+        if(count>=4)Tone(Instrument.Reed,69,.12f,.4f,t,t+.35);
+        if(count>=6)Tone(Instrument.Bass,38,.12f,-.12f,t,t+.70);
+        if(count>=8)Tone(Instrument.Reed,78,.14f,-.32f,t,t+.90);
+        if(count==10)Tone(Instrument.Felt,86,.19f,.11f,t,t+1.52);
+    }
+
     public void Chime()
     {
         if(cue && !muted) effects.PlayOneShot(cue,.107f);

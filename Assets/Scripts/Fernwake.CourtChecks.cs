@@ -42,17 +42,17 @@ public sealed partial class Fernwake
         Show(Page.Explore);hud=false;
         Place(CatHome+V(1.21f,0,-2.22f),-17);
         worldHours=12;SpiritTick(.1f);
-        expect(!SpiritNear,"The guide sleeps in daylight");
+        expect(!SpiritNear && lanternCat && lanternCat.gameObject.activeSelf,"The guide rests on the path in daylight");
         worldHours=22;SpiritTick(.1f);
         expect(SpiritNear && Resources.Load<Shader>("BaySpirit").isSupported,"Meet Yoru after sunset");
         yaw=-1;pitch=12;zoom=desiredZoom=2.25f;cameraReady=false;
         yield return photo("Yoru");
-        expect(CourtPrompt(true).Contains("five-tailed") && lanternStop==0,"Accept Yoru's invitation");
+        expect(!string.IsNullOrEmpty(CourtPrompt(true)) && lanternStop==0,"Accept Yoru's invitation");
         for(int i=0;i<230;i++)SpiritTick(1f/30);
         var waits=lanternCat.transform.position;
         for(int i=0;i<30;i++)SpiritTick(1f/30);
         expect(lanternStop>0 && waits==lanternCat.transform.position,"Yoru waits for the player");
-        for(int i=0;i<8 && lanternStop<LanternPath.Length;i++)
+        for(int i=0;i<13 && lanternStop<LanternPath.Length;i++)
         {
             Place(lanternCat.transform.position+Vector3.back,-90);
             for(int j=0;j<122;j++)SpiritTick(1f/30);

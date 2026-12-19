@@ -588,7 +588,7 @@ public static partial class BayCreatures
 // Each bone is a direct child of the actor, so steps need no world-space IK target.
 public sealed partial class BayCreatureMotion : MonoBehaviour
 {
-    public enum Actor { Dinosaur, Otter, Ferry, Spirit }
+    public enum Actor { Dinosaur, Otter, Ferry, Spirit, Cat }
     public Actor actor;
     Transform[] bones;
     Vector3[] rest;
@@ -613,6 +613,8 @@ public sealed partial class BayCreatureMotion : MonoBehaviour
 
     void OnDestroy()
     {
+        if(pawShade)Destroy(pawShade);
+        if(pawPaint)Destroy(pawPaint);
         if(mesh) Destroy(mesh);
         if(texture) Destroy(texture);
         if(material) Destroy(material);
@@ -627,6 +629,7 @@ public sealed partial class BayCreatureMotion : MonoBehaviour
     {
         if(bones==null) return;
         float t=Time.time;
+        if(actor==Actor.Cat){CatPose(t);return;}
         if(actor==Actor.Spirit){SpiritPose(t);return;}
         if(actor==Actor.Ferry)
         {

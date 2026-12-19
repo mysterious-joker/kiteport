@@ -10,7 +10,7 @@ public sealed partial class Fernwake
         // the crown, collar clasp and embroidery. The central one is broken.
         static readonly Color moon=C(0xe7f1ff),lake=C(0x29bad0),deep=C(0x14234c),
             lilac=C(0xb9b6ee),snow=C(0xf3e7d9),port=C(0x85344f),blue=C(0x315c9a);
-        Transform braid,train,earL,earR;
+        Transform train,earL,earR;
         float previousBearing,wind;
         static void Jewel(BayMesh m,Vector3 p,Vector3 radius,Color c)
         {
@@ -48,88 +48,83 @@ public sealed partial class Fernwake
                 foreach(int s in both)m.Pole(center+d*.52f,center+d*.76f+r*s,radius*.061f,radius*.037f,c,5);
             }
         }
+        // Two soft twists with loose temple curls. The hair follows the
+        // skull in profile instead of forming a second high knot above it.
         void Coronation(BayMesh m,BayMesh lit)
         {
-            // A high folded knot is set behind a low asymmetrical part.
-            // The sweep from that part overlaps the temple, leaving an ear
-            // showing on one side and the other tucked behind the plait.
-            var glint=C(0x8b89c7);
-            m.Oval(V(0,.096f,.031f),V(.099f,.065f,.077f),hair,28,14);
-            m.Oval(V(0,.042f,-.046f),V(.117f,.117f,.123f),hair,34,19);
-            m.Oval(V(-.025f,.119f,-.069f),V(.105f,.079f,.098f),hair,30,17);
-            m.Oval(V(.044f,.087f,-.134f),V(.097f,.112f,.085f),hair,28,18);
-            m.Oval(V(.019f,-.038f,-.119f),V(.118f,.108f,.078f),hair*.8f,26,14);
+            var warm=C(0xa15148);
+            m.Oval(V(0,.036f,-.042f),V(.126f,.12f,.116f),hair,38,23);
+            m.Oval(V(0,.102f,.016f),V(.104f,.068f,.098f),hair,34,20);
+            m.Oval(V(0,-.017f,-.082f),V(.121f,.091f,.064f),hair*.84f,28,16);
             foreach(int s in both)
             {
-                Vector3 X(float x,float y,float z)=>V(x*s,y,z);
-                for(int i=0;i<20;i++)
+                Vector3 H(float x,float y,float z)=>V(x*s,y,z);
+                for(int j=0;j<17;j++)
                 {
-                    float t=i/19f,high=.007f*Sin(i*2);
-                    var p=V(-.032f,.082f+.093f*t,.092f-.158f*t);
-                    var a=X(.057f,.033f+.16f*t+high,.151f-.178f*t);
-                    var b=X(.147f,.058f+.056f*t,.064f-.262f*t);
-                    var end=X(.096f,-.037f+.108f*t,-.079f-.076f*t);
-                    Strand(m,hair*(1+.19f*Sin(i*2)),.017f,.008f,p,a,b,end,16,.83f);
-                    var lift=X(.005f,.015f,.011f);
-                    Strand(m,i%4==0?glint:hair*1.46f,.0013f,.00012f,p+lift,a+lift,b+lift,end,16);
+                    float t=j/16f;
+                    var a=V(-.027f,.083f+.078f*t,.099f-.099f*t);
+                    var b=H(.068f,.048f+.132f*t,.155f-.078f*t);
+                    var c=H(.132f,.061f+.063f*t,.085f-.116f*t);
+                    var d=H(.112f,-.008f+.051f*t,-.035f-.073f*t);
+                    Strand(m,Color.Lerp(hair,warm,.17f+.115f*Sin(j*2)),.016f,.012f,a,b,c,d,16);
+                    if(j%3==0)
+                    {
+                        var edge=V(s*.007f,.006f,.013f);
+                        Strand(m,warm,.0011f,.0005f,a+edge,b+edge,c+edge,d+edge,16);
+                    }
                 }
-                for(int i=0;i<6;i++)
-                {
-                    float k=i*.004f;
-                    Strand(m,i%2==0?glint:hair,.0036f,.00026f,
-                        X(.09f,.047f+k,.067f),X(.07f+k,-.02f,.084f),X(.14f,-.08f+k,.016f),
-                        X(.094f,-.158f+.008f*i,.024f),14);
-                }
-                // An openwork crest instead of a solid crown. Gold leaf above
-                // a band of enamel, alternately branching and drawing inward.
-                Vector3 Crest(float a,float h,float r=0)=>X((.13f+r)*Sin(a),h,(.131f+r)*Cos(a)-.014f);
-                for(int j=0;j<22;j++)
-                {
-                    float a=1.86f*j/22,b=1.86f*(j+1)/22;
-                    Vector3 Band(float v,float y)=>Crest(v,.077f+.026f*Sin(2*v)+y);
-                    m.Pole(Band(a,0),Band(b,0),.0062f,.0062f,gold,8);
-                    m.Pole(Band(a,.012f),Band(b,.012f),.0037f,.0037f,moon,6);
-                    if(j%2==1)Jewel(m,Band(a,.011f)+X(.006f*Sin(a),0,.006f*Cos(a)),V(.004f,.005f,.004f),lake);
-                }
+                // Falling locks sit outside the eyelash silhouette.
                 for(int i=0;i<4;i++)
                 {
-                    float a=.396f*i;
-                    float h=i==0?.247f:i==1?.195f:i==2?.216f:.166f;
-                    var low=Crest(a,.085f+.026f*Sin(a*2));
-                    var tip=Crest(a,h,.028f);
-                    var centre=Crest(a,(h+low.y)*.5f,.017f);
-                    foreach(int e in both)
-                    {
-                        if(i==0 && e<0)continue;
-                        var k=Crest(a+e*.185f,.138f,.011f);
-                        Strand(m,gold,.0034f,.0011f,low,k,Crest(a+e*.12f,h-.046f,.021f),tip,12);
-                        var sprig=Crest(a+e*.165f,h-.018f,.029f);
-                        m.Pole(centre,sprig,.0028f,.0005f,moon,6);
-                        lit.Oval(sprig,Vector3.one*.0029f,lake,6,4);
-                    }
-                    m.Pole(low,tip,.0028f,.0011f,moon,6);
-                    if(i==0 && s<0)continue;
-                    Jewel(m,centre+X(0,0,.003f),V(.009f,.025f,.008f),i%2==0?lake:lilac);
-                    Jewel(m,tip,V(.0036f,.009f,.0036f),snow);
+                    var p=H(.094f+i*.004f,.052f,.07f-i*.01f);
+                    var q=H(.134f,-.006f,.064f);
+                    var d=H(.105f,-.079f,.043f+i*.008f);
+                    Strand(m,i==2?warm:hair,.012f,.0008f,p,q,H(.097f,-.027f,.099f),d,17);
                 }
-                Strand(m,gold,.0021f,.0011f,X(.067f,.091f,.111f),X(.058f,.077f,.116f),
-                      X(.03f,.069f,.116f),V(0,.055f,.116f));
+                m.Oval(H(.115f,-.032f,-.057f),V(.041f,.042f,.045f),port,20,12);
+                Jewel(m,H(.133f,-.029f,-.019f),V(.014f,.015f,.009f),lake);
+                m.Oval(H(.122f,-.021f,.009f),Vector3.one*.007f,moon,10,7);
             }
-            Jewel(m,V(0,.055f,.117f),V(.007f,.015f,.007f),lake);
+            // A low circlet of three nodding snowdrop flowers. The light
+            // catches porcelain petals backed by a narrow silver wire.
+            Vector3 Hoop(float a)=>V(Sin(a)*.116f,.135f-.022f*Cos(a),Cos(a)*.11f+.008f);
+            for(int j=0;j<52;j++)m.Pole(Hoop(j*PI/26),Hoop((j+1)*PI/26),.0042f,.0042f,gold,9);
+            for(int k=-2;k<=2;k++)
+            {
+                var p=Hoop(k*.408f);
+                float h=k==0?.078f:Abs(k)==1?.055f:.031f;
+                float r=k==0?1:Abs(k)==1?.82f:.64f;
+                var tip=p+V(k*.008f,h,.013f);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Strand(m,gold,.0023f,.0015f,p,p+V(.028f*side,h*.31f,0),
+                        tip+V(side*.017f,.003f,-.009f),tip,13);
+                }
+                Jewel(m,p+V(0,-.003f,.007f),new Vector3(.006f,.008f,.005f),lake);
+                for(int j=-1;j<=1;j++)
+                {
+                    var foot=tip+V(.015f*j,-.028f+j*j*.004f,.007f-.002f*Abs(j))*r;
+                    Strand(m,j==0?moon:lilac,.005f,.0013f,tip,tip+V(.009f*j,-.008f,.006f),foot-Vector3.up*.003f,foot,11);
+                    m.Oval(Vector3.Lerp(tip,foot,.58f),V(.006f,.01f,.004f)*r,moon,10,7);
+                }
+                Jewel(m,tip,V(.006f,.008f,.006f)*r,gold);
+                lit.Oval(tip+Vector3.up*.006f,Vector3.one*.0022f,moon,8,5);
+            }
         }
 
         void Winter(BayMesh skirt,BayMesh m,BayMesh hand)
         {
             Loft(skirt,deep,0,56,.053f,
-                Level(.032f,.328f,.274f,-.042f),Level(.135f,.318f,.258f,-.029f),
+                Level(.124f,.328f,.274f,-.042f),Level(.195f,.318f,.258f,-.029f),
                 Level(.404f,.263f,.201f,-.019f),Level(.769f,.218f,.154f),
                 Level(.919f,.177f,.137f),Level(1.06f,.143f,.114f));
-            Loft(skirt,moon,0,56,.053f,Level(.05f,.335f,.277f,-.042f),Level(.074f,.333f,.275f,-.04f));
-            Loft(skirt,lake,0,56,.053f,Level(.093f,.33f,.272f,-.036f),Level(.102f,.328f,.269f,-.034f));
+            Loft(skirt,moon,0,56,.053f,Level(.134f,.335f,.277f,-.042f),Level(.157f,.333f,.275f,-.04f));
+            Loft(skirt,lake,0,56,.053f,Level(.177f,.33f,.272f,-.036f),Level(.187f,.328f,.269f,-.034f));
             foreach(int s in both)
             {
                 Vector3 X(float x,float y,float z)=>V(x*s,y,z);
-                skirt.Oval(X(.1f,.046f,.102f),V(.062f,.054f,.142f),ink,15,8);
+                skirt.Oval(X(.11f,.071f,.083f),V(.083f,.073f,.154f),C(0x603345),19,10);
+                skirt.Oval(X(.11f,.142f,.035f),V(.082f,.081f,.099f),port,16,8);
                 Strand(skirt,blue,.043f,.028f,X(.047f,.99f,.126f),X(.056f,.629f,.196f),
                     X(.165f,.394f,.191f),X(.196f,.116f,.185f),21,.32f);
                 Strand(skirt,gold,.005f,.003f,X(.023f,1.003f,.143f),X(.029f,.733f,.186f),
@@ -142,7 +137,7 @@ public sealed partial class Fernwake
                     Jewel(skirt,p,V(.006f,.009f,.006f),lake);
                 }
                 // Structured upper sleeve over a tapered cuff. The raised
-                // hand opens against the sky as she describes the expedition.
+                // mitten tips forward as she describes the expedition.
                 var sleeve=s>0?hand:m;
                 var shoulder=X(.175f,1.408f,.003f);
                 var elbow=X(.247f,1.106f,.022f);
@@ -156,24 +151,26 @@ public sealed partial class Fernwake
                 sleeve.Pole(wrist-axis*.071f,wrist,.055f,.058f,deep,20);
                 for(int j=0;j<2;j++)sleeve.Pole(wrist-axis*(.068f*j+.004f),wrist-axis*(.068f*j-.004f),
                     .059f,.059f,gold,22);
-                var palm=wrist+axis*.044f;
-                sleeve.Oval(palm,V(.037f,.025f,.057f),skin,19,10);
-                for(int j=0;j<4;j++)
-                {
-                    var p=palm+X(.0175f*j-.026f,.003f,.026f);
-                    float len=j==1?.083f:j==3?.061f:.073f;
-                    var tip=p+X(.003f*j-.034f,-.028f-j*.004f,len);
-                    Strand(sleeve,skin,.0104f,.0071f,p,p+X(-.01f,-.011f,.04f),tip+X(.004f,.017f,-.018f),tip,10,.93f);
-                    sleeve.Oval(tip,Vector3.one*.0071f,skin,8,5);
-                    if(j==2)
-                    {
-                        sleeve.Pole(p+X(-.003f,-.002f,.009f),p+X(-.007f,-.004f,.017f),.011f,.011f,gold,9);
-                        Jewel(sleeve,p+X(-.004f,.009f,.015f),Vector3.one*.0065f,lake);
-                    }
-                }
-                Strand(sleeve,skin,.016f,.009f,palm+X(-.023f,-.005f,-.018f),
-                    palm+X(-.061f,-.011f,.001f),palm+X(-.064f,-.021f,.028f),palm+X(-.059f,-.026f,.046f));
+                var palm=wrist+axis*.066f;
+                sleeve.Oval(palm,V(.057f,.047f,.075f),port,20,12);
+                sleeve.Oval(palm+X(-.049f,.016f,.007f),V(.021f,.028f,.042f),port,14,9);
+                sleeve.Pole(wrist-axis*.041f,wrist-axis*.002f,.059f,.061f,snow,18);
+                for(int j=0;j<3;j++)
+                    sleeve.Pole(palm+X(.042f,-.021f,.012f*j),palm+X(.051f,.022f,.012f*j),.0029f,.0029f,gold,6);
             }
+            // An oilskin field pocket holds a gilded sounding fork and a
+            // calibrated ice pin. The two tines have different coloured tips.
+            var pouch=V(-.057f,.819f,.158f);
+            m.Oval(pouch,V(.128f,.116f,.053f),C(0x795343),23,14);
+            m.Oval(pouch+V(.001f,.044f,.011f),V(.129f,.061f,.062f),C(0xb76a4b),24,14);
+            Jewel(m,pouch+V(0,.003f,.065f),V(.019f,.022f,.011f),gold);
+            foreach(int d in both)
+            {
+                var a=pouch+V(.05f+d*.018f,.087f,0);
+                m.Pole(a,a+Vector3.up*.137f,.009f,.008f,gold,9);
+                Jewel(m,a+Vector3.up*.137f,V(.012f,.014f,.012f),d==1?moon:lake);
+            }
+            m.Pole(pouch+V(-.066f,.08f,0),pouch+V(-.094f,.173f,0),.011f,.012f,moon,8);
             Loft(m,blue,0,40,.012f,Level(.869f,.189f,.139f),Level(.986f,.157f,.13f),
                 Level(1.09f,.138f,.119f),Level(1.176f,.149f,.125f),Level(1.285f,.174f,.149f,.009f),
                 Level(1.384f,.194f,.122f),Level(1.459f,.178f,.103f),Level(1.495f,.074f,.068f));
@@ -210,62 +207,104 @@ public sealed partial class Fernwake
 
         void Drape()
         {
-            foreach(int s in both)
+            foreach(int side in both)
             {
-                var pendant=new BayMesh();
-                Jewel(pendant,Vector3.zero,Vector3.one*.007f,gold);
-                pendant.Pole(Vector3.zero,V(0,-.044f,0),.0014f,.001f,gold,6);
-                Jewel(pendant,V(0,-.051f,0),V(.006f,.017f,.006f),lake);
-                var e=pendant.Finish("Drop pearl",head,finish,false,false);
-                e.localPosition=V(.105f*s,-.04f,.023f);
-                if(s<0)earL=e;else earR=e;
-            }
-            // Three interwoven strands along the far shoulder.
-            var tail=new BayMesh();
-            for(int j=0;j<3;j++)
-            for(int i=0;i<36;i++)
-            {
-                Vector3 Knot(float u)
+                // Each little bunch has a separate swing pivot below its bow.
+                var tail=new BayMesh();
+                for(int j=0;j<9;j++)
                 {
-                    float a=10*PI*u+j*PI*2/3;
-                    float r=Lerp(.034f,.014f,u);
-                    return V(.09f*Sin(u*PI*.82f)+r*Sin(a),-.768f*u,
-                        -.084f*Sin(u*PI*.67f)+r*.79f*Sin(2*a));
+                    float a=j*2.4f;
+                    var start=V(.015f*Cos(a),0,.013f*Sin(a));
+                    var middle=V(.047f*side+.029f*Cos(a),-.067f,.055f+.025f*Sin(a));
+                    Strand(tail,j%3==1?hair*1.23f:hair,.014f,.019f,start,start+V(.01f*side,-.033f,-.02f),
+                        middle+V(.031f*side,.012f,-.051f),middle,15);
+                    tail.Oval(middle,Vector3.one*.0192f,j%3==1?hair*1.23f:hair,16,9);
+                    Strand(tail,j%3==1?hair*1.23f:hair,.019f,.0007f,middle,middle+V(-.014f*side,-.008f,.022f),
+                        middle+V(-.019f*side,-.026f,.044f),middle+V(-.021f*side,.009f+.006f*Sin(a),.068f),16);
                 }
-                float t=i/36f;
-                tail.Pole(Knot(t),Knot(t+1f/36),.036f-.023f*t,.0355f-.023f*t,
-                    j==0?hair:j==1?C(0x555287):C(0x7773a6),9);
+                var t=tail.Finish("Ribbon curls",head,finish);
+                t.localPosition=V(.116f*side,-.045f,-.071f);
+                if(side<0)earL=t;else earR=t;
             }
-            Jewel(tail,V(.05f,-.767f,-.074f),V(.027f,.044f,.027f),gold);
-            braid=tail.Finish("Interwoven braid",head,finish);
-            braid.localPosition=V(.045f,.048f,-.139f);
+            // A quilted knee-length cape with a double embroidered border.
             var cloak=new BayMesh();
-            for(int j=0;j<=18;j++)
-            for(int i=0;i<=44;i++)
+            Vector3 Cape(float u,float t)
             {
-                float t=j/18f,u=i/22f-1;
-                float w=.227f+.193f*t;
-                float z=-.062f-.289f*t-.11f*Sin(t*PI)+(.086f+.19f*t)*u*u;
-                var p=V(u*w,-1.414f*t+.121f*t*u*u,z+.023f*Cos(6*PI*u+t));
-                int k=cloak.Point(p,V(-.43f*Sin(6*PI*u+t),.19f,-1).normalized,
-                    i==0||i==44||j==18?gold:i==1||i==43?port:Color.Lerp(blue,deep,t));
-                if(j>0 && i>0)cloak.Quad(k-46,k-45,k,k-1);
+                float angle=u*PI*.59f;
+                float r=.23f+.129f*t+.018f*Cos(PI*u*6)*t;
+                return V(Sin(angle)*r,-.964f*t+.142f*u*u*t,-Cos(angle)*r*1.02f);
             }
-            train=cloak.Finish("Lined mantle",body,finish);
-            train.localPosition=V(0,1.445f,-.02f);
+            for(int j=0;j<=22;j++)
+            for(int i=0;i<=48;i++)
+            {
+                float t=j/22f,u=i/24f-1;
+                var n=Vector3.Cross(Cape(u+.01f,t)-Cape(u-.01f,t),Cape(u,t+.01f)-Cape(u,t-.01f)).normalized;
+                int k=cloak.Point(Cape(u,t),n,i==0||i==48||j==22?gold:j==21?moon:Color.Lerp(C(0x128282),deep,t));
+                if(j>0 && i>0)cloak.Quad(k-50,k-49,k,k-1);
+            }
+            for(int j=-8;j<=8;j++)
+            {
+                float u=j*.102f;
+                var at=Cape(u,.834f);
+                var across=(Cape(u+.012f,.834f)-Cape(u-.012f,.834f)).normalized;
+                var outwards=new Vector3(at.x,0,at.z).normalized;
+                for(int i=0;i<6;i++)
+                {
+                    var a=PI*i/3;
+                    var p=at+outwards*.008f;
+                    var b=p+.033f*(across*Sin(a)+Vector3.up*Cos(a));
+                    cloak.Pole(p,b,.0037f,.0021f,moon,5);
+                }
+                Jewel(cloak,at+outwards*.009f,Vector3.one*.012f,gold);
+            }
+            train=cloak.Finish("Snowdrop mantle",body,finish);
+            train.localPosition=V(0,1.407f,-.008f);
             previousBearing=actor.eulerAngles.y;
+            skinRenderer=head.GetComponent<MeshRenderer>();
+            lipRenderer=mouth.GetComponent<MeshRenderer>();
+            expression=new MaterialPropertyBlock();
         }
+
+        MaterialPropertyBlock expression;
+        MeshRenderer skinRenderer,lipRenderer;
+        float attention,grin;
+        public void Listen(Vector3 visitor,float dt)
+        {
+            var toward=Vector3.ProjectOnPlane(visitor-actor.position,Vector3.up);
+            if(toward.sqrMagnitude>.01f && toward.sqrMagnitude<20)
+                actor.rotation=Quaternion.RotateTowards(actor.rotation,Quaternion.LookRotation(toward),dt*128);
+            var d=actor.InverseTransformPoint(visitor);
+            attention=Lerp(attention,d.sqrMagnitude<85?Clamp(Atan2(d.x,d.z)*Rad2Deg,-29,29):0,1-Exp(-7*dt));
+        }
+
+        public void Smile(float smile,float say)
+        {
+            expression.SetVector("_StoryPose",new Vector4(smile,say,0,1));
+            skinRenderer.SetPropertyBlock(expression);
+            expression.SetVector("_StoryPose",new Vector4(smile,say,1,1));
+            lipRenderer.SetPropertyBlock(expression);
+        }
+
         void Wind(float dt,float word)
         {
             float heading=actor.eulerAngles.y;
             wind=Lerp(wind,Clamp(DeltaAngle(previousBearing,heading)/Max(dt,.01f),-125,125),1-Exp(-6*dt));
             previousBearing=heading;
             float t=phase;
-            braid.localRotation=Quaternion.Euler(1.4f*Sin(t*2),-.12f*wind,2*Sin(1.9f*t)+.056f*wind);
+            float peek=Sin(t*1.46f);
+            grin=Lerp(grin,.3f+.39f*talking+.21f*peek,1-Exp(-7*dt));
+            float eagerness=talking*(.5f+.5f*word);
+            head.localRotation=Quaternion.Euler(-3.2f+1.8f*peek-talking*3+eagerness*4,
+                attention*(1-talking)+Sin(phase*.94f)*2,3.3f*peek+eagerness*3);
+            body.localPosition=V(.014f*Sin(t*1.7f),.011f*peek+.013f*eagerness,.02f*eagerness);
+            body.localRotation=Quaternion.Euler(1.3f*eagerness,.077f*attention,0);
             train.localRotation=Quaternion.Euler(1.9f+1.5f*Sin(t*1.63f),-.079f*wind,0);
-            earL.localRotation=Quaternion.Euler(3*Sin(t*3),0,.075f*wind+word*2);
-            earR.localRotation=Quaternion.Euler(4*Cos(t*3),0,.092f*wind+word*3);
-            gesture.localRotation=Quaternion.Euler(-2-talking*(12+word*8),-talking*6,talking*4);
+            earL.localRotation=Quaternion.Euler(4*Sin(t*3),0,.075f*wind+word*2);
+            earR.localRotation=Quaternion.Euler(6*Cos(t*3),0,.092f*wind+word*3);
+            gesture.localRotation=Quaternion.Euler(-4-talking*(12+word*16),-talking*6,talking*4);
+            mouth.localScale=Vector3.one;
+            pupils.localPosition=V(.0007f*word-.00048f*talking,.00083f*peek+.00053f*talking,.00039f);
+            Smile(grin,openness);
         }
     }
 }

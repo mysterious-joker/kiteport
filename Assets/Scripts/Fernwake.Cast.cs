@@ -5,7 +5,7 @@ using static BayMesh;
 public sealed partial class Fernwake
 {
     readonly Transform[] actors=new Transform[10],gates=new Transform[6],flowersToWake=new Transform[3];
-    Transform meteorShower,replyVessel,glyphs;
+    Transform replyVessel,glyphs;
     static readonly int[] Dyes={0xf5ad38,0xff811f,0x44c8a2,0x04a4df,0xc64452,0x5bd9c4,0xe27237,0x48e4f1,0xb6a4ff,0xffd56d};
 
     void SetUpStory()
@@ -49,16 +49,6 @@ public sealed partial class Fernwake
             flowersToWake[i]=petals.Finish("Root flower",bay.root,lightInk,false,false);
             flowersToWake[i].position=Roots[i];
         }
-        var constellation=new BayMesh();
-        for(int i=0;i<29;i++)
-        {
-            float a=3.4f*i;
-            var p=V(43*Sin(a),19+18*Cos(5*a),65+25*Sin(a*2));
-            var c=Color.Lerp(C(0x50e6ff),C(0xffbd45),.5f+.5f*Cos(a));
-            constellation.Pole(p,p+V(7,5,8),.22f,.02f,c,5);
-            constellation.Oval(p,Vector3.one*.34f,c,6,4);
-        }
-        meteorShower=constellation.Finish("The falling lake",bay.root,lightInk,false,false);
         BuildReply();
         bay.GrowOrchard(lightInk);
         StoryWorld(0);
@@ -75,23 +65,14 @@ public sealed partial class Fernwake
             // A thin piece of basalt hangs inside a droplet of the lake.
             // The same five gold clasps reappear on the reader's spine.
             var heart=up*.4f;
-            m.Box(heart,V(.49f,.65f,.084f),dark);
-            m.Box(heart+V(0,0,.043f),V(.439f,.605f,.016f),C(0x236166));
-            foreach(int s in new[]{-1,1})
+            // The inlay is an instance of the same stone used in the fall.
+            for(int i=0;i<36;i++)
             {
-                m.Box(heart+V(0,s*.32f,0),V(.504f,.025f,.097f),gold);
-                m.Box(heart+V(.238f*s,0,0),V(.022f,.65f,.099f),gold);
-                for(int k=-2;k<=2;k++)
-                {
-                    float h=.22f-.026f*Abs(k);
-                    m.Box(heart+V(k*.056f,s*h,.055f),V(.013f,.085f,.013f),gold);
-                }
+                Vector3 Edge(float k)=>heart+V(.32f*Cos(k*PI/18),.42f*Sin(k*PI/18),0);
+                m.Pole(Edge(i),Edge(i+1),.006f,.006f,gold,5);
+                if(i%7==0)m.Oval(Edge(i),Vector3.one*.026f,white,7,4);
             }
-            for(int j=-2;j<=2;j++)
-                m.Box(heart+V(-.24f,j*.131f,0),V(.092f,.043f,.116f),gold);
-            m.Box(heart+V(0,0,.058f),V(.181f,.181f,.029f),gold,Quaternion.Euler(0,0,45));
-            m.Oval(heart+V(0,0,.079f),V(.093f,.097f,.053f),C(0x01b8c7),8,4);
-            lit.Oval(heart,V(.39f,.51f,.26f),C(0xff7d05),11,7,.06f,.85f);
+            lit.Oval(heart,V(.33f,.43f,.034f),C(0xff7d05),11,7,.06f,.85f);
             for(int j=0;j<40;j++)
             {
                 Vector3 At(int k)=>heart+Quaternion.Euler(32,0,23)*Ring(k*.05f*PI)*.51f;
@@ -144,9 +125,6 @@ public sealed partial class Fernwake
         Melt();
         bay.WheelTime(dt,progress.frost);
         bay.OrchardTick(time,progress.blooms==7);
-        meteorShower.gameObject.SetActive(!ReadLeaf(0) && Vector3.Distance(Here,BayIsland.AureliaSpawn)<138);
-        float rain=Repeat(time*.18f,1);
-        meteorShower.position=Stations[0].at+V(16-rain*39,18-rain*28,11-rain*38);
         actors[0].gameObject.SetActive(!ReadLeaf(0));
         actors[0].SetPositionAndRotation(Stations[0].at+V(0,.62f+.1f*Sin(3*time),0),Yaw(203+25*Sin(time*1.35f)));
         glyphs.gameObject.SetActive(progress.translated && !ReadLeaf(1));

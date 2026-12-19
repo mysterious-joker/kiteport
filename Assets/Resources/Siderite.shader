@@ -34,7 +34,7 @@ Shader "Kiteport/Siderite"
                 float crystal=step(i.c.r+.4,i.c.g);
                 float3 c=i.c*i.c;
                 float shine=pow(saturate(dot(ref,glint)),35.);
-                float strip=pow(1.-abs(ref.x*.83+.17*ref.y+.17*sin(_Time.y*1.8)),12.);
+                float strip=pow(saturate(1.-abs(ref.x*.83+.17*ref.y+.17*sin(_Time.y*1.8))),12.);
                 float edge=pow(saturate(1.-dot(n,eye)),3.);
                 float3 surface=c*(.24+.97*saturate(dot(n,glint)))*(.69+.42*speck+.24*dust);
                 surface+=float3(.23,.56,.97)*(.34*edge+.14*strip)+lerp(float3(.15,.33,.5),float3(1.,.76,.38),metal)

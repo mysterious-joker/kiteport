@@ -85,6 +85,11 @@ public sealed partial class Fernwake
         width=Screen.width/scale; height=Screen.height/scale;
         if(welcome)TitleCard();
         else if(film!=0)FilmCaption();
+        else if(page==Page.Garage) GarageHud();
+        else if(page==Page.FieldLog) LogHud();
+        else if(page==Page.Taking) PickupHud();
+        else if(page==Page.Recovery || page==Page.Repose) RecoveryHud();
+        else if(page==Page.Help || page==Page.Reset || page==Page.LastChance) SettingsExtra();
         else if(page==Page.Codex)FieldNotes();
         else if(page==Page.Coda)CodaCaption();
         else if(page==Page.Book)StoneBook();
@@ -106,6 +111,8 @@ public sealed partial class Fernwake
         Text(84,55,195,23,$"{(int)Day:00}:{FloorToInt(Day*60)%60:00}    /    Day {DayNumber}",14,mint,true);
         Wayfinder();
         BookHud();
+        VitalHud();
+        GarageRibbon();
         if(sailing) {Hint("Crossing to "+(outbound?"Harbour market":"Otter Pier"),height-75,314,paper);return;}
         float rx=width-267;
         Plate(rx,22,243,49,tint,18);
@@ -186,7 +193,7 @@ public sealed partial class Fernwake
     void Panel()
     {
         Fill(new Rect(0,0,width,height),new Color(.024f,.095f,.105f,.42f));
-        float h=page switch {Page.Map=>558,Page.Bag=>460,Page.Shop=>324,Page.Ferryman=>264,_=>534};
+        float h=page switch {Page.Map=>558,Page.Bag=>544,Page.Shop=>324,Page.Ferryman=>264,_=>534};
         float w=page==Page.Map?734:526;
         float x=(width-w)*.5f,y=(height-h)*.5f;
         Plate(x,y,w,h,paper,26);
@@ -195,18 +202,19 @@ public sealed partial class Fernwake
         if(page==Page.Menu && Button(x+255,y-3,137,32,Words.Pick("F2   简体中文","F2   English"),true))Words.Set(!Words.Chinese);
         if(Button(x+w-124,y-3,64,32,"Esc")){Show(Page.Explore);return;}
         y+=33;
-        string title=page switch {Page.Map=>localChart?"Fernwake Bay":"World atlas",Page.Bag=>"Backpack",Page.Ferryman=>"Pip’s ferry",Page.Shop=>BayIsland.Shops[room],_=>Words.Pair("Settings","设置")};
+        string title=page switch {Page.Map=>townChart?"Aurelia":localChart?"Fernwake Bay":"World atlas",Page.Bag=>"Backpack",Page.Ferryman=>"Pip’s ferry",Page.Shop=>BayIsland.Shops[room],_=>Words.Pair("Settings","设置")};
         Text(x,y,w-63,44,title,30,ink,true);
         if(page==Page.Bag || page==Page.Shop)
             Text(x+332,y,134,44,progress.coins+" coins",17,sea,true,TextAnchor.MiddleRight);
         y+=54;
         if(page==Page.Map)
         {
-            if(Button(x+514,y-54,158,32,localChart?"World atlas":"Fernwake Bay"))localChart=!localChart;
-            if(!localChart && Button(x+346,y-54,158,32,marking?"Mode   /   Pin":"Mode   /   Travel",true))marking=!marking;
-            if(!localChart && pin>=0 && Button(x+222,y-54,112,32,"Clear pin"))pin=-1;
-            Text(x,y-11,661,23,localChart?"Choose a local stop to travel.":marking?"Choose a destination to follow its bearing. Orange shows your position.":"Choose a destination to visit, or switch to Pin to navigate there yourself.",15,ink);
-            if(localChart) Atlas(x,y+16);else WorldMap(x,y+16);
+            if(Button(x+541,y-54,132,32,localChart?"World atlas":"Fernwake Bay")){localChart=!localChart;townChart=false;}
+            if(Button(x+411,y-54,121,32,townChart?"World atlas":"Aurelia")){townChart=!townChart;localChart=false;}
+            if(!townChart && !localChart && Button(x+245,y-54,156,32,marking?"Mode   /   Pin":"Mode   /   Travel",true))marking=!marking;
+            if(!localChart && pin>=0 && Button(x+419,y-86,112,29,"Clear pin"))pin=-1;
+            Text(x,y-11,661,23,townChart?Words.Pair("Choose a landmark to walk there. Your position is shown in orange.","点选地标，步行前往。橙色圆点是你的位置。"):localChart?"Choose a local stop to travel.":marking?"Choose a destination to follow its bearing. Orange shows your position.":"Choose a destination to visit, or switch to Pin to navigate there yourself.",15,ink);
+            if(townChart)TownMap(x,y+16);else if(localChart) Atlas(x,y+16);else WorldMap(x,y+16);
         }
         else if(page==Page.Ferryman)
         {
@@ -223,7 +231,8 @@ public sealed partial class Fernwake
                 Text(x,y,306,39,goods[i]+"    × "+Count(i),17,ink,true);
                 if(Count(i)>0 && Button(x+313,y,153,39,i switch {0=>"Eat",2=>"Read",3=>"Drink",_=>"Place at home"},true)) UseItem(i);
             }
-            Text(x,y+54,470,26,shopNote,15,sea,true);
+            Snacks(x,y+52);
+            Text(x,y+110,470,26,shopNote,15,sea,true);
         }
         else if(page==Page.Shop)
         {
@@ -257,7 +266,7 @@ public sealed partial class Fernwake
         {
             Text(x,y,470,26,"WASD   Move     Shift   Run     Space   Jump     E   Interact",15,ink,true);
             Text(x,y+29,477,25,"Swipe or drag to look. Pinch to zoom. R to recenter.",15,ink);
-            Text(x,y+57,470,25,"L   Journal    J   Book    G   Echo    T   Fly    1–3   Cars    K   View    V   Sail",15,ink);
+            Text(x,y+57,470,25,ReadLeaf(0)?"L   Journal    J   Book    G   Echo    T   Fly    1–3   Cars    K   View    V   Sail":Words.Pair("L   Journal      M   Map      1–3   Cars      K   View      V   Sail","L   手记      M   地图      1–3   车位      K   视角      V   航行"),15,ink);
             y+=95;
             Text(x,y,191,26,$"Look speed   {sensitivity:0.00}×",16,ink,true);
             sensitivity=GUI.HorizontalSlider(new Rect(x+198,y+7,254,22),sensitivity,.3f,2.2f);
@@ -269,15 +278,17 @@ public sealed partial class Fernwake
             Text(x+145,y+4,88,26,"Music",16,ink,true);
             SetMusicVolume(GUI.HorizontalSlider(new Rect(x+215,y+11,237,22),musicVolume,0,1));
             y+=53;
-            if(Button(x,y,224,41,"Back to overlook")){Travel(0);}
+            if(Button(x,y,224,41,Words.Pair("Return home","回家"))) GoHome();
             if(ride!=null && !Afloat)
             {
                 if(Button(x+235,y,231,41,"U    Recover car")){Show(Page.Explore);RecoverCar();}
             }
             else if(Button(x+235,y,231,41,"Wait until morning"))Rest();
             y+=53;
-            if(Button(x,y,466,44,"Resume",true)) Show(Page.Explore);
-            if(Button(x,y+55,466,41,"Save and quit"))
+            if(Button(x,y,219,44,Words.Pair("Controls & Help","操作与帮助")))Show(Page.Help);
+            if(Button(x+229,y,237,44,Words.Pair("New Game / Reset Progress","新游戏 / 重置进度")))Show(Page.Reset);
+            if(Button(x,y+55,220,41,"Resume",true))Show(Page.Explore);
+            if(Button(x+229,y+55,237,41,"Save and quit"))
             {
                 Save();
 #if UNITY_EDITOR

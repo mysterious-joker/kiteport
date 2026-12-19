@@ -187,7 +187,7 @@ public sealed partial class Fernwake
                 Pair("One slow bowl almost rewrote our calendar. The canal can feed one fountain tonight. Cool the western market, or bring water to the young cypresses in the east? The others must wait for dawn.","一只漏水的碗，险些改了我们的历法。今夜的水只够开一座泉。给西市降温，还是浇东园的小柏树？另一边要等到天亮。"),
                 side=>{
                     if(wood)progress.canopyPact=2+side;else progress.waterOath=2+side;
-                    UpdatePact(i);Save();Chime();AfterOath(i);
+                    UpdatePact(i);ResolveStop(17+i);Save();Chime();AfterOath(i);
                 },wood?Pair("West · Storm warning","西枝 · 风暴预警"):Pair("West · Night market","西侧 · 夜市"),
                   wood?Pair("East · Lullaby","东枝 · 摇篮曲"):Pair("East · Cypress garden","东侧 · 柏园"));
         },wood?Pair("The passing wind","掠过的风"):Pair("Mend the bowl","补好银碗"),

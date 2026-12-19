@@ -6,7 +6,7 @@ using static BayMesh;
 public sealed partial class Fernwake
 {
     float desiredZoom=5.35f, sensitivity=1, cameraArm, followHeight;
-    float ferryView, homeYaw, homePitch;
+    float ferryView, homeYaw, homePitch, speakerOffset;
     bool reverseX, reverseY, freeLook, recentering;
 
     void ResetView()
@@ -100,7 +100,7 @@ public sealed partial class Fernwake
         if(person||encounter==0)actor.rotation=Quaternion.LookRotation(to);
         var focus=actor.position+Vector3.up*(person?1.68f*scale:encounter==0?.4f:1.3f);
         Vector3 front=encounter==1?Vector3.back:to.normalized;
-        float distance=person?(encounter==8?1.025f:1.18f)*scale:encounter==0?2.53f:5.5f;
+        float distance=person?(encounter==8?1.12f:1.18f*scale):encounter==0?2.53f:5.5f;
         Vector3 sight=front;
         foreach(float a in new[]{14f,-14,32,-32,0})
         {
@@ -119,6 +119,7 @@ public sealed partial class Fernwake
 
     void Follow(float dt)
     {
+        if(page==Page.Garage){GarageView();return;}
         if(page==Page.Coda){EchoCamera();return;}
         if(page==Page.Talk){Portrait();return;}
         if(CockpitView())return;
@@ -141,7 +142,30 @@ public sealed partial class Fernwake
         else
         {
             pivot.y+=Lerp(1.57f,1.25f,swimAmount);
-            if(!building)shoulder=Min(.58f,zoom*.107f);
+            if(!building)
+            {
+                shoulder=Min(.58f,zoom*.107f);
+                // At a short arm length the explorer's hair could hide a
+                // smaller speaker entirely. Move the boom over the shoulder
+                // in the last few metres, preserving yaw and pitch throughout.
+                float near=0;
+                if(!flying && !swimming && zoom<5.1f)
+                {
+                    var forward=Yaw(yaw)*Vector3.forward;
+                    for(int i=2;i<actors.Length;i++)
+                    {
+                        if(!actors[i] || !actors[i].gameObject.activeSelf)continue;
+                        var d=actors[i].position-Here;
+                        if(d.sqrMagnitude>36)continue;
+                        float straight=Vector3.Dot(forward,d.normalized);
+                        near=Max(near,SmoothStep(0,1,InverseLerp(.56f,.95f,straight))*
+                            SmoothStep(0,1,InverseLerp(6,3.6f,d.magnitude)));
+                    }
+                    near*=SmoothStep(0,1,InverseLerp(5.1f,3.2f,zoom));
+                }
+                speakerOffset=cameraReady?Lerp(speakerOffset,near,1-Exp(-8*dt)):near;
+                shoulder=Lerp(shoulder,Min(1.23f,zoom*.398f),speakerOffset);
+            }
         }
 
         // Smooth foot impacts but keep the horizontal pivot on the character.

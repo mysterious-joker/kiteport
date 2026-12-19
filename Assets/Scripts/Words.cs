@@ -18,12 +18,16 @@ public static partial class Words
     public static bool Chinese {get;private set;}
     public static int Count=>table.Count;
     public static int Missing=>missing.Count;
+    // Compass values change every frame. Keep only the currently drawn pair.
+    static string currentLabel,currentTranslation;
+    public static string FrameLabel(string en,string zh){currentTranslation=zh;currentLabel=en;return en;}
     public static string Pair(string en,string zh){table[en]=zh;return en;}
     public static string Pick(string en,string zh)=>Chinese?zh:en;
     public static string T(string en)=>Chinese?Zh(en):en;
     public static string Zh(string en)
     {
         if(string.IsNullOrWhiteSpace(en))return en;
+        if(en==currentLabel)return currentTranslation;
         if(table.TryGetValue(en,out string match))return match;
         bool letters=false;
         foreach(char c in en)

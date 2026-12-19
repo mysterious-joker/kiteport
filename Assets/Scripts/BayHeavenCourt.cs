@@ -249,8 +249,10 @@ public sealed partial class BayIsland
                 var ramp=V(0,31,67);
                 var q=Quaternion.LookRotation(ramp);
                 body.Box(foot+ramp*.5f-q*Up(.56f),V(19,1.12f,ramp.magnitude),pearl,q);
-                for(int j=0;j<112;j++)
-                    detail.Box(foot+ramp*((j+.5f)/112),V(18.6f,.29f,.61f),j%12==0?gold:pearl);
+                // The visible centre of a tread should meet the sloping
+                // collision surface. Half the old depth was above the ramp.
+                for(int j=0;j<168;j++)
+                    detail.Box(foot+ramp*((j+.5f)/168)-Up(.11f),V(18.6f,.22f,.4f),j%12==0?gold:pearl);
                 foreach(int d in sides)
                 {
                     body.Box(foot+ramp*.5f+V(9.37f*d,.52f,0),V(.61f,1.4f,ramp.magnitude),pearl,q);

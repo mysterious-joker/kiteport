@@ -105,7 +105,7 @@ public sealed partial class Fernwake
     void Rest()
     {
         Advance(24-Day+8.5f);
-        restedUntil=time+150;
+        restedUntil=time+150;RefillBoth();
         Save(); Chime();
         Show(Page.Explore);
         Notice("A new morning    /    08:30");
@@ -153,6 +153,8 @@ public sealed partial class Fernwake
         if(ride!=null && !Afloat && Abs(mph)<=.65f)
             return "W / S   Drive or reverse    /    E   Exit    /    U   Recover car    /    K   View";
         if(ride!=null)return RoundToInt(Abs(mph)*3.6f)+" km/h    /    WASD   Steer    /    Space   Brake"+(Afloat?"":"    /    K   View")+(freeLook?"    /    R   Face forward":"")+"    /    E   Exit";
+        string extra=TravelPrompt(false);
+        if(!string.IsNullOrEmpty(extra))return extra;
         string story=StoryPrompt(false);
         if(story!="")return story;
         if(flying)return "WASD   Fly    /    Space   Rise    /    Q   Descend    /    Shift   Soar    /    T   Land";
@@ -171,7 +173,7 @@ public sealed partial class Fernwake
         if(SurfaceSpell)return "G   Raise ice    /    Q   Dive    /    Shift   Faster    /    V   Sail";
         if(swimming) return "Q   Dive    /    Space   Rise    /    Shift   Faster    /    V   Sail";
         if(ParkedPrompt() is string parked)return parked;
-        if(Max(Abs(Here.x),Abs(Here.z))>115)return "1   Saloon    /    2   Hypercar    /    3   Off-road    /    M   Atlas";
+        if(Max(Abs(Here.x),Abs(Here.z))>115)return Words.Pair("1–3   Garage slots    /    M   Atlas    /    L   Journal","1–3   车位    /    M   地图    /    L   手记");
         if(IsPlot(Here)) return "B    Build here";
         return "";
     }
@@ -187,6 +189,7 @@ public sealed partial class Fernwake
             else Notice(Prompt());
             return;
         }
+        if(!string.IsNullOrEmpty(TravelPrompt(true)))return;
         if(StoryPrompt(true)!="")return;
         if(!string.IsNullOrEmpty(CityPrompt(true)) || !string.IsNullOrEmpty(CourtPrompt(true)))return;
         if(FieldPrompt(true)!="")return;

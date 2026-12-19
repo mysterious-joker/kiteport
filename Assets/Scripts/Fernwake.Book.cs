@@ -151,10 +151,12 @@ public sealed partial class Fernwake
             {margin=!margin;flick=Time.unscaledTime;return;}
         }
         else Text(a0,y+522,414,27,open?"TRANSLATED     /     "+Stations[i].place:"FRACTURED STONE",14,sea,true);
+        if(LeafCount==1){FirstShard(a1,y);return;}
         Text(a1,y+51,403,20,$"CHAPTER   {i/2+1}     /     {LeafCount} OF 10 LEAVES",13,patina,true);
         Text(a1,y+81,420,39,Chapters[i/2],28,paper,true);
         for(int j=0;j<10;j++)
         {
+            if(!ReadLeaf(j))continue;
             Rect tile=new(a1+j*41.8f,y+139,35,35);
             Fill(tile,i==j?gilt:ReadLeaf(j)?patina:C(0x345768).linear,8);
             Text(tile.x,tile.y,35,35,(j+1).ToString(),15,i==j||ReadLeaf(j)?ink:paper,true,TextAnchor.MiddleCenter);
@@ -164,13 +166,19 @@ public sealed partial class Fernwake
         if(!ReadLeaf(0))lead=0;
         if(margin)lead=3;
         Text(a1,y+192,410,27,margin?progress.frost?"Borrowed ice   /   G":"Iru’s second lesson":open?Lesson(i):"Asha's field notes",17,gilt,true);
-        Text(a1,y+247,420,31,!margin && LeafCount==10?HomeTitle:Destination(lead),21,paper,true);
-        string clue=LeafCount==10?HomeClue:"";
+        bool uncharted=!margin && Charting;
+        Text(a1,y+247,420,31,uncharted?PlaceLabel(OpenStop):!margin && LeafCount==10?HomeTitle:Destination(lead),21,paper,true);
+        string clue=uncharted?AimText():LeafCount==10?HomeClue:"";
         if(margin)clue=progress.frost?"You can stand, jump or launch into flight from the ice. Cast again in open water when it melts.":"Follow the river north past the last road bridge between the Hanging Gardens and the desert. Swim up to the great wheel and press G.";
         Paragraph(a1,y+285,410,130,clue==""?Lead(lead):clue,18,paper);
         if(margin)
         {
             if(Button(a1,y+436,410,42,"Follow the river",true)){Track(3,false);return;}
+        }
+        else if(uncharted)
+        {
+            if(Button(a1,y+436,188,42,Words.Pair("Follow lead","追踪线索"),true)){FollowLead();return;}
+            if(Button(a1+200,y+436,210,42,Words.Pair("Personal journal","个人手记"))){OpenLog();return;}
         }
         else if(LeafCount<10)
         {
@@ -183,8 +191,8 @@ public sealed partial class Fernwake
             if(Button(a1+205,y+436,205,42,"Aurelia")){Track(9,true);return;}
         }
         if(!margin && Stage==5 && Button(a1,y+481,410,30,Answered?"Watch the reply":"Listen to the Choir")){WatchReply();return;}
-        if(Button(a1,y+518,114,37,"‹   Previous"))OpenBook((i+9)%10);
-        if(Button(a1+127,y+518,114,37,"Next   ›"))OpenBook((i+1)%10);
+        if(Button(a1,y+518,114,37,"‹   Previous"))TurnStone(-1);
+        if(Button(a1+127,y+518,114,37,"Next   ›"))TurnStone(1);
         if(Button(a1+252,y+518,158,37,"J   Close"))Show(Page.Explore);
         float t=Clamp01((Time.unscaledTime-flick)/.31f);
         if(t<1)
@@ -223,11 +231,11 @@ public sealed partial class Fernwake
     {
         if(building || sailing)return;
         Plate(24,98,190,39,tint,14);
-        Text(39,98,166,39,ReadLeaf(0)?$"J   Stone book    {LeafCount}/10":"J   The Second Sky",15,gilt,true);
+        Text(39,98,166,39,ReadLeaf(0)?$"J   Stone book    {LeafCount}/10":Words.Pair("Find the fallen light","寻找坠落的微光"),15,gilt,true);
         if(GUI.Button(new Rect(24,98,190,39),GUIContent.none,GUIStyle.none))Journal();
         Plate(24,144,190,36,tint,12);
-        Text(39,144,166,36,"L   Field journal",15,patina,true);
-        if(GUI.Button(new Rect(24,144,190,36),GUIContent.none,GUIStyle.none))Notes();
+        Text(39,144,166,36,Words.Pair("L   Personal journal","L   个人手记"),15,patina,true);
+        if(GUI.Button(new Rect(24,144,190,36),GUIContent.none,GUIStyle.none))OpenLog();
         if(tracked<0 || pin>=0)return;
         Vector3 target=Objective(tracked);
         var d=target-Here;
