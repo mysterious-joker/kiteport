@@ -147,37 +147,169 @@ public sealed partial class Fernwake
             }
         }
 
-        void Bakery()
+        // The basket rim and both handles use the same coordinates as
+        // CarryMarket. A tapered willow frame keeps the contents together.
+        public Transform MarketBasket(bool bakery=false)
         {
             var m=new BayMesh();
-            var willow=C(0x986031);
-            var centre=V(0,1.187f,.436f);
-            // Woven basket with two reinforced handholds.
-            Loft(m,willow,0,32,0,Level(1.09f,.178f,.122f,.436f),Level(1.196f,.226f,.156f,.436f));
-            for(int j=0;j<5;j++)
+            var willow=C(0x995e2d);
+            var cane=C(0xd29a52);
+            var centre=V(0,1.069f,.396f);
+            Vector3 Edge(int i,int j)
+            {
+                float a=PI*i/12;
+                float tuck=((i+j)%2==0?.003f:-.003f);
+                return centre+V((.163f+.007f*j+tuck)*Sin(a),-.129f+.0215f*j,
+                    (.115f+.006f*j+tuck)*Cos(a));
+            }
+            m.Oval(centre-Vector3.up*.119f,V(.163f,.022f,.116f),willow,24,6);
             for(int i=0;i<24;i++)
             {
-                Vector3 Weft(int k)
+                m.Pole(Edge(i,0),Edge(i,6),.005f,.006f,willow,5);
+                for(int j=0;j<7;j++)
                 {
-                    float a=k*PI/12;
-                    float tuck=(k+j)%2==0?.004f:-.004f;
-                    return centre+V((.184f+.011f*j+tuck)*Sin(a),-.092f+.025f*j,(.125f+.009f*j+tuck)*Cos(a));
+                    m.Pole(Edge(i,j),Edge(i+1,j),.0092f,.0092f,j==5?rust:j%2==0?cane:willow,5);
+                    if(j>0)m.Face(Edge(i,j-1),Edge(i+1,j-1),Edge(i+1,j),Edge(i,j),willow);
                 }
-                m.Pole(Weft(i),Weft(i+1),.0087f,.0087f,j==4?gold:C(0xc89052),6);
             }
-            for(int i=-1;i<=1;i++)
+            foreach(int s in both)
             {
-                var p=centre+V(i*.113f,.007f,.004f);
-                m.Oval(p,V(.065f,.082f,.137f),C(0xde8634),15,9);
-                for(int k=-1;k<=1;k++)
+                var handle=centre+V(.218f*s,.032f,0);
+                m.Pole(handle-V(0,0,.065f),handle+V(0,0,.065f),.012f,.012f,willow,8);
+                foreach(int end in both)
                 {
-                    var cut=p+V(0,.081f-.008f*Abs(k),k*.049f);
-                    m.Pole(cut-V(.032f,.009f,.012f),cut+V(.032f,-.009f,.012f),.007f,.007f,pearl,7);
+                    var from=centre+V(.169f*s,-.042f,.073f*end);
+                    var to=handle+V(0,0,.065f*end);
+                    Strand(m,cane,.011f,.012f,from,from+V(.023f*s,.066f,0),to+V(0,0,.022f*end),to);
                 }
-                if(i!=0)m.Pole(centre+V(i*.222f,0,-.074f),centre+V(i*.222f,0,.074f),.014f,.014f,willow,8);
             }
-            breadBasket=m.Finish("Ada's first batch",body,finish).gameObject;
-            breadBasket.SetActive(false);
+            if(bakery || role%3==0)
+            {
+                for(int i=-1;i<=1;i++)
+                {
+                    var p=centre+V(i*.109f,.007f,.004f);
+                    m.Oval(p,V(.058f,.085f,.124f),C(0xda7d31),15,9);
+                    for(int k=-1;k<=1;k++)
+                    {
+                        var cut=p+V(0,.081f-.008f*Abs(k),k*.049f);
+                        m.Pole(cut-V(.032f,.009f,.012f),cut+V(.032f,-.009f,.012f),.007f,.007f,pearl,7);
+                    }
+                }
+            }
+            else
+            {
+                // Folded gingham liner, apples, pears and a sprig of sage.
+                m.Oval(centre-V(0,.045f,0),V(.197f,.046f,.144f),pearl,17,7);
+                for(int i=0;i<9;i++)
+                {
+                    var p=centre+(i==8?V(.018f,.061f,0):Vector3.Scale(Ring(i*PI*.25f),V(.134f,0,.084f)));
+                    m.Oval(p,V(.051f,.05f,.049f),i%3==1?C(0xf3bf42):role%3==1?C(0xe24937):C(0xaccc4d),11,7);
+                    m.Pole(p+V(0,.04f,0),p+V(.007f,.064f,0),.003f,.002f,willow,5);
+                    m.Oval(p+V(.018f,.055f,0),V(.016f,.005f,.009f),C(0x527438),7,4);
+                }
+                for(int i=0;i<7;i++)
+                {
+                    var p=centre+V(-.09f,.003f,-.061f);
+                    Strand(m,i%2==0?C(0x588335):C(0x77984c),.017f,.001f,p,p+V(.008f,.064f,.01f),
+                        p+V(.019f*(i-3),.126f,-.049f),p+V(.029f*(i-3),.111f+.033f*Sin(i),-.081f),8,.3f);
+                }
+            }
+            var item=m.Finish(bakery?"Ada's first batch":"Market basket",body,finish);
+            item.gameObject.SetActive(false);
+            return item;
+        }
+
+        // Oren checks a pocket watch, Rue ties a bouquet, Lin and Edda
+        // consult open volumes. These props move with the actual hands and
+        // lower when their owner looks up to greet a visitor.
+        public void PrepareProp()
+        {
+            if(!task && role is 3 or 4 or 5)FitTrade();
+        }
+        void FitTrade()
+        {
+            if(role==1){breadBasket=MarketBasket(true).gameObject;return;}
+            var m=new BayMesh();
+            var wood=C(0x664131);
+            if(role==0 || role==6)
+            {
+                var metal=role==0?gold:C(0xc5c9da);
+                var dial=role==0?pearl:navy;
+                m.Pole(V(0,-.015f,0),V(0,.014f,0),.078f,.078f,metal,30);
+                m.Pole(V(0,.014f,0),V(0,.017f,0),.069f,.069f,dial,30);
+                for(int i=0;i<12;i++)
+                {
+                    var d=Ring(i*PI/6);
+                    m.Pole(d*.059f+V(0,.018f,0),d*(i%3==0?.042f:.05f)+V(0,.018f,0),.002f,.002f,wood,5);
+                }
+                m.Pole(V(0,.021f,0),V(-.024f,.021f,.021f),.005f,.002f,rust);
+                m.Pole(V(0,.021f,0),V(.021f,.021f,-.049f),.004f,.002f,role==0?ink:gold);
+                m.Pole(V(.067f,0,0),V(.097f,0,0),.012f,.011f,metal);
+            }
+            else if(role==2)
+            {
+                for(int i=0;i<7;i++)
+                {
+                    var root=V(-.044f,-.079f,0);
+                    var tip=V(.076f*Sin(i),.124f+.029f*Sin(3*i),.061f*Cos(i));
+                    m.Pole(root,tip,.004f,.003f,C(0x507433),6);
+                    for(int j=0;j<6;j++)
+                        m.Oval(tip+.018f*Ring(j*PI/3),V(.015f,.021f,.017f),i%2==0?port:pearl,8,5);
+                    m.Oval(tip+V(0,.014f,0),Vector3.one*.012f,gold,7,4);
+                }
+                m.Pole(V(-.031f,-.027f,0),V(-.024f,.006f,0),.039f,.044f,rust,16);
+            }
+            else if(role==3 || role==5)
+            {
+                foreach(int s in both)
+                {
+                    var p=V(.072f*s,0,0);
+                    var q=Quaternion.Euler(0,0,s*13);
+                    m.Box(p,V(.153f,.013f,.211f),role==3?rust:navy,q);
+                    m.Box(p+V(0,.017f,0),V(.143f,.027f,.199f),pearl,q);
+                    for(int i=0;i<9;i++)
+                        m.Box(p+V(0,.032f,.073f-.017f*i),V(i==8?.057f:.104f,.001f,.003f),wood,q);
+                }
+                m.Box(V(.011f,.014f,.092f),V(.01f,.006f,.083f),rust);
+            }
+            else if(role==4)
+            {
+                m.Pole(V(0,-.024f,0),V(0,-.017f,0),.132f,.137f,wood,28);
+                m.Pole(V(0,-.016f,0),V(0,-.01f,0),.137f,.137f,gold,28);
+                m.Pole(V(0,-.01f,0),V(0,.077f,0),.047f,.061f,pearl,22);
+                m.Pole(V(0,.077f,0),V(0,.079f,0),.052f,.053f,C(0x55301a),22);
+                Strand(m,pearl,.009f,.009f,V(.057f,.061f,0),V(.107f,.072f,0),V(.107f,.006f,0),V(.044f,.009f,0));
+            }
+            else if(role==7)
+            {
+                // A wood bobbin with bands of fishing line and a painted float.
+                m.Pole(V(-.123f,0,0),V(.123f,0,0),.028f,.029f,wood,14);
+                m.Pole(V(-.071f,0,0),V(.071f,0,0),.056f,.056f,pearl,18);
+                foreach(int s in both)m.Pole(V(.068f*s,0,0),V(.082f*s,0,0),.069f,.069f,wood,18);
+                m.Oval(V(.034f,-.091f,0),V(.012f,.034f,.012f),rust,9,6);
+                m.Pole(V(0,0,0),V(.031f,-.081f,0),.002f,.002f,pearl,5);
+            }
+            else return;
+            task=m.Finish("Tools of the trade",body,finish);
+        }
+
+        void Practice(float idle)
+        {
+            float beat=Sin(phase*1.7f);
+            float read=idle*SmoothStep(0,1,Clamp01(.79f+.72f*Cos(phase*.77f)));
+            var centre=V(.013f*beat,1.16f+.063f*read,.308f+.019f*read);
+            float reach=role switch {0 or 6=>.086f,2=>.043f,3 or 5=>.148f,4=>.135f,_=>.11f};
+            var turn=Quaternion.Euler(role is 4 or 2?0:-18-14*read,4*beat,role==4?0:5*beat);
+            task.localPosition=centre;
+            task.localRotation=turn;
+            foreach(int s in both)
+            {
+                var gripAt=V(reach*s,role is 3 or 5?.016f:role==4?-.023f:0,0);
+                if(role==2)gripAt=V(.022f*s,s*(.042f+.016f*beat),0);
+                Reach(s,centre+turn*gripAt);
+            }
+            head.localRotation*=Quaternion.Euler(read*20,read*(6*beat),read*2);
+            pupils.localPosition+=V(0,-.0016f*read,0);
         }
     }
 }

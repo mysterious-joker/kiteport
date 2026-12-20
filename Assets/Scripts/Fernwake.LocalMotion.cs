@@ -36,8 +36,14 @@ public sealed partial class Fernwake
     sealed partial class Figure
     {
         Transform leftHip,rightHip,leftKnee,rightKnee,leftBoot,rightBoot,leftElbow,rightElbow;
+        bool Articulated=>resident || traveller;
+        Transform pelvis;
+        Vector3 grip;
+        float stepCycle,pace;
+        float stepOrigin;
+        bool started;
         GameObject breadBasket;
-        float stepCycle;
+        Transform task;
         float Shoulders=>student?.181f:role switch{0=>.204f,1=>.201f,2=>.182f,3=>.187f,5=>.194f,7=>.213f,_=>.197f};
         Transform Pivot(BayMesh shell,string label,Transform parent,Vector3 origin)
         {
@@ -67,60 +73,138 @@ public sealed partial class Fernwake
             Loft(m,ink,x,18,.005f,Level(.001f,.066f,.139f,.063f),Level(.031f,.069f,.144f,.063f),
                  Level(.077f,.067f,.126f,.048f),Level(.126f,.062f,.078f),Level(.167f,.063f,.071f));
             m.Oval(V(x,.146f,0),V(.063f,.053f,.068f),ink,10,6);
-            m.Pole(V(x,.109f,.059f),V(x,.109f,.094f),.021f,.017f,gold,8);
+            // Low heel, welt and leather tongue follow the ankle, never the shin.
+            var tan=Color.Lerp(ink,C(0x924824),role%3==1?.67f:.38f);
+            Loft(m,tan,x,18,0,Level(.013f,.069f,.144f,.063f),Level(.024f,.071f,.147f,.063f));
+            for(int i=0;i<3;i++)
+            {
+                float y=.125f-.012f*i,z=.064f+.017f*i;
+                m.Pole(V(x-.032f,y,z),V(x+.032f,y,z),.004f,.004f,i==0?gold:tan,6);
+            }
             var boot=Pivot(m,"Boot",knee,V(x,.14f,0));
             boot.localPosition=V(0,-.365f,0);
             if(side<0){leftHip=hip;leftKnee=knee;leftBoot=boot;}
             else {rightHip=hip;rightKnee=knee;rightBoot=boot;}
         }
 
-        // A planted sole stays flat. The trailing knee flexes during the
-        // return swing instead of raising both boots off the paving together.
-        void Plant(Transform hip,Transform knee,Transform boot,int side,float stride)
+        // Linear travel during contact exactly cancels the walker's translation.
+        // The other foot swings through in a shorter interval, both feet sharing
+        // one pelvis. The previous sinusoid slid at the beginning/end of a step.
+        const float Support=.56f, Thigh=.402f, Shin=.365f;
+        static Vector3 Foot(float t,float halfStep,int side,float blend)
         {
-            float lift=Max(0,Cos(stepCycle)*side)*stride;
-            float flex=.89f*lift;
-            float step=side*(.034f*(1-stride)+Sin(stepCycle)*.244f*stride);
-            float pitch=-Atan2(step,.764f)-.476f*flex;
-            float reach=.402f*Cos(pitch)+.365f*Cos(pitch+flex);
-            hip.localPosition=V(.096f*side,reach+.14f+.074f*lift,0);
+            float swing=InverseLerp(Support,1,t);
+            float lift=Sin(PI*swing);
+            float z=t<=Support?1-2*t/Support:SmoothStep(-1,1,swing);
+            return V(.096f*side,.14f+lift*.085f*blend,Lerp(.037f*side,z*halfStep,blend));
+        }
+        static float HipLimit(Vector3 ankle)
+        {
+            const float leg=Thigh+Shin;
+            return ankle.y+Sqrt(leg*leg-ankle.z*ankle.z);
+        }
+        static void Plant(Transform hip,Transform knee,Transform boot,Vector3 ankle,float height,int side)
+        {
+            float down=height-ankle.y;
+            float flex=Acos(Clamp((ankle.z*ankle.z+down*down-Thigh*Thigh-Shin*Shin)/(2*Thigh*Shin),-1,1));
+            float pitch=-Atan2(ankle.z,down)-Atan2(Shin*Sin(flex),Thigh+Shin*Cos(flex));
+            hip.localPosition=V(ankle.x,height,0);
             hip.localRotation=Quaternion.Euler(pitch*Rad2Deg,0,0);
             knee.localRotation=Quaternion.Euler(flex*Rad2Deg,0,0);
-            boot.localRotation=Quaternion.Euler(-(pitch+flex)*Rad2Deg+7*lift,side*4,0);
+            boot.localRotation=Quaternion.Euler(-(pitch+flex)*Rad2Deg+92*(ankle.y-.14f),side*4,0);
         }
 
-        void Stroll(float dt,float walking)
+        void Stroll(float dt,float walking,bool offDuty)
         {
-            float stride=Clamp01(walking);
-            stepCycle+=dt*(5.61f+.26f*Cos(role*2.41f))*stride;
-            float swing=Sin(stepCycle)*stride;
-            Plant(leftHip,leftKnee,leftBoot,-1,stride);
-            Plant(rightHip,rightKnee,rightBoot,1,stride);
-            float twist=(elder?10:14)*swing;
-            gesture.localRotation*=Quaternion.Euler(twist,0,1.2f*stride);
-            support.localRotation=Quaternion.Euler(-twist-2-1.4f*Sin(phase*2.1f),3,-1.2f*stride);
-            var pivot=Vector3.up*.94f;
-            body.localRotation=Quaternion.Euler(stride*4,swing*6,stride*2*Cos(stepCycle));
-            body.localPosition+=pivot-body.localRotation*pivot-Vector3.up*(.026f*swing*swing);
-            if(!resident)return;
-            leftElbow.localRotation=Quaternion.Euler(-6-5*stride*Cos(stepCycle),0,0);
-            rightElbow.localRotation=Quaternion.Euler(-4-talking*(26+9*Sin(3.44f*phase)),0,0);
-            float focus=Clamp01(talking);
-            head.localRotation*=Quaternion.Euler((1-focus)*(role==0?8:role==5?4:-1)+4*focus,
-                (1-focus)*Sin(phase*.39f)*8,(role%2==1?-4:3)*focus);
-            if(role==0 || role==5)
+            if(!started)
             {
-                float read=(1-focus)*(.5f+.5f*Sin(phase));
-                rightElbow.localRotation*=Quaternion.Euler(-46*read,24*read,0);
+                stepCycle=stepOrigin=Repeat(phase*.37f,1);
+                started=true;
+            }
+            float scale=Max(.5f,actor.localScale.x);
+            float speed=Clamp(walking*1.35f/scale,0,2.1f);
+            pace=MoveTowards(pace,speed,dt*9);
+            float blend=Clamp01(pace/.55f);
+            float halfStep=Clamp(.135f+.117f*pace+.012f*Cos(role*2.41f),.14f,.346f);
+            stepCycle=Repeat(stepCycle+dt*pace*Support/(2*halfStep),1);
+            var left=Foot(Repeat(stepCycle+.5f,1),halfStep,-1,blend);
+            var right=Foot(stepCycle,halfStep,1,blend);
+            float height=Min(HipLimit(left),HipLimit(right))-.003f;
+            Plant(leftHip,leftKnee,leftBoot,left,height,-1);
+            Plant(rightHip,rightKnee,rightBoot,right,height,1);
+            pelvis.localPosition=Vector3.up*(height-.907f);
+
+            float swing=(right.z-left.z)*blend/(2*halfStep);
+            float roll=Sin(2*PI*stepCycle)*blend;
+            float idle=(1-blend)*(1-talking);
+            float lean=Sin(.75f*phase+stepOrigin)*idle;
+            float twist=(elder?10:16)*swing;
+            gesture.localRotation*=Quaternion.Euler(twist,0,3+lean);
+            support.localRotation=Quaternion.Euler(-twist-2-1.4f*Sin(phase*2.1f),3,-3+lean);
+            var pivot=Vector3.up*.94f;
+            body.localRotation=Quaternion.Euler(3*blend-lean,-6*swing+lean*3,1.45f*roll+lean*1.4f);
+            body.localPosition+=pivot-body.localRotation*pivot+V(.016f*(roll-lean),height-.907f,0);
+            if(!Articulated)return;
+            // Eyes lead a glance, then the head follows. A passer-by glances
+            // occasionally without rotating their entire body to face the lens.
+            float look=Sin(.8f*phase)*SmoothStep(0,1,Clamp01(1.7f*Cos(.35f*phase)));
+            float gaze=(1-talking)*look;
+            pupils.localPosition+=V(.00155f*gaze,0,0);
+            head.localRotation*=Quaternion.Euler(4*talking-2*blend+.8f*roll,
+                gaze*14+3.5f*swing+(role%2==0?2:-2)*lean,(role%2==1?-3:2)*talking-lean);
+            leftElbow.localRotation=Quaternion.Euler(-4-4*swing-8*idle*(.5f+.5f*Sin(phase*1.48f)),0,0);
+            rightElbow.localRotation=Quaternion.Euler(-5+4*swing-talking*(24+12*Sin(3.44f*phase)),0,0);
+            if(task)
+            {
+                if(task.gameObject.activeSelf==offDuty)task.gameObject.SetActive(!offDuty);
+                if(!offDuty)Practice(idle);
             }
         }
 
+        // Solve a two-joint reach in coat space. Every sleeve has its own
+        // shoulder width and cuff angle. The object and palms share the coat's
+        // frame, including breathing, speaking, turning and walking.
+        void Reach(int side,Vector3 target)
+        {
+            Transform arm=side<0?support:gesture,elbow=side<0?leftElbow:rightElbow;
+            var palm=V(side*grip.x,grip.y,grip.z);
+            var ray=target-arm.localPosition;
+            float upper=elbow.localPosition.magnitude;
+            float lower=palm.magnitude;
+            float length=Clamp(ray.magnitude,Abs(upper-lower)+.001f,upper+lower-.001f);
+            float near=(length*length+upper*upper-lower*lower)/(2*length);
+            var normal=ray.normalized;
+            var bend=Vector3.ProjectOnPlane(V(.49f*side,-1,-.19f),normal).normalized;
+            var hinge=normal*near+bend*Sqrt(Max(0,upper*upper-near*near));
+            arm.localRotation=Quaternion.FromToRotation(elbow.localPosition,hinge);
+            elbow.localRotation=Quaternion.FromToRotation(palm,Quaternion.Inverse(arm.localRotation)*(normal*length-hinge));
+        }
+        // Luggage is pulled on the right. The canopy is held on the left
+        // so a shower need not drop the bag. These objects are fixed in
+        // actor space rather than coat space to keep their wheels grounded.
+        Vector3 StreetGrip(Vector3 point)=>Quaternion.Inverse(body.localRotation)*(point-body.localPosition);
+        public void OpenParasol()=>Reach(-1,StreetGrip(V(-.33f,1.222f,.17f)));
+
+        public void CarryTravelGear(bool luggage,bool strings,float t)
+        {
+            if(luggage)Reach(1,StreetGrip(V(.364f,.914f,-.173f)));
+            else if(strings)
+            {
+                float fret=Sin(2.6f*t);
+                Reach(-1,StreetGrip(V(-.265f+.045f*fret,1.326f-.021f*fret,.351f)));
+                Reach(1,StreetGrip(V(.147f,1.14f+.062f*Sin(9*t),.446f)));
+            }
+        }
+
+        public void CarryMarket()
+        {
+            Reach(-1,V(-.218f,1.101f,.396f));
+            Reach(1,V(.218f,1.101f,.396f));
+        }
         public void CarryLoaves(bool outForDelivery)
         {
             if(breadBasket.activeSelf!=outForDelivery)breadBasket.SetActive(outForDelivery);
-            if(!outForDelivery)return;
-            gesture.localRotation=support.localRotation=Quaternion.Euler(-26,0,0);
-            leftElbow.localRotation=rightElbow.localRotation=Quaternion.Euler(-34,0,0);
+            if(outForDelivery)CarryMarket();
         }
     }
 }

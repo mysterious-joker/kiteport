@@ -199,7 +199,8 @@ public sealed partial class Fernwake
         float x=(width-w)*.5f,y=(height-h)*.5f;
         Plate(x,y,w,h,paper,26);
         x+=30;y+=22;
-        Text(x,y,page==Page.Menu?248:308,24,"Neral      /      M E R I D I A N",12,sea,true);
+        Text(x,y,page==Page.Menu?248:308,24,page==Page.Menu?
+            Words.Pair("Neral   /   "+Application.version,"尼拉尔   /   "+Application.version):"Neral      /      M E R I D I A N",12,sea,true);
         if(page==Page.Menu && Button(x+255,y-3,137,32,Words.Pick("F2   简体中文","F2   English"),true))Words.Set(!Words.Chinese);
         if(Button(x+w-124,y-3,64,32,"Esc")){Show(Page.Explore);return;}
         y+=33;

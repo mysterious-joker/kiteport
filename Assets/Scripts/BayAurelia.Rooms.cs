@@ -128,15 +128,9 @@ public sealed partial class BayIsland
                 Table(f,m,counter,4.23f,1.13f,1.02f);
                 Cup(m,counter+V(1.73f,1.02f,.11f));
                 m.Box(counter+V(-.91f,1.07f,0),V(.83f,.078f,.53f),bone,Yaw(13));
-                if(kind==Shop.Library||kind==Shop.Book||kind==Shop.Bread)
+                if(kind==Shop.Book||kind==Shop.Bread)
                 {
                     for(int i=-1;i<=1;i++)Shelf(f,m,V(i*2.66f,0,depth-.57f),6,kind==Shop.Bread);
-                    if(kind==Shop.Library)
-                    {
-                        for(int k=0;k<3;k++)foreach(int s in signs)
-                            Shelf(f,m,V(4.64f*s,0,4.6f+k*3.9f),5,false);
-                        Table(f,m,p-V(0,0,2.68f),4,1.9f);
-                    }
                 }
                 if(kind==Shop.Herb)
                 {

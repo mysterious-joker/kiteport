@@ -108,7 +108,7 @@ public sealed partial class Fernwake
                     Loft(baseMesh,navy,0,20,0,Level(.841f,.191f,.136f),Level(.95f,.199f,.138f));
                 }
             }
-            baseMesh.Finish("Hem and boots",actor,finish);
+            pelvis=baseMesh.Finish("Hem and boots",actor,finish);
             body=coat.Finish("Coat",actor,finish);
             // The shoulder pivot is the true sleeve centre. Each townsperson
             // can counter-swing both arms without pulling away from the collar.
@@ -123,7 +123,7 @@ public sealed partial class Fernwake
             gesture=new GameObject("Speaking arm").transform;
             gesture.SetParent(body,false);gesture.localPosition=pivot;
             hand.Finish("Sleeve",gesture,finish).localPosition=-pivot;
-            if(resident)
+            if(Articulated)
             {
                 // Upper sleeves and forearms are built before either shoulder exists.
                 rightElbow.SetParent(gesture,false);
@@ -141,15 +141,16 @@ public sealed partial class Fernwake
             if(resident)
             {
                 head.localScale=Vector3.one*(student?1.44f:role==0?1.22f:1.15f+.03f*Sin(role*3));
-                if(role==1)Bakery();
+                if(!student)FitTrade();
             }
+            else if(traveller)head.localScale=Vector3.one*(1.129f+.029f*Cos(role*2));
             else if(royal)head.localScale=Vector3.one*1.82f;
             else if(!Villager)head.localScale=Vector3.one*(elder?1.04f:id==7?1.085f:id==4||id==9?1.121f:1.069f);
             if(!Villager)light.Finish("Jewels",head,lit,false,false);
             if(royal)Drape();
         }
 
-        public void Perform(float dt,bool speaking,float walking=0)
+        public void Perform(float dt,bool speaking,float walking=0,bool offDuty=false)
         {
             phase+=dt;
             talking=MoveTowards(talking,speaking?1:0,dt*3);
@@ -178,7 +179,7 @@ public sealed partial class Fernwake
                 if(elder)gesture.localRotation*=Quaternion.Euler(1+4*Sin(phase),2*drift,-4+3*Cos(phase*.56f));
                 if(id==9)gesture.localRotation*=Quaternion.Euler(-18*focus,0,-6*focus);
             }
-            if(Villager)Stroll(dt,walking);
+            if(Villager)Stroll(dt,walking,offDuty);
         }
 
         // Each level stores height, two elliptical radii and the fore-aft
@@ -424,18 +425,27 @@ public sealed partial class Fernwake
                 var shoulder=X(width-.023f,1.414f,0);
                 var elbow=X(robe?.287f:Villager?width+.04f:.246f,1.119f,.043f);
                 var wrist=X(robe?.282f:.219f,.916f,robe?.233f:.146f);
-                var cuff=robe?.14f:.059f;
-                sleeve.Oval(shoulder,V(.093f,.086f,.089f)*(Villager?.9f:1),dye,16,9);
-                Strand(sleeve,dye,Villager?.083f:.093f,robe?.116f:.076f,shoulder,X(width+.008f,1.36f,0),
+                var cuff=robe?.14f:Articulated?.048f:.059f;
+                sleeve.Oval(shoulder,V(.093f,.086f,.089f)*(Articulated?.828f:Villager?.9f:1),dye,16,9);
+                Strand(sleeve,dye,Articulated?.075f:Villager?.083f:.093f,robe?.116f:Articulated?.064f:.076f,shoulder,X(width+.008f,1.36f,0),
                     X(width+.046f,1.229f,.01f),elbow,11,1.03f);
-                if(resident)sleeve=new BayMesh();
-                sleeve.Oval(elbow,Vector3.one*(robe?.118f:.077f),dye,15,9);
-                Strand(sleeve,dye,robe?.117f:.078f,cuff,elbow,elbow+X(.008f,-.064f,.023f),
+                if(Articulated)sleeve=new BayMesh();
+                sleeve.Oval(elbow,Vector3.one*(robe?.118f:Articulated?.066f:.077f),dye,15,9);
+                Strand(sleeve,dye,robe?.117f:Articulated?.066f:.078f,cuff,elbow,elbow+X(.008f,-.064f,.023f),
                     wrist+X(.013f,.067f,-.053f),wrist,10,1);
                 var axis=(wrist-elbow).normalized;
                 sleeve.Pole(wrist-axis*.061f,wrist,cuff+.014f,cuff+.012f,facing,18);
                 sleeve.Pole(wrist-axis*.021f,wrist-axis*.009f,cuff+.014f,cuff+.014f,gold,18);
                 var palm=wrist+axis*.043f;
+                if(Articulated && s>0)grip=palm-elbow;
+                if(Articulated)
+                {
+                    var braid=Color.Lerp(facing,pearl,.36f);
+                    var p=wrist-axis*.043f+X(.061f,0,0);
+                    sleeve.Oval(p,V(.005f,.008f,.009f),gold,8,4);
+                    Strand(sleeve,braid,.0029f,.0018f,elbow+X(.064f,0,0),elbow+X(.087f,-.086f,.014f),
+                        p+X(.003f,.05f,-.035f),p,9);
+                }
                 sleeve.Oval(palm,V(.028f,.059f,.045f),skin,16,10);
                 for(int i=0;i<4;i++)
                 {
@@ -447,7 +457,7 @@ public sealed partial class Fernwake
                 Strand(sleeve,skin,.018f,.009f,palm+X(-.01f,.005f,.018f),
                     palm+X(-.032f,.013f,.034f),palm+X(-.042f,-.023f,.039f),
                     palm+X(-.035f,-.033f,.045f),9);
-                if(resident)
+                if(Articulated)
                 {
                     var joint=Pivot(sleeve,"Cuff and hand",actor,elbow);
                     if(s<0)leftElbow=joint;else rightElbow=joint;

@@ -129,6 +129,7 @@ public sealed partial class BayIsland
             }
             b.Box(V(0,6.78f,18),V(3,7.4f,.39f),ink);
             Rug(m,V(0,0,9),5.32f,17.21f,cabernet);
+            Council(f,m);
             Rug(m,V(0,0,25),12,12.42f,ink);
             for(int k=0;k<51;k++)
             {
@@ -207,7 +208,7 @@ public sealed partial class BayIsland
                     trim.Oval(bush+Up(h*.63f+1),V(.9f,h*.61f,.91f),fern*.87f,9,6,.08f,.38f);
                     trim.Oval(bush+Up(.92f),V(1.19f,.33f,1.16f),jade,9,4,.17f);
                 }
-                var q=Ground(4.61f*s,-291);
+                var q=Ground(5.42f*s,-291);
                 palace.Pole(q-Up(.64f),q+Up(3.57f),.35f,.28f,bone,10);
                 Lantern(trim,q+Up(3.91f));
             }

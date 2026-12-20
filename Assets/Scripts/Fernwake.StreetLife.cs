@@ -12,22 +12,14 @@ public sealed partial class Fernwake
     readonly Outing[] lastAt=new Outing[Faces];
     readonly Transform[] instruments=new Transform[Faces];
     readonly Transform[] rollers=new Transform[Faces];
-    sealed partial class Figure
-    {
-        public void Carry(bool luggage,bool strings,float t)
-        {
-            gesture.localRotation=Quaternion.Euler(luggage?12:strings?-54+9*Sin(7*t):-57,luggage?0:12,luggage?8:3);
-            if(!luggage)support.localRotation=Quaternion.Euler(strings?-61:-57,-14,-5);
-        }
-    }
     void FitOut(int slot)
     {
         int role=slot%8;
         var figure=walkers[slot]=Neighbor(role,"Market guest",Here,0,.916f+.027f*(slot%5),guest:true);
         var actor=figure.actor;
-        var canopy=new BayMesh();var parcel=new BayMesh();var wheel=new BayMesh();
+        var canopy=new BayMesh();var wheel=new BayMesh();
         var strings=new BayMesh();var blades=new BayMesh();
-        var side=V(.33f,2.15f,.17f);
+        var side=V(-.33f,2.15f,.17f);
         canopy.Pole(side,side-Vector3.up*1.13f,.017f,.014f,walnutWood,7);
         for(int i=0;i<12;i++)
         {
@@ -39,12 +31,7 @@ public sealed partial class Fernwake
             canopy.Pole(l,r,.016f,.016f,bronzeTrim,6);
         }
         canopies[slot]=canopy.Finish("Hotel parasol",actor,bay.paint).gameObject;
-        for(int k=0;k<5;k++){
-            var p=V(-.196f+k*.098f,1.108f+(k%2)*.091f,.443f);
-            parcel.Pole(p-Vector3.forward*.112f,p+Vector3.forward*.144f,.079f,.078f,k%2==0?C(0xffe1aa):teak,8);
-            parcel.Pole(p+Vector3.forward*.118f,p+Vector3.forward*.13f,.082f,.082f,bluePaint);
-        }
-        parcels[slot]=parcel.Finish("Folded fabric",actor,bay.paint).gameObject;
+        parcels[slot]=figure.MarketBasket().gameObject;
         var tint=C(slot%2==0?0xb8533e:0x177075);
         wheel.Box(V(.43f,.311f,-.35f),V(.302f,.57f,.329f),tint,Quaternion.Euler(14,0,0));
         for(int j=-1;j<=1;j+=2){
@@ -53,6 +40,7 @@ public sealed partial class Fernwake
             wheel.Oval(V(h.x,.058f,-.441f),V(.054f,.06f,.059f),bluePaint);
             wheel.Box(V(h.x,.311f,-.35f),V(.042f,.58f,.342f),bronzeTrim,Quaternion.Euler(14,0,0));
         }
+        wheel.Pole(V(.324f,.914f,-.173f),V(.536f,.914f,-.173f),.021f,.021f,walnutWood,8);
         cases[slot]=wheel.Finish("Valet bag",actor,bay.paint).gameObject;
         var centre=V(.131f,1.14f,.339f);
         strings.Oval(centre,V(.243f,.235f,.082f),teak,14);
@@ -88,7 +76,7 @@ public sealed partial class Fernwake
     void StreetTick(float dt)
     {
         if(rounds.Count==0)PlanRoutes();
-        for(int i=0;i<Faces;i++){distanceAt[i]=39*39;castAt[i]=null;}
+        for(int i=0;i<Faces;i++){distanceAt[i]=float.MaxValue;castAt[i]=null;}
         bay.crossingOccupied=false;
         foreach(var path in rounds)
         {
@@ -98,12 +86,16 @@ public sealed partial class Fernwake
                 if(path.far && path.far.gameObject.activeSelf)path.far.gameObject.SetActive(false);
                 continue;
             }
-            path.Sample(time);
+            path.Sample(path.local && Stage!=5?worldHours*68:time);
+            if(path.local)bay.PedestrianDoor(path.current);
             if(path.kind==Errand.Crossing && path.moving)bay.crossingOccupied=true;
             float ds=(Here-path.current).sqrMagnitude;
             path.near=ds<157*157;
             int slot=path.slot;
-            if(ds<distanceAt[slot])
+            // Keep the full local cast through the street-to-room sightline.
+            // Hysteresis prevents a person swapping detail every step at the cutoff.
+            float range=path.local?(lastAt[slot]==path && walkers[slot]!=null && walkers[slot].actor.gameObject.activeSelf?64:54):39;
+            if(ds<range*range && ds<distanceAt[slot])
             {
                 castAt[slot]=path;distanceAt[slot]=ds;
             }
@@ -136,16 +128,24 @@ public sealed partial class Fernwake
                 if(lastAt[i]==path)facing=Quaternion.Slerp(p.rotation,facing,1-Exp(-8*dt));
                 lastAt[i]=path;
                 p.SetPositionAndRotation(pos,facing);
-                g.Perform(dt,!path.moving,path.moving?1:0);
+                bool task=path.kind==Errand.Scribe ||
+                    path.kind==Errand.Reader && (path.returning || !path.moving) ||
+                    path.local && i==4 && !path.moving && !path.returning;
+                if(task)g.PrepareProp();
+                g.Perform(dt,false,path.stride/1.35f,!task);
                 bool bag=path.kind==Errand.Guest && pos.z<0 && pos.x< -1390 && i%2==0;
-                bool parcelsOut=path.kind is Errand.Porter or Errand.Parcel || path.kind==Errand.Market && path.heading.z<0;
+                bool parcelsOut=path.kind==Errand.Shopper ?
+                    (path.returning?path.moving || path.settled<1.4f:!path.moving && path.settled>path.wait-2.12f):
+                    path.kind is Errand.Porter or Errand.Parcel || path.kind==Errand.Market && path.returning;
                 bool strings=path.kind==Errand.Busker;
                 Toggle(parcels[i],parcelsOut);Toggle(cases[i],bag);
                 Toggle(instruments[i].gameObject,strings);Toggle(rollers[i].gameObject,path.kind==Errand.Skater);
-                if(bag || parcelsOut || strings)g.Carry(bag,strings,time);
-                bool rain=storm>.28f && path.kind==Errand.Guest && pos.z<0 && pos.x< -500
+                if(parcelsOut)g.CarryMarket();
+                else if(bag || strings)g.CarryTravelGear(bag,strings,time);
+                bool rain=storm>.28f && path.kind==Errand.Guest && pos.z<0 && (pos.x< -500 || path.local && pos.y<4.1f)
                     && !(Abs(pos.x+1614)<6 && pos.z> -427) && Abs(pos.z+465)>14;
                 Toggle(canopies[i],rain);
+                if(rain)g.OpenParasol();
                 continue;
             }
             if(!path.far)path.far=DistantGuest(i);

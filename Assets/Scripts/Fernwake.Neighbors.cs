@@ -57,7 +57,20 @@ public sealed partial class Fernwake
                             V(.073f*u*s,-.115f,.083f),V(.043f*u*s,-.138f,.076f),V(.042f*u*s,-.177f+.041f*u,.101f),9);
                     }
                 }
-                if(role==2||role==4||role==5||role==6)
+                if(traveller && (role==4 || role==6))
+                {
+                    // Swept-back temples meet a ribbon at the nape, below the
+                    // hairline. Keep the brow clear from the gameplay camera.
+                    for(int j=0;j<7;j++)
+                    {
+                        float u=j/6f;
+                        Strand(m,Color.Lerp(hair,pearl,.11f*u),.013f,.004f,
+                            V(s*.075f,.107f-.082f*u,.067f),
+                            V(s*.13f,.118f-.096f*u,.024f),V(s*.129f,.048f-.126f*u,-.106f),
+                            V(s*.027f,.002f,-.141f),12,.64f);
+                    }
+                }
+                else if(role==2||role==4||role==5||role==6)
                 {
                     for(int i=0;i<8;i++)
                     {
@@ -66,6 +79,20 @@ public sealed partial class Fernwake
                             hair*(.96f+.15f*Sin(i)),10,7,.059f);
                     }
                 }
+            }
+            if(traveller && (role==4 || role==6))
+            {
+                var knot=V(0,.024f,-.149f);
+                m.Oval(knot,V(.075f,.068f,.067f),hair,18,11);
+                for(int i=0;i<11;i++)
+                {
+                    float w=i/10f;
+                    var a=knot+V(.096f*w-.048f,.05f,0);
+                    Strand(m,Color.Lerp(hair,pearl,.067f*(i%3)),.012f,.005f,a,
+                        a+V(.044f,.049f,-.078f),a+V(-.06f,-.16f,-.077f),knot+V(0,-.052f,-.004f),13);
+                }
+                m.Pole(knot+V(-.095f,-.012f,.032f),knot+V(.095f,.037f,.023f),.004f,.003f,gold);
+                m.Oval(knot+V(.094f,.036f,.023f),Vector3.one*.012f,jade,8,6);
             }
             if(!traveller && (role==1||role==7))
             {
@@ -108,6 +135,27 @@ public sealed partial class Fernwake
                 m.Pole(fringe,fringe+V(.009f*side,-.043f+.008f*Abs(i),.002f),.0045f,.002f,pearl,5);
             }
             Jewel(m,p,V(.018f,.018f,.018f),gold);
+            var border=Color.Lerp(cloth,ink,.31f);
+            var stitching=Color.Lerp(cloth,pearl,.32f);
+            Loft(m,border,0,28,.023f,Level(.818f,.201f,.152f),Level(.841f,.203f,.154f));
+            foreach(int s in both)
+            {
+                Vector3 X(float x,float y,float z)=>V(s*x,y,z);
+                // Side pockets follow the rounded coat, with braid at the top.
+                var tip=X(.14f,.976f,.106f);
+                var edge=X(.077f,.944f,.143f);
+                m.Face(tip,edge,X(.082f,.886f,.141f),X(.155f,.91f,.099f),border);
+                m.Pole(tip,edge,.005f,.005f,stitching,6);
+                Jewel(m,X(.112f,.946f,.129f),Vector3.one*.006f,gold);
+                if(role%2==1)
+                {
+                    var lapel=X(.149f,1.423f,.114f);
+                    var throat=X(.071f,1.412f,.149f);
+                    var peak=X(.094f,1.314f,.158f);
+                    m.Face(lapel,throat,peak,X(.126f,1.357f,.157f),border);
+                    m.Pole(lapel,throat,.003f,.003f,stitching,5);
+                }
+            }
         }
         void AtWork(BayMesh m)
         {

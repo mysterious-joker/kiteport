@@ -32,3 +32,17 @@ for library in "$app"/Contents/Frameworks/*.dylib "$app"/Contents/PlugIns/*.bund
 done
 /usr/bin/codesign --force --sign - --timestamp=none "$app"
 /usr/bin/codesign --verify --deep --strict "$app"
+
+# Publish a single Finder entry after signing. Leave real directories and
+# unrelated links alone, and never advance it on a failed Unity build.
+if [ "$method" = KiteportBuild.SideBySide ]; then
+    latest=Builds/Latest
+    if [ ! -e "$latest" ] && [ ! -L "$latest" ]; then
+        ln -s "$version" "$latest"
+    elif [ -L "$latest" ]; then
+        case "$(readlink "$latest")" in
+            ''|*[!0-9.]*) echo "Leaving existing $latest link unchanged" >&2 ;;
+            *) ln -sfn "$version" "$latest" ;;
+        esac
+    fi
+fi

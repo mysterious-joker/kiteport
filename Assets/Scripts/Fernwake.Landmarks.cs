@@ -27,6 +27,8 @@ public sealed partial class Fernwake
         liftPos=On(progress.liftUp);
         drawer=On(BothMelodies);
         bay.ChoirDrawer(drawer);
+        bay.ShowReadersSky(progress.librarySky);
+        bay.CrownSluice(!progress.millClosed);
         bay.BelfryLift(liftPos,1);
         UpdateCrypt(0);
         bay.OpenSealDoor(ReadLeaf(1));
@@ -114,6 +116,13 @@ public sealed partial class Fernwake
             if(use)action();
             return Pair("E    "+en,"E    "+zh);
         }
+        if(At(BayIsland.Stacks(0,0,13.8f),2.63f))return Offer("Read the lending ledger","翻看旧借阅簿",LibraryLedger);
+        if(At(BayIsland.Stacks(0,4,14.39f),2.49f))return Offer("Turn the star wheel","转动星盘",LibrarySky);
+        if(At(BayIsland.Stacks(-4.86f,4,2.4f),2.13f))return Offer("Browse the returns","翻阅归还的书",LibraryReturns);
+        if(At(V(3.38f,14.14f,-265),2.39f))
+            return progress.millClosed?Offer("Raise the model gate","升起模型水闸",TurnSluice):Offer("Lower the model gate","放下模型水闸",TurnSluice);
+        if(At(V(-3.38f,14.14f,-261),2.35f))return Offer("Read the council minutes","翻阅议事录",MinutesOfCouncil);
+        if(At(V(-3.58f,14.14f,-253.5f),2.31f))return Offer("Examine the charter","细看城镇宪章",TownCharter);
         if(NearTower)
         {
             bool upper=Here.y>20;

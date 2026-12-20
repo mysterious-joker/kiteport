@@ -17,6 +17,7 @@ public sealed partial class Fernwake
     }
     [Serializable] sealed class SaveData
     {
+        public bool libraryLoan, librarySky, millClosed;
         public bool balanced, riverLit, treasuryOpen, nightBoat, organMemory, barrelMemory, liftUp;
         public int version, observed, tested, gates, focused, motorTrials;
         public float motorBest;
@@ -145,7 +146,7 @@ public sealed partial class Fernwake
         if(progress.onStair){progress.stair=Here;progress.stairYaw=yaw;}
         if(body && body.enabled && !welcome && film==0 && !InTestDrive && page!=Page.Recovery){
             progress.localResume=!flying && ride==null && !Sledding && !sailing && (body.isGrounded || swimming) &&
-                (BayIsland.DryVault(Here) || Here.z>1000 && Here.x>100 && Here.x<1400 || swimming && Abs(Here.x+490)<105 && Abs(Here.z-215)<108);
+                (BayIsland.DryVault(Here) || BayIsland.ReadingOrCouncilFloor(Here) || Here.z>1000 && Here.x>100 && Here.x<1400 || swimming && Abs(Here.x+490)<105 && Abs(Here.z-215)<108);
             if(progress.localResume){progress.lastFoot=Here;progress.lastYaw=yaw;progress.wasDiving=swimming;}
         }
         if(!welcome && film==0 && ride==null && !flying && page!=Page.Recovery && NearTower &&

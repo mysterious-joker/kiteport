@@ -100,19 +100,28 @@ public sealed partial class Fernwake
                     Vector3.Lerp(V(1,4.053f,-337),V(-6,4.074f,-337),(metres-38)/7);
                 place.y=place.x>7.79f?4.15f:Abs(place.x)>=4.9f?4.074f:4.053f;
             }
-            else place.y+=.025f;
+            else
+            {
+                place.y+=.025f;
+                // Move between real work spots behind each counter. The long
+                // rests leave time to bind a book or pour coffee. Quest owners
+                // remain within reach from the same spot on the public side.
+                float beat=Repeat(Day*68+i*14.31f,35+i*3.1f);
+                float shift=SmoothStep(0,1,Clamp01(beat/2.3f))-SmoothStep(0,1,Clamp01((beat-12-i)/2.3f));
+                place.z+=shift*(i switch{0=>.76f,1=>-1.14f,2=>.92f,3=>-.88f,4=>1.63f,5=>1.26f,_=>-.83f});
+            }
             Vector3 walk=place-actor.position;
             bool active=At(place,78) || gathering;
             if(actor.gameObject.activeSelf!=active)actor.gameObject.SetActive(active);
             actor.position=place;
             if(!active)continue;
             bool speaking=SpeakingToResident && talkingTo==i;
-            bool moving=baker && !gathering && walk.sqrMagnitude>.0000001f;
+            bool moving=!gathering && !speaking && dt>.0001f && walk.sqrMagnitude>.0000001f && walk.sqrMagnitude<.16f;
             Vector3 face=gathering?AureliaLake-place:speaking?Here-place:moving?walk:At(place,4)?Here-place:
-                baker?Vector3.left:(place.x>0?Vector3.left:Vector3.right);
+                baker||i==7?Vector3.left:i==4?Vector3.right:(place.x>0?Vector3.left:Vector3.right);
             face.y=0;
             if(face.sqrMagnitude>.000001f)actor.rotation=Quaternion.Slerp(actor.rotation,Quaternion.LookRotation(face),dt==0?1:1-Exp(-dt*7));
-            townfolk[i].Perform(dt,speaking,moving?1:0);
+            townfolk[i].Perform(dt,speaking,moving?walk.magnitude/(dt*1.35f):0,gathering);
             if(i==1)townfolk[i].CarryLoaves(baker && !gathering && Day<6.5f);
         }
     }
@@ -193,6 +202,8 @@ public sealed partial class Fernwake
             1=>Pair("You still eat the crust first? Your mother always saved it for you. I take the first batch down the lane at five.","还爱先吃面包皮吗？你妈妈总留给你。每天五点，我就把第一炉送到街那头。"),
             3=>Pair("Your atlas still opens at the same place. A bridge between winter and sand. You drew that in the margin when you were six.","你的地图册摊开还是那一页，冰雪与黄沙间架了一座桥。六岁那年你把它画在页边上。"),
             4=>Pair("Same little spoon as always? We kept it behind the till for you.","还是用以前那把小勺子？一直给你收在柜台后面呢。"),
+            5 when LeafCount<9=>progress.librarySky?Pair("Your mum would light every window before you got home. Go on, look at the last line under the swan.","你妈妈总赶在你回家前把窗边的灯全点亮。去看看天鹅下面的最后一行吧。"):
+                Pair("I found your thumbprint in the old lending ledger. Straight back past the reading lamps. Take the stairs on the right to see what your mum made of it.","旧借阅簿里有你的小指印。沿着台灯往里走，书就在尽头。再从进门右手边的楼梯上去，看看你妈妈画了什么。"),
             5=>Pair("Thirteen marks on the clock, twelve strokes in the noon register. Even the oldest copy skips a leaf.","钟面十三道刻度，正午只记了十二响。最早的抄本也缺了一页。"),
             _=>Pair("The lake reflects one more star than I see through the lens. The last time that happened, Asha came running.","湖里比镜筒里多一颗星。上一次这样的时候，阿莎一路跑来找我。")};
         if(id==5 || id==6){Ask(names[id],speech,_=>Notes(),Pair("Compare notes","对照手记"));return;}

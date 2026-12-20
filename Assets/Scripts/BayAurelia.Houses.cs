@@ -14,8 +14,9 @@ public sealed partial class BayIsland
         {
             bool royal=kind==Shop.Castle, tall=kind==Shop.Tower;
             bool commercial=kind>=Shop.Book && kind<=Shop.Cafe;
-            float width=.5f*w, cornice=royal?10.5f:tall?12:kind==Shop.Library?6.7f:4.55f;
+            float width=.5f*w, cornice=royal?10.5f:tall?12:4.55f;
             var f=Frame(en,V(x,royal?14.14f:4.14f,z),yaw);
+            if(kind==Shop.Library){Scriptorium(f,en,zh);return;}
             if(kind==Shop.Chapel){FirstLight(f,en,zh);return;}
             var stone=new BayMesh();var trim=new BayMesh();var inside=new BayMesh();
             var d=new BayMesh();
@@ -114,7 +115,8 @@ public sealed partial class BayIsland
             trim.Finish("Shutters, eaves and leadwork",f,paint);
             var detail=inside.Finish("The things we keep",f,warm,false,false);
             detail.GetComponent<MeshFilter>().sharedMesh.UploadMeshData(true);
-            rooms.Add(new Room{frame=f,detail=detail.gameObject,size=new Vector2(width,depth)});
+            if(royal)MountCouncil(detail);
+            rooms.Add(new Room{frame=f,detail=detail.gameObject,size=new Vector2(width,depth),clearance=royal?cornice:5});
         }
 
         void Window(Transform f,BayMesh b,Vector3 p,float w,float h,float yaw,Color accent)

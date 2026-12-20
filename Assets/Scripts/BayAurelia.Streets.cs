@@ -132,63 +132,8 @@ public sealed partial class BayIsland
             Block(town,turn+Up(1.58f),V(.31f,3.12f,.31f));
             trim.Finish("South trade road",town,paint,false,false);
 
-            var stairs=new BayMesh();var guide=new BayMesh();
-            var from=V(0,4.08f,-297);var to=V(0,14.08f,-274);
-            var mid=(from+to)*.5f;
-            var rot=Quaternion.LookRotation((to-from).normalized);
-            Block(town,mid+rot*V(0,-.37f,0),V(8.2f,.83f,Vector3.Distance(from,to)),rot);
-            town.GetChild(town.childCount-1).gameObject.layer=TerrainLayer;
-            for(int k=0;k<58;k++)
-            {
-                var step=Vector3.Lerp(from,to,(k+.5f)/58);
-                stairs.Box(step-Up(.52f),V(8.31f,1.11f,.406f),k%2==0?bone:sand);
-                stairs.Box(step+V(0,.004f,-.176f),V(7.69f,.076f,.075f),brass);
-                foreach(int s in signs)
-                {
-                    stairs.Box(step+V(4.14f*s,-.74f,0),V(.57f,3.88f,.408f),sand);
-                    stairs.Box(step+V(4.14f*s,1.22f,0),V(.73f,.16f,.42f),bone);
-                    if(k%14==0)Lantern(stairs,step+V(4.14f*s,1.65f,0));
-                }
-            }
-            foreach(int s in signs)
-                guide.Box(mid+V(4.14f*s,.33f,0),V(.551f,1.75f,Vector3.Distance(from,to)),sand,rot);
-            guide.Finish("Royal stair balustrades",town,paint,true);
-            stairs.Finish("Processional stair",town,paint);
+            ProcessionalStair();
             Fountain();
-        }
-
-        void Fountain()
-        {
-            var f=V(0,4.08f,-318);
-            var b=new BayMesh();var water=new BayMesh();
-            b.Pole(f,f+Up(.31f),2.89f,2.89f,sand,32);
-            b.Pole(f+Up(.31f),f+Up(.59f),2.58f,2.76f,bone,32);
-            b.Pole(f+Up(.59f),f+Up(.73f),2.58f,2.58f,C(0x38b9c7),32);
-            b.Pole(f+Up(.63f),f+Up(2.35f),.71f,.34f,sand,14);
-            b.Pole(f+Up(1.75f),f+Up(2.35f),.41f,1.58f,bone,24);
-            b.Pole(f+Up(2.23f),f+Up(2.34f),1.59f,1.59f,brass,24);
-            b.Pole(f+Up(2.33f),f+Up(2.42f),1.52f,1.52f,C(0x55dfce),24);
-            b.Finish("Hourglass fountain",town,paint,true);
-            var air=new BayMesh();
-            Orrery(air,f+Up(3.47f),.89f);
-            air.Finish("Sun acorns",town,warm);
-            for(int k=0;k<32;k++)
-            {
-                var u=Ring(k*PI/16);
-                if(k%2!=0)continue;
-                for(int i=0;i<8;i++)
-                {
-                    Vector3 At(float t)=>u*(1.51f+.87f*t)+Up(2.39f+.39f*t-2.07f*t*t);
-                    water.Pole(At(i/8f),At((i+1)/8f),.058f,.036f,C(0x8cebdc),5);
-                }
-                water.Oval(u*2.36f+Up(.74f),V(.229f,.11f,.251f),C(0xdcfbeb),7,4,.19f);
-            }
-            spray=water.Finish("Water threads",town,paint,false,false);
-            spray.position=f;
-            var flower=new BayMesh();
-            flower.Oval(Vector3.zero,V(.139f,.037f,.234f),C(0xff8196),10,5,.085f);
-            flower.Pole(V(0,.031f,-.2f),V(0,.042f,.187f),.015f,.009f,bone,5);
-            petal=flower.Finish("Last petal",town,warm);
         }
     }
 }

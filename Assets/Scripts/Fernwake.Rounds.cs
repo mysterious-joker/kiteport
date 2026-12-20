@@ -11,7 +11,7 @@ public sealed partial class Fernwake
     // Each errand owns its path and its clock. Visibility only changes the mesh.
     // Distant walkers share a three-piece rig. Up to twelve close residents borrow
     // a full face, two hands, a rain canopy and gait from a reusable local pool.
-    enum Errand { Guest, Clerk, Parcel, Ferry, Market, Photo, Busker, Porter, Crossing, Skater }
+    enum Errand { Guest, Clerk, Parcel, Ferry, Market, Photo, Busker, Porter, Crossing, Skater, Shopper, Reader, Scribe }
     sealed class Outing
     {
         public Vector3[] path;
@@ -21,22 +21,53 @@ public sealed partial class Fernwake
         public int slot;
         public Transform far;
         public Vector3 current,heading;
-        public bool moving,near;
+        public bool moving,near,local,returning;
+        public float stride,settled;
         public Bounds area;
         public bool Working(float hour)=>start<finish?hour>=start && hour<finish:hour>=start||hour<finish;
         public void Sample(float t)
         {
             float total=length/speed;
             float cycle=Repeat(t+phase,total*2+wait*2);
-            bool returning=cycle>=total+wait;
+            returning=cycle>=total+wait;
             float elapsed=returning?cycle-total-wait:cycle;
             moving=elapsed<total;
             float step=Min(length,elapsed*speed);
+            stride=moving?speed:0;
+            if(local && total>2)
+            {
+                // Wait at the counter, pick up the basket, turn and walk back.
+                // Reserve part of each stop for acceleration and braking.
+                const float ease=.56f;
+                moving=elapsed<total+ease;
+                float remain=total+ease-elapsed;
+                settled=Max(0,-remain);
+                stride=speed*Clamp01(Min(elapsed,remain)/ease);
+                step=elapsed<ease?speed*elapsed*elapsed/(2*ease):
+                    remain<ease?length-speed*Pow(Max(0,remain),2)/(2*ease):speed*(elapsed-ease*.5f);
+            }
             if(returning)step=length-step;
             int k=1;
             while(k<distance.Length-1 && distance[k]<step)k++;
             current=Vector3.Lerp(path[k-1],path[k],InverseLerp(distance[k-1],distance[k],step));
             heading=(path[k]-path[k-1])*(returning?-1:1);heading.y=0;heading.Normalize();
+            if(!moving && local)
+            {
+                if(kind==Errand.Scribe)heading=returning?Vector3.back:Vector3.forward;
+                if(kind==Errand.Reader && returning)heading=Vector3.right;
+                if(slot==6)heading=returning?Vector3.right:Vector3.forward;
+                if(slot==7)heading=returning?Vector3.forward:Vector3.back;
+                if(slot==4 && returning)heading=Vector3.left;
+                if(slot==8 && returning)heading=Vector3.left;
+            }
+            if(local && !moving && kind!=Errand.Clerk)
+            {
+                // Finish the errand before turning back toward the first leg.
+                float pivot=SmoothStep(0,1,InverseLerp(wait-1.43f,wait-.56f,settled));
+                var back=(returning?path[1]-path[0]:path[path.Length-2]-path[path.Length-1]);
+                float turn=Vector3.SignedAngle(heading,back,Vector3.up);
+                heading=Yaw(pivot*turn)*heading;
+            }
             if(kind==Errand.Crossing){
                 // Walk only in the all-red and cross-street windows. Both kerbs
                 // remain occupied while the east-west lights are green.
@@ -44,6 +75,7 @@ public sealed partial class Fernwake
                 returning=u>=32;u=Repeat(u,32);
                 float f=InverseLerp(13.7f,30.3f,u);
                 moving=f>0 && f<1;
+                stride=moving?speed:0;
                 heading=returning?Vector3.back:Vector3.forward;
                 current=Vector3.Lerp(path[0],path[1],returning?1-f:f);
             }
@@ -135,21 +167,46 @@ public sealed partial class Fernwake
                 V(1250+side*10.96f,9.06f,78+14*k));
             Go(Errand.Clerk,5,1,.51f,3+i,V(1250+side*11.43f,9.04f,77+14*k),V(1250+side*11.43f,9.04f,79+14*k));
             Go(Errand.Market,5,1,1.02f+.11f*i,7,V(335+side*(1+.67f*k),8.08f,505),V(335+side*(1+.67f*k),8.08f,536));
-            // Six former coincident return trips now use separate lanes.
-            // At each turn the innermost traveller has the longest walk.
-            float lane=side*(1.9f+k*.94f),door=-334-k*7;
-            Go(Errand.Market,6,22,1.02f+.087f*i,2+i,V(lane,4.052f,-365+k),V(lane,4.052f,door),
-                V(side*6.8f,4.077f,door));
-            // The city and desert share this pool. Modulo routing used the
-            // same actors in side-by-side lanes, even at touching distance.
-            rounds[rounds.Count-1].slot=i;
-            float z=-331.65f+.66f*i;
-            Go(Errand.Guest,4,24,1.11f+.093f*i,4,V(-16,4.023f,z),V(-41,4.023f,z));
-            rounds[rounds.Count-1].slot=6+i;
         }
-        for(int i=0;i<3;i++){
-            var a=V(-23-8.17f*i,4.08f,-323.2f);
-            Go(Errand.Clerk,6,24,.52f,4,a,a+V(1,0,0));
+        // Each of the twelve neighbours has a particular job. One casting
+        // slot per person prevents changes of face as the camera pans around.
+        void Town(int id,Errand kind,float open,float close,float pace,float pause,params Vector3[] line)
+        {
+            Go(kind,open,close,pace,pause,line);
+            var path=rounds[rounds.Count-1];
+            path.slot=id;path.local=true;
+        }
+        Vector3 Shop(float x,float z)=>V(x,Abs(x)>5?4.081f:4.055f,z);
+        Vector3 Square(float x,float z)=>V(x,4.079f,z);
+        Vector3 Lane(float x,float z)=>V(x,4.026f,z);
+        Vector3 Reading(float x,float z)=>BayIsland.Stacks(x,.023f,z);
+        Vector3 Court(float x,float z)=>V(x,14.166f,z);
+        Town(0,Errand.Shopper,6,20,1.1f,10,Shop(-6.78f,-337),Shop(-2.81f,-337),
+            Shop(-2.81f,-363),Shop(6.73f,-363));
+        Town(1,Errand.Shopper,7,18,1.33f,6,Shop(6.84f,-337),Shop(2.58f,-337),
+            Shop(2.58f,-350),Shop(6.94f,-350));
+        Town(2,Errand.Shopper,6,22,1.14f,12,Shop(-6.68f,-358),Shop(-1.78f,-358),Shop(-1.78f,-329.47f),
+            Lane(-18.97f,-329.47f),Lane(-30.67f,-329.47f),Lane(-30.67f,-325.91f));
+        // A reader comes from the fountain, walks through the actual door,
+        // pauses at the west stacks, then takes the same book to the desk.
+        Town(3,Errand.Reader,8,21,.99f,17,Square(-4,-318),Square(-23.84f,-318),
+            Lane(-23.84f,-308.26f),Lane(-27.62f,-308.26f),Reading(-.26f,-.42f),Reading(-.26f,.48f),
+            Reading(-.26f,1.53f),Reading(-5.11f,1.53f),Reading(-5.11f,7.31f),Reading(-6.04f,7.31f));
+        Town(4,Errand.Guest,6.7f,23,1.34f,12,Square(4.43f,-317.75f),Square(18,-317.75f),Square(22.1f,-316.09f),Square(26.8f,-316.09f),
+            Square(28.5f,-319),V(30.6f,4.17f,-319),V(33.84f,4.17f,-319),V(33.84f,4.17f,-322.04f));
+        Town(5,Errand.Scribe,7,20,.76f,18,Court(-3.38f,-260),Court(-2.04f,-260),
+            Court(-2.04f,-257.57f),Court(-2.04f,-255.39f),Court(-3.5f,-255.39f));
+        Town(6,Errand.Guest,0,24,1.06f,11,Court(-3.42f,-266.05f),Court(-1.48f,-266.05f),
+            Court(-1.48f,-262.47f),Court(-3.53f,-262.47f));
+        Town(7,Errand.Guest,7,23,1.2f,6,Square(-14,-312.4f),Square(-14,-316.96f),
+            Square(-4.51f,-316.96f),Square(-3.16f,-314.62f),Square(.65f,-313.44f),
+            Square(3.35f,-314.61f),Square(4.61f,-317.12f),Square(10.2f,-317.12f));
+        Town(8,Errand.Shopper,6.4f,22,1.19f,9,Lane(-43,-330.86f),Lane(-23.64f,-330.86f),
+            Lane(-23.64f,-325.89f));
+        for(int i=0;i<3;i++)
+        {
+            var a=V(-23-8.17f*i,4.022f,-323.21f);
+            Town(9+i,Errand.Clerk,6+i*.48f,22.8f+i*.35f,.76f+i*.038f,6+i*2.7f,a+Vector3.left*1.12f,a+Vector3.right*.92f);
         }
     }
 }

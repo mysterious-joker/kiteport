@@ -55,6 +55,12 @@ public sealed partial class BayIsland
     }
 
     BellTown aurelia;
+    // Fixed interiors in this release. Exclude door pockets, moving lifts
+    // and the finale chamber on the other side of the old stone partition.
+    public static bool ReadingOrCouncilFloor(Vector3 p)=>
+        p.x< -29.76f && p.x> -44.62f && Abs(p.z+308)<7.24f && p.y>4 && p.y<8.39f ||
+        Abs(p.x)<9 && p.z> -269.18f && p.z< -252.9f && Abs(p.y-14.14f)<.58f;
+    public void PedestrianDoor(Vector3 p)=>aurelia.HoldDoor(p);
     public bool InAureliaRoom(Vector3 p)=>aurelia.InRoom(p);
     public void AureliaTick(Vector3 p,float dt,float time,float hour,float daylight,bool chime,bool passage,int count)
         =>aurelia.Tick(p,dt,time,hour,daylight,chime,passage,count);
@@ -81,7 +87,7 @@ public sealed partial class BayIsland
         {
             public Transform frame,left,right;
             public float open;
-            public bool secret;
+            public bool secret,guest;
         }
         readonly List<Room> rooms=new();
         readonly List<Door> doors=new();
@@ -126,6 +132,15 @@ public sealed partial class BayIsland
             return t;
         }
 
+        // Hold ordinary doors open for approaching readers and café customers.
+        // Test the actual leaf, including the rotated east and west entrances.
+        public void HoldDoor(Vector3 p)
+        {
+            if(!nearby)return;
+            foreach(var d in doors)
+                if(!d.secret && (p-d.frame.position).sqrMagnitude<7.84f)d.guest=true;
+        }
+
         public bool InRoom(Vector3 p)
         {
             if(!nearby)return false;
@@ -159,7 +174,8 @@ public sealed partial class BayIsland
             foreach(var d in doors)
             {
                 var v=d.frame.InverseTransformPoint(p);
-                bool open=d.secret?passage:Abs(v.x)<2.55f && Abs(v.z)<(d.open>0?5.2f:4.45f) && v.y>-.65f && v.y<3.5f;
+                bool open=d.secret?passage:d.guest || Abs(v.x)<2.55f && Abs(v.z)<(d.open>0?5.2f:4.45f) && v.y>-.65f && v.y<3.5f;
+                d.guest=false;
                 if(Abs(d.frame.position.z+363)<.5f && hour>=5 && hour<8)open=true;
                 float amount=MoveTowards(d.open,open?1:0,dt*(d.secret?.65f:open?3.3f:1.65f));
                 if(amount==d.open)continue;
@@ -178,7 +194,9 @@ public sealed partial class BayIsland
             float t=chime && !passage?0:time;
             WindingTrain(t,hour,chime);
             beat.localRotation=Quaternion.Euler(0,0,chime?0:12*Sin(t*PI));
-            spray.localScale=V(1,1+.038f*Sin(t*4),1);
+            FountainTick(t,daylight,p);
+            CrownTick(t);
+            LibraryTick(t,dt);
             petal.position=V(.41f*Sin(t),6.3f+.36f*Sin(t*1.65f),-319.6f);
             petal.rotation=Quaternion.Euler(t*24,25*t,32);
             for(int k=0;k<mills.Length;k++)mills[k].localRotation=Quaternion.Euler(0,0,t*(9+2*k));

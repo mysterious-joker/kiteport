@@ -80,6 +80,33 @@ public sealed partial class Fernwake
         yield return Keys(Key.Escape);
         Save();ReadProgress();
         Check(RestoreFoothold() && progress.waterOath==3 && progress.backup && OpenStop==17 && progress.coins==8000,"reloaded dry checkpoint and wallet");
+        if(!failed && Array.IndexOf(Environment.GetCommandLineArgs(),"-bayTownKeys")>=0)
+        {
+            // Leave branch choices uncommitted across a language change.
+            StageAt(BayIsland.Stacks(0,.06f,12.05f),270);
+            yield return Keys(Key.E,Key.F2);
+            Check(page==Page.Inquiry && progress.libraryLoan,"lending card after language switch");
+            yield return photo("LedgerKeys");
+            yield return Keys(Key.Escape);
+            StageAt(BayIsland.Stacks(5.4f,.06f,1.68f),270);
+            for(int i=0;i<35 && Here.x> -41.2f;i++)yield return Keypress(Key.W,4);
+            Check(Here.y>8 && Here.x< -40.7f,"climb the reading gallery");
+            yield return photo("OnGallery");
+            StageAt(BayIsland.Stacks(0,4.06f,12.91f),270);
+            yield return Keys(Key.E,Key.E,Key.F2);
+            Check(page==Page.Inquiry && !progress.librarySky,"E and F2 do not choose the sky");
+            yield return Keys(Key.Digit1,Key.E,Key.Digit2);
+            Check(progress.librarySky && page==Page.Explore,"retry and open the swan");
+            StageAt(V(0,4.16f,-298.2f));
+            for(int i=0;i<80 && Here.z< -268;i++)yield return Keypress(Key.W,5);
+            Check(Here.z> -269 && Here.y>14,"enter Crown Hall up the stone stair");
+            yield return photo("EnteringHall");
+            StageAt(V(1.94f,14.2f,-265),90);
+            yield return Keys(Key.E);
+            Check(progress.millClosed,"lower the miniature sluice");
+            yield return Keys(Key.E);
+            Check(!progress.millClosed,"restart the mill");
+        }
         if(!failed && Array.IndexOf(Environment.GetCommandLineArgs(),"-bayAllKeys")>=0)
         {
             // Use the level's interactions. Arrival points shorten the empty travel intervals.

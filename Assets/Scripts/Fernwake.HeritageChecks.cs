@@ -181,6 +181,104 @@ public sealed partial class Fernwake
         StartAt(V(-70,4.2f,-341),270);yield return View("Brood",V(-76,2.5f,-332),V(-80,.11f,-342),65);
         worldHours=5.32f;StartAt(V(4,4.14f,-351),90);
         yield return View("Bread",V(3.2f,5.19f,-349.6f),V(1,5.16f,-351.5f),52);
+        // Traverse both buildings with normal movement, collision and pocket doors.
+        worldHours=10.26f;SetLight();StartAt(V(-24,4.12f,-308),270);
+        for(int k=0;k<Faces+1;k++)StreetTick(.04f);
+        yield return View("LibraryFront",V(-20.65f,6.26f,-312.57f),V(-30,9.37f,-307.6f),74);
+        check(Walk(-30.42f,-308),"library threshold "+Here);
+        pitch=-8;cameraReady=false;Follow(dt);yield return photo("LibraryWalk");
+        yield return View("ReadingRoom",V(-29.95f,5.92f,-308),V(-41,8.61f,-308),73);
+        check(Walk(-30.54f,-305.31f)&&Walk(-34.87f,-305.31f)&&Walk(-35.06f,-308)&&Walk(-41.13f,-308),"reach lending desk "+Here);
+        Interact();check(page==Page.Inquiry && progress.libraryLoan,"read the old lending card");
+        hud=true;yield return photo("LendingCard");hud=false;Decide(0);
+        check(Walk(-34.74f,-308)&&Walk(-34.74f,-305.29f)&&Walk(-30.61f,-305.29f)&&Walk(-30.64f,-302.65f)&&Walk(-41.36f,-302.65f)
+            &&Abs(Here.y-8.14f)<.23f,"walk up gallery stair "+Here);
+        pitch=12;heading=yaw=55;cameraReady=false;Follow(dt);yield return photo("LibraryLanding");
+        yield return View("LibraryGallery",V(-41.22f,9.82f,-303.09f),V(-33.1f,7.31f,-310.53f),72);
+        check(Walk(-41.62f,-308),"reach swan "+Here);
+        Interact();Decide(0);check(!progress.librarySky,"retry the star dial");
+        Interact();Decide(1);check(progress.librarySky,"unlock the swan");
+        Step(Vector3.zero);Save();ReadProgress();RestoreLandmarks();
+        check(RestoreFoothold() && Abs(Here.y-8.14f)<.23f && progress.librarySky,"reload on gallery floor "+Here);
+        for(int i=0;i<25;i++)AureliaTime(.1f);
+        yield return View("Planisphere",V(-38.13f,9.54f,-308.14f),V(-44.23f,10.54f,-308),63);
+        check(Walk(-41.47f,-313.32f)&&Walk(-32.67f,-313.32f),"walk along upper stacks "+Here);
+        Interact();check(page==Page.Inquiry && replies.Length==2,"choose a returned book");Decide(1);Decide(0);
+        check(Walk(-41.4f,-313.26f)&&Walk(-41.45f,-302.67f)&&Walk(-30.42f,-302.67f)&&Walk(-30.43f,-308)&&Walk(-25,-308)
+           &&Here.y<4.4f,"return to the library street "+Here);
+        StartAt(V(0,4.12f,-302),0);
+        yield return View("RoyalStair",V(2.52f,6.3f,-301),V(0,16.9f,-276),65);
+        check(Walk(0,-285)&&Abs(Here.y-9.34f)<.31f&&Walk(0,-272)&&Walk(0,-265)&&Here.y>14,"royal stair and landing "+Here);
+        for(int k=0;k<Faces+1;k++)StreetTick(.04f);
+        pitch=-3;cameraReady=false;Follow(dt);yield return photo("HallWalk");
+        yield return View("Council",V(.32f,16.2f,-269.09f),V(.74f,17.43f,-254.7f),72);
+        check(Walk(1.63f,-265),"mill approach "+Here);Interact();
+        check(progress.millClosed,"stop the waterwheel");
+        yield return View("Waterwheel",V(1.98f,15.92f,-266.59f),V(3.42f,15.29f,-265),59);
+        check(Walk(0,-265)&&Walk(0,-261)&&Walk(-1.65f,-261),"council register "+Here);
+        Interact();check(page==Page.Inquiry && progress.records.Exists(r=>r.key=="hall.minutes"),"read minutes");Decide(0);
+        Step(Vector3.zero);Save();ReadProgress();RestoreLandmarks();
+        check(RestoreFoothold() && At(V(-1.45f,14.14f,-261),.6f) && progress.millClosed,"reload at register "+Here);
+        check(Walk(0,-261)&&Walk(0,-254.88f),"walk the aisle "+Here);
+        yield return View("Throne",V(.31f,16.09f,-259.23f),V(3.31f,16.68f,-254),62);
+        check(Walk(-1.94f,-254.52f),"inspect charter "+Here);Interact();
+        check(page==Page.Inquiry,"read charter");Decide(0);
+        check(Walk(0,-254.62f)&&Walk(0,-269)&&Walk(0,-300)&&Here.y<4.42f,"leave palace on foot "+Here);
+        Save();ReadProgress();RestoreLandmarks();
+        check(progress.libraryLoan && progress.librarySky && progress.millClosed,"reopen the lending and council records");
+        StartAt(V(.28f,4.11f,-324),0);
+        for(int k=0;k<Faces+1;k++)StreetTick(.04f);
+        yield return View("SwanCourt",V(2,6.13f,-325.11f),V(0,5.98f,-318),62);
+        yield return View("SpringDetail",V(-2.24f,7.19f,-321.3f),V(0,5.53f,-318),63);
+        worldHours=20;SetLight();StartAt(V(0,4.11f,-324),0);
+        yield return View("AfterDark",V(2,6.13f,-325.11f),V(0,6.02f,-318),62);
+        StartAt(V(-34,4.18f,-310),270);
+        yield return View("ReadingNight",V(-30.56f,5.68f,-310.84f),V(-41,8.49f,-307.85f),69);
+        // Sample one continuous town morning, including a full delivery,
+        // both directions through the library door, and a stop at the stall.
+        worldHours=9.5f;SetLight();StartAt(V(-17.5f,4.07f,-331),0);
+        var shopping=rounds.Find(r=>r.local && r.slot==0);
+        var reader=rounds.Find(r=>r.kind==Errand.Reader);
+        bool picked=false,stopped=false,entered=false,passing=false;
+        int crossings=0;
+        var guest=reader.current;
+        var blocked=new HashSet<int>();
+        for(int i=0;i<1260;i++){
+            worldHours=9.5f+i*.1f/68;
+            StreetTick(.1f);AureliaTime(.1f);
+            if(i%2==0){
+                Physics.SyncTransforms();
+                foreach(var path in rounds)
+                {
+                    if(!path.local || !path.Working(Day) || blocked.Contains(path.slot))continue;
+                    var from=path.current+Vector3.up*.255f;
+                    var to=path.current+Vector3.up*1.53f;
+                    if(!Physics.CheckCapsule(from,to,.191f,WorldMask,QueryTriggerInteraction.Ignore))continue;
+                    var hit=Physics.OverlapCapsule(from,to,.191f,WorldMask,QueryTriggerInteraction.Ignore)[0];
+                    Debug.LogWarning("ROUTE CONTACT "+path.slot+" "+path.current+" "+hit.name+" "+hit.transform.parent);
+                    blocked.Add(path.slot);
+                }
+            }
+            if(shopping.returning && shopping.moving && !picked && shopping.current.z< -344 && shopping.current.z> -352)
+            {
+                picked=parcels[shopping.slot].activeInHierarchy;
+                var p=shopping.current;
+                yield return View("Shopper",p+V(1.5f,1.61f,3.65f),p+V(0,1.04f,0),44);
+            }
+            if(!shopping.moving && !shopping.returning)stopped|=!parcels[shopping.slot].activeSelf;
+            if(i>0 && (guest.x+28.71f)*(reader.current.x+28.71f)<0)crossings++;
+            if(reader.current.x< -34)entered=true;
+            guest=reader.current;
+            if(!passing && reader.moving && !reader.returning && reader.current.x< -29.6f && reader.current.x> -30.2f)
+            {
+                passing=true;
+                check(castAt[3]==reader && walkers[3].actor.gameObject.activeInHierarchy,"same detailed reader at the threshold");
+                yield return View("ReaderAtDoor",V(-32.32f,5.73f,-305.86f),V(-29.55f,5.34f,-308),66);
+            }
+        }
+        check(blocked.Count==0,"twelve pedestrian routes clear of architecture");
+        check(picked && stopped,"basket only after shopping");
+        check(entered && passing && crossings>=2,"library reader round trip x"+crossings);
         worldHours=20;SetLight();StartAt(V(-14,4.19f,-305),0);
         yield return View("Compline",V(-14,5.88f,-309.1f),V(-14,8.91f,-296),76);
     }

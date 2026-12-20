@@ -1,8 +1,8 @@
 # Neral: The Thirteenth Chime
 
-**尼拉尔：第十三声钟响**　/　Zilora Studio　/　0.8.3 · Apple silicon · English / 简体中文
+**尼拉尔：第十三声钟响**　/　Zilora Studio　/　0.8.4 · Apple silicon · English / 简体中文
 
-[The night river and the two melodies · 冥河与两段旋律](docs/heritage-082.md) · [Sailing and local recovery](docs/sailing-081.md) · [0.8 playtest notes](docs/iteration-08.md) · [21 investigations and solutions · 剧透](docs/routes-08.md) · [Local jobs · 委托](docs/local-work-08.md) · [Starling Motor Club](docs/starling-08.md) · [Winter, tomb and Pearl routes](docs/crossings-08.md)
+[The Swan Who Lost the Lake · 找不到湖的天鹅](docs/aurelia-084.md) · [The night river and the two melodies · 冥河与两段旋律](docs/heritage-082.md) · [Sailing and local recovery](docs/sailing-081.md) · [0.8 playtest notes](docs/iteration-08.md) · [21 investigations and solutions · 剧透](docs/routes-08.md) · [Local jobs · 委托](docs/local-work-08.md) · [Starling Motor Club](docs/starling-08.md) · [Winter, tomb and Pearl routes](docs/crossings-08.md)
 
 ![Aurelia at the start of Neral](docs/neral/Title.jpg)
 
@@ -10,7 +10,7 @@ Four years after Asha disappeared on a survey flight, a stone fell beside your h
 
 ## Begin in Aurelia
 
-Open `Builds/0.8.3/Neral.app`. Close the earlier player and Unity Editor before playing. Choose a language at startup or press **F2** or the backtick key during play. The opening plays once per adventure. **Space** or **Esc** skips it. **L → Field notes & films → Memories → The amber sky** replays it.
+Open `Builds/Latest/Neral.app` or the versioned copy at `Builds/0.8.4/Neral.app`. The title screen and pause menu display the version. Close the earlier player and Unity Editor before playing. Choose a language at startup or press **F2** or the backtick key during play. The opening plays once per adventure. **Space** or **Esc** skips it. **L → Field notes & films → Memories → The amber sky** replays it.
 
 - **Walk toward the amber.** Use **E** to examine it. Walk back a few steps to the loose brass plate and press **E**. Echo Reading also works. This clue stays available after the glow fades.
 - **L** records what happened and offers three levels of hints. **J** reveals only the stone you have recovered. **M** lets you follow a lead, pin another place or take a shorter trip. Neral has 21 investigations, ten leaves and five chapters. Several can be completed out of order.
@@ -18,6 +18,8 @@ Open `Builds/0.8.3/Neral.app`. Close the earlier player and Unity Editor before 
 - **Earn and travel.** A fresh adventure starts with 1,000 coins and a Wrangler on key 1. Try the kitchen beds behind the house or open **P** to look for work. At Solana in Port Meridian the first untimed Coast Run pays 600. The other city events offer loaners. No car purchase is required to finish the story.
 
 ## 从奥蕾莉亚出发
+
+打开 `Builds/Latest/Neral.app`，在标题页或暂停菜单核对版本。0.8.4 的市立图书馆在礼拜堂西边。进去后绕过前台，沿阅览灯走到尽头，按 **E** 翻看旧借阅簿。
 
 ![《尼拉尔：第十三声钟响》中文标题画面](docs/neral/TitleCN.jpg)
 
@@ -82,7 +84,7 @@ Close the Unity Editor before running the script. It looks for Unity in the defa
 To run the gameplay self-test, use the following command from the project directory.
 
 ```sh
-Builds/0.8.3/Neral.app/Contents/MacOS/Neral -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
+Builds/Latest/Neral.app/Contents/MacOS/Neral -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
 ```
 
 The self-test uses an isolated temporary save. It stages the player at sites across the map and exercises local routes, driving, flight, interiors, dialogue branches and save round trips. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayCN` to start checks in Chinese. Add `-baySail` to record 345 frames from the sailing test into the temporary `Sailing` folder. Keep `-bayCheck` and add `-bayPerf` to replace the normal checks with a benchmark, and `-bayWalk` to include two timed walks. Use `-bayCheck -bayPerf -bayTraverse` for two matched city and snow circuits. Use `-bayCheck -bayRestart` for a separate reset and scene restart on disposable data. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder. Add `-bayReel` to play the opening, training and reverse-angle scenes at normal speed, capture their key frames and sample nine seconds of the score in `Overture.wav`. Without that flag the test steps through each timeline faster.

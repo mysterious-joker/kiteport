@@ -26,6 +26,11 @@ public sealed partial class Fernwake
             File.WriteAllBytes(Path.Combine(folder,name+".png"),image.EncodeToPNG());
             Destroy(image);
         }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayTownReel")>=0)
+        {
+            yield return TownReel(folder);
+            Application.Quit();yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayHeritage")>=0)
         {
             yield return HeritageWalk(Expect,Photo);
