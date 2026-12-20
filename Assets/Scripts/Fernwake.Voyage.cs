@@ -21,28 +21,6 @@ public sealed partial class Fernwake
     float driftAngle,contactRumble,rejectedGrade;
     float heading,steering,mph,wheelRoll,diveAxis;
 
-    Transform Launch()
-    {
-        var m=new BayMesh();
-        var canvas=C(0xfff3cd);
-        m.Oval(V(0,.05f,0),V(1.12f,.6f,2.84f),C(0x165c74),16,6);
-        m.Oval(V(0,.31f,0),V(1.13f,.21f,2.86f),C(0xee622f),16,5);
-        m.Oval(V(0,.49f,0),V(1.07f,.11f,2.63f),C(0xd49d68),16,5);
-        m.Pole(V(0,.47f,.52f),V(0,5.68f,.52f),.075f,.052f,C(0x512d27));
-        m.Pole(V(0,1.5f,.52f),V(1.53f,1.52f,-1.73f),.056f,.048f,C(0x713921));
-        for(int j=0;j<12;j++)
-        {
-            Vector3 Sail(float h,float s)=>V((1-h)*(1.52f*s+.31f*Sin(PI*s)),1.52f+4*h,.52f-2.25f*s*(1-h));
-            for(int i=0;i<5;i++)
-            {
-                float a=j/12f,b=(j+1)/12f,c=i/5f,d=(i+1)/5f;
-                m.Face(Sail(a,c),Sail(b,c),Sail(b,d),Sail(a,d),j%6<2?C(0xfa6328):canvas);
-            }
-        }
-        m.Face(V(0,5,.56f),V(.14f,1,.64f),V(0,.9f,2.46f),V(-.13f,2.6f,1.75f),canvas);
-        return m.Finish("Tangerine sloop",bay.root,bay.paint);
-    }
-
     static bool GroundAt(Vector3 at,out RaycastHit hit)=>
         Physics.Raycast(at+V(0,1.18f,0),Vector3.down,out hit,4.8f,1<<3,QueryTriggerInteraction.Ignore);
 
@@ -108,11 +86,6 @@ public sealed partial class Fernwake
         bool boat=kind==2;
         if(!boat && !OwnCar(kind))
         {
-            if(ride!=null && !Afloat)
-            {
-                Notice(Words.Pair("Empty slot    /    Stop and press U to recover this car","空车位    /    停稳后按 U 让当前车辆脱困"));
-                return;
-            }
             Notice(Words.Pair("Empty slot    /    Assign a car at home or at Starling Key","空车位    /    在家中车库或椋鸟岛车行分配座驾"));return;
         }
         Vector3 pos=Here;
@@ -188,16 +161,17 @@ public sealed partial class Fernwake
         driftAngle=contactRumble=rejectedGrade=0;
         swimming=wading=false; swimAmount=0;
         ride.SetPositionAndRotation(pos,facing);
-        if(!boat)
+        if(boat)
+        {
+            BeginSwell();
+            FloatSloop(pos,0);
+        }
+        else
         {
             FitAxles(pos,0,true);
             car.Pose(0,0,0,0,0,0,0,0,false,time);
-        }
-        body.transform.SetPositionAndRotation(pos+V(0,boat?.6f:0,0),Yaw(heading));
-        if(!boat)
-        {
+            body.transform.SetPositionAndRotation(pos,Yaw(heading));
             axleMark=pos-ride.forward*car.axle;
-            RememberRoad(true);
         }
     }
 
@@ -234,8 +208,9 @@ public sealed partial class Fernwake
         if(fromKey && !Afloat && Abs(mph)>.65f){Notice("Hold Space to stop, then E to park");return;}
         bool sea=Afloat;
         Vector3 exit=ride.position;
+        if(sea){EndSwell();exit.y=0;}
         bool canPark=!sea && ExitSpot(ride.position,heading,out exit);
-        if(fromKey && !sea && !canPark){Notice("No safe exit    /    U   Recover car    /    M   Map");return;}
+        if(fromKey && !sea && !canPark){Notice("No safe exit    /    U   Unstick car    /    M   Map");return;}
         if(cockpit)ToggleCockpit();
         if(canPark)
         {
@@ -303,7 +278,7 @@ public sealed partial class Fernwake
             else if(k.vKey.wasPressedThisFrame)Mount(2);
             return ride!=null;
         }
-        if(!Afloat && k.uKey.wasPressedThisFrame && !InTestDrive)RecoverCar();
+        if(!Afloat && k.uKey.wasPressedThisFrame)RecoverCar();
         else if(k.eKey.wasPressedThisFrame||k.cKey.wasPressedThisFrame||k.vKey.wasPressedThisFrame)Dismount(true);
         else if(!Afloat && k.kKey.wasPressedThisFrame)ToggleCockpit();
         else if(!Afloat && (k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame))
@@ -419,6 +394,7 @@ public sealed partial class Fernwake
         if(brake && !sea)curve*=1.19f;
         steerAngle=sea?0:Rad2Deg*Atan(steering*curve*Deg2Rad*wheelbase);
         var pos=ride.position;
+        if(sea)pos.y=0; // Waterline for navigation, wave height for the hull and crew.
         int n=Max(1,CeilToInt(speed*dt/.32f));
         bool impact=false;
         for(int i=0;i<n && speed>0;i++)
@@ -474,15 +450,11 @@ public sealed partial class Fernwake
         }
         if(sea)
         {
-            pos.y=.065f*Sin(time*2.4f);
-            var q=Yaw(heading)*Quaternion.Euler(Sin(time*2),0,2.6f*Sin(time*1.4f)-steering*5);
-            ride.SetPositionAndRotation(pos,q);
-            body.transform.SetPositionAndRotation(pos+q*V(-.44f,.56f,-.72f),Yaw(heading));
+            FloatSloop(pos,dt);
             return;
         }
         float climb=pos.y-ride.position.y;
         FitAxles(pos,dt);
-        RememberRoad(false);
         WheelPrints();
         body.transform.SetPositionAndRotation(pos,Yaw(heading));
         float load=Clamp((mph-previousSpeed)/Max(.001f,dt),-22,22);

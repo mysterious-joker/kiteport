@@ -9,6 +9,7 @@ public sealed partial class BayIsland
     public readonly Transform root;
     public readonly Material paint;
     public Transform ferryman, ferry;
+    public MeshFilter oceanSurface { get; private set; }
     Transform large, small, airship;
     readonly Transform[] birds = new Transform[9];
     readonly Transform[] mist = new Transform[24];
@@ -206,7 +207,7 @@ public sealed partial class BayIsland
         var lagoon=new Material(Resources.Load<Shader>("Lagoon"));
         lagoon.SetTexture("_BayDepth",bed);
         lagoon.SetFloat("_BedScale",1/(step*(n+1)));
-        water.Finish("Lagoon",root,lagoon,false,false);
+        oceanSurface=water.Finish("Lagoon",root,lagoon,false,false).GetComponent<MeshFilter>();
     }
 
     public static void Block(Transform parent,Vector3 center,Vector3 dim,Quaternion orientation = default)

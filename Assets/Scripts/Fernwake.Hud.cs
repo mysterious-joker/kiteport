@@ -282,7 +282,7 @@ public sealed partial class Fernwake
             if(Button(x,y,224,41,Words.Pair("Return home","回家"))) GoHome();
             if(ride!=null && !Afloat)
             {
-                if(Button(x+235,y,231,41,"U    Recover car")){Show(Page.Explore);RecoverCar();}
+                if(Button(x+235,y,231,41,"U    Unstick car")){Show(Page.Explore);RecoverCar();}
             }
             else if(Button(x+235,y,231,41,"Wait until morning"))Rest();
             y+=53;

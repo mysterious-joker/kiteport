@@ -151,7 +151,7 @@ public sealed partial class Fernwake
         }
         if(climbing)return "F   Keep climbing    /    Shift   Faster";
         if(ride!=null && !Afloat && Abs(mph)<=.65f)
-            return "W / S   Drive or reverse    /    E   Exit    /    U   Recover car    /    K   View";
+            return "W / S   Drive or reverse    /    E   Exit    /    U   Unstick car    /    K   View";
         if(ride!=null)return RoundToInt(Abs(mph)*3.6f)+" km/h    /    WASD   Steer    /    Space   Brake"+(Afloat?"":"    /    K   View")+(freeLook?"    /    R   Face forward":"")+"    /    E   Exit";
         string extra=TravelPrompt(false);
         if(!string.IsNullOrEmpty(extra))return extra;

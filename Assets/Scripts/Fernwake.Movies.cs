@@ -209,7 +209,8 @@ public sealed partial class Fernwake
         else if(t<74)Dolly(V(-877,130,-673),V(-959,114,-586),V(-1152,58,-552),(t-68)/6,60);
         else if(fall)
         {
-            SunAt(19.36f);
+            // The same piece is still descending at 100 s. Keep it in one dawn.
+            SunAt(Lerp(5.62f,6.3f,Ease(85,100,t)));
             float u=Repeat(t-85,3.75f)/3.75f;
             int id=t<88.75f?3:t<92.5f?7:t<96.25f?8:0;
             Vector3 p=Descent(id,t);
@@ -259,11 +260,8 @@ public sealed partial class Fernwake
         if(film==Prologue)
         {
             LineAt(10,16,"Zilora",38,.62f);
-            LineAt(21,28,"Neral, before there was ground",20);
-            LineAt(39,46,"In the oldest songs, the rain lasted a million years.");
-            LineAt(75,81,"Millions of years later, a lake fell out of the sky.");
-            LineAt(81.2f,85,Words.Pair("The wave doubled back. The amber split.","波浪折返，琥珀裂开了。"));
-            LineAt(100,105.5f,Words.Pair("Aurelia     /     The morning of the fall","奥蕾莉亚     /     星陨之晨"),18);
+            foreach(var cue in OpeningLines)
+                if(t>=cue.start && t<=cue.end)LineAt(cue.start,cue.end,Words.Pair(cue.en,cue.zh));
         }
         else if(film==LessonCut)
         {
@@ -286,5 +284,20 @@ public sealed partial class Fernwake
             if(GUI.Button(r,GUIContent.none,GUIStyle.none))EndFilm();
         }
     }
+    // The cut to present-day Neral belongs to the child. Recognition of the rhythm
+    // happens only when the player actually fits the clasp to the fallen stone.
+    static readonly (float start,float end,string en,string zh)[] OpeningLines={
+        (18,23,"Neral    /    Two million years ago","尼拉尔    /    两百万年前"),
+        (23.5f,28.5f,"Beneath the storms, there was no solid ground.","风暴之下，还没有大地。"),
+        (35,40.4f,"In the beam of light, dust gathered into stone.","光束穿过云层，尘埃凝成了岩石。"),
+        (41,46.6f,"Rain fell for a million years and filled the oceans.","雨下了一百万年，汇成了海洋。"),
+        (62.4f,67.8f,"Four years ago, my mother Asha vanished on a survey flight.","四年前，我妈妈阿莎在一次飞行勘测中失踪了。"),
+        (68.3f,73.7f,"I’ve carried her brass clasp ever since.","从那以后，我一直把她留下的黄铜书扣带在身边。"),
+        (74.5f,80.5f,"At dawn, a stone book sealed in amber drew close to Neral.","今天拂晓，一本封在琥珀中的石书飞近尼拉尔。"),
+        (80.6f,84.98f,"A wave of pressure swept back and split the amber.","一道气浪折返，震裂了琥珀。"),
+        (86,91.6f,"Ten stone pages fell across Neral.","十片石页划过天空，散落在尼拉尔各地。"),
+        (97,101.8f,"One was heading straight for the bridge in my hometown.","其中一片，正朝我家乡的石桥飞来。"),
+        (102.3f,106.2f,"Aurelia    /    Home","奥蕾莉亚    /    我的家")
+    };
     static readonly float[] FilmCuts={47,52,57,62,68,74,85};
 }

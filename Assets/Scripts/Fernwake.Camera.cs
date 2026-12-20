@@ -131,8 +131,8 @@ public sealed partial class Fernwake
         Vector3 pivot=Here;
         if(ride!=null)
         {
-            pivot=ride.position+Vector3.up*(Afloat?2.24f:Offroad?1.92f:1.45f);
-            reach+=(Afloat?5.7f:3.3f)+Abs(mph)*.031f;
+            pivot=ride.position+Vector3.up*(Afloat?2.49f:Offroad?1.92f:1.45f);
+            reach+=(Afloat?3.86f:3.3f)+Abs(mph)*.031f;
         }
         else if(sailing)
         {
@@ -171,7 +171,7 @@ public sealed partial class Fernwake
         // Smooth foot impacts but keep the horizontal pivot on the character.
         // Rotating shouldn't slide the character across the screen.
         if(!cameraReady)followHeight=pivot.y;
-        float rate=ride!=null?17:body.isGrounded?10:15;
+        float rate=Afloat?3.8f:ride!=null?17:body.isGrounded?10:15;
         followHeight=Lerp(followHeight,pivot.y,1-Exp(-rate*dt));
         pivot.y=Clamp(followHeight,pivot.y-.38f,pivot.y+.38f);
 
@@ -179,7 +179,7 @@ public sealed partial class Fernwake
         // and obstacles can reposition the eye without turning it.
         float verticalOffset=Sin(angle*Deg2Rad)*reach;
         {
-            float floor=flying && Here.y>4?0:ride!=null?(Afloat?.32f:ride.position.y+.42f):Here.y+.33f;
+            float floor=flying && Here.y>4?0:ride!=null?(Afloat?.69f:ride.position.y+.42f):Here.y+.33f;
             float above=Max(verticalOffset,(BayIsland.DryVault(Here)?floor:Max(.3f,floor))-pivot.y);
             float below=Min(verticalOffset,-.21f-pivot.y);
             float immersion=swimming || (model==43 && driftingCraft)?SmoothStep(0,1,InverseLerp(1.25f,2.45f,-Here.y)):0;

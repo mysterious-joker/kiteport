@@ -62,9 +62,9 @@ public sealed partial class Fernwake
             yield return photo("BlossomDeck");
             yaw=0;pitch=12;cameraReady=false;
             yield return photo("BlossomApproach");
-            var stuck=Here;RecoverCar();
-            check(Offroad && Abs(Here.x-x)<3 && (Here-stuck).sqrMagnitude>8 && Abs(Here.y-deck)<.01f,
-                "Jeep recovery remains on the bridge "+Here);
+            var parked=Here;RecoverCar();RecoverCar();
+            check(Offroad && Here==parked && ride.position==parked && Abs(Here.y-deck)<.01f,
+                "U leaves a clear Jeep on the same bridge tile "+Here);
             Dismount();
             garage[3].root.gameObject.SetActive(false);
         }
@@ -72,6 +72,19 @@ public sealed partial class Fernwake
         Place(V(x,deck+.05f,-123),90);Mount(3);
         for(int j=0;j<110 && ride;j++)Drive(1,0,false,1/60f);
         check(Offroad && Here.x>x+1 && Here.x<x+4 && Abs(mph)<.5f,"Blossom parapet stops Jeep "+Here);
+        if(ride)
+        {
+            var atRail=Here;
+            ToggleCockpit();
+            yaw=157;pitch=14;
+            RecoverCar();
+            check(Here.x<atRail.x && (Here-atRail).magnitude<=2.5f && Abs(Here.y-deck)<.01f &&
+                cockpit && yaw==157 && pitch==14 && heading==90 && ride.position==Here,
+                "U backs up from parapet in the same cockpit "+atRail+" to "+Here);
+            var clear=Here;
+            RecoverCar();
+            check(Here==clear,"U does not keep moving a freed car "+Here);
+        }
         Dismount();if(garage[3]!=null)garage[3].root.gameObject.SetActive(false);
     }
 
@@ -209,11 +222,9 @@ public sealed partial class Fernwake
                 {
                     ToggleCockpit();
                     RecoverCar();
-                    expect(ride && model==1 && mph==0 && !cockpit && tracked==6 && Abs(Here.y-9)<.4f &&
-                        ExitSpot(Here,heading,out _),"recover on an open road with the same car and objective "+Here);
+                    expect(ride && model==1 && mph==0 && cockpit && tracked==6 &&
+                        (Here-cliff.point).magnitude<.1f,"U refuses the distant road below Jade Oasis "+Here);
                     hud=true;yield return photo("OasisRecovery");hud=false;
-                    Dismount(true);
-                    expect(!ride && body.enabled && avatar.gameObject.activeSelf,"safe exit after recovery");
                 }
                 Dismount();
                 Place(road,90);Mount(1);
@@ -242,6 +253,7 @@ public sealed partial class Fernwake
         }
         Deck(Vector3.zero,V(64,.4f,156));
         Deck(V(0,3,36),V(19,3,.18f),0,0);
+        Deck(V(0,2,-35),V(12,2,.025f),0,0);
         Deck(V(52,0,0),V(18,.4f,120),37);
         Deck(V(93,0,0),V(18,.4f,120),54);
         Physics.SyncTransforms();
@@ -254,11 +266,26 @@ public sealed partial class Fernwake
         Run(58,-1);Run(30,0,0,true);
         expect(Here.z-origin.z<29 && Abs(mph)<.1f,"reverse clear and brake to rest");
         var beforeRecovery=Here;
-        expect(!PlaceOnRoad(origin+V(0,0,31),0) && Here==beforeRecovery,"reject a clear parking spot with an obstructed departure");
         RecoverCar();
-        expect(ride && Here.z<beforeRecovery.z-2 && Abs(Here.x-origin.x)<5 && mph==0 &&
-            ExitSpot(Here,heading,out _),"rewind along previously drivable ground "+beforeRecovery+" to "+Here);
+        expect(ride && Here==beforeRecovery && mph==0 &&
+            ExitSpot(Here,heading,out _),"U ignores older points on a clear road "+Here);
         Dismount();
+        garage[1].root.gameObject.SetActive(false);
+        Place(origin+V(0,0,-32.25f),180);Mount(1);
+        if(ride)
+        {
+            var near=Here;
+            expect(!NudgePath(near+Vector3.back*1.8f) && !NudgePath(near+Vector3.up) &&
+                !NudgePath(near+Vector3.forward*2.51f),"reject wall, vertical snap and oversized correction");
+            Run(30);
+            var wedged=Here;
+            RecoverCar();
+            expect(Here.z>wedged.z && (Here-wedged).magnitude<=2.5f && heading==180 &&
+                ExitSpot(Here,heading,out _),"local hypercar clearance at thin wall "+wedged+" to "+Here);
+            Dismount(true);
+            expect(!ride && body.enabled && avatar.gameObject.activeSelf,"safe exit after local recovery");
+        }
+        else expect(false,"start by thin wall");
         Place(origin+V(52,0,0),0);Mount(0);Run(72);
         expect(ride && Here.y>origin.y+2,"saloon handles a 37 degree incline "+Here);
         Dismount();

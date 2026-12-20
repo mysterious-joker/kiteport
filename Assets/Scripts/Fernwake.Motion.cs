@@ -100,7 +100,7 @@ public sealed partial class Fernwake
         float speed=new Vector2(velocity.x,velocity.z).magnitude;
         bool grounded=sailing || body.isGrounded || swimming || !body.enabled;
         swimAmount=MoveTowards(swimAmount,swimming?1:0,dt*4);
-        avatar.Pose(speed,grounded,dt,swimAmount,seated||Sledding,climbing,vertical,flightBlend,bankAngle,breathing?SmoothStep(0,1,breathAge/1.6f):0);
+        avatar.Pose(speed,grounded,dt,swimAmount,seated||Sledding,climbing,vertical,flightBlend,bankAngle,breathing?SmoothStep(0,1,breathAge/1.6f):0,Afloat,steering);
         float falls=Min((Here-V(-16,0,30)).magnitude,(Here-V(-1160,5,228)).magnitude*.52f);
         falls=Min(falls,(Here-V(30,20,490)).magnitude*.6f);
         falls=Min(falls,(Here-BayIsland.Mill).magnitude*.41f);
@@ -108,7 +108,7 @@ public sealed partial class Fernwake
         if(Max(Abs(Here.x),Abs(Here.z))>184 && !swimming && !Afloat)coast*=2;
         UpdateSound(dt,Inside || InLodge || InBoutique || bay.InAureliaRoom(Here),swimming||wading,speed,coast,falls,daylight);
         Shader.SetGlobalVector("_ExplorerFoot",new Vector4(Here.x,Here.y,Here.z,grounded && !swimming?1:0));
-        Shader.SetGlobalVector("_Swimmer",new Vector4(Here.x,Here.z,swimming||wading||Afloat?1:0,Afloat?Abs(mph):speed));
+        Shader.SetGlobalVector("_Swimmer",new Vector4(Here.x,Here.z,swimming||wading?1:0,speed));
         Shader.SetGlobalVector("_Headlights",ride!=null && !Afloat ?
             new Vector4(Sin(Deg2Rad*heading),Cos(Deg2Rad*heading),1-daylight,Here.y) : Vector4.zero);
         Follow(dt);

@@ -259,7 +259,7 @@ public static partial class Words
         d["Music"]="音乐";
         d["Leave building"]="离开建筑";
         d["Back to overlook"]="返回观景台";
-        d["U    Recover car"]="U    车辆脱困";
+        d["U    Unstick car"]="U    车辆脱困";
         d["Wait until morning"]="等到早晨";
         d["Resume"]="继续游戏";
         d["Save and quit"]="保存并退出";
@@ -294,7 +294,7 @@ public static partial class Words
         d["bath"]="浴池边";
         d["counter"]="柜台前";
         d["F   Keep climbing    /    Shift   Faster"]="F   继续攀爬    /    Shift   加速";
-        d["W / S   Drive or reverse    /    E   Exit    /    U   Recover car    /    K   View"]="W / S   前进或倒车    /    E   下车    /    U   车辆脱困    /    K   切换视角";
+        d["W / S   Drive or reverse    /    E   Exit    /    U   Unstick car    /    K   View"]="W / S   前进或倒车    /    E   下车    /    U   车辆脱困    /    K   切换视角";
         d["WASD   Fly    /    Space   Rise    /    Q   Descend    /    Shift   Soar    /    T   Land"]="WASD   飞行    /    空格键   上升    /    Q   下降    /    Shift   疾飞    /    T   降落";
         d["Enjoying a mandarin"]="正在吃橘子";
         d["E    Feed a hornback"]="E    喂角背龙";
@@ -458,9 +458,6 @@ public static partial class Words
         d["Open ocean    /    Turn back toward land"]="远海    /    请转向陆地方向";
         d["W    Glide to the light      /      Space    Rise      /      Q    Sink"]="W    滑向亮光      /      空格键    上升      /      Q    下降";
         d["Zilora"]="Zilora";
-        d["Neral, before there was ground"]="尼拉尔，尚无大地之时";
-        d["In the oldest songs, the rain lasted a million years."]="最古老的歌谣里，那场雨下了一百万年。";
-        d["Millions of years later, a lake fell out of the sky."]="数百万年后，一座湖从天而降。";
         d["Fernwake Bay     /     The morning of the fall"]="蕨湾     /     星陨之晨";
         d["Jian     /     That leaf. Can you keep it from touching the earth?"]="简师父     /     看那片叶子。你能让它不落地吗？";
         d["Close your eyes. Leave a little room under it."]="闭上眼。给它下头留一点空隙。";
@@ -607,7 +604,7 @@ public static partial class Words
         d["Choose the high-clearance four-wheel drive for hills. Deep water returns the car to the garage. Swim to clear ground to call it back."]="上山就选这台高底盘四驱车。驶入深水，车会自动返回车库。游到开阔的陆地上，就能重新召车。";
         d["The survey reels"]="考察影像";
         d["Revisit a memory without moving your character. Press Space or Esc at any time to return."]="原地重温一段记忆。随时按空格键或 Esc 返回。";
-        d["I      The falling lake     /     1 min 48 s"]="I      坠落的湖     /     1 分 48 秒";
+        d["I      The amber sky     /     1 min 48 s"]="I      琥珀色的天空     /     1 分 48 秒";
         d["II     A maple leaf     /     18 s"]="II     一片枫叶     /     18 秒";
         d["II     Learn from Jian to unlock"]="II     向简师父学艺后解锁";
         d["III    The other shore     /     22 s"]="III    彼岸     /     22 秒";
@@ -623,7 +620,7 @@ public static partial class Words
         d["Move into a wider space"]="请挪到更宽敞的地方";
         d["Tangerine   /   W to catch the wind"]="橘子号   /   按 W 乘风前进";
         d["Hold Space to stop, then E to park"]="按住空格键刹停，再按 E 泊车";
-        d["No safe exit    /    U   Recover car    /    M   Map"]="没有安全的下车点    /    U   车辆脱困    /    M   地图";
+        d["No safe exit    /    U   Unstick car    /    M   Map"]="没有安全的下车点    /    U   车辆脱困    /    M   地图";
         d["Car recovered    /    Call it again on dry land"]="车辆已回收    /    上岸后可再次召车";
         d["Passing showers"]="阵雨";
         d["Clocktower landing"]="钟楼渡口";

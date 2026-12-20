@@ -9,6 +9,8 @@ Shader "Kiteport/Lagoon"
         {
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_local _ SAILING
+            #pragma target 3.5
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             bool dryVault(float3 p) { return abs(p.x-620.)<70. && p.z>493. && p.z<660. && p.y<16.; }
@@ -20,11 +22,107 @@ Shader "Kiteport/Lagoon"
             float _ContinentalScale;
             float _BedScale;
             float4 _Daylight, _SunVector, _Swimmer;
-            struct VS { float4 pos:SV_POSITION; float3 world:TEXCOORD0; };
+            #if defined(SAILING)
+            float4 _Sail, _Course, _SeaBands[3], _Track[32];
+            int _TrackCount;
+
+            // Project each water vertex onto the recent sailing line. The
+            // diverging crest and the broken centre wash age independently.
+            float3 passage(float2 p,out float2 tilt)
+            {
+                tilt=0;
+                float2 local=p-_Sail.xy;
+                float r=length(local);
+                if(r>34.)return 0;
+                float height=0;
+                [unroll] for(int k=0;k<3;k++)
+                {
+                    float4 b=_SeaBands[k];
+                    float phase=dot(p,b.xy)-_Sail.z*b.w;
+                    height+=b.z*sin(phase);
+                    tilt-=b.xy*b.z*cos(phase);
+                }
+                float gain=_Sail.w*(1.-smoothstep(17.,34.,r));
+                height*=gain;
+                tilt*=gain;
+                float2 axis=_Course.xy*_Course.w;
+                float2 beam=float2(axis.y,-axis.x);
+                float abeam=dot(local,beam);
+                float crosswind=abs(abeam);
+                float along=dot(local,axis);
+                float behind=2.5-along;
+                float entry=_Course.z*smoothstep(0.,1.,behind)*(1.-smoothstep(2.6,5.,behind));
+                float shoulder=crosswind-(.16+.86*saturate(behind*.55)+.13*behind);
+                float curl=entry*exp2(-12.*shoulder*shoulder);
+                height+=.165*curl;
+                tilt+=.165*curl*16.635*shoulder*(beam*sign(abeam)+axis*.25);
+                float foam=curl;
+                float bubbles=0;
+                if(r<30. && _TrackCount>1)
+                {
+                    float nearest=1000.,run=0.,d=0.,age=0.,speed=0.;
+                    float2 outward=0;
+                    float4 a=_Track[0];
+                    [loop] for(int i=1;i<_TrackCount;i++)
+                    {
+                        float4 b=_Track[i];
+                        float2 strand=b.xy-a.xy;
+                        float len2=max(dot(strand,strand),.0001);
+                        float u=saturate(dot(p-a.xy,strand)/len2);
+                        float2 delta=p-(a.xy+strand*u);
+                        float sq=dot(delta,delta);
+                        float span=sqrt(len2);
+                        if(sq<nearest)
+                        {
+                            nearest=sq;
+                            outward=delta;
+                            d=run+span*u;
+                            float2 stamp=lerp(a.zw,b.zw,u);
+                            age=_Sail.z-stamp.y;
+                            speed=stamp.x;
+                        }
+                        run+=span;
+                        a=b;
+                    }
+                    float x=sqrt(nearest);
+                    float fade=speed*smoothstep(0.,1.7,run-d)*(1.-smoothstep(.35,3.6,age))
+                              *(1.-smoothstep(11.,26.,d))*smoothstep(1.,3.9,d);
+                    float spread=.71+.235*d+.49*age;
+                    float width=.29+d*.049;
+                    float offset=(x-spread)/width;
+                    float bow=exp2(-1.5*offset*offset);
+                    float phase=4.*(x-spread)+.9;
+                    float energy=exp2(-.19*abs(offset))*saturate(-offset);
+                    float train=sin(phase)*energy;
+                    // Interpolate the wave normal across each triangle. Flat
+                    // face normals flickered along the receding crests.
+                    tilt+=fade*outward/max(x,.001)*(.258*bow*offset/width-.252*cos(phase)*energy);
+                    float stern=smoothstep(4.7,6.4,d);
+                    bubbles=fade*stern*(1.-smoothstep(.26,.93+.105*d,x));
+                    height+=fade*(.124*bow+.063*train)+bubbles*.044*sin(3.2*d-5.*_Sail.z);
+                    foam=max(foam,fade*(bow+.3*saturate(train)));
+                }
+                return float3(height,foam,bubbles);
+            }
+            #endif
+            struct VS
+            {
+                float4 pos:SV_POSITION;
+                float3 world:TEXCOORD0;
+                #if defined(SAILING)
+                float2 wash:TEXCOORD1;
+                float2 tilt:TEXCOORD2;
+                #endif
+            };
             VS vert(float4 position:POSITION)
             {
                 VS v;
                 v.world=TransformObjectToWorld(position.xyz);
+                #if defined(SAILING)
+                float3 water=passage(v.world.xz,v.tilt);
+                v.world.y+=water.x;
+                v.wash=water.yz;
+                #endif
                 v.pos=TransformWorldToHClip(v.world);
                 return v;
             }
@@ -53,16 +151,36 @@ Shader "Kiteport/Lagoon"
                 half3 color=lerp(half3(.05,.93,.76),half3(.009,.40,.54),smoothstep(.1,2.1,depth));
                 color=lerp(color,half3(.012,.22,.43),smoothstep(1.8,4.,depth)*.80);
                 color+=half3(.03,.19,.18)*(surface-.40);
-                float glint=smoothstep(.775,.87,surface)*(.6+.4*sin(p.x*2.4+t));
+                // Keep specular sparkles small, even when looking low across the water.
+                float glitter=noise2(p*float2(3.7,8.9)+float2(1.25,-.71)*t);
+                float glint=smoothstep(.755,.918,.61*surface+.39*glitter)*(.49+.29*sin(p.x*2.4+t));
                 float rim=pow(1.-saturate(ray.y/dist),5.);
                 color=lerp(color,half3(.21,.68,.94),rim*.47);
                 color+=half3(.98,1,1)*(foam+glint*1.9);
-                float glitter=noise2(p*float2(2.1,6.7)+t*.77);
-                color+=smoothstep(.85,.96,glitter)*(.21+.65*wave)*half3(.82,1,.96);
+                color+=smoothstep(.88,.988,glitter)*(.13+.42*wave)*half3(.82,1,.96);
                 float r=distance(p,_Swimmer.xy);
                 float wake=sin(15.*r-7.*t+4.6*ripple+3.*wave);
                 color+=half3(.28,.49,.42)*_Swimmer.z*smoothstep(.8,1.,wake)*(1.-smoothstep(.35,1.32+_Swimmer.w*.17,r));
-                float3 normal=normalize(float3((surface-.49)*.235,1.,(glitter-.43)*.175));
+                float3 normal=normalize(float3((surface-.49)*.206,1.,(glitter-.5)*.14));
+                #if defined(SAILING)
+                normal=normalize(normal+float3(v.tilt.x,0,v.tilt.y));
+                float grazing=1.-saturate(dot(normal,ray/dist));
+                float nearSea=1.-smoothstep(17.,34.,distance(p,_Sail.xy));
+                float shadow=length(float2(dot(p-_Sail.xy,_Course.xy)*.4,dot(p-_Sail.xy,float2(_Course.y,-_Course.x))));
+                color*=1.-.43*(1.-smoothstep(.62,1.47,shadow));
+                float skyTint=saturate(.40+1.9*v.tilt.x-2.8*v.tilt.y+.48*(ripple-.5));
+                color*=lerp(1.,.72+.54*skyTint,nearSea);
+                color+=nearSea*.16*skyTint*skyTint*half3(.23,.58,.85);
+                color=lerp(color,half3(.47,.82,1.),nearSea*.63*pow(grazing,3.));
+                float eddy=noise2(p*2.7+float2(.61*t,-.48*t)+2.*ripple);
+                float froth=noise2(p*9.2+.91*t+eddy*2.8);
+                float lace=.46*eddy+.34*froth+.20*glitter;
+                float frothMask=v.wash.x+.63*v.wash.y;
+                float spume=smoothstep(.60,1.20,frothMask*(.30+1.41*lace));
+                color=lerp(color,half3(.18,.72,.74),saturate(.48*v.wash.y+.26*v.wash.x+.15*spume));
+                color=lerp(color,half3(.88,.985,1.)*(.90+.23*froth),spume);
+                foam+=spume;
+                #endif
                 float shine=dot(reflect(-ray/dist,normal),_SunVector.xyz);
                 color+=half3(1,.88,.53)*pow(saturate(shine),136)*1.37;
                 color*= _Daylight.a;

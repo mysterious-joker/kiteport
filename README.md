@@ -1,8 +1,8 @@
 # Zilora · The Thirteenth Chime
 
-**Zilora · 第十三声钟响**　/　0.8.0 · Apple silicon · English / 简体中文
+**Zilora · 第十三声钟响**　/　0.8.1 · Apple silicon · English / 简体中文
 
-[Playtest notes](docs/iteration-08.md) · [21 investigations and solutions · 剧透](docs/routes-08.md) · [Local jobs · 委托](docs/local-work-08.md) · [Starling Motor Club](docs/starling-08.md) · [Winter, tomb and Pearl routes](docs/crossings-08.md)
+[Sailing and local recovery](docs/sailing-081.md) · [0.8 playtest notes](docs/iteration-08.md) · [21 investigations and solutions · 剧透](docs/routes-08.md) · [Local jobs · 委托](docs/local-work-08.md) · [Starling Motor Club](docs/starling-08.md) · [Winter, tomb and Pearl routes](docs/crossings-08.md)
 
 ![Aurelia at the start of Zilora](docs/zilora/Title.jpg)
 
@@ -10,7 +10,7 @@ Four years after Asha disappeared on a survey flight, a stone fell beside your h
 
 ## Begin in Aurelia
 
-Open `Builds/0.8.0/Zilora.app`. Close the earlier player and Unity Editor before playing. Choose a language at startup or press **F2** or the backtick key during play. The opening plays once per adventure. **Space** or **Esc** skips it. **L → Field notes & films → Memories** replays it.
+Open `Builds/0.8.1/Zilora.app`. Close the earlier player and Unity Editor before playing. Choose a language at startup or press **F2** or the backtick key during play. The opening plays once per adventure. **Space** or **Esc** skips it. **L → Field notes & films → Memories → The amber sky** replays it.
 
 - **Walk toward the amber.** Use **E** to examine it. Walk back a few steps to the loose brass plate and press **E**. Echo Reading also works. This clue stays available after the glow fades.
 - **L** records what happened and offers three levels of hints. **J** reveals only the stone you have recovered. **M** lets you follow a lead, pin another place or take a shorter trip. Neral has 21 investigations, ten leaves and five chapters. Several can be completed out of order.
@@ -45,10 +45,10 @@ Open `Builds/0.8.0/Zilora.app`. Close the earlier player and Unity Editor before
 | T • Space • Q | After training, press T to take off or land. Space rises and Q descends. Hold Shift for faster flight. |
 | M | World map and bearings. Choose Aurelia or Fernwake Bay for a local chart. |
 | 1 • 2 • 3 | Call an assigned car on clear dry ground. Stop before switching. Manage slots at home or at Starling. For ordinary cars, deep surf returns the vehicle to the collection and starts swimming. |
-| U | Recover a stopped car on recently driven ground or a nearby clear road. The pause menu also has **Recover car**. If there’s no safe spot, use **M** to travel or choose **Return home** on foot from safe ground in settings. |
+| U | Stop first. **Unstick car** nudges a wedged car at most 2.5 m on the same surface. A clear car stays put. The pause menu has the same action. If there’s no safe spot, use **M** to travel or choose **Return home** on foot from safe ground in settings. |
 | W A S D • Space • K • E | Accelerate, steer, slow or reverse. Hold Space to brake. K switches cockpit and chase views. Press E when stopped to park, or beside a parked car to get back in. |
 | Q • Space | Dive or ascend while swimming. Release to hover at depth. Hold Shift to swim faster. |
-| V | Raise the sail in open water near the surface. Steer with WASD and press E to swim again. |
+| V | Call Tangerine while swimming near the surface in open water. W catches the wind, A/D steer, S reverses and Space brakes. E or V returns to swimming. |
 | F • N | Hold F and move into a steep slope to climb. N advances time to evening or morning. |
 | I | Open the bag to use goods. |
 | H • B | Travel to Hearth Meadow outdoors and toggle building. |
@@ -80,12 +80,12 @@ Close the Unity Editor before running the script. It looks for Unity in the defa
 To run the gameplay self-test, use the following command from the project directory.
 
 ```sh
-Builds/0.8.0/Zilora.app/Contents/MacOS/Zilora -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
+Builds/0.8.1/Zilora.app/Contents/MacOS/Zilora -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
 ```
 
-The self-test uses an isolated temporary save. It stages the player at sites across the map and exercises local routes, driving, flight, interiors, dialogue branches and save round trips. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayCN` to start checks in Chinese. Keep `-bayCheck` and add `-bayPerf` to replace the normal checks with a benchmark, and `-bayWalk` to include two timed walks. Use `-bayCheck -bayPerf -bayTraverse` for two matched city and snow circuits. Use `-bayCheck -bayRestart` for a separate reset and scene restart on disposable data. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder. Add `-bayReel` to play the opening, training and reverse-angle scenes at normal speed, capture their key frames and sample nine seconds of the score in `Overture.wav`. Without that flag the test steps through each timeline faster.
+The self-test uses an isolated temporary save. It stages the player at sites across the map and exercises local routes, driving, flight, interiors, dialogue branches and save round trips. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayCN` to start checks in Chinese. Add `-baySail` to record 345 frames from the sailing test into the temporary `Sailing` folder. Keep `-bayCheck` and add `-bayPerf` to replace the normal checks with a benchmark, and `-bayWalk` to include two timed walks. Use `-bayCheck -bayPerf -bayTraverse` for two matched city and snow circuits. Use `-bayCheck -bayRestart` for a separate reset and scene restart on disposable data. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder. Add `-bayReel` to play the opening, training and reverse-angle scenes at normal speed, capture their key frames and sample nine seconds of the score in `Overture.wav`. Without that flag the test steps through each timeline faster.
 
-Use `-bayCheck -bayKeys -bayAllKeys` for the muted keyboard route with staged travel, `-bayCheck -bayRaces -bayActing` for the extended race and dialogue checks, or `-bayCheck -bayCrowd` for three real-time street samples.
+Use `-bayCheck -bayKeys` to test the opening route, the bridge controls and sailing. Use `-bayCheck -bayKeys -bayAllKeys` for the muted keyboard route with staged travel, `-bayCheck -bayRaces -bayActing` for the extended race and dialogue checks, or `-bayCheck -bayCrowd` for three real-time street samples.
 
 ## Project layout
 

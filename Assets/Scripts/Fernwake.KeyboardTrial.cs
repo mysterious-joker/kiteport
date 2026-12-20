@@ -154,6 +154,38 @@ public sealed partial class Fernwake
             Check(Stage==5 && welcome && System.IO.File.Exists(saveFile+".last-night"),"assembly and returnable departure");
             System.IO.File.Delete(saveFile+".last-night");
         }
+        else if(!failed)
+        {
+            // Only stage arrival. Exercise the actual key bindings, including
+            // both U handlers, before exiting the disposable profile.
+            StageAt(V(BayIsland.BayBridgeX,BayIsland.TownDeck+.05f,-123),90);
+            yield return Keys(Key.Digit1);
+            Check(Offroad,"starter Jeep on Blossom River");
+            var onDeck=Here;
+            yield return Keys(Key.U);
+            Check(Offroad && Vector3.Distance(onDeck,Here)<.02f,"U on clear bridge");
+            yield return Keypress(Key.W,68);
+            yield return Keypress(Key.Space,10);
+            var parked=Here;
+            yield return Keys(Key.K,Key.Escape);
+            Check(page==Page.Menu && cockpit,"pause at bridge rail");
+            yield return Keys(Key.U);
+            Check(page==Page.Explore && Offroad && cockpit && Here.x<parked.x &&
+                Vector3.Distance(parked,Here)<=NudgeLimit,"U in pause menu clears rail locally");
+            yield return Keys(Key.E);
+            Check(!ride && body.enabled,"walk out on the same deck");
+
+            Visit(4);yield return frame;
+            yield return Keys(Key.V);
+            Check(Afloat && !swimming,"raise sail from surface");
+            var launch=Here;
+            yield return Keypress(Key.W,65);
+            yield return Keypress(Key.D,19);
+            Check(Afloat && trackCount>3 && (Here-launch).magnitude>3 && steering>0,"powered sailing and turn");
+            yield return photo("HelmKeys");
+            yield return Keys(Key.V);
+            Check(swimming && !Afloat && trackCount==0,"return to swimming");
+        }
         InputSystem.RemoveDevice(scriptedKeys);scriptedKeys=null;
         Debug.Log(failed?"KEYBOARD FAILED":"KEYBOARD COMPLETE");
         System.IO.File.Delete(saveFile);Application.Quit(failed?1:0);

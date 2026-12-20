@@ -219,14 +219,14 @@ public sealed partial class Fernwake
                     Words.Pair("Press 1–3 on open ground. A and D steer, Space brakes, K changes view and E parks at a stop.","在空地按 1–3 召唤。A、D 转向，空格刹车，K 切换视角。停稳后按 E 下车。"):
                     key==2?Words.Pair("Take the coast run opposite Solana at Port Meridian. Drive south past the wheel and cross to Starling Key for a test drive.",
                     "在子午港晴湾旅馆门前接下海岸试车委托。向南驶过摩天轮，过桥到椋鸟岛，进店免费试驾。"):
-                    Words.Pair("Assign owned cars at home or at the club. Changing a key keeps the previous car. U recovers a stuck vehicle.",
-                    "在家里车库或车行分配快捷键。换车不会丢失原有车辆。车辆卡住时按 U 脱困。"));
+                    Words.Pair("Assign owned cars at home or at the club. Reassigning a key keeps your car. Stop and press U for a small nudge.",
+                    "在家里车库或车行分配快捷键。换车不会丢失原有车辆。卡住时先停稳，按 U 在原地附近脱困。"));
             }
         }
         if(section==5)
         {
             Entry(0,"The survey reels","Revisit a memory without moving your character. Press Space or Esc at any time to return.");
-            if(ActionAt(p,y+297,475,"I      The falling lake     /     1 min 48 s"))BeginFilm(Prologue);
+            if(ActionAt(p,y+297,475,"I      The amber sky     /     1 min 48 s"))BeginFilm(Prologue);
             if(ActionAt(p,y+354,475,CanLift?"II     A maple leaf     /     18 s":"II     Learn from Jian to unlock",CanLift))BeginFilm(LessonCut);
             if(ActionAt(p,y+411,475,Revealed?"III    The other shore     /     22 s":Words.Pair("III    Turn the final page in Aurelia","III    在奥蕾莉亚翻开最后一页"),Revealed))BeginFilm(ReturnCut);
         }

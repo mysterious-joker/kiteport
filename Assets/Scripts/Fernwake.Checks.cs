@@ -49,6 +49,25 @@ public sealed partial class Fernwake
             yield return Photo("GasCN");
             Words.Set(false);
             Expect(film==Prologue && filmTime==22 && LeafCount==0,"live language switch during film");
+            float end=0;
+            foreach(var cue in OpeningLines)
+            {
+                float cueTime=(cue.start+cue.end)*.5f;
+                ProjectFilm(cueTime);
+                Words.Set(false);
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                bool english=Words.T(cue.en)==cue.en;
+                if(cue.start==74.5f)yield return Photo("AmberEN");
+                Words.Set(true);
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                Expect(english && Words.T(cue.en)==cue.zh && filmTime==cueTime && cue.start>=end &&
+                    cue.end<Duration && LeafCount==0,"caption EN/CN at "+cueTime);
+                if(cue.start==74.5f)yield return Photo("AmberCN");
+                end=cue.end;
+            }
+            Words.Set(false);
             ProjectFilm(107.9f);yield return Photo("StoneBridge");
             EndFilm();
         }
@@ -372,6 +391,7 @@ public sealed partial class Fernwake
         RunMotor(4);
         Expect(Afloat && Here.z>409,"sail under the guardian "+Here);
         Dismount();
+        yield return ReviewSailing(Expect,Photo,folder);
         Visit(4);
         diveAxis=-1;
         for(int i=0;i<90;i++)Move(Vector3.zero,true,false,1/30f);

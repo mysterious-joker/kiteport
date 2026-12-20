@@ -103,7 +103,7 @@ public sealed class ExplorerArt : MonoBehaviour
             side.elbow.Turn(-42*amount);
         }
     }
-    public void Pose(float speed, bool grounded, float deltaTime, float swim=0, bool sitting=false, bool climbing=false,float vertical=0,float flight=0,float bank=0,float focus=0)
+    public void Pose(float speed, bool grounded, float deltaTime, float swim=0, bool sitting=false, bool climbing=false,float vertical=0,float flight=0,float bank=0,float focus=0,bool atHelm=false,float rudder=0)
     {
         float dt = Mathf.Clamp(deltaTime, 0, .1f);
         clock += dt;
@@ -147,6 +147,15 @@ public sealed class ExplorerArt : MonoBehaviour
         foreach (var side in sides)
         {
             float s = side.sign;
+            if(atHelm)
+            {
+                side.thigh.Turn(-9-6*s,0,s*9);
+                side.shin.Turn(14);
+                side.boot.Turn(-5+6*s,s*8);
+                side.sleeve.Turn(-49+s*rudder*14,0,s*7);
+                side.elbow.Turn(-39+s*rudder*6);
+                continue;
+            }
             if(sitting)
             {
                 side.thigh.Turn(-88,0,s*7);

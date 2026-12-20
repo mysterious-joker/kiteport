@@ -19,110 +19,103 @@ public sealed partial class Fernwake
                Abs(a.point.y-hit.point.y)<.27f && Abs(b.point.y-hit.point.y)<.27f;
     }
 
-    // Per drive, never stored in the player's save. Record only dry,
-    // nearly level ground, then check it again when the driver requests it.
-    readonly (Vector3 position,float yaw)[] safeRoad=new (Vector3,float)[12];
-    int roadSamples;
-    Vector3 lastProbe;
-    void RememberRoad(bool first)
-    {
-        if(first)roadSamples=0;
-        Vector3 p=ride.position;
-        if(!first && (lastProbe-p).sqrMagnitude<25)return;
-        lastProbe=p;
-        if(!GroundAt(p,out var floor) || floor.normal.y<.93f || floor.point.y<.08f)return;
-        safeRoad[roadSamples++%safeRoad.Length]=(floor.point,heading);
-    }
+    // U is a local manoeuvre. The current street, the player's view and the
+    // vehicle stay together. Map travel has its own explicit control.
+    const float NudgeLimit=2.5f, NudgeRise=.55f;
 
-    bool PlaceOnRoad(Vector3 point,float angle)
+    bool RecoveryPad(Vector3 at,out Vector3 p)
     {
-        if((point-Here).sqrMagnitude<9 || !GroundAt(point,out var floor) ||
-            Abs(point.y-floor.point.y)>.54f || floor.normal.y<.93f || floor.point.y<.08f)return false;
-        Vector3 p=floor.point;
-        var facing=Quaternion.FromToRotation(Vector3.up,floor.normal)*Yaw(angle);
+        p=at;
+        if(!GroundAt(at,out var floor) || floor.point.y<.03f ||
+            !SupportsCar(floor,model) || Abs(floor.point.y-at.y)>NudgeRise)return false;
+        p=floor.point;
+        if(Max(Abs(p.x),Abs(p.z))>=Boundary || (p-Here).sqrMagnitude>NudgeLimit*NudgeLimit)return false;
+        var facing=Quaternion.FromToRotation(Vector3.up,floor.normal)*Yaw(heading);
+        if(Blocked(p,facing,model) || !ExitSpot(p,heading,out _))return false;
         for(int i=0;i<4;i++)
         {
             Vector3 hub=p+facing*V(i%2==0?-car.track:car.track,0,i<2?car.axle:-car.axle);
-            if(!GroundAt(hub,out var wheel) || wheel.normal.y<.84f ||
-                wheel.point.y<0 || Abs(wheel.point.y-hub.y)>.29f)return false;
+            if(!GroundAt(hub,out var wheel) || !SupportsCar(wheel,model) ||
+                wheel.point.y<0 || Abs(wheel.point.y-hub.y)>.34f)return false;
         }
-        if(Blocked(p,facing,model) || !ExitSpot(p,angle,out _))return false;
-        // The last point on a reverse manoeuvre can still be in the
-        // original trap. Leave room to pull away in either direction.
+        // Only leave a small steering margin. Requiring a second car length
+        // in both directions made every ordinary parking space look unsafe.
         for(int end=-1;end<=1;end+=2)
         {
-            var clearance=p+facing*V(0,0,end*3.6f);
-            if(!GroundAt(clearance,out var surface) || surface.point.y<0 || surface.normal.y<.82f ||
-                Abs(surface.point.y-clearance.y)>.68f || Blocked(surface.point,facing,model))return false;
+            var clearance=p+facing*V(0,0,end*.46f);
+            if(!GroundAt(clearance,out var surface) || surface.point.y<0 || !SupportsCar(surface,model) ||
+                Abs(surface.point.y-clearance.y)>.34f || Blocked(surface.point,facing,model))return false;
         }
-
-        if(cockpit)ToggleCockpit();
-        StartDriveAt(p,angle,facing);
-        Notice("Back on solid ground    /    E   Park and exit");
         return true;
+    }
+
+    bool NudgePath(Vector3 to)
+    {
+        var from=Here;
+        var delta=to-from;
+        if(delta.sqrMagnitude>NudgeLimit*NudgeLimit || Abs(delta.y)>NudgeRise)return false;
+        // The wheels must stay on the same connected deck, even where two
+        // roads stack, or where the shoulder drops away at a bridge edge.
+        int count=CeilToInt(delta.magnitude/.19f);
+        var last=from;
+        for(int step=1;step<=count;step++)
+        {
+            var at=Vector3.Lerp(from,to,step/(float)count);
+            if(!GroundAt(at,out var hit) || !SupportsCar(hit,model) || hit.point.y<0 ||
+                Abs(hit.point.y-at.y)>.25f || Abs(hit.point.y-last.y)>.24f)return false;
+            var rotation=Quaternion.FromToRotation(Vector3.up,hit.normal)*Yaw(heading);
+            if(Blocked(hit.point,rotation,model) || !HasFooting(hit.point,rotation,model))return false;
+            last=hit.point;
+        }
+        // Cast as well as sampling: even a thin fence between two valid poses
+        // must stop a nudge. Start inside the body so backing off a rail works.
+        var extents=V(car.track,.38f,car.axle);
+        return !Physics.BoxCast(from+ride.up*.76f,extents,delta.normalized,ride.rotation,
+            delta.magnitude,WorldMask,QueryTriggerInteraction.Ignore);
     }
 
     void RecoverCar()
     {
-        if(ride==null || Afloat)return;
-        if(Abs(mph)>.65f){Notice("Brake to a stop before recovering the car");return;}
-        for(int i=1;i<=Min(roadSamples,safeRoad.Length);i++)
+        if(!ride || Afloat)return;
+        if(eventType!=0 || InTestDrive)
         {
-            var prior=safeRoad[(roadSamples-i)%safeRoad.Length];
-            float distance=(prior.position-Here).sqrMagnitude;
-            if(distance>=9*9 && distance<120*120 && PlaceOnRoad(prior.position,prior.yaw))return;
+            Notice(Words.Pair("E   End this drive before using recovery","按 E 结束本次驾驶后再脱困"));
+            return;
+        }
+        if(driftingCraft)
+        {
+            Notice(model==43?Words.Pair("E   Leave the vehicle and swim","按 E 下车游泳"):
+                Words.Pair("Release Q to land first","请先松开 Q 降落"));
+            return;
+        }
+        if(Abs(mph)>.1f){Notice("Brake to a stop before recovering the car");return;}
+        if(RecoveryPad(Here,out _))
+        {
+            Notice(Words.Pair("Clear to drive   /   E   Park and exit","车辆周围畅通   /   E   停车下车"));
+            return;
         }
 
-        // This stone causeway isn't in the highway network. A freshly called
-        // car has no drive history, and the nearest highway is across the bay.
-        // Try a parallel, fully checked spot on this span before going inland.
-        if(Abs(Here.x-BayIsland.BayBridgeX)<BayIsland.BayBridgeHalf &&
-            Here.z>=BayIsland.BayBridgeSouth && Here.z<=BayIsland.BayBridgeNorth &&
-            Abs(Here.y-BayIsland.TownDeck)<1)
+        // Try the smallest correction first, along the wheel tracks before
+        // trying the sides. Never move to a saved point or snap to a highway.
+        var face=Yaw(heading);
+        for(int i=1;i<=4;i++)
+        for(int j=0;j<8;j++)
         {
-            float dir=Cos(heading*Deg2Rad)>=0?1:-1;
-            for(int i=1;i<=4;i++)
-            for(int side=-1;side<=1;side+=2)
-            {
-                float z=Here.z+dir*side*10*i;
-                if(z<BayIsland.BayBridgeSouth+6 || z>BayIsland.BayBridgeNorth-6)continue;
-                if(PlaceOnRoad(V(BayIsland.BayBridgeX,BayIsland.TownDeck,z),dir>0?0:180))return;
-            }
-        }
+            var axis=j switch{
+                0=>Vector3.back,1=>Vector3.forward,2=>Vector3.left,3=>Vector3.right,
+                _=>V(j%2==0?-1:1,0,j<6?-1:1).normalized
+            };
+            if(!RecoveryPad(Here+face*axis*(i*.6f),out var p) || !NudgePath(p))continue;
 
-        // A car summoned on a hillside may have no history. Test nearby
-        // highway lanes at deck height, including bridges above the ground.
-        var from=Here;
-        float nearest=180*180;
-        Vector3 road=default,axis=default;
-        foreach(var segment in BayIsland.Roads)
-        {
-            Vector3 delta=segment.b-segment.a;
-            float fraction=Clamp01(Vector3.Dot(from-segment.a,delta)/delta.sqrMagnitude);
-            var point=segment.a+fraction*delta;
-            float d=(from-point).sqrMagnitude;
-            if(d>=nearest)continue;
-            nearest=d;road=point;axis=delta.normalized;
+            // Keep the live camera, cockpit, suspension, power and route.
+            mph=steering=steerAngle=driftAngle=rejectedGrade=0;
+            lean=squat=bounce=travelSpeed=0;
+            FitAxles(p,0,true);
+            body.transform.SetPositionAndRotation(p,face);
+            axleMark=p-ride.forward*car.axle;
+            Notice(Words.Pair("Freed nearby   /   E   Park and exit","已在原地附近脱困   /   E   停车下车"));
+            return;
         }
-        if(axis!=Vector3.zero)
-        {
-            if(Vector3.Dot(Yaw(heading)*Vector3.forward,axis)<0)axis=-axis;
-            float face=Atan2(axis.x,axis.z)*Rad2Deg;
-            var lateral=Vector3.Cross(Vector3.up,axis).normalized*3.8f;
-            for(int i=0;i<=6;i++)
-            {
-                var at=road+axis*((i%2==0?1:-1)*((i+1)/2)*7);
-                if(PlaceOnRoad(at+lateral,face) || PlaceOnRoad(at-lateral,face+180))return;
-            }
-        }
-        // Last resort on remote trails outside the highway network.
-        for(int ring=1;ring<=4;ring++)
-        for(int j=0;j<12;j++)
-        {
-            var at=from+Ring(j*PI/6)*ring*5;
-            if(Physics.Raycast(at+Vector3.up*3,Vector3.down,out var ground,12,1<<3,
-                QueryTriggerInteraction.Ignore) && PlaceOnRoad(ground.point,heading))return;
-        }
-        Notice("No clear landing nearby    /    M   Travel to a safe stop");
+        Notice(Words.Pair("No safe space here   /   M   Choose a stop","附近没有安全空位   /   按 M 选择前往地点"));
     }
 }

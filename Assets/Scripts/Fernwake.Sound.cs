@@ -18,7 +18,11 @@ public sealed partial class Fernwake
     }
     // Keep the score audible while the player adjusts sound in the pause menu.
     void LateUpdate() => soundscape?.Schedule();
-    void OnDestroy() => soundscape?.Dispose();
+    void OnDestroy()
+    {
+        soundscape?.Dispose();
+        if(swellGrid)Destroy(swellGrid);
+    }
     void SetMuted(bool value)
     {
         muted=value;
@@ -33,7 +37,7 @@ public sealed partial class Fernwake
                      float beachDistance,float fallsDistance,float daylight)
         {
         bool dry=BayIsland.DryVault(Here);
-        soundscape?.Mix(dt,indoors||dry,swimming,movementSpeed,dry?99:beachDistance,fallsDistance,daylight,dry?7:Here.y,storm,flightBlend);
+        soundscape?.Mix(dt,indoors||dry,swimming,movementSpeed,dry?99:beachDistance,fallsDistance,daylight,dry?7:Here.y,storm,flightBlend,Afloat?Abs(mph)/16f:0);
     }
     void StepSound(bool pier) => soundscape?.Step(pier);
     void Chime() => soundscape?.Chime();
@@ -153,7 +157,7 @@ sealed partial class BayAudio
         if(source.clip) source.volume=Lerp(source.volume,target,k);
     }
 
-    public void Mix(float dt,bool inside,bool afloat,float movement,float beach,float waterfall,float daylight,float height,float storm,float flight)
+    public void Mix(float dt,bool inside,bool afloat,float movement,float beach,float waterfall,float daylight,float height,float storm,float flight,float sailingSpeed)
     {
         if(filmCut!=0)return;
         indoors=inside;
@@ -165,13 +169,13 @@ sealed partial class BayAudio
         room=Lerp(room,indoors?1:0,k);
         float outside=1-.92f*room;
         float submerged=SmoothStep(0,1,InverseLerp(-1.2f,-4,height));
-        waves.pitch=Lerp(1,.43f,submerged);
+        waves.pitch=Lerp(waves.pitch,Lerp(1+.33f*sailingSpeed,.43f,submerged),k);
         float coast=1-SmoothStep(0,1,InverseLerp(1,28,beach));
         float cascade=1-SmoothStep(0,1,InverseLerp(2,39,waterfall));
-        float slipstream=flight*InverseLerp(3,48,movement);
+        float slipstream=flight*InverseLerp(3,48,movement)+.48f*sailingSpeed;
         leaves.pitch=Lerp(leaves.pitch,.95f+.47f*slipstream,k);
         Ease(leaves,(.025f+.022f*day+.049f*storm+.19f*slipstream)*outside*(1-submerged),k);
-        Ease(waves,(afloat?.105f:.072f*coast)*outside,k);
+        Ease(waves,(afloat?.105f:.072f*coast+.17f*sailingSpeed)*outside,k);
         Ease(falls,(.144f*cascade+.058f*storm)*outside*(1-submerged),k);
         if(indoors || submerged>.05f) wildlife.volume=MoveTowards(wildlife.volume,0,dt*3);
         if(!muted && !inside && submerged<.05f && bird && (untilBird-=dt)<=0)

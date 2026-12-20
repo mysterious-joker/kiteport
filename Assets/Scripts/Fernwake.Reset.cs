@@ -69,7 +69,7 @@ public sealed partial class Fernwake
                 Pair("WASD   Walk    ·    Shift   Run    ·    Space   Jump    ·    Hold F to climb","WASD 行走    Shift 奔跑    空格 跳跃    按住 F 攀爬"),
                 Pair("Two fingers   Look    ·    R   Centre    ·    Pinch   Zoom    ·    E   Interact","双指滑动转向    R 回正    捏合缩放    E 互动"),
                 Pair("L   My journal & hints    ·    M   Routes and pins    ·    I   Food & goods","L 手记与提示    M 地图和标记    I 食物和物品"),
-                Pair("1–3   Call a car    ·    U   Recover    ·    E   Park    ·    K   Cockpit","1–3 召唤车位车辆    U 脱困    E 停车    K 驾驶舱"),
+                Pair("1–3   Call a car    ·    U   Unstick    ·    E   Park    ·    K   Cockpit","1–3 召唤车位车辆    U 脱困    E 停车    K 驾驶舱"),
                 Pair("Swim   Q dives, Space rises, V raises a sail. Shift swims faster.","游泳时按 Q 下潜，空格上浮，V 扬帆，Shift 加速。"),
                 Pair("F2 or backtick   Language    ·    N   Change hour    ·    Tab   Hide HUD","F2 或反引号 切换语言    N 切换时段    Tab 隐藏界面"),
                 ReadLeaf(0)?Pair("J   Read stones    ·    G   Echo   6 spirit    ·    Frostpath   12 when learned","J 阅读石片    G 回声 6 灵力    解锁凝冰后消耗 12 灵力"):Pair("From the bridge, walk toward the towers. Look for the amber on the left.","从石桥朝钟楼走，留意路左发光的琥珀。"),
