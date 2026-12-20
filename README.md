@@ -71,7 +71,7 @@ Install the Apple Command Line Tools for the trackpad plug-in, Git LFS and the A
 
 ```sh
 git lfs install
-git clone https://github.com/mysterious-joker/neral.git
+git clone https://github.com/zilora-studio/neral.git
 cd neral
 git lfs pull
 ./Tools/build-mac.sh --side-by-side
