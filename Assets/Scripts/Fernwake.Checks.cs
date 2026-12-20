@@ -26,6 +26,13 @@ public sealed partial class Fernwake
             File.WriteAllBytes(Path.Combine(folder,name+".png"),image.EncodeToPNG());
             Destroy(image);
         }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayHeritage")>=0)
+        {
+            yield return HeritageWalk(Expect,Photo);
+            Debug.Log("HERITAGE FINISHED / words missing "+Words.Missing);
+            if(File.Exists(saveFile))File.Delete(saveFile);
+            Application.Quit(failed?1:0);yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayCrowd")>=0){
             yield return CrowdReview(true,Expect,Photo);Application.Quit(failed?1:0);yield break;
         }
@@ -76,7 +83,7 @@ public sealed partial class Fernwake
         progress.fleet.AddRange(new[]{0,1});progress.carOne=0;progress.carTwo=1;progress.carThree=3;
         Place(BayIsland.Spawn,0);
         for(int i=0;i<4;i++) yield return null;
-        foreach(var shader in new[]{"Island","Lagoon","BaySky","Aurora","Spray","SkyVeil","Coachwork","Meridian","Lucent","Mistral","Impressions","Siderite","AmberTide","Parallax","MeridianReflection"})
+        foreach(var shader in new[]{"Island","FirstLight","Lagoon","BaySky","Aurora","Spray","SkyVeil","Coachwork","Meridian","Lucent","Mistral","Impressions","Siderite","AmberTide","Parallax","MeridianReflection"})
             Expect(Resources.Load<Shader>(shader).isSupported,shader+" shader");
         var bounds=new Bounds(Here,Vector3.zero);
         foreach(var renderer in avatar.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(renderer.bounds);

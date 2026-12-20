@@ -30,16 +30,17 @@ public sealed partial class Fernwake
         public readonly Transform actor;
         readonly Transform head,eyes,body,gesture,support;
         readonly int id;
-        readonly bool elder,aquatic,suit,robe;
+        readonly bool elder,aquatic,suit,robe,resident,student,traveller;
         readonly Color skin,cloth,hair,iris;
         static readonly Color ink=C(0x1a1928),gold=C(0xefbd69),pearl=C(0xfff2d6),
             navy=C(0x183054),rust=C(0x8e3828),jade=C(0x2cd6bb);
         static readonly int[] both={-1,1};
         float phase,talking;
 
-        public Figure(int index,BayIsland bay,Material lit,Material surface,int neighbor=-1)
+        public Figure(int index,BayIsland bay,Material lit,Material surface,int neighbor=-1,bool local=false,bool junior=false,bool guest=false)
         {
             role=neighbor;
+            resident=local;student=junior;traveller=guest;
             id=index;
             royal=id==8;
             finish=surface;
@@ -62,13 +63,21 @@ public sealed partial class Fernwake
             }
             if(Villager)
             {
-                elder=role==0||role==8;
+                elder=role==0||role==8 && !student;
                 suit=true;
                 robe=false;
                 cloth=C(Aprons[role]);
-                hair=C(Styles[role]);
+                hair=C(student && role==8?0x8a412e:Styles[role]);
                 skin=C(Tones[role]);
                 iris=C(role%3==1?0x36636c:role%3==2?0x724424:0x586e3e);
+                if(traveller)
+                {
+                    // Passers-by should not be doubles of the nearby shopkeepers.
+                    hair=C(Styles[(role+3)%Styles.Length]);
+                    cloth=Color.Lerp(C(Aprons[(role+4)%Aprons.Length]),ink,.21f);
+                    skin=C(Tones[(role+2)%Tones.Length]);
+                    elder=role==5;
+                }
             }
             actor=new GameObject(Stations[id].speaker).transform;
             actor.SetParent(bay.root,false);
@@ -93,7 +102,9 @@ public sealed partial class Fernwake
                 Tailor(baseMesh,coat,hand,offHand);
                 if(Villager)
                 {
-                    AtWork(coat);
+                    if(traveller)TravellingCoat(coat);
+                    else AtWork(coat);
+                    if(resident)LocalDetails(face,coat);
                     Loft(baseMesh,navy,0,20,0,Level(.841f,.191f,.136f),Level(.95f,.199f,.138f));
                 }
             }
@@ -101,7 +112,7 @@ public sealed partial class Fernwake
             body=coat.Finish("Coat",actor,finish);
             // The shoulder pivot is the true sleeve centre. Each townsperson
             // can counter-swing both arms without pulling away from the collar.
-            var pivot=V(royal?.175f:elder||id==6?.199f:.179f,1.414f,0);
+            var pivot=V(Villager?Shoulders-.023f:royal?.175f:elder||id==6?.199f:.179f,1.414f,0);
             if(Villager)
             {
                 support=new GameObject("Balancing arm").transform;
@@ -112,6 +123,14 @@ public sealed partial class Fernwake
             gesture=new GameObject("Speaking arm").transform;
             gesture.SetParent(body,false);gesture.localPosition=pivot;
             hand.Finish("Sleeve",gesture,finish).localPosition=-pivot;
+            if(resident)
+            {
+                // Upper sleeves and forearms are built before either shoulder exists.
+                rightElbow.SetParent(gesture,false);
+                rightElbow.localPosition-=pivot;
+                leftElbow.SetParent(support,false);
+                leftElbow.localPosition-=support.localPosition;
+            }
             head=face.Finish("Portrait",body,finish);
             head.localPosition=V(0,1.68f,.012f);
             eyes=sight.Finish("Gaze",head,finish,false,false);
@@ -119,7 +138,12 @@ public sealed partial class Fernwake
             brows=browMesh.Finish("Brow",head,finish,false,false);
             mouth=mouthMesh.Finish("Speech",head,finish,false,false);
             mouth.localPosition=V(0,-MouthLine,0);
-            if(royal)head.localScale=Vector3.one*1.82f;
+            if(resident)
+            {
+                head.localScale=Vector3.one*(student?1.44f:role==0?1.22f:1.15f+.03f*Sin(role*3));
+                if(role==1)Bakery();
+            }
+            else if(royal)head.localScale=Vector3.one*1.82f;
             else if(!Villager)head.localScale=Vector3.one*(elder?1.04f:id==7?1.085f:id==4||id==9?1.121f:1.069f);
             if(!Villager)light.Finish("Jewels",head,lit,false,false);
             if(royal)Drape();
@@ -337,9 +361,9 @@ public sealed partial class Fernwake
 
         void Tailor(BayMesh baseMesh,BayMesh coat,BayMesh hand,BayMesh offHand)
         {
-            Color dye=elder?C(0xf6efda):id==7?C(0xb6cdda):id==9?C(0x506077):cloth;
-            Color facing=elder?C(0x18666c):id==4?C(0x72253d):navy;
-            float width=elder||id==6?.222f:.202f;
+            Color dye=Villager?cloth:elder?C(0xf6efda):id==7?C(0xb6cdda):id==9?C(0x506077):cloth;
+            Color facing=Villager?Color.Lerp(ink,cloth,.27f):elder?C(0x18666c):id==4?C(0x72253d):navy;
+            float width=Villager?Shoulders:elder||id==6?.222f:.202f;
             float waist=suit?.142f:robe?.163f:.158f;
             float ribs=robe?.033f:.015f;
             if(aquatic)
@@ -355,7 +379,8 @@ public sealed partial class Fernwake
             else foreach(int s in both)
             {
                 float leg=.109f*s,step=.034f*s;
-                var shoe=Villager?new BayMesh():baseMesh;
+                if(Villager){WalkingLeg(s,facing);continue;}
+                var shoe=baseMesh;
                 Loft(shoe,facing,leg,18,.02f,
                     Level(.089f,.058f,.06f,step),Level(.347f,.069f,.082f,step-.012f),
                     Level(.482f,.062f,.073f,step),Level(.538f,.071f,.08f,step+.021f),
@@ -365,14 +390,6 @@ public sealed partial class Fernwake
                     Level(.079f,.067f,.125f,.043f+step),Level(.127f,.061f,.076f,step),
                     Level(.219f,.064f,.073f,step),Level(.233f,.072f,.081f,step));
                 shoe.Pole(V(leg,.213f,step),V(leg,.228f,step),.077f,.078f,gold,18);
-                if(Villager)
-                {
-                    var hip=new GameObject("Hip").transform;
-                    hip.SetParent(actor,false);
-                    hip.localPosition=V(leg,.907f,0);
-                    shoe.Finish("Foot",hip,finish).localPosition=-hip.localPosition;
-                    if(s<0)leftHip=hip;else rightHip=hip;
-                }
             }
             if(!aquatic && !suit)
             {
@@ -405,12 +422,13 @@ public sealed partial class Fernwake
                 Vector3 X(float x,float y,float z)=>V(x*s,y,z);
                 var sleeve=s>0?hand:offHand;
                 var shoulder=X(width-.023f,1.414f,0);
-                var elbow=X(robe?.287f:.246f,1.119f,.043f);
+                var elbow=X(robe?.287f:Villager?width+.04f:.246f,1.119f,.043f);
                 var wrist=X(robe?.282f:.219f,.916f,robe?.233f:.146f);
                 var cuff=robe?.14f:.059f;
-                sleeve.Oval(shoulder,V(.093f,.086f,.089f),dye,16,9);
-                Strand(sleeve,dye,.093f,robe?.116f:.076f,shoulder,X(.23f,1.36f,0),
-                    X(.272f,1.229f,.01f),elbow,11,1.03f);
+                sleeve.Oval(shoulder,V(.093f,.086f,.089f)*(Villager?.9f:1),dye,16,9);
+                Strand(sleeve,dye,Villager?.083f:.093f,robe?.116f:.076f,shoulder,X(width+.008f,1.36f,0),
+                    X(width+.046f,1.229f,.01f),elbow,11,1.03f);
+                if(resident)sleeve=new BayMesh();
                 sleeve.Oval(elbow,Vector3.one*(robe?.118f:.077f),dye,15,9);
                 Strand(sleeve,dye,robe?.117f:.078f,cuff,elbow,elbow+X(.008f,-.064f,.023f),
                     wrist+X(.013f,.067f,-.053f),wrist,10,1);
@@ -429,6 +447,11 @@ public sealed partial class Fernwake
                 Strand(sleeve,skin,.018f,.009f,palm+X(-.01f,.005f,.018f),
                     palm+X(-.032f,.013f,.034f),palm+X(-.042f,-.023f,.039f),
                     palm+X(-.035f,-.033f,.045f),9);
+                if(resident)
+                {
+                    var joint=Pivot(sleeve,"Cuff and hand",actor,elbow);
+                    if(s<0)leftElbow=joint;else rightElbow=joint;
+                }
                 // Faced collar, narrow braid and hanging ties.
                 var cross=robe?X(-.11f,1.071f,.132f):X(.066f,1.077f,.135f);
                 var collar=X(.086f,1.49f,.048f);
@@ -458,7 +481,7 @@ public sealed partial class Fernwake
                 for(int i=-1;i<=1;i++)
                     coat.Box(V(-.12f+.021f*i,1.321f,.159f),V(.013f,.012f,.008f),pearl);
             }
-            if(id==6||id==2)
+            if(!Villager && (id==6||id==2))
             {
                 Strand(coat,rust,.037f,.024f,V(.19f,1.443f,.058f),V(.113f,1.342f,.201f),
                     V(-.148f,1.05f,.174f),V(-.21f,.928f,.095f),18,.512f);

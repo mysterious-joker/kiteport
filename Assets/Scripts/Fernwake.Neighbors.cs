@@ -6,9 +6,9 @@ public sealed partial class Fernwake
 {
     // Role numbers are shared with the routines in town. This factory has no
     // fixed collision proxy. The baker, in particular, has a delivery route.
-    Figure Neighbor(int role,string name,Vector3 at,float yaw,float scale=1)
+    Figure Neighbor(int role,string name,Vector3 at,float yaw,float scale=1,bool resident=false,bool student=false,bool guest=false)
     {
-        var p=new Figure(6,bay,lightInk,Cameo,role);
+        var p=new Figure(6,bay,lightInk,Cameo,role,resident,student,guest);
         p.actor.name=name;
         p.actor.SetPositionAndRotation(at,Yaw(yaw));
         p.actor.localScale=Vector3.one*scale;
@@ -20,25 +20,6 @@ public sealed partial class Fernwake
         static readonly int[] Aprons={0x3a625f,0xf0e1bf,0x69976c,0x813955,0x458693,0x705497,0x27355d,0x396180,0x686444};
         static readonly int[] Styles={0xeee1c8,0x6a3027,0x96382e,0x352431,0x402326,0x573d4c,0x16182a,0x786660,0xd4d0cf};
         static readonly int[] Tones={0xc28e68,0xbb7a53,0xf4b296,0xb37154,0x8e5237,0xe2a786,0x9c5937,0xcb8355,0xe6af92};
-        Transform leftHip,rightHip;
-        float stepCycle;
-
-        void Stroll(float dt,float walking)
-        {
-            float stride=Clamp01(walking);
-            stepCycle+=dt*(5.61f+.26f*Cos(role*2.41f))*stride;
-            float swing=Sin(stepCycle)*stride;
-            leftHip.localRotation=Quaternion.Euler(21*swing,0,0);
-            rightHip.localRotation=Quaternion.Euler(-21*swing,0,0);
-            leftHip.localPosition=V(-.109f,.907f-.057f*swing*swing+.045f*Max(0,Cos(stepCycle))*stride,0);
-            rightHip.localPosition=V(.109f,.907f-.057f*swing*swing+.045f*Max(0,-Cos(stepCycle))*stride,0);
-            float twist=(elder?10:14)*swing;
-            gesture.localRotation*=Quaternion.Euler(-twist,0,1.2f*stride);
-            support.localRotation=Quaternion.Euler(twist-2-1.4f*Sin(phase*2.1f),3,-1.2f*stride);
-            body.localPosition+=V(0,.021f*Sin(stepCycle*2)*stride,0);
-            body.localRotation=Quaternion.Euler(stride*4,swing*6,stride*2*Cos(stepCycle));
-        }
-
         void TownLocks(BayMesh m)
         {
             bool longHair=role==2||role==5||role==8;
@@ -64,7 +45,7 @@ public sealed partial class Fernwake
                             V(u*.111f*s,-.212f,-.146f),V(s*.103f*u,-.352f+.061f*Sin(j),-.189f),12);
                     }
                 }
-                if(role==0||role==7)
+                if(traveller?role==5:role==0||role==7)
                 {
                     Strand(m,hair,.012f,.002f,V(.003f*s,-.054f,.108f),V(.021f*s,-.056f,.116f),
                         V(.04f*s,-.069f,.101f),V(.053f*s,-.044f,.083f),10);
@@ -86,7 +67,7 @@ public sealed partial class Fernwake
                     }
                 }
             }
-            if(role==1||role==7)
+            if(!traveller && (role==1||role==7))
             {
                 var cap=role==1?snow:deep;
                 Loft(m,cap,0,26,.02f,Level(.078f,.123f,.137f),Level(.119f,.123f,.139f),Level(.157f,.111f,.119f));
@@ -109,6 +90,24 @@ public sealed partial class Fernwake
                 m.Oval(V(-.094f,.092f,.087f),Vector3.one*.013f,gold,9,6);
             }
             if(role==5)m.Oval(V(0,.147f,-.12f),Vector3.one*.084f,hair,17,10);
+        }
+        // Stitched travel coats and scarves keep the street silhouettes
+        // distinct from Oren's tools, the fisher's cap and Ada's tall hat.
+        void TravellingCoat(BayMesh m)
+        {
+            Color scarf=role%3==0?rust:role%3==1?C(0x5fa095):C(0xc69c51);
+            Loft(m,scarf,0,24,.04f,Level(1.421f,.149f,.137f),Level(1.478f,.144f,.125f),
+                Level(1.547f,.086f,.094f));
+            float side=role%2==0?1:-1;
+            var p=V(.071f*side,1.46f,.123f);
+            var tail=V(-.067f*side,1.198f,.189f);
+            Strand(m,scarf,.052f,.041f,p,V(0,1.374f,.191f),V(-.039f*side,1.293f,.18f),tail,11,.41f);
+            for(int i=-2;i<=2;i++)
+            {
+                var fringe=tail+V(.013f*i,0,0);
+                m.Pole(fringe,fringe+V(.009f*side,-.043f+.008f*Abs(i),.002f),.0045f,.002f,pearl,5);
+            }
+            Jewel(m,p,V(.018f,.018f,.018f),gold);
         }
         void AtWork(BayMesh m)
         {

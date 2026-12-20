@@ -17,6 +17,7 @@ public sealed partial class Fernwake
     }
     [Serializable] sealed class SaveData
     {
+        public bool balanced, riverLit, treasuryOpen, nightBoat, organMemory, barrelMemory, liftUp;
         public int version, observed, tested, gates, focused, motorTrials;
         public float motorBest;
         public List<int> fleet=new(), raceWins=new();
@@ -146,6 +147,13 @@ public sealed partial class Fernwake
             progress.localResume=!flying && ride==null && !Sledding && !sailing && (body.isGrounded || swimming) &&
                 (BayIsland.DryVault(Here) || Here.z>1000 && Here.x>100 && Here.x<1400 || swimming && Abs(Here.x+490)<105 && Abs(Here.z-215)<108);
             if(progress.localResume){progress.lastFoot=Here;progress.lastYaw=yaw;progress.wasDiving=swimming;}
+        }
+        if(!welcome && film==0 && ride==null && !flying && page!=Page.Recovery && NearTower &&
+            (passenger || body && body.enabled && body.isGrounded))
+        {
+            progress.localResume=true;
+            progress.lastFoot=passenger?BayIsland.BelfryBase+Vector3.up*(progress.liftUp?BayIsland.BelfryRise:0):Here;
+            progress.lastYaw=yaw;progress.wasDiving=false;
         }
         progress.hour=Day; progress.dayNumber=DayNumber;
         try

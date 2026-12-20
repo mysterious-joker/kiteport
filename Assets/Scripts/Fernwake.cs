@@ -69,6 +69,7 @@ public sealed partial class Fernwake : MonoBehaviour
         avatar=ExplorerArt.Create(player.transform);
 
         PreparePlots();
+        RestoreLandmarks();
         Place(Stage==5?BayIsland.AureliaBed:BayIsland.AureliaSpawn,Stage==5?90:0);
         pitch=3; zoom=desiredZoom=4.35f;
         if(progress.onStair && Stage!=5 && BayIsland.OnIncenseSteps(progress.stair))Place(progress.stair,progress.stairYaw);

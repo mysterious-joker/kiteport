@@ -93,6 +93,9 @@ public sealed partial class BayIsland
             // this volume keep the normal world terrain.
             float cavity=Patch(x,z,585,654,517,619,16);
             h=Lerp(h,-20,cavity);
+            // Keep the excavated rock below the crypts, including the far
+            // corners of the third storey. Preserve the surface at the south gate.
+            h=Lerp(h,-44,Patch(x,z,577,683,604,655,10));
         }
         return settled?BayBridgeGrade(x,z,h):h;
     }

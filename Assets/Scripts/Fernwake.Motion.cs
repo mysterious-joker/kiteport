@@ -65,7 +65,7 @@ public sealed partial class Fernwake
         if(page==Page.Taking){PickupTick(k);return;}
         if(page==Page.Repose || page==Page.Recovery){RecoveryTick(k);return;}
         bool playing=page==Page.Explore && !sailing;
-        if(LiveInput && !sailing && k!=null) ReadControls(k);
+        if(LiveInput && !sailing && k!=null && !passenger) ReadControls(k);
         if(page==Page.Taking || page==Page.Repose || page==Page.Recovery)return;
         if(page==Page.Garage){GarageView();return;}
         if(page==Page.FieldLog || page==Page.Help || page==Page.Reset || page==Page.LastChance)return;
@@ -73,7 +73,11 @@ public sealed partial class Fernwake
         MuteMotors(muted || page!=Page.Explore);
         if(page==Page.Codex){PositionCover();return;}
         if(page!=Page.Menu){PersonTick(dt);AureliaTime(dt);}
-        if((page==Page.Menu || InStory) && LiveInput) return;
+        if((page==Page.Menu || InStory) && LiveInput)
+        {
+            NeighborLens();
+            return;
+        }
         time+=dt;
         if(Stage!=5)Advance(dt/68);
         SetLight();
@@ -84,6 +88,10 @@ public sealed partial class Fernwake
             FerryRide(dt);
             if(sailing && LiveInput)ReadView(k,dt);
         }
+        else if(passenger)
+        {
+            if(LiveInput)ReadView(k,dt);
+        }
         else if(LiveInput)
         {
             if(page==Page.Explore) Walk(k,dt);
@@ -91,7 +99,8 @@ public sealed partial class Fernwake
         }
         else if(!swimming && !seated && ride==null && !flying) body.Move(Vector3.down*.12f);
 
-        if(LiveInput && playing && page==Page.Explore && !sailing)ActivePlay(Time.unscaledDeltaTime);
+        if(LiveInput && playing && page==Page.Explore && !sailing && !passenger)ActivePlay(Time.unscaledDeltaTime);
+        LandmarkTick(dt);
         WinterTick(dt); GarageTick(dt);
         CheckPassages();
         if(page==Page.Taking)return;

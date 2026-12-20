@@ -135,9 +135,17 @@ public sealed partial class Fernwake
                 V(1250+side*10.96f,9.06f,78+14*k));
             Go(Errand.Clerk,5,1,.51f,3+i,V(1250+side*11.43f,9.04f,77+14*k),V(1250+side*11.43f,9.04f,79+14*k));
             Go(Errand.Market,5,1,1.02f+.11f*i,7,V(335+side*(1+.67f*k),8.08f,505),V(335+side*(1+.67f*k),8.08f,536));
-            Go(Errand.Market,6,22,1.02f+.087f*i,2+i,V(2.34f*side,4.09f,-365),V(2.34f*side,4.09f,-335),
-                V(side*6.88f,4.09f,-335));
-            Go(Errand.Guest,4,24,1.11f+.093f*i,4,V(-16,4.03f,-330+.59f*i),V(-41,4.03f,-330+.59f*i));
+            // Six former coincident return trips now use separate lanes.
+            // At each turn the innermost traveller has the longest walk.
+            float lane=side*(1.9f+k*.94f),door=-334-k*7;
+            Go(Errand.Market,6,22,1.02f+.087f*i,2+i,V(lane,4.052f,-365+k),V(lane,4.052f,door),
+                V(side*6.8f,4.077f,door));
+            // The city and desert share this pool. Modulo routing used the
+            // same actors in side-by-side lanes, even at touching distance.
+            rounds[rounds.Count-1].slot=i;
+            float z=-331.65f+.66f*i;
+            Go(Errand.Guest,4,24,1.11f+.093f*i,4,V(-16,4.023f,z),V(-41,4.023f,z));
+            rounds[rounds.Count-1].slot=6+i;
         }
         for(int i=0;i<3;i++){
             var a=V(-23-8.17f*i,4.08f,-323.2f);

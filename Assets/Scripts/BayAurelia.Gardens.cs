@@ -69,6 +69,8 @@ public sealed partial class BayIsland
                 foreach(float z in new[]{-369.5f,-324.01f,-296.4f})
                 {
                     var p=V(s*(z< -340?8.6f:z> -301?25.2f:16.5f),4,z);
+                    // Keep the rose window and clock face visible on the walk from the market.
+                    if(z== -324.01f)p=V(20.73f*s,4,-320.59f);
                     if(s==1 && z< -354)p.x+=5;
                     if(z< -354)p.z-=1.81f;
                     Elm(oakwood,green,p,z< -354?8.62f:10.8f,s==1?C(0xaac235):C(0xe48262));

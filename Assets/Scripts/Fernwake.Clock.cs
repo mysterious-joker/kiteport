@@ -38,12 +38,12 @@ public sealed partial class Fernwake
 
     readonly Figure[] scholars=new Figure[2];
     static readonly Vector2[] afterClass={
-        new(29,-293),new(27,-293),new(27,-307),new(27,-310.5f),new(20,-310.5f),new(20,-318),
-        new(14.5f,-318),new(5,-318),new(3.5f,-323),new(2,-328),new(2,-359),new(6,-363),new(6,-365)
+        new(29,-293),new(27,-293),new(27,-310.5f),new(20,-310.5f),new(20,-318),
+        new(14.5f,-318),new(5,-318),new(3.5f,-323),new(1.08f,-328),new(1.08f,-359),new(6,-363),new(6,-365)
     };
     void PrepareStudents()
     {
-        for(int i=0;i<2;i++)scholars[i]=Neighbor(i==0?8:3,"Astronomy student",AureliaLens,0,.74f+.045f*i);
+        for(int i=0;i<2;i++)scholars[i]=Neighbor(i==0?8:3,"Astronomy student",AureliaLens,0,.74f+.045f*i,true,true);
     }
     void StudentsHome(float dt)
     {
@@ -60,7 +60,7 @@ public sealed partial class Fernwake
                 var direction=afterClass[j]-from;
                 if(distance>=direction.magnitude && j<afterClass.Length-1){distance-=direction.magnitude;continue;}
                 var p=from+direction.normalized*Min(distance,direction.magnitude);
-                tr.position=V(p.x+.48f*i,4.07f,p.y);
+                tr.position=V(p.x+.48f*i,p.y< -323?4.057f:p.y< -313?4.076f:4.032f,p.y);
                 tr.rotation=Quaternion.Slerp(tr.rotation,Quaternion.LookRotation(V(direction.x,0,direction.y)),dt==0?1:1-Exp(-dt*12));
                 if(!tr.gameObject.activeSelf)tr.gameObject.SetActive(true);
                 student.Perform(dt,false,distance<direction.magnitude?.93f:0);

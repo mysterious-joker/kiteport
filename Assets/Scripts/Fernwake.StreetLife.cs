@@ -23,7 +23,7 @@ public sealed partial class Fernwake
     void FitOut(int slot)
     {
         int role=slot%8;
-        var figure=walkers[slot]=Neighbor(role,"Market guest",Here,0,.916f+.027f*(slot%5));
+        var figure=walkers[slot]=Neighbor(role,"Market guest",Here,0,.916f+.027f*(slot%5),guest:true);
         var actor=figure.actor;
         var canopy=new BayMesh();var parcel=new BayMesh();var wheel=new BayMesh();
         var strings=new BayMesh();var blades=new BayMesh();

@@ -59,7 +59,7 @@ public sealed partial class Fernwake
     {
         PrepareStudents();
         for(int i=0;i<jobs.Length;i++)
-            townfolk[i]=Neighbor(i,names[i],jobs[i],jobs[i].x>0?-90:90,.94f+i%3*.046f);
+            townfolk[i]=Neighbor(i,names[i],jobs[i],jobs[i].x>0?-90:90,.94f+i%3*.046f,true);
         MakeTraces();
         MakeHomecoming();
         MakeCrossings();
@@ -85,25 +85,35 @@ public sealed partial class Fernwake
             bool baker=i==1 && Day>=5 && Day<8;
             bool gathering=film==AssemblyCut || Stage==5 && i==6;
             Vector3 place=jobs[i];
-            if(gathering)place=AureliaShore+V(i%2*1.5f,0,(i-3)*1.58f);
+            if(gathering)
+            {
+                // Stay on the bank, clear of the slope to the fishing pier.
+                place=AureliaShore+V(3.9f+1.6f*Sin(i*2),.021f,(i-3)*1.58f);
+            }
+            else if(i==7)place=AureliaShore+V(2.12f,.018f,-1.28f);
             else if(baker)
             {
                 // Return along the same street after bringing the first loaves to the bookshop.
-                float t=1-Abs((Day-5)/1.5f-1);
-                place=t<.32f?Vector3.Lerp(jobs[1],V(1,4.1f,-363),t/.32f):
-                    t<.8f?Vector3.Lerp(V(1,4.1f,-363),V(1,4.1f,-337),(t-.32f)/.48f):
-                    Vector3.Lerp(V(1,4.1f,-337),V(-6,4.1f,-337),(t-.8f)/.2f);
+                float metres=Min(45,Min(Day-5,8-Day)*68*1.08f);
+                place=metres<12?Vector3.Lerp(jobs[1],V(1,4.053f,-363),metres/12):
+                    metres<38?Vector3.Lerp(V(1,4.053f,-363),V(1,4.053f,-337),(metres-12)/26):
+                    Vector3.Lerp(V(1,4.053f,-337),V(-6,4.074f,-337),(metres-38)/7);
+                place.y=place.x>7.79f?4.15f:Abs(place.x)>=4.9f?4.074f:4.053f;
             }
+            else place.y+=.025f;
             Vector3 walk=place-actor.position;
             bool active=At(place,78) || gathering;
             if(actor.gameObject.activeSelf!=active)actor.gameObject.SetActive(active);
             actor.position=place;
             if(!active)continue;
-            bool speaking=page==Page.Inquiry && talkingTo==i;
-            Vector3 face=gathering?AureliaLake-place:speaking || At(place,4)?Here-place:baker?walk:(place.x>0?Vector3.left:Vector3.right);
+            bool speaking=SpeakingToResident && talkingTo==i;
+            bool moving=baker && !gathering && walk.sqrMagnitude>.0000001f;
+            Vector3 face=gathering?AureliaLake-place:speaking?Here-place:moving?walk:At(place,4)?Here-place:
+                baker?Vector3.left:(place.x>0?Vector3.left:Vector3.right);
             face.y=0;
             if(face.sqrMagnitude>.000001f)actor.rotation=Quaternion.Slerp(actor.rotation,Quaternion.LookRotation(face),dt==0?1:1-Exp(-dt*7));
-            townfolk[i].Perform(dt,speaking,baker?1:0);
+            townfolk[i].Perform(dt,speaking,moving?1:0);
+            if(i==1)townfolk[i].CarryLoaves(baker && !gathering && Day<6.5f);
         }
     }
     string InquiryPrompt(bool use)
@@ -127,7 +137,7 @@ public sealed partial class Fernwake
         if(At(AureliaDisplay,3.5f))return Offer("My collection","我的收藏",()=>Ask(Pair("The shelf we built","一起做的架子"),
             LeafCount==0?Pair("Asha left one shelf empty. “For the things you bring back yourself.”","阿莎留了一层空架子。「留给你亲手带回来的东西。」"):
             Pair($"{LeafCount} keepsakes. The last one still smells of the journey. Each is paired with a stone page.",$"已经有 {LeafCount} 件纪念品了。最近的一件还带着旅途的气息。每一件都对应一张石页。"),_=>OpenBook(FirstDisplayed()),Pair("Read the stone book","翻阅石书")));
-        if(At(AureliaCat))return Offer("Pet Marmalade","摸摸橘酱",()=>{progress.goodbye|=256;Save();Notice(Pair("Marmalade leans against your shin. The same old rumbling purr.","橘酱蹭了蹭你的小腿。还是那熟悉的呼噜声。"));});
+        if(At(AureliaCat))return Offer("Pet Marmalade","摸摸橘酱",()=>{bay.PetMarmalade();progress.goodbye|=256;Save();Notice(Pair("Marmalade leans against your shin. The same old rumbling purr.","橘酱蹭了蹭你的小腿。还是那熟悉的呼噜声。"));});
         if(At(AureliaClock,3.8f))return Offer("Inspect the escapement","检查擒纵机构",Clockwork);
         if(At(AureliaFountain,4) && LeafCount==10)return Offer("Hold the binding above the fountain","在喷泉上方托起书脊",Fountain);
         if(At(AureliaVault,4) && Stage>=2)return Offer("The book-shaped recess","石书形状的凹槽",Vault);

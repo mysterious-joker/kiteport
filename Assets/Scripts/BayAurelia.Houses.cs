@@ -12,10 +12,11 @@ public sealed partial class BayIsland
         // with the street visible through real openings in the masonry.
         void House(float x,float z,float yaw,float w,float depth,Shop kind,string en,string zh,Color lime,Color roof)
         {
-            bool royal=kind==Shop.Castle, church=kind==Shop.Chapel, tall=kind==Shop.Tower;
+            bool royal=kind==Shop.Castle, tall=kind==Shop.Tower;
             bool commercial=kind>=Shop.Book && kind<=Shop.Cafe;
-            float width=.5f*w, cornice=royal?10.5f:church?8.4f:tall?12:kind==Shop.Library?6.7f:4.55f;
+            float width=.5f*w, cornice=royal?10.5f:tall?12:kind==Shop.Library?6.7f:4.55f;
             var f=Frame(en,V(x,royal?14.14f:4.14f,z),yaw);
+            if(kind==Shop.Chapel){FirstLight(f,en,zh);return;}
             var stone=new BayMesh();var trim=new BayMesh();var inside=new BayMesh();
             var d=new BayMesh();
             d.Box(V(0,-.21f,depth*.5f),V(w+.18f,.42f,depth+.44f),cider);
@@ -62,7 +63,7 @@ public sealed partial class BayIsland
                         stone.Box(V(px,2.015f,pz+span*.364f*edge),V(.34f,2.2f,span*.273f),lime);
                     Window(f,trim,V(px,1.99f,pz),span*.46f,2.14f,-90*side,roof);
                     trim.Box(V(px,cornice*.5f,span*k),V(.52f,cornice,.28f),oak);
-                    if(royal||church)
+                    if(royal)
                     {
                         trim.Box(V(px+side*.26f,3.64f,span*k),V(.61f,7.47f,.69f),sand);
                         trim.Box(V(px+side*.26f,7.08f,span*k),V(.72f,.4f,.82f),bone);
@@ -84,7 +85,7 @@ public sealed partial class BayIsland
             Doorway(f,0,false);
             if(royal)Doorway(f,18,true);
             if(!tall)Gable(stone,trim,width,depth,cornice,lime,roof,
-                royal?8:church?7:kind==Shop.Lens?1.5f:kind==Shop.Home?5:3.1f+.35f*((int)kind%4));
+                royal?8:kind==Shop.Lens?1.5f:kind==Shop.Home?5:3.1f+.35f*((int)kind%4));
             if(commercial)
             {
                 for(int i=-8;i<=8;i++)

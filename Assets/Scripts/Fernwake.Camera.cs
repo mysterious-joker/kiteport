@@ -119,6 +119,7 @@ public sealed partial class Fernwake
 
     void Follow(float dt)
     {
+        if(testRun && architectureCamera)return;
         if(page==Page.Garage){GarageView();return;}
         if(page==Page.Coda){EchoCamera();return;}
         if(page==Page.Talk){Portrait();return;}
@@ -186,6 +187,8 @@ public sealed partial class Fernwake
             verticalOffset=Lerp(above,below,immersion);
         }
         float horizontal=Sqrt(Max(.04f,reach*reach-verticalOffset*verticalOffset));
+        // Centre the boom between the jambs on both descending passages.
+        if(BayIsland.DryVault(Here) && (Here.z<562 || Here.z>606 || Here.y< -19))shoulder*=.24f;
         var boom=Yaw(yaw)*V(shoulder,verticalOffset,-horizontal);
         float safe=boom.magnitude;
         Vector3 direction=boom/safe;
@@ -210,5 +213,6 @@ public sealed partial class Fernwake
         cameraArm=cameraReady && safe>cameraArm?Lerp(cameraArm,safe,1-Exp(-7.5f*dt)):safe;
         eye.transform.SetPositionAndRotation(pivot+direction*cameraArm,look);
         cameraReady=true;
+        if(!LiveInput)NeighborLens();
     }
 }

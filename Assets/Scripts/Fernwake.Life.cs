@@ -153,6 +153,7 @@ public sealed partial class Fernwake
         if(ride!=null && !Afloat && Abs(mph)<=.65f)
             return "W / S   Drive or reverse    /    E   Exit    /    U   Unstick car    /    K   View";
         if(ride!=null)return RoundToInt(Abs(mph)*3.6f)+" km/h    /    WASD   Steer    /    Space   Brake"+(Afloat?"":"    /    K   View")+(freeLook?"    /    R   Face forward":"")+"    /    E   Exit";
+        if(Landmark(false) is string landmark)return landmark;
         string extra=TravelPrompt(false);
         if(!string.IsNullOrEmpty(extra))return extra;
         string story=StoryPrompt(false);
@@ -189,6 +190,7 @@ public sealed partial class Fernwake
             else Notice(Prompt());
             return;
         }
+        if(Landmark(true)!=null)return;
         if(!string.IsNullOrEmpty(TravelPrompt(true)))return;
         if(StoryPrompt(true)!="")return;
         if(!string.IsNullOrEmpty(CityPrompt(true)) || !string.IsNullOrEmpty(CourtPrompt(true)))return;

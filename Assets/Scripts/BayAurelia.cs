@@ -74,6 +74,7 @@ public sealed partial class BayIsland
         {
             public Transform frame;
             public Vector2 size;
+            public float clearance=5;
             public GameObject detail;
         }
         sealed class Door
@@ -106,7 +107,9 @@ public sealed partial class BayIsland
             House(-29,-308,-90,15,16,Shop.Library,"Town Library","市立图书馆",bone,ink);
             House(31,-293,90,13,14,Shop.Lens,"Star House","观星台",C(0xf3dcbd),jade);
             House(-14,-311,0,12,16,Shop.Chapel,"First Light","初光礼拜堂",bone,C(0x395ca4));
-            House(14,-311,0,9,10,Shop.Tower,"Old Clock","古钟楼",sand,ink);
+            // The old tower shop consumed 20 floor planks and two flower
+            // boxes. Preserve the neighbours' decoration and tree positions.
+            for(int k=0;k<20+2*8*3;k++)J();
             House(0,-270,0,19,32,Shop.Castle,"Crown Hall","王冠大厅",bone,azur);
             Crown();
             Quarter();
@@ -126,10 +129,11 @@ public sealed partial class BayIsland
         public bool InRoom(Vector3 p)
         {
             if(!nearby)return false;
+            if(InBelfry(p))return true;
             foreach(var r in rooms)
             {
                 var v=r.frame.InverseTransformPoint(p);
-                if(Abs(v.x)<r.size.x && v.z>.06f && v.z<r.size.y && v.y>-.5f && v.y<5)return true;
+                if(Abs(v.x)<r.size.x && v.z>.06f && v.z<r.size.y && v.y>-.5f && v.y<r.clearance)return true;
             }
             return false;
         }
@@ -172,21 +176,14 @@ public sealed partial class BayIsland
             minutes.localRotation=Quaternion.Euler(0,0,chime?-14:-hour*360);
             if(chime!=star.gameObject.activeSelf)star.gameObject.SetActive(chime);
             float t=chime && !passage?0:time;
+            WindingTrain(t,hour,chime);
             beat.localRotation=Quaternion.Euler(0,0,chime?0:12*Sin(t*PI));
             spray.localScale=V(1,1+.038f*Sin(t*4),1);
             petal.position=V(.41f*Sin(t),6.3f+.36f*Sin(t*1.65f),-319.6f);
             petal.rotation=Quaternion.Euler(t*24,25*t,32);
             for(int k=0;k<mills.Length;k++)mills[k].localRotation=Quaternion.Euler(0,0,t*(9+2*k));
-            cat.rotation=Yaw(140+16*Sin(t*.61f));
-            CatTick(t);
-            for(int i=0;i<ducks.Length;i++)
-            {
-                DuckTick(i,t);
-                float a=t*.083f+.31f*i;
-                var u=Ring(a);
-                ducks[i].SetPositionAndRotation(V(-70,.04f+Sin(3*t-i)*.042f,-343)+u*(4+.45f*i),
-                    Quaternion.LookRotation(V(u.z,0,-u.x)));
-            }
+            CatTick(t,p,dt);
+            for(int i=0;i<ducks.Length;i++)DuckTick(i,t);
             if(fireflies.gameObject.activeSelf!=(daylight<.39f))fireflies.gameObject.SetActive(daylight<.39f);
             fireflies.localPosition=V(.52f*Sin(t*1.33f),.37f*Sin(t*2.04f),.37f*Cos(t*.74f));
         }

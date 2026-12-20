@@ -96,54 +96,6 @@ public sealed partial class BayIsland
             if(kind==Shop.Home){RoomsAtHome(f,b,m);return;}
             if(kind==Shop.Castle){Halls(f,b,m);return;}
             Rug(m,V(0,0,depth*.46f),5.23f,depth*.69f,kind==Shop.Bread?cabernet:jade);
-            if(kind==Shop.Tower)
-            {
-                var frame=V(0,0,7.74f);
-                b.Box(frame+Up(1.96f),V(5.4f,4,.63f),ink);
-                m.Box(frame+Up(4.11f),V(5.72f,.39f,.89f),brass);
-                foreach(int s in signs)
-                {
-                    var x=frame+V(s*2.47f,0,-.48f);
-                    m.Pole(x,x+Up(4.04f),.19f,.22f,cider,8);
-                    Gear(m,frame+V(1.56f*s,2.44f,-.46f),.71f,brass);
-                }
-                Gear(m,frame+V(.77f,1.2f,-.57f),.75f,cider);
-                Gear(m,frame+V(-.86f,1.21f,-.52f),.76f,brass);
-                var disk=new BayMesh();
-                Gear(disk,Vector3.zero,.73f,brass,true);
-                var escapement=disk.Finish("Escapement",f,warm);
-                escapement.localPosition=frame+V(0,2.79f,-.66f);
-                var tooth=new BayMesh();
-                tooth.Box(Vector3.zero,V(.145f,.19f,.12f),glow);
-                tooth.Box(V(.007f,.011f,-.064f),V(.044f,.13f,.016f),bone,Quaternion.Euler(0,0,24));
-                tiltedTooth=tooth.Finish("The bright scar",escapement,warm);
-                Repair(false);
-                var pendulum=new BayMesh();
-                pendulum.Pole(Vector3.zero,V(0,-2.9f,0),.044f,.044f,brass);
-                pendulum.Pole(V(0,-2.78f,-.051f),V(0,-2.78f,.051f),.31f,.31f,glow,22);
-                beat=pendulum.Finish("Pendulum",f,warm);
-                beat.localPosition=frame+V(0,3.57f,-1);
-                return;
-            }
-            if(kind==Shop.Chapel)
-            {
-                for(int k=1;k<5;k++)foreach(int s in signs)
-                {
-                    var pew=V(3.47f*s,0,k*2.49f);
-                    b.Box(pew+Up(.36f),V(3.7f,.46f,.73f),oak);
-                    b.Box(pew+V(0,.73f,-.31f),V(3.72f,.79f,.13f),cider);
-                }
-                Table(f,m,p,4,1.32f,1.21f);
-                for(int j=0;j<19;j++)
-                {
-                    var wick=p+V(J(-1.85f,1.85f),1.21f,J(-.51f,.51f));
-                    float h=J(.25f,.63f);
-                    m.Pole(wick,wick+Up(h),.06f,.06f,bone,6);
-                    m.Oval(wick+Up(h+.06f),V(.037f,.1f,.037f),glow,6,3);
-                }
-                Orrery(m,p+Up(4.3f),1.8f);
-                return;
-            }
             if(kind==Shop.Lens)
             {
                 var mid=p+Up(2.62f);

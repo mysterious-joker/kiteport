@@ -1,0 +1,187 @@
+using System.Collections;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.Mathf;
+using static BayMesh;
+using static Words;
+
+public sealed partial class Fernwake
+{
+    bool architectureCamera;
+    IEnumerator HeritageWalk(Action<bool,string> check,Func<string,IEnumerator> photo)
+    {
+        welcome=false;hud=false;worldHours=11;Show(Page.Explore);SetLight();
+        const float dt=1/40f;
+        void StartAt(Vector3 p,float h)
+        {
+            Show(Page.Explore);Place(p,h);AureliaTime(.4f);Physics.SyncTransforms();
+            pitch=9;zoom=desiredZoom=3.8f;cameraReady=false;Follow(dt);
+        }
+        void Step(Vector3 axis)
+        {
+            Move(axis,false,false,dt);
+            bay.AureliaTick(Here,dt,time,Day,daylight,false,false,LeafCount);
+            Physics.SyncTransforms();
+        }
+        bool Walk(float x,float z,float tolerance=.23f)
+        {
+            Vector3 d=V(x-Here.x,0,z-Here.z);
+            int budget=CeilToInt(d.magnitude*16)+22;
+            while(budget-->0 && d.magnitude>tolerance)
+            {
+                Step(d.normalized);
+                d=V(x-Here.x,0,z-Here.z);
+            }
+            if(d.magnitude>tolerance)Debug.LogWarning("STOPPED "+Here+" towards "+V(x,0,z));
+            return d.magnitude<=tolerance;
+        }
+        void Settle(float seconds)
+        {
+            for(int i=0;i<seconds/dt;i++)LandmarkTick(dt);
+            Physics.SyncTransforms();
+        }
+        IEnumerator View(string name,Vector3 from,Vector3 look,float angle=60)
+        {
+            bool visible=avatar.gameObject.activeSelf;
+            avatar.gameObject.SetActive(false);
+            architectureCamera=true;
+            eye.transform.position=from;eye.transform.LookAt(look);
+            eye.fieldOfView=angle;
+            yield return photo(name);
+            architectureCamera=false;avatar.gameObject.SetActive(visible);eye.fieldOfView=56;
+            cameraReady=false;
+        }
+        bool Spiral(int sign)
+        {
+            for(int j=1;j<=140;j++)
+            {
+                var p=BayIsland.BelfryPoint(sign==1?j/140f:1-j/140f);
+                if(sign==1 && j==71)
+                {
+                    Save();ReadProgress();RestoreLandmarks();
+                    check(RestoreFoothold() && Abs(Here.y-15.18f)<.37f,"resume halfway up the stair "+Here);
+                }
+                if(!Walk(p.x,p.z,.20f) || Abs(Here.y-p.y)>.45f)
+                {
+                    Debug.LogWarning("Stair failed "+sign+" at "+j+" wanted "+p+" got "+Here);
+                    return false;
+                }
+            }
+            return true;
+        }
+        Words.Set(true);
+        StartAt(V(610,7.12f,502.13f),0);
+        pitch=14;yield return photo("GuardEntry");
+        yield return View("GuardJoin",V(610,8.42f,500.1f),V(610,7,507));
+        check(Walk(610,570) && !swimming && Here.y< -14,"second corridor descent "+Here);
+        check(Walk(610,502) && Here.y>6.97f,"second corridor ascent "+Here);
+
+        StartAt(V(620,7.16f,496),0);
+        check(Walk(620,584) && !swimming && Here.y< -14,"market to burial hall "+Here);
+        pitch=0;zoom=desiredZoom=3;cameraReady=false;yield return photo("RoyalApproach");
+        yield return View("RoyalMask",V(617.34f,-10.49f,586.15f),V(620,-12.74f,590));
+        yield return View("Coffin",V(623.3f,-11.01f,593.6f),V(620,-13.01f,590.83f),52);
+        check(Walk(625.8f,584)&&Walk(625.8f,598)&&Walk(617.32f,602.69f),"around the royal dais "+Here);
+        var money=progress.coins;
+        Interact();Decide(0);check(!progress.balanced,"light side stays raised");
+        Interact();hud=true;yield return photo("BalanceCN");Words.Set(false);
+        yield return photo("BalanceEN");hud=false;Decide(1);Settle(2.4f);
+        check(progress.balanced && Walk(620,603.27f) && Walk(620,644) && Abs(Here.y+26)<.24f,"scales to middle landing "+Here);
+        yield return View("Hall",V(620,-23.98f,639.44f),V(620,-23.11f,650),72);
+        check(Walk(592,644) && Walk(592,646.2f),"west passage "+Here);
+        yield return View("FerryBefore",V(599,-22.25f,640),V(589,-23.75f,646),71);
+        Interact();Decide(0);Settle(5);
+        check(progress.riverLit,"read five names");yield return View("FerryAfter",V(593,-23.42f,643),V(590,-23.95f,649),69);
+        check(Walk(597,646.21f),"reach wage box");Interact();Interact();Settle(1);
+        check(progress.coins==money+900,"first chest pays once "+progress.coins);
+        check(Walk(597,644)&&Walk(623,644.02f),"return to dial "+Here);
+        yield return View("Dial",V(622.5f,-23.64f,645.18f),V(623,-24.83f,647));
+        Interact();Decide(0);check(!progress.treasuryOpen,"sunrise is a retry");
+        Interact();Decide(2);Settle(2.8f);
+        check(progress.treasuryOpen && Walk(666,644) && Abs(Here.y+37)<.23f && !swimming,"descend to lowest level "+Here);
+        check(Walk(669,643.59f),"approach king's chest");Interact();Settle(1.25f);
+        check(progress.coins==money+4500,"treasury payout "+progress.coins);
+        yield return View("Treasure",V(663,-33.72f,641.09f),V(671,-35.37f,645.55f),66);
+        Save();ReadProgress();RestoreLandmarks();
+        check(RestoreFoothold() && Abs(Here.y+37)<.21f,"reload inside treasury "+Here);
+        Interact();check(progress.coins==money+4500 && Gold(0) && Gold(1),"two paid chest ids survive reload");
+        check(Walk(674,643.6f),"reach miniature boat");Interact();Settle(3);
+        check(progress.nightBoat,"night boat sails");
+        yield return View("Skiff",V(667,-34.45f,647.28f),V(672,-33.66f,644));
+        check(Walk(620,643.6f)&&Walk(620,601.22f)&&!swimming&&Here.y> -15.25f,"return through both open slabs "+Here);
+
+        StartAt(V(14,4.17f,-314),0);
+        yield return View("Tower",V(1,8.36f,-335),V(14,20,-304),68);
+        check(Walk(14,-306),"walk into clock tower "+Here);
+        Interact();check(page==Page.Inquiry && !passenger,"escapement reachable");Show(Page.Explore);
+        yield return View("WindingHouse",V(14,5.9f,-309.7f),V(14,8.11f,-303),76);
+        check(Walk(14,-304.26f),"enter lift "+Here);
+        float hp=progress.health;
+        Interact();Settle(3.4f);
+        check(passenger && Here.y>13 && Here.y<18,"cage carries player midway "+Here);
+        yield return photo("InsideLift");Settle(4.1f);
+        check(!passenger && body.enabled && Abs(Here.y-26.18f)<.18f && progress.health==hp,"upper platform "+Here);
+        Save();ReadProgress();RestoreLandmarks();
+        check(progress.liftUp && RestoreFoothold() && Abs(Here.y-26.18f)<.25f,"saved cabin stays on top floor "+Here);
+        check(Walk(14,-308.69f),"walk out of cage "+Here);
+        Interact();Settle(.8f);check(homeSong<2,"turn pinned roll");
+        yield return View("Belfry",V(14,27.61f,-309.64f),V(14,30.25f,-302),72);
+        yield return View("Barrel",V(14.15f,27.6f,-307.87f),V(15.14f,27.24f,-309.35f));
+        check(Walk(14,-304.25f),"reboard lift");Interact();Settle(7.2f);
+        check(!passenger && Here.y<4.31f && progress.health==hp,"ride down "+Here);
+        check(Walk(14,-308.88f)&&Walk(17.38f,-308.89f)&&Walk(17.38f,-304),"approach first winder "+Here);
+        bool up=Spiral(1);check(up && Here.y>25.85f,"climb 140 spiral treads "+Here);
+        if(up)
+        {
+            yield return View("Helix",V(15.71f,23.57f,-307.09f),V(12.28f,19.42f,-305.96f),78);
+            check(Walk(10.62f,-307.67f)&&Walk(15.38f,-307.72f)&&Walk(15.38f,-306.07f),"walk to bell pull "+Here);
+            Interact();Settle(7.3f);
+            check(progress.liftUp && Here.y>26 && !passenger,"call the lift to the upper gallery");
+            check(Walk(15.38f,-307.7f)&&Walk(10.62f,-307.73f)&&Walk(10.62f,-306.1f)&&Walk(10.62f,-304)&&Spiral(-1)&&Here.y<4.42f,"walk down spiral "+Here);
+        }
+
+        StartAt(V(-14,4.17f,-316),0);
+        yield return View("FirstLight",V(-10.84f,7.93f,-330),V(-14,14.8f,-310),72);
+        check(Walk(-14,-302.48f),"walk through chapel "+Here);
+        yield return View("Nave",V(-14,6.3f,-309.5f),V(-14,9.6f,-296),71);
+        yield return View("Rose",V(-14,6.9f,-298.1f),V(-14,10,-310.9f),68);
+        check(Walk(-11.4f,-302.45f)&&Walk(-11.4f,-297.56f)&&Walk(-14,-297.56f),"walk around altar "+Here);
+        Interact();Settle(1.01f);check(progress.organMemory && organAge<2,"organ and rose window");
+        yield return View("Organ",V(-11.8f,6,-299.1f),V(-14,5.7f,-296.5f),66);
+        check(Walk(-11.4f,-297.56f)&&Walk(-11.4f,-302.44f)&&Walk(-14,-302.45f),"walk back to the altar "+Here);
+        Settle(2.9f);
+        yield return View("Letter",V(-14.77f,5.78f,-302.43f),V(-14,5.02f,-301.02f),55);
+        Interact();
+        check(page==Page.Inquiry && drawer==1 && progress.records.Exists(r=>r.key=="chapel.letter"),"the two melodies unlock Mum’s note");
+        Show(Page.Explore);
+        check(Walk(-14,-314),"walk back to square "+Here);
+        StartAt(BayIsland.AureliaWatch+Vector3.left*2.57f,90);
+        Words.Set(true);hud=true;Interact();
+        for(int i=0;i<16;i++)yield return null;
+        yield return photo("Oren");
+        check(SpeakingToResident && talkingTo==0,"watchmaker recognition");
+        Show(Page.Explore);
+        foreach(int j in new[]{1,2,3,4,5,6,7})
+        {
+            var pos=townfolk[j].actor.position;
+            bool east=pos.x>0;
+            StartAt(pos+Vector3.right*(east?-2.34f:2.34f),east?90:270);
+            Interact();
+            for(int i=0;i<12;i++)yield return null;
+            check(SpeakingToResident && talkingTo==j,"neighbor conversation "+j+" "+Here);
+            yield return photo("Neighbor"+j);
+            Show(Page.Explore);
+        }
+        hud=false;
+        StartAt(BayIsland.AureliaCat+Vector3.right,270);Interact();
+        check((progress.goodbye&256)!=0,"pet Marmalade");
+        yield return View("Marmalade",V(-4.7f,4.74f,-356.1f),V(-6,4.43f,-355),54);
+        StartAt(V(-70,4.2f,-341),270);yield return View("Brood",V(-76,2.5f,-332),V(-80,.11f,-342),65);
+        worldHours=5.32f;StartAt(V(4,4.14f,-351),90);
+        yield return View("Bread",V(3.2f,5.19f,-349.6f),V(1,5.16f,-351.5f),52);
+        worldHours=20;SetLight();StartAt(V(-14,4.19f,-305),0);
+        yield return View("Compline",V(-14,5.88f,-309.1f),V(-14,8.91f,-296),76);
+    }
+}

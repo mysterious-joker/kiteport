@@ -151,11 +151,13 @@ public sealed partial class BayIsland
                             b.Box(plate,V(.041f,.062f,.413f),sun,Quaternion.Euler(-28,0,0));
                             b.Box(plate+V(0,-.15f,0),V(.041f,.062f,.413f),sun,Quaternion.Euler(28,0,0));
                         }
-                        if(k%4!=0 || width<4)continue;
+                        if(k%4!=0)continue;
                         for(int n=0;n<5;n++)
                         {
                             var block=wall+V(0,.45f+.81f*n,1);
-                            b.Box(block,V(Pick(.69f,.81f),.79f,2.29f),limestone*Pick(.66f,.89f),slope);
+                            // Keep the original scenery seed for the rest of the coast.
+                            if(width<4)b.Box(block,V(.763f,.79f,2.29f),limestone*(.78f+.11f*Sin(k+13*n+s)),slope);
+                            else b.Box(block,V(Pick(.69f,.81f),.79f,2.29f),limestone*Pick(.66f,.89f),slope);
                         }
                     }
                 }
@@ -169,7 +171,9 @@ public sealed partial class BayIsland
             Ramp(0,6,sandstone);
             // The guards dug their own escape along the parallel shaft.
             Ramp(-10,3.8f,stone);
-            Box(V(610,10.35f,503),4.58f,1,5.81f,loam,true);
+            // Both passages are sealed all the way to the first ramp stone.
+            Throat(610,1.36f,2.84f);
+            Throat(620,2.48f,4.34f);
             Batch("Descending paths");
             Box(V(610,8.42f,499),3.48f,3.67f,.41f,ink);
             for(int k=-4;k<=4;k++)Box(V(610+k*.33f,8.51f,498.75f),.084f,2.96f,.12f,bronze);
@@ -181,7 +185,9 @@ public sealed partial class BayIsland
             // an open side gallery and separate guard cells on the east.
             Box(V(619,-15.63f,582),72,1.26f,52,stone,true);
             Box(V(619,-7.39f,582),72,1.4f,52,umber,true);
-            Masonry(619,607,70,8,false,basalt);
+            Masonry(601,607,34,8,false,basalt);
+            Masonry(638,607,32,8,false,basalt);
+            Box(V(620,-9.08f,607),4.12f,4.21f,1.08f,basalt,true);
             Masonry(584,582,50,8,true,ochre);
             Masonry(654,582,50,8,true,ochre);
             Masonry(596,559,24,8,false,stone);
@@ -225,25 +231,12 @@ public sealed partial class BayIsland
                 var p=V(620+1.23f*Cos(i*1.37f),-11+1.26f*Sin(i*.83f),553+1.07f*Cos(i*3.21f));
                 b.Oval(p,Vector3.one*.018f,whitegold,4,3,0,.93f);
             }
-            Wings(V(620,-11.47f,606.28f),1.53f);
-            Box(V(620,-14.72f,591),7.4f,.56f,4.61f,ink,true);
-            Box(V(620,-13.95f,591),6.92f,1.01f,4.16f,C(0x924232),true);
-            Box(V(620,-13.24f,591),7.25f,.51f,4.51f,basalt,true);
-            for(int i=-9;i<=9;i++)
-            {
-                var a=V(620+i*.325f,-13.91f,588.88f);
-                Box(a,.24f,.78f,.115f,i%4==0?lapis:loam);
-                Coin(a+V(0,.222f,-.066f),.087f,.029f,whitegold);
-                Box(a+V(.014f,-.112f,-.077f),.045f,.45f,.074f,whitegold);
-                Box(a+V(0,0,-.077f),.17f,.044f,.062f,whitegold);
-            }
-            Egg(V(620,-12.98f,591),3.34f,.43f,1.29f,C(0x513839),25);
-            Egg(V(622.77f,-12.74f,591),.67f,.58f,.79f,sun,19);
-            Box(V(620,-13.14f,588.71f),7.29f,.067f,.18f,whitegold);
+            RoyalRest();
             for(int j=0;j<8;j++)
                 Amphora(V(616+j*1.11f,-15,594.52f),1.41f+j%3*.22f,ochre);
             Batch("Vault · processional shaft and royal sarcophagus");
             SideGallery();
+            NightRiver();
         }
 
         void SideGallery()

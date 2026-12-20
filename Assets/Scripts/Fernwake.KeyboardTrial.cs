@@ -156,6 +156,37 @@ public sealed partial class Fernwake
         }
         else if(!failed)
         {
+            StageAt(V(617,-14.94f,603));yield return frame;
+            yield return Keys(Key.E,Key.Digit2);
+            Check(progress.balanced,"open the balance wall");
+            StageAt(V(592,-25.94f,646));yield return frame;
+            yield return Keys(Key.E,Key.Digit1);
+            Check(progress.riverLit,"call the boatwrights");
+            StageAt(V(623,-25.94f,645));yield return frame;
+            yield return Keys(Key.E,Key.Digit3);
+            Check(progress.treasuryOpen,"turn disk to sunset");
+            int treasuryStart=progress.coins;
+            StageAt(V(669,-36.94f,643.86f));yield return frame;
+            yield return Keys(Key.E,Key.E,Key.F2,Key.E);
+            Check(progress.coins==treasuryStart+3600,"one royal payment");
+            StageAt(V(-14,4.19f,-297.7f));yield return frame;
+            yield return Keys(Key.E);
+            Check(progress.organMemory && !progress.barrelMemory,"play organ first");
+            StageAt(V(14,4.19f,-308.18f));yield return frame;
+            for(int i=0;i<18 && Here.z< -304.7f;i++)yield return Keypress(Key.W,3);
+            yield return Keys(Key.E);
+            Check(passenger && liftRunning,"walk into the hoist and ride");
+            for(int i=0;i<390 && liftRunning;i++)yield return frame;
+            Check(progress.liftUp && !passenger && Here.y>26,"arrive at the belfry");
+            for(int i=0;i<18 && Here.z> -308.22f;i++)yield return Keypress(Key.S,3);
+            yield return Keys(Key.E);
+            Check(BothMelodies,"wind the roll second");
+            StageAt(V(-14,4.19f,-302.3f));yield return frame;
+            for(int i=0;i<155 && drawer<1;i++)yield return frame;
+            yield return Keys(Key.E);
+            Check(page==Page.Inquiry && progress.records.Exists(r=>r.key=="chapel.letter"),"open the brass drawer");
+            yield return photo("Programme");
+            yield return Keys(Key.Escape);
             // Only stage arrival. Exercise the actual key bindings, including
             // both U handlers, before exiting the disposable profile.
             StageAt(V(BayIsland.BayBridgeX,BayIsland.TownDeck+.05f,-123),90);

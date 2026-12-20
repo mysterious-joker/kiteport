@@ -92,7 +92,37 @@ Shader "Kiteport/Island"
                     half guide=saturate((i.paint.r-i.paint.b*4.)*2.)*saturate(i.paint.g*2.);
                     half3 stone=i.paint*( .65+.35*mottled)*(half3(.047,.061,.131)+half3(1.32,.84,.51)*lamp+
                         half3(.39,.47,.65)*shaft+guide*half3(.21,.095,.029));
-                    lit=lerp(lit,stone,smoothstep(500.,514.,i.world.z)*(1.-smoothstep(7.,14.,i.world.y)));
+                    // Local amber and blue bounce from the three crypts.
+                    // The outer desert stays on the ordinary lighting path.
+                    float3 p=i.world;
+                    float3 scale=(p-float3(620,-11.2,590))*float3(.25,.38,.23);
+                    float wash=exp2(-dot(scale,scale)*.57);
+                    float phase=_Time.y*3.2+floor(p.z*.45);
+                    float flicker=.97+.048*sin(phase)+.024*sin(2.43*phase);
+                    float gold=saturate(3.*(i.paint.r-i.paint.b))*smoothstep(.21,.57,i.paint.g);
+                    float glaze=saturate(i.paint.g-i.paint.r)*smoothstep(.49,.92,i.paint.b);
+                    float lampHouse=smoothstep(604.,615.,p.z)*(1.-smoothstep(-21.,-9.,p.y));
+                    float chamber=exp2(-.39*abs(p.x-591.))+.6*exp2(-.36*abs(p.x-583.));
+                    float royal=exp2(-.21*abs(p.x-670.));
+                    float canal=exp2(-.55*abs(644.-p.z));
+                    half3 backlight=half3(1.,.56,.24)*(.51*wash+.32*royal);
+                    backlight+=lampHouse*(half3(.06,.37,.51)*chamber+half3(.23,.21,.27)*(.57+.4*canal));
+                    half3 eye=normalize(_WorldSpaceCameraPos-p);
+                    float edgeGold=pow(saturate(dot(n,normalize(eye+float3(-.47,.59,-.61)))),15.);
+                    stone+=i.paint*(backlight*(.79+.36*n.y)*flicker+glaze*lampHouse*.68);
+                    float3 lightDir=normalize(float3(-.47,.72,-.31));
+                    float contour=saturate(dot(n,lightDir));
+                    stone*=.56+.55*contour;
+                    stone+=gold*half3(1.,.72,.33)*(.048+.65*edgeGold+.075*wash)*flicker;
+                    // Pool the light at floor level. The travelling lamp should
+                    // still give sandals, plinths and columns a contact shadow.
+                    float2 q=abs(p.xz-float2(620.,591.));
+                    float plinth=length(max(q-float2(2.29,3.255),0.));
+                    float guardian=length(max(abs(q-float2(3.92,1.18))-float2(.96,1.34),0.));
+                    float occlusion=(1.-smoothstep(0.,1.,min(plinth,guardian)))*(1.-smoothstep(-15.,-14.65,p.y));
+                    stone*=1.-.54*occlusion;
+                    stone*=1.-.49*(1.-smoothstep(.01,.55,blob));
+                    lit=lerp(lit,stone,smoothstep(500.,514.,p.z)*(1.-smoothstep(7.,14.,p.y)));
                 }
                 float fog=1-exp(-max(0,dist-20)*(.00131+.00165*_Storm.x));
                 fog=lerp(fog,1.,smoothstep(965.,1520.,dist));

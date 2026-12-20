@@ -56,23 +56,38 @@ public sealed partial class BayIsland
 
         void Clock()
         {
-            var b=new BayMesh();var glowwork=new BayMesh();
-            b.Box(V(14,20,-306),V(9.01f,8.11f,10.01f),bone);
-            foreach(int i in signs)foreach(int j in signs)
-            {
-                var p=V(14+4.21f*i,15.73f,-306+4.71f*j);
-                b.Box(p+Up(4),V(.88f,8.65f,.88f),sand);
-                b.Pole(p+Up(8),p+Up(12),.7f,.014f,ink,7);
-                glowwork.Oval(p+Up(11.35f),Vector3.one*.19f,brass,9,5);
-            }
-            foreach(float h in new[]{10.2f,15.56f,22.7f,23.48f})
-            {
-                b.Box(V(14,h,-306),V(9.72f,.38f,10.72f),oak);
-                b.Box(V(14,h+.27f,-306),V(9.52f,.14f,10.62f),brass);
-            }
+            OldClock();
+            var glowwork=new BayMesh();
             var p0=V(14,19.12f,-311.13f);
             const float r=3.08f;
             Dial(glowwork,p0,r,true,0);
+            // Engraved, radially set chapter ring, including the watchmaker's IIII.
+            // Keep the dark thirteenth inlay clear between XII and I.
+            string[] hours={"XII","I","II","III","IIII","V","VI","VII","VIII","IX","X","XI"};
+            for(int i=0;i<12;i++)
+            {
+                var q=Quaternion.Euler(0,0,-30*i);
+                var letters=hours[i];
+                for(int k=0;k<letters.Length;k++)
+                {
+                    var center=p0+q*V((k-(letters.Length-1)*.5f)*.169f,1.718f,-.469f);
+                    void Stroke(float a,float b)
+                    {
+                        glowwork.Pole(center+q*V(a,.132f,0),center+q*V(b,-.132f,0),.019f,.017f,champagne,5);
+                    }
+                    if(letters[k]=='I')
+                    {
+                        Stroke(0,0);
+                        foreach(int s in signs)glowwork.Box(center+q*Up(.132f*s),V(.091f,.024f,.027f),bone,q);
+                    }
+                    else foreach(int s in signs)Stroke(s*.062f,letters[k]=='V'?0:-s*.062f);
+                }
+            }
+            for(int i=0;i<72;i++)
+            {
+                var u=DialPoint(i*PI/36);var v=DialPoint((i+1)*PI/36);
+                glowwork.Pole(p0+u*1.912f+V(0,0,-.437f),p0+v*1.912f+V(0,0,-.437f),.018f,.018f,brass,5);
+            }
             var mark=p0+DialPoint(14*Deg2Rad)*(r*.8f)+V(0,0,-.43f);
             glowwork.Box(mark,V(.29f,.29f,.11f),C(0x475562),Quaternion.Euler(0,0,31));
             var thirteenth=new BayMesh();
@@ -92,20 +107,6 @@ public sealed partial class BayIsland
                 if(i>0)hand=needle;
                 else minutes=needle;
             }
-            // Open belfry with a cast-bronze bell and a high leaded cap.
-            var mid=V(14,24,-306);
-            b.Pole(mid,mid+Up(2.72f),6.32f,2.94f,ink,8);
-            for(int i=0;i<8;i++)
-            {
-                var foot=mid+Ring(i*PI/4)*2.61f+Up(2.5f);
-                b.Pole(foot,foot+Up(4.52f),.23f,.19f,cider,8);
-            }
-            b.Pole(mid+Up(3),mid+Up(3.45f),1.92f,1.36f,brass,16);
-            b.Pole(mid+Up(3.45f),mid+Up(6.58f),1.36f,.75f,cider,16);
-            b.Pole(mid+Up(6.91f),mid+Up(8.5f),4.13f,2.04f,ink,8);
-            b.Pole(mid+Up(8.46f),mid+Up(14.75f),2.06f,.042f,ink,8);
-            glowwork.Oval(mid+Up(14.1f),Vector3.one*.31f,brass);
-            b.Finish("Clock and bell tower",town,paint,true);
             glowwork.Finish("Thirteen marks",town,warm);
         }
 
@@ -212,7 +213,6 @@ public sealed partial class BayIsland
             }
             Heritage(palace,trim);
             Turret(palace,trim,V(0,14,-230),5.89f,29,azur);
-            Turret(palace,trim,V(-21.86f,4,-300),2.27f,13.4f,C(0x395ca4));
             // Meridian slit and armillary over the observatory.
             Vector3 observatory=V(38,9.28f,-293);
             palace.Oval(observatory,V(6.18f,6.6f,6.18f),jade,24,14);
