@@ -1,4 +1,4 @@
-# Zilora · The Thirteenth Chime / 第十三声钟响
+# Neral: The Thirteenth Chime / 尼拉尔：第十三声钟响
 
 Investigation script · 主线证据表 · Contains solutions and the ending / 含解法与结局
 

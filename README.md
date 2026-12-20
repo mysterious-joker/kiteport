@@ -1,16 +1,16 @@
-# Zilora · The Thirteenth Chime
+# Neral: The Thirteenth Chime
 
-**Zilora · 第十三声钟响**　/　0.8.2 · Apple silicon · English / 简体中文
+**尼拉尔：第十三声钟响**　/　Zilora Studio　/　0.8.3 · Apple silicon · English / 简体中文
 
 [The night river and the two melodies · 冥河与两段旋律](docs/heritage-082.md) · [Sailing and local recovery](docs/sailing-081.md) · [0.8 playtest notes](docs/iteration-08.md) · [21 investigations and solutions · 剧透](docs/routes-08.md) · [Local jobs · 委托](docs/local-work-08.md) · [Starling Motor Club](docs/starling-08.md) · [Winter, tomb and Pearl routes](docs/crossings-08.md)
 
-![Aurelia at the start of Zilora](docs/zilora/Title.jpg)
+![Aurelia at the start of Neral](docs/neral/Title.jpg)
 
 Four years after Asha disappeared on a survey flight, a stone fell beside your house in Aurelia. It fits the brass clasp she left you. When you pick it up, it taps out the goodnight she used to knock on your bedroom door. Something on the bridge taps back.
 
 ## Begin in Aurelia
 
-Open `Builds/0.8.2/Zilora.app`. Close the earlier player and Unity Editor before playing. Choose a language at startup or press **F2** or the backtick key during play. The opening plays once per adventure. **Space** or **Esc** skips it. **L → Field notes & films → Memories → The amber sky** replays it.
+Open `Builds/0.8.3/Neral.app`. Close the earlier player and Unity Editor before playing. Choose a language at startup or press **F2** or the backtick key during play. The opening plays once per adventure. **Space** or **Esc** skips it. **L → Field notes & films → Memories → The amber sky** replays it.
 
 - **Walk toward the amber.** Use **E** to examine it. Walk back a few steps to the loose brass plate and press **E**. Echo Reading also works. This clue stays available after the glow fades.
 - **L** records what happened and offers three levels of hints. **J** reveals only the stone you have recovered. **M** lets you follow a lead, pin another place or take a shorter trip. Neral has 21 investigations, ten leaves and five chapters. Several can be completed out of order.
@@ -18,6 +18,8 @@ Open `Builds/0.8.2/Zilora.app`. Close the earlier player and Unity Editor before
 - **Earn and travel.** A fresh adventure starts with 1,000 coins and a Wrangler on key 1. Try the kitchen beds behind the house or open **P** to look for work. At Solana in Port Meridian the first untimed Coast Run pays 600. The other city events offer loaners. No car purchase is required to finish the story.
 
 ## 从奥蕾莉亚出发
+
+![《尼拉尔：第十三声钟响》中文标题画面](docs/neral/TitleCN.jpg)
 
 阿莎失踪四年了。桥边落下的石片正好能扣进她留下的黄铜书扣。两短一长，是妈妈从前敲在卧室门上的晚安。桥上竟然也有人回应。
 
@@ -57,9 +59,9 @@ Open `Builds/0.8.2/Zilora.app`. Close the earlier player and Unity Editor before
 
 ## Local adventures / 本地存档
 
-The Mac release keeps the bundle ID `com.kiteport.fernwake` and preference key `Kiteport.Locale`. On first launch it checks the previous `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json` against the Zilora profile under `~/Library/Application Support/Kiteport/Zilora/`. It validates active saves and pending writes before considering backups. The first upgrade keeps a byte copy at `.pre-0.8`. The `.imported` marker survives a confirmed reset. The previous player still has its own adventure. A later session there does not merge back into Zilora.
+Neral and the earlier Zilora 0.8.x releases share Adventure 01 and its backups. Close one version before starting another. The Mac release keeps the bundle ID `com.kiteport.fernwake` and preference key `Kiteport.Locale`. On first launch it checks the previous `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json` against the existing profile under `~/Library/Application Support/Kiteport/Zilora/`. It validates active saves and pending writes before considering backups. The first upgrade keeps a byte copy at `.pre-0.8`. The `.imported` marker survives a confirmed reset. The original Kiteport player keeps a separate adventure. Later sessions there do not merge into Neral.
 
-Settings → New Game / Reset Progress has two confirmation screens. This clears the Zilora adventure and its local backups, including the last night, while preserving preferences and the original older folder. **请勿在正式存档上测试重置。** 两次确认后，Zilora 本地冒险及其备份将被清除，原版独立存档和设置保留。旧版之后的进展不会自动同步。
+Settings → New Game / Reset Progress has two confirmation screens. This clears the shared Neral adventure and its local backups, including the last night, while preserving preferences and the original older folder. **请勿在正式存档上测试重置。** 《尼拉尔》沿用 Zilora 0.8.x 的本地存档及备份。请勿同时运行这两个版本。两次确认后，共用存档和备份将被清除，最早的 Kiteport 独立存档和偏好设置保留。
 
 The [planetary history](docs/world-history.md) and [route sheet](docs/routes-08.md) contain story spoilers. Earlier reports and concept art are historical material.
 
@@ -69,18 +71,18 @@ Install the Apple Command Line Tools for the trackpad plug-in, Git LFS and the A
 
 ```sh
 git lfs install
-git clone https://github.com/mysterious-joker/kiteport.git
-cd kiteport
+git clone https://github.com/mysterious-joker/neral.git
+cd neral
 git lfs pull
 ./Tools/build-mac.sh --side-by-side
 ```
 
-Close the Unity Editor before running the script. It looks for Unity in the default Hub location, runs one Unity job worker at low priority and checks the locally signed app. The first build downloads packages and compiles shaders, so it can take a while. Omit `--side-by-side` to build `Builds/Zilora.app` instead. See `Logs/BuildMac.log` for progress. Builds, logs and saves stay on your computer.
+Close the Unity Editor before running the script. It looks for Unity in the default Hub location, runs one Unity job worker at low priority and checks the locally signed app. The first build downloads packages and compiles shaders, so it can take a while. Omit `--side-by-side` to build `Builds/Neral.app` instead. See `Logs/BuildMac.log` for progress. Builds, logs and saves stay on your computer.
 
 To run the gameplay self-test, use the following command from the project directory.
 
 ```sh
-Builds/0.8.2/Zilora.app/Contents/MacOS/Zilora -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
+Builds/0.8.3/Neral.app/Contents/MacOS/Neral -bayCheck -job-worker-count 1 -logFile "$PWD/Logs/BayCheck.log"
 ```
 
 The self-test uses an isolated temporary save. It stages the player at sites across the map and exercises local routes, driving, flight, interiors, dialogue branches and save round trips. It runs in the background, captures gameplay frames and logs the screenshot folder. Look for `BAY CHECKS COMPLETE`. Add `-bayCN` to start checks in Chinese. Add `-baySail` to record 345 frames from the sailing test into the temporary `Sailing` folder. Keep `-bayCheck` and add `-bayPerf` to replace the normal checks with a benchmark, and `-bayWalk` to include two timed walks. Use `-bayCheck -bayPerf -bayTraverse` for two matched city and snow circuits. Use `-bayCheck -bayRestart` for a separate reset and scene restart on disposable data. Add `-bayMix` to check the sound levels and write nine seconds of Unity’s output to `Mix.wav` in that same temporary folder. Add `-bayReel` to play the opening, training and reverse-angle scenes at normal speed, capture their key frames and sample nine seconds of the score in `Overture.wav`. Without that flag the test steps through each timeline faster.

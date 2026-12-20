@@ -217,7 +217,7 @@ public static partial class Words
         d["Menu"]="菜单";
         d["Energized"]="精力充沛";
         d["WASD   Move     /     Two fingers   Look     /     E   Interact     /     M   World atlas"]="WASD   移动     /     双指滑动   转动视角     /     E   互动     /     M   世界地图";
-        d["Zilora      /      M E R I D I A N"]="Zilora      /      子 午 港";
+        d["Neral      /      M E R I D I A N"]="尼拉尔      /      子 午 港";
         d["World atlas"]="世界地图";
         d["Backpack"]="背包";
         d["Pip’s ferry"]="皮普的渡船";
@@ -457,7 +457,7 @@ public static partial class Words
         d["Morning"]="清晨";
         d["Open ocean    /    Turn back toward land"]="远海    /    请转向陆地方向";
         d["W    Glide to the light      /      Space    Rise      /      Q    Sink"]="W    滑向亮光      /      空格键    上升      /      Q    下降";
-        d["Zilora"]="Zilora";
+        d["Neral"]="尼拉尔";
         d["Fernwake Bay     /     The morning of the fall"]="蕨湾     /     星陨之晨";
         d["Jian     /     That leaf. Can you keep it from touching the earth?"]="简师父     /     看那片叶子。你能让它不落地吗？";
         d["Close your eyes. Leave a little room under it."]="闭上眼。给它下头留一点空隙。";

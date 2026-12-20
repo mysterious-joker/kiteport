@@ -80,7 +80,7 @@ public sealed partial class Fernwake
         }
         bool final=page==Page.LastChance;
         Text(x+35,y+78,676,42,Pair($"Day {DayNumber}   ·   {LeafCount} fragments   ·   {progress.coins} coins   ·   fernwake-01.json",$"第 {DayNumber} 天   ·   {LeafCount} 块石片   ·   {progress.coins} 金币   ·   fernwake-01.json"),19,patina,true);
-        Paragraph(x+35,y+135,665,136,Pair("Delete this Zilora adventure (original Kiteport files stay separate), including all checkpoints, autosaves, backup copies, quest history, discoveries, journal, fragments, abilities, money, purchases, building pieces, cars and slot assignments. Language, control, accessibility, graphics and audio preferences stay.","将永久删除此 Zilora 冒险（旧版存档独立保留）的检查点、自动存档、备份、任务记录、发现、手记、石片、能力、金币、已购物品、建造物、车辆及车位分配。保留语言、操作、辅助功能、画面和声音偏好。"),18,paper);
+        Paragraph(x+35,y+135,665,136,Pair("Delete this Neral adventure, shared with Zilora 0.8.x? This erases checkpoints, autosaves, backups, quests, discoveries, journal, fragments, skills, money, purchases, buildings, cars and slots. Original Kiteport files and preferences stay.","《尼拉尔》与旧版 Zilora 0.8.x 共用这份存档。永久删除会清除检查点、自动存档、备份、任务记录、发现、手记、石片、能力、金币、已购物品、建造物、车辆及车位分配。保留最早的 Kiteport 存档与偏好设置。"),18,paper);
         Paragraph(x+35,y+286,661,90,final?Pair("This is the final confirmation. Adventure 01 cannot be restored. Esc cancels.","最后确认。删除后无法恢复存档 01。按 Esc 取消。"):Pair("Begin at the stone bridge with one Jeep and an empty journal. Esc cancels.","将从石桥重新开始，只有一辆越野车和一本空白手记。按 Esc 取消。"),18,gilt);
         if(Button(x+35,y+409,310,52,Pair("Cancel","取消"),true)){CancelReset();return;}
         if(!final){if(Button(x+412,y+409,289,52,Pair("Review reset","继续确认重置")))Show(Page.LastChance);}

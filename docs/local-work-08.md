@@ -1,4 +1,4 @@
-# Zilora · Local work / 地方委托
+# Neral · Local work / 地方委托
 
 Press **P** while exploring on foot to mark or dismiss a side lead. **E** examines the scene. Use the numbered choices or click. **Esc** closes an offer. **F2** changes language without accepting or charging anything. Jobs are optional. The small **P** compass is independent of the story marker.
 

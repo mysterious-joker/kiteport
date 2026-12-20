@@ -9,18 +9,15 @@ using static Words;
 
 public sealed partial class Fernwake
 {
-    static string OldProfile=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal),
-        "Library","Application Support","Kiteport","Kiteport","fernwake-01.json");
-    static string ActiveProfile
-    {
-        get
-        {
-            string save=Path.GetFullPath(Path.Combine(Application.persistentDataPath,"fernwake-01.json"));
-            // Some player versions reuse an earlier company/product folder. Never upgrade in place.
-            return string.Equals(save,Path.GetFullPath(OldProfile),StringComparison.OrdinalIgnoreCase)
-                ? Path.GetFullPath(Path.Combine(Path.GetDirectoryName(OldProfile),"..","Zilora","fernwake-01.json")) : save;
-        }
-    }
+    const string ProfileFile="fernwake-01.json";
+    static string MacProfile(string folder)=>Path.GetFullPath(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.Personal),
+        "Library","Application Support","Kiteport",folder,ProfileFile));
+    static string OldProfile=>MacProfile("Kiteport");
+    // Keep Neral on the 0.8.x save, including its reset marker and all snapshots.
+    // Unity's default Mac directory may change when the public product name changes.
+    static string ActiveProfile=>Application.platform is RuntimePlatform.OSXPlayer or RuntimePlatform.OSXEditor
+        ? MacProfile("Zilora") : Path.GetFullPath(Path.Combine(Application.persistentDataPath,ProfileFile));
     // Validate before choosing a newer file. Never roll back a profile from a later release.
     SaveData Validated(string path)
     {
@@ -126,6 +123,9 @@ public sealed partial class Fernwake
     void ImportTrial(Action<bool,string> expect)
     {
         if(!testRun)throw new InvalidOperationException();
+        if(Application.platform is RuntimePlatform.OSXPlayer or RuntimePlatform.OSXEditor)
+            expect(ActiveProfile==Path.GetFullPath(Path.Combine(Path.GetDirectoryName(OldProfile),
+                "..","Zilora","fernwake-01.json")),"Mac rename keeps the 0.8.2 save and its sidecars in place");
         string original=saveFile;
         var current=progress;
         string target=Path.Combine(Application.temporaryCachePath,"fernwake-check-"+Guid.NewGuid().ToString("N")+".json");
@@ -139,7 +139,8 @@ public sealed partial class Fernwake
         Save();ReadProgress();
         expect(progress.coins==6500 && File.ReadAllText(target+".pre-0.8")==raw && File.ReadAllText(target+".last-night")==raw && OldCoins(390)>=65000 && OldCoins(79)==6419,"unchanged rollback bytes, affordability and once-only scaling");
         Show(Page.LastChance);ClearAdventure();ImportOnce(target,legacy);
-        expect(!File.Exists(target) && File.ReadAllText(legacy)==raw,"reset suppresses import, rollback intact");
+        expect(!File.Exists(target) && File.ReadAllText(target+".imported")=="reset" &&
+            !File.Exists(target+".last-night") && File.ReadAllText(legacy)==raw,"reset suppresses import, rollback intact");
         File.Delete(target+".imported");File.Delete(legacy);File.Delete(legacy+".last-night");
         File.WriteAllText(target,raw);File.WriteAllText(legacy,raw.Replace("80","12"));
         File.SetLastWriteTimeUtc(legacy,DateTime.UtcNow.AddMinutes(-5));

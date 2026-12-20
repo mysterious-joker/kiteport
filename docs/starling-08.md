@@ -1,4 +1,4 @@
-# Zilora · Starling collection
+# Neral · Starling collection
 
 ### Source and scope
 

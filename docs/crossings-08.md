@@ -1,4 +1,4 @@
-# Zilora · Walking the old roads
+# Neral · Walking the old roads
 
 In the Mac review folder open **Passages.html** for six 0.7.1 and 0.8.0 comparisons, six new interiors or details, and four continuous routes. The images come from the packaged game. These checks use movement vectors supplied to the game controller by a script. A person has yet to repeat this tour with the keyboard.
 
@@ -28,7 +28,7 @@ The royal pyramid has a 192-metre base, 72 courses and a height of 124.8 metres 
 
 The roof, floor, dry-volume check, camera clearance and water shaders share the excavation. Run C crossed sea level at the stair, reached floor height −14.96 without swimming, and reached the western cache. A return test exposed a jamb in front of the guard ramp at z = 568.32. The jamb was moved east. Run D then climbed the passage and emerged into daylight at (610, 7.04, 493.92). The main processional film follows the entrance. The separate family gallery image comes from run D and includes the revised layered cases.
 
-Original procedural masonry, coffins and furnishings were drawn for this fictional complex. The relationship between monument and satellite structures takes cues from [Egypt’s Ministry of Tourism and Antiquities](https://egymonuments.gov.eg/en/monuments/the-great-pyramid). [Smarthistory's illustrated account](https://smarthistory.org/pyramid-of-khufu/) informed the treatment of the casing and internal passages. [Petrie's survey of Giza](https://gizamedia.rc.fas.harvard.edu/images/MFA-images/Giza/GizaImage/full/library/petrie_gizeh.pdf#page=21) was a reference for the use of measured sections. No images or survey plates were imported into the game. The south entrance, lockup, family niches and return ramp belong to Zilora.
+Original procedural masonry, coffins and furnishings were drawn for this fictional complex. The relationship between monument and satellite structures takes cues from [Egypt’s Ministry of Tourism and Antiquities](https://egymonuments.gov.eg/en/monuments/the-great-pyramid). [Smarthistory's illustrated account](https://smarthistory.org/pyramid-of-khufu/) informed the treatment of the casing and internal passages. [Petrie's survey of Giza](https://gizamedia.rc.fas.harvard.edu/images/MFA-images/Giza/GizaImage/full/library/petrie_gizeh.pdf#page=21) was a reference for the use of measured sections. No images or survey plates were imported into the game. The south entrance, lockup, family niches and return ramp belong to Neral.
 
 ## Pearl Sanctuary
 

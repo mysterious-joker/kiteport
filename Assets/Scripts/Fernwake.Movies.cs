@@ -259,7 +259,7 @@ public sealed partial class Fernwake
         }
         if(film==Prologue)
         {
-            LineAt(10,16,"Zilora",38,.62f);
+            LineAt(10,16,"Neral",38,.62f);
             foreach(var cue in OpeningLines)
                 if(t>=cue.start && t<=cue.end)LineAt(cue.start,cue.end,Words.Pair(cue.en,cue.zh));
         }

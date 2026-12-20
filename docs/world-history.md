@@ -1,6 +1,6 @@
-# Zilora · The Thirteenth Chime
+# Neral: The Thirteenth Chime
 
-Story bible for Zilora. Contains the ending of the planetary arc.
+Story bible for Neral. Contains the ending of the planetary arc.
 
 ## The ledger of pressure
 

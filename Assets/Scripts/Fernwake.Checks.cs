@@ -40,6 +40,7 @@ public sealed partial class Fernwake
             yield return InputRoute(Expect,Photo);yield break;
         }
         bool lang=Words.Chinese;
+        Expect(Application.productName=="Neral" && Words.Zh("Neral")=="尼拉尔","Neral title and localized planet name");
         Follow(.1f);welcome=true;Words.Set(false);yield return Photo("Title");
         Words.Set(true);yield return Photo("TitleCN");
         welcome=false;
