@@ -189,7 +189,7 @@ public sealed partial class Fernwake
         }
         string investigation=InquiryPrompt(use);
         if(investigation.Length>0)return investigation;
-        if(NearMill && !progress.frost && ReadLeaf(0))
+        if(NearMill && !CanFrost && ReadLeaf(0))
         {
             if(use)Pulse();
             return "G   Listen to the return wheel";
@@ -233,7 +233,7 @@ public sealed partial class Fernwake
 
     void Pulse()
     {
-        if(!ReadLeaf(0)){Track(0,false);return;}
+        if(!CanEcho){Track(0,false);return;}
         if(SurfaceSpell){BorrowHeat();return;}
         if(At(FirstEcho,2.65f)){BridgeMemory();return;}
         if(!SpendSpirit(6))return;

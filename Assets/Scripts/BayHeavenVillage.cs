@@ -10,6 +10,7 @@ public sealed partial class BayIsland
     sealed partial class OutlyingSites
     {
         Petalfall petalfall;
+        public System.Collections.Generic.List<Vector4> Sakura=>petalfall.CherryRows;
 
         // The shrine and the bell path use unpainted cedar, bark and braided
         // straw. Temple roofs and the fortified keep across the pond use slate.
@@ -38,7 +39,7 @@ public sealed partial class BayIsland
                 for(int s=-1;s<=1;s+=2)
                 {
                     var p=V(1.47f*s,.037f,-82+2*j);
-                    ornaments.Box(p,V(2.89f,.074f,1.97f),Color.Lerp(granite,C(0xd3c7b2),Drift(.13f,.85f)));
+                    ornaments.Box(p,V(2.92f,.074f,2),granite);
                     if(j%4==0)Lantern(p+V(s*2.43f,0,0));
                 }
                 Shrine();
@@ -175,12 +176,9 @@ public sealed partial class BayIsland
                 roofs.Box(V(0,4.42f,0),V(5,.51f,1.92f),wood);
                 Gable(V(0,5.92f,0),3.13f,1.62f,1.21f,slate,true);
                 var shape=new BayMesh();
-                shape.Pole(V(0,-2.13f,0),V(0,-1.78f,0),1.11f,.84f,C(0x69502c),14);
-                shape.Pole(V(0,-1.79f,0),V(0,-.43f,0),.84f,.6f,C(0x9d713a),14);
-                shape.Pole(V(0,-.43f,0),V(0,0,0),.61f,.21f,brass,10);
-                shape.Pole(V(0,-3,0),V(0,-1.9f,0),.078f,.055f,brass);
-                shape.Oval(V(0,-2.76f,0),Vector3.one*.21f,cedar,8,4);
-                var t=shape.Finish("Bell of the three tides",frame,paint,true);
+                CastBell(shape);
+                var bronze=new Material(Resources.Load<Shader>("Aurelia")){name="Sayo • smoked bronze"};
+                var t=shape.Finish("Bell of the three tides",frame,bronze,true);
                 t.localPosition=V(0,4.22f,0);
                 return t;
             }
@@ -308,7 +306,8 @@ public sealed partial class BayIsland
                 {
                     var p=V(Drift(-86,86),0,Drift(62,95));
                     float h=Drift(16,53);
-                    ground.Oval(p,V(18,h,13),pine,8,5,.21f);
+                    ground.Oval(p,V(18,h,13),Color.Lerp(slate,pine,.55f),14,9,.117f);
+                    Cherry(p+V(0,h*.93f,0),Drift(8,17));
                     if(i%2==0)Wisp(air,p+V(0,12,0),Vector3.right*32,Vector3.up*13,pearlTint,.47f);
                 }
                 for(int i=-3;i<=3;i++)
@@ -346,28 +345,23 @@ public sealed partial class BayIsland
             }
             readonly Color pearlTint=C(0xd7ecfc);
 
+            // The bough kit is initialized once after the towns have been
+            // placed. Hand it the exact grove positions and blossom heights.
+            public readonly System.Collections.Generic.List<Vector4> CherryRows=new();
             void Cherry(Vector3 basePt,float h)
             {
-                float s=Mathf.Sign(basePt.x);
-                var fork=basePt+V(-s*1.41f,h*.45f,0);
-                ground.Pole(basePt,fork,.61f,.35f,bark,7);
-                for(int i=0;i<7;i++)
-                {
-                    var end=fork+Ring(i*2.4f)*3.4f+V(0,h*Drift(.34f,.71f),0);
-                    ground.Pole(fork,end,.31f,.11f,bark,5);
-                    var tint=Color.Lerp(rose,C(0xffe3e5),Drift(.21f,1));
-                    trees.Oval(end,V(3.35f,1.84f,3.24f),tint,8,4,.31f,.42f);
-                    for(int k=0;k<6;k++)
-                    {
-                        var q=end+Ring(k*1.0472f)*2.91f;
-                        trees.Oval(q,V(1.43f,1.14f,1.27f),tint*Drift(.94f,1.21f),6,3,.21f,.7f);
-                        var a=V(Drift(-15,15),9,basePt.z+Drift(-5,5));
-                        float phase=Drift(0,1);
-                        int n=petals.Point(a,V(0,0,phase),pink,.93f);
-                        petals.Point(a+V(.14f,0,.04f),V(0,0,phase),plaster,.93f);
-                        petals.Point(a+V(.039f,.072f,.08f),V(0,0,phase),pink,.93f);
-                        petals.Tri(n,n+1,n+2);
-                    }
+                var p=frame.TransformPoint(basePt);
+                CherryRows.Add(new Vector4(p.x,p.y,p.z,h));
+                for(int i=0;i<38;i++){
+                    var a=basePt+V(Drift(-7,5),9,Drift(-5,5));
+                    var phase=V(0,0,Drift(0,1));
+                    var side=Ring(Drift(0,PI))*.047f;
+                    var d=Vector3.Cross(side,Vector3.up)*1.31f;
+                    int n=petals.Point(a-d,phase,pink,.92f);
+                    petals.Point(a-side,phase,plaster,.91f);
+                    petals.Point(a+d+V(0,.032f,0),phase,pink,.91f);
+                    petals.Point(a+side,phase,plaster,.89f);
+                    petals.Quad(n,n+1,n+2,n+3);
                 }
             }
 

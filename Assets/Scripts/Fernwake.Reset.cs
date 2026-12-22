@@ -30,7 +30,7 @@ public sealed partial class Fernwake
     void CancelReset()=>Show(Page.Menu);
     bool ClearAdventure()
     {
-        if(page!=Page.LastChance || string.IsNullOrEmpty(saveFile))return false;
+        if(developerMode || page!=Page.LastChance || string.IsNullOrEmpty(saveFile))return false;
         string file=System.IO.Path.GetFullPath(saveFile);
         if(testRun)
         {
@@ -47,15 +47,19 @@ public sealed partial class Fernwake
         }
         catch(Exception ex){Debug.LogWarning(ex.Message);return false;}
         if(testRun && !ResetTrial){NewAdventure();worldHours=9.5f;Place(BayIsland.AureliaSpawn,0);Show(Page.Explore);return true;}
+        ReloadAdventure(true);
+        return true;
+    }
+    void ReloadAdventure(bool fresh)
+    {
         if(!testRun){
             PlayerPrefs.SetFloat("SwipeRate",sensitivity);PlayerPrefs.SetInt("ReverseX",reverseX?1:0);PlayerPrefs.SetInt("ReverseY",reverseY?1:0);
             PlayerPrefs.SetFloat("Music",musicVolume);PlayerPrefs.SetInt("Silent",muted?1:0);PlayerPrefs.Save();
         }
-        returnToBridge=true;
+        returnToBridge=fresh;
         resetting=true;saveFile=null;
         if(nativeGestures){KitepadStop();nativeGestures=false;}
         UnityEngine.SceneManagement.SceneManager.LoadScene(0);
-        return true;
     }
     void SettingsExtra()
     {
@@ -72,8 +76,8 @@ public sealed partial class Fernwake
                 Pair("1–3   Call a car    ·    U   Unstick    ·    E   Park    ·    K   Cockpit","1–3 召唤车位车辆    U 脱困    E 停车    K 驾驶舱"),
                 Pair("Swim   Q dives, Space rises, V raises a sail. Shift swims faster.","游泳时按 Q 下潜，空格上浮，V 扬帆，Shift 加速。"),
                 Pair("F2 or backtick   Language    ·    N   Change hour    ·    Tab   Hide HUD","F2 或反引号 切换语言    N 切换时段    Tab 隐藏界面"),
-                ReadLeaf(0)?Pair("J   Read stones    ·    G   Echo   6 spirit    ·    Frostpath   12 when learned","J 阅读石片    G 回声 6 灵力    解锁凝冰后消耗 12 灵力"):Pair("From the bridge, walk toward the towers. Look for the amber on the left.","从石桥朝钟楼走，留意路左发光的琥珀。"),
-                CanLift?Pair("T  Fly (12 needed, −3)   Space / Q   X  Breathe   P  Jobs","T 御空（需12，耗3）  空格升 Q降   X 调息   P 委托"):Pair("X   Catch Breath to 12    ·    P   Side jobs    ·    Eat fruit from your bag.","X 调息至12点    P 委托    打开背包食用水果。")};
+                developerMode?Pair("G   Free Echo on land or Frostpath on open water","G   陆地读回声，开阔水面凝冰。均免消耗。"):ReadLeaf(0)?Pair("J   Read stones    ·    G   Echo   6 spirit    ·    Frostpath   12 when learned","J 阅读石片    G 回声 6 灵力    解锁凝冰后消耗 12 灵力"):Pair("From the bridge, walk toward the towers. Look for the amber on the left.","从石桥朝钟楼走，留意路左发光的琥珀。"),
+                developerMode?Pair("T   Free flight   ·   Space / Q   Rise / descend   ·   H then B   Build","T   自由飞行，免消耗    空格升 Q 降    H 到草甸后按 B 建造"):CanLift?Pair("T  Fly (12 needed, −3)   Space / Q   X  Breathe   P  Jobs","T 御空（需12，耗3）  空格升 Q降   X 调息   P 委托"):Pair("X   Catch Breath to 12    ·    P   Side jobs    ·    Eat fruit from your bag.","X 调息至12点    P 委托    打开背包食用水果。")};
             for(int j=0;j<rows.Length;j++)Text(x+37,y+81+j*40,673,38,rows[j],17,paper);
             if(Button(x+39,y+425,670,45,Pair("Back to settings","返回设置"),true))CancelReset();
             return;

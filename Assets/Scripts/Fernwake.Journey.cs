@@ -27,7 +27,7 @@ public sealed partial class Fernwake
         (14,"Align the herd rubbing north of camp.","在营地北侧对齐兽径拓片。","The worn trail follows a lost river all the way to outfall 07 on Port Meridian’s beach.","磨痕沿古河道一直延伸到子午港海滨的07号排口。"),
         (6,"Replay the flood at outfall 07 by the beach.","在海边07号排口回放洪水记录。","The drain was shut. The bypass fed the generator. Find Dr Sen on Neon Mile for the night shift.","排水闸关闭。旧升水旁管给发电机供能。去霓虹大道找值夜班的沈博士。"),
         (7,"Compare Sen’s hum with the isolated line.","对照沈博士隔离线路前后的记录。","The wheel keeps power on. Manual support means a brief outage. Either trace identifies Lionwind Keep’s mill.","备用轮维持供电，人工接手会短暂停电。两条记录都指向狮风堡风车。"),
-        (13,"Stop the test mill by the blade.","在剑旁停下试验风车。","Three knocks remain. Vey’s brother is on the tag. Take the Board’s spring accident report to Winterglass.","三下敲击还在，标签写着薇雅哥哥的名字。带理事会的春季事故报告去霜镜王国。"),
+        (13,"Brake the test mill at the sword. Follow the knocks below.","在剑旁停下试验风车，循着敲击声下楼。","Three knocks remain. Vey’s brother is on the tag. Take the Board’s spring accident report to Winterglass.","三下敲击还在，标签写着薇雅哥哥的名字。带理事会的春季事故报告去霜镜王国。"),
         (2,"Compare the report at the local west mirror with Vey.","和薇雅对照报告与本地西冰镜。","A voluntary winter descent, three knocks and the inner bolt prove he sealed himself in to protect the Choir. Take cylinder 17 to Bellflower Glacier.","冬季自愿下潜，三响后从内上闩。他留下保护和声众。带17号刻筒去铃花冰川。"),
         (19,"Play cylinder 17 at the camp horn.","在营地号角播放17号刻筒。","Set west 3 and east 2. Replay the horn. A runner track and red-eyed kite sketch lead to the Lake of Borrowed Stars.","西三东二，再试号角。雪橇痕和红眼鸢星图通向借星湖。"),
         (20,"Enter the shore fissure and turn the chart.","从岸边裂隙进去转动星盘。","Both eyes up. Twelve bells and a silent gap give the bearing. Focus the high observatory above the Court after all 21 leads.","双眼朝上。十二响后的空位给出方位。查清21条线索，回天灯宫上方观星台对焦。"),
@@ -50,7 +50,7 @@ public sealed partial class Fernwake
         ("Did the herds reach the sea? Look for worn stone.","兽群到过海边吗？看磨损。","Match all three bends to a modern drain.","把三处河弯叠在现代排水图上。"),
         ("Which line powers the wards? Inspect the gate.","哪条线给病房供电？查闸门。","A shut gate stops one line. Follow the other uphill.","一道闸门关了，沿另一管追上坡。"),
         ("What will the wards lose? Check the backup wheel.","病房会失去什么？查备用轮。","The second beat survives isolation. Choose who carries the load.","隔离后第二道节拍仍在。决定谁来承担负荷。"),
-        ("Which beat belongs to the mill? Watch the blade.","哪段节拍属于风车？看剑身。","Take away the steady hum. Read the tag on what remains.","消去恒定嗡鸣。看剩下的录音标签。"),
+        ("Which beat belongs to the mill? Watch the blade.","哪段节拍属于风车？看剑身。","Brake Relay L. Descend east of the sword. Compare the tag and the April report.","刹住 L 号风车，从剑东侧下楼。对照铭牌和四月的报告。"),
         ("Whose boots returned? Check the dated log.","谁穿靴子回来了？查有日期的日志。","Match the split heel to the companion. Listen for the inside bolt.","裂跟属于同伴，听内闩。"),
         ("What lies under the wind? Slow the frost bands.","风声下面是什么？慢放霜纹。","Count the two groups by compass direction.","按罗盘方位数两组花。"),
         ("Which way up? Find the kite’s eyes.","哪边朝上？找鸢的双眼。","Check the short wing against the mirror image.","用短翼排除镜像。"),
@@ -59,8 +59,8 @@ public sealed partial class Fernwake
     static string PlaceLabel(int port)=>port>=0 && port<Ports.Length?Pair(NumberFor(port).ToString("00")+"  "+Ports[port].name,NumberFor(port).ToString("00")+"  "+Zh(Ports[port].name)):Pair("Neral","尼拉尔");
     static readonly int[] MarkPorts={1,3,4,5,2,8,8,13,14,12,10,11,15,-1};
     static readonly Vector3 BayGauge=V(-3.7f,0,-16), TideGauge=V(-1644.5f,5.15f,-87), Weights=V(285,12.2f,-1155);
-    bool CanWeave=>ResolvedStop(17);
-    bool CanRefract=>ResolvedStop(18);
+    bool CanWeave=>developerMode || ResolvedStop(17);
+    bool CanRefract=>developerMode || ResolvedStop(18);
     bool ResolvedStop(int port)=>(progress.resolved&(1<<port))!=0;
     bool Seen(int port)=>(progress.reached&(1<<port))!=0;
     int OpenStop
@@ -73,6 +73,7 @@ public sealed partial class Fernwake
     {
         if(!Charting)return LeafCount==10?HomeClue:Lead(NextLeaf);
         if(OpenStop==16 && ReadLeaf(0))return Pair("Two short, one long. Mum’s bedtime signal! Touch the loose brass plate on the bridge with E.","两短一长，是妈妈的晚安暗号！按 E 触摸桥上松动的铜片。");
+        if(OpenStop==13 && Braked)return Pair("East of the sword, enter the stair from the south. Descend, turn left twice and compare the glass with the dispatch.","从庭剑东侧楼梯的南端下楼，左转两次，比对刻片与公文。");
         var beat=Journey[NumberFor(OpenStop)-1];
         int id=LeafFor(beat.port);
         if(id>=0 && (id==8 && progress.expedition || id==5 && progress.jianSent || id==7 && progress.reserveRequested || id==2 && progress.rootRequest || id==3 && progress.divingLesson))return Lead(id);
@@ -85,6 +86,7 @@ public sealed partial class Fernwake
         return port switch{
             16=>FirstEcho,0=>BayGaugeGround,6=>TideGauge,9=>Weights,19=>WinterVista.Horn,
             17 or 18=>Promise(port-17)==0?Instrument(port-17):Witness(port-17),
+            13 when Braked && !ResolvedStop(13)=>GalleryWaypoint(),
             3 or 4 or 13 or 14 or 15=>Relics[Array.IndexOf(MarkPorts,port)].p,
             _=>Ports[port].spot};
     }

@@ -77,6 +77,8 @@ Shader "Neral/CrownLight"
                     ring=min(ring,abs(length(reflected.xz-float2(0,10.897))-1.71));
                     diffuse+=half3(.18,.11,.05)*exp2(-ring*2.5)*smoothstep(2.6,3.2,abs(p.x));
                 }
+                float aerial=smoothstep(5.,21.,d)*hall;
+                diffuse=lerp(diffuse,half3(.21,.255,.34)*(.45+.55*day),.23*aerial);
                 float3 foot=i.world-_ExplorerFoot.xyz;
                 diffuse*=1.-.54*_ExplorerFoot.w*(1.-smoothstep(0.,.45,dot(foot.xz,foot.xz)+abs(foot.y)));
                 float haze=1.-exp(-max(0.,d-22.)*(.0013+.0017*_Storm.x));

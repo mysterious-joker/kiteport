@@ -9,8 +9,8 @@ public sealed partial class Fernwake
     // when a qualifying adventure predates this collection.
     bool FoundRelic(int index)=>(progress.finds & (1<<index))!=0;
     bool EgyptianFind=>Trades.digs[0]>=2;
-    int ArtsKnown=>(CanWeave?1:0)+(CanRefract?1:0)+(HaveFlight?1:0)+(progress.frost?1:0)
-        +(ReadLeaf(0)?1:0)+(ReadLeaf(3)?1:0)+(ResolvedStop(9)?1:0)+(progress.reefSong?1:0)+(progress.clockProof?1:0);
+    int ArtsKnown=>(CanWeave?1:0)+(CanRefract?1:0)+(FullFlight?1:0)+(CanFrost?1:0)
+        +(CanEcho?1:0)+(TideBreathing?1:0)+(developerMode || ResolvedStop(9)?1:0)+(CanResonate?1:0)+(developerMode || progress.clockProof?1:0);
     int LocalLeads
     {
         get{int n=0;for(int i=0;i<21;i++)if(ResolvedStop(i))n++;return n;}

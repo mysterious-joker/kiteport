@@ -37,6 +37,8 @@ public sealed partial class BayIsland
             Desert();
             Gardens();
             Aegean();
+            Inlays();
+            WaterBanks();
         }
         Transform Batch(string label,bool solid=false,bool casts=true)
         {
@@ -108,7 +110,7 @@ public sealed partial class BayIsland
         // The passage and its interior are accessible directly from the avenue.
         void Pyramid(Vector3 center,float r,bool tomb)
         {
-            var joints=new BayMesh();
+            var joints=new BayMesh{surface=FinishID.Stone};
             int courses=tomb?72:31;
             const int opening=7;
             for(int side=0;side<4;side++)
@@ -136,19 +138,21 @@ public sealed partial class BayIsland
                                 // Stripped courses with worn edges over continuous backing stone.
                                 bool casing=(row<2 || row>56) && Pick(0,1)>.43f;
                                 if(casing)col=cream*Pick(.92f,1.07f);
-                                float projection=casing?.65f:Pick(.08f,.49f);
+                                float projection=(casing?.65f:Pick(.08f,.49f))+.48f*(1-row/72f);
                                 var ledge=At(l,low+.06f,a+projection);
                                 var ledge2=At(m,low+.06f,a+projection);
-                                var top=At(t,high-.03f,c+projection+.07f);
-                                var top2=At(k,high-.03f,c+projection+.07f);
-                                if(side==0)
-                                {
-                                    // Separate raised joints from physics. The backing mesh
-                                    // takes contact so that feet cannot catch on thin lips.
-                                    joints.Face(ledge,ledge2,top2,top,col*(sign>0?.944f:.91f));
-                                    joints.Face(top,top2,At(k,high,c),At(t,high,c),cream*.78f);
-                                    joints.Face(top,At(t,high,c),At(l,low,a),ledge,umber);
+                                var top=At(t,high-.03f,c+projection-.18f);
+                                var top2=At(k,high-.03f,c+projection-.18f);
+                                // Separate raised joints from physics. Reverse both
+                                // halves together, or sunlight splits each face in two.
+                                if(sign>0){
+                                    joints.Face(ledge,top,top2,ledge2,col);
+                                    joints.Face(top,At(t,high,c),At(k,high,c),top2,cream*.94f);
+                                }else{
+                                    joints.Face(ledge,ledge2,top2,top,col);
+                                    joints.Face(top,top2,At(k,high,c),At(t,high,c),cream*.94f);
                                 }
+                                joints.Face(top,At(t,high,c),At(l,low,a),ledge,umber);
                             }
                             if(c==0)
                             {
@@ -164,7 +168,7 @@ public sealed partial class BayIsland
                     }
                 }
             }
-            if(tomb)joints.Finish("Casing fragments and weathered joints",parent,paint,false,false);
+            if(tomb)joints.Scenery("Casing fragments and weathered joints",parent,new Material(Resources.Load<Shader>("Aurelia")));
             Batch(tomb?"Sun pyramid • open doorway":"Satellite pyramid",true);
         }
 
@@ -279,12 +283,7 @@ public sealed partial class BayIsland
                         Box(pier+V(0,4.89f,-.26f),2.71f,9.78f,.56f,umber);
                         Coin(pier+V(0,8.45f,-.55f),1.36f,.14f,sun);
                         Box(pier+V(0,4.49f,-.59f),.64f,7.29f,.17f,sandstone);
-                        Egg(pier+V(0,12,-.29f),3.2f,1.43f,2.51f,Foliage(),8);
-                        for(int i=-2;i<=2;i++)
-                        {
-                            Vector3 a=pier+V(i*1.02f,12,-1.48f);
-                            b.Pole(a,a+V(.19f,Pick(-6,-1),-.4f),Pick(.25f,.72f),.052f,Foliage(),6);
-                        }
+                        GrapeWalk(pier+V(0,12,.71f));
                         if(x>18 && x<rx-2 && ((int)x)%2==0)
                             Palm(pier+V(0,12,5.83f),Pick(7,13));
                     }
@@ -292,8 +291,7 @@ public sealed partial class BayIsland
                     {
                         var top=V(30+s*(rx-1.3f),y+12,d);
                         Box(top+V(s*1.28f,-6,0),.97f,11.8f,1.98f,limestone);
-                        Egg(top,3.94f,2.12f,4.4f,Foliage(),7);
-                        Pillar(top,Pick(5,11),1.31f,.18f,green,7);
+                        DatePalm(top,Foliage(),Pick(5,11));
                     }
                 }
                 Batch("Hanging gardens • terrace "+(k+1));
@@ -406,7 +404,7 @@ public sealed partial class BayIsland
                 Box(top+V(0,-.56f,-2.23f),.96f,.55f,.13f,color);
                 var fruit=p+V((j-4)*.72f,1.48f,0);
                 Pillar(fruit,.54f,.27f,.35f,stone,7);
-                Egg(fruit+Vector3.up*.55f,.35f,.32f,.35f,j%2==0?red:citron,7);
+                if(p.z!=461) Egg(fruit+Vector3.up*.55f,.35f,.32f,.35f,j%2==0?red:citron,7);
             }
         }
 
@@ -702,6 +700,7 @@ public sealed partial class BayIsland
 
         public void Tick(float t)
         {
+            for(int i=0;i<2;i++)waterWheels[i].localRotation=Quaternion.Euler(0,0,(i==0?-1:1)*t*13);
             instrument.localRotation=Quaternion.Euler(0,t*8,0);
             fire.localScale=V(1,1+.085f*Sin(t*5.56f),1);
             for(int i=0;i<cascades.Length;i++)

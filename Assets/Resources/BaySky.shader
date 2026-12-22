@@ -47,6 +47,12 @@ Shader "Kiteport/BaySky"
                 half3 clouds=lerp(half3(.45,.64,.9),half3(1,.97,.89),bright);
                 clouds=lerp(clouds,half3(1.,.91,.76),.38*(1.-smoothstep(.56,.593,base)));
                 clouds*=1.-.39*_Storm.x;
+                // Air above the summit. Keep a cool, clear window between
+                // physical banks and the central golden roof, even at dusk.
+                float altitude=smoothstep(95.,209.,_WorldSpaceCameraPos.y);
+                float reach=1.-smoothstep(400.,674.,distance(_WorldSpaceCameraPos.xz,float2(1080.,-1160.)));
+                shape*=1.-.978*altitude*reach;
+                sky=lerp(sky,sky*half3(.82,.86,.96)+half3(.032,.026,.045),altitude*reach);
                 float star=step(.997,hash(floor(d.xz/(h+.16)*298.)))*smoothstep(.09,.45,h);
                 sky+=star*(1.-_Daylight.a)*.9;
                 // One brief return over the sea. A second, fainter streak

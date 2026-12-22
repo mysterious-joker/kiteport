@@ -11,6 +11,7 @@ public sealed partial class Fernwake
     // Each crop has a permanent bed, named seed source and its own cycle.
     // Only moving in the world counts. Sleeping, N, loading and idle frames
     // yield no growth, and a ripe crop waits without stacking harvests.
+    bool SeedAvailable(int i)=>developerMode || i<2 || Seen(SeedPorts[i]);
     static readonly int[] SeedPorts={16,16,1,19,11,8,11,20};
     static readonly int[] Seasons={145,211,400,611,486,752,382,866};
     static readonly int[] Prices={145,160,210,265,245,320,215,345};
@@ -23,9 +24,9 @@ public sealed partial class Fernwake
     int OrderIndex{
         get{
             int count=0;
-            foreach(int n in SeedOrders)if(n<2||Seen(SeedPorts[n]))count++;
+            foreach(int n in SeedOrders)if(SeedAvailable(n))count++;
             int due=Trades.orders%count;
-            foreach(int n in SeedOrders)if((n<2||Seen(SeedPorts[n])) && due--==0)return n;
+            foreach(int n in SeedOrders)if((SeedAvailable(n)) && due--==0)return n;
             return 0;
         }
     }
@@ -79,7 +80,7 @@ public sealed partial class Fernwake
         if(state==0)
         {
             int port=SeedPorts[i];
-            if(port!=16 && !Seen(port)){
+            if(!SeedAvailable(i)){
                 var where=PlaceLabel(port);
                 Ask(plant,Pair("No seeds yet. Explore "+where+" to bring home a cutting.","还没有种子。去"+Zh(where)+"探索就能带回插条。"),null);return;
             }

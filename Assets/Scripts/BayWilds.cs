@@ -57,6 +57,7 @@ public sealed partial class BayIsland
         var spires=new BayMesh();
         var coal=C(0x261d32);
         Vector3 center=V(1440,42,-255);
+        Basalt(center);
         lava.Pole(center-V(0,1,0),center+V(0,.17f,0),36,35,C(0xff6c10),48);
         for(int j=0;j<53;j++)
         {
@@ -81,9 +82,8 @@ public sealed partial class BayIsland
         {
             var host=BayCreatures.Otter(root);
             host.SetPositionAndRotation(stall.at,Yaw(stall.facing));
-            Block(root,stall.at+V(0,.73f,0),V(.74f,1.45f,.74f));
         }
-        foreach(var p in new[]{V(-925,5.12f,-36),V(-1045,5.12f,-576)})
+        foreach(var p in new[]{V(-922.22f,5.12f,-36),V(-1045,5.12f,-576)})
         {
             var host=BayCreatures.Otter(root);
             host.position=p;host.rotation=Yaw(0);

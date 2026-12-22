@@ -10,7 +10,7 @@ public sealed partial class BayIsland
         {
             // Connect the same collision layer used by wheels and boots. The
             // arched stone body and parapet are obstacles, the deck is road.
-            var b=new BayMesh();var edges=new BayMesh();
+            var b=new BayMesh();var edges=new BayMesh();var glass=new BayMesh();
             void Span(float x,float z,float length,int arches,float half)
             {
                 var deck=V(x,TownDeck,z);
@@ -32,7 +32,8 @@ public sealed partial class BayIsland
                         if(arches<4 || k%2==0)
                         {
                             b.Pole(foot+Up(1.39f),foot+Up(2.19f),.09f,.086f,ink,7);
-                            Lantern(b,foot+Up(2.59f));
+                            if(arches==3)StreetLamp(b,glass,foot+Up(2.55f));
+                            else Lantern(b,foot+Up(2.59f));
                         }
                         else b.Oval(foot+Up(1.64f),Vector3.one*.26f,brass);
                     }
@@ -49,45 +50,43 @@ public sealed partial class BayIsland
                 {
                     var side=deck+V(s*(half-.18f),0,0);
                     edges.Box(side+Up(.61f),V(.49f,1.25f,length),sand);
-                    b.Box(side+Up(1.25f),V(.63f,.14f,length),bone);
+                    if(arches==3)DressedParapet(b,side,length);
+                    else b.Box(side+Up(1.25f),V(.63f,.14f,length),bone);
                     b.Box(side+Up(.124f),V(.73f,.29f,length),bone);
                     for(int n=1;n<length;n+=2)
                         b.Box(side+V(0,.75f,n-length*.5f),V(.57f,.45f,.45f),cider,Quaternion.Euler(45,0,0));
                     b.Box(side-V(.74f*s,-.01f,0),V(.13f,.017f,length),cider);
                 }
-                for(int j=0;j<length;j++)
+                if(arches==3){
+                    Flags(b,deck,Quaternion.identity,half*1.78f,length);
+                    for(int j=0;j<length;j++)J();
+                }
+                else for(int j=0;j<length;j++)
                     b.Box(deck+V(0,.002f,j-length*.5f+.5f),V(half*1.56f,.014f,.968f),
                         Color.Lerp(sand,bone,J(.26f,.68f)));
             }
             Span(0,-381,28,3,5.8f);
             Span(BayBridgeX,(BayBridgeSouth+BayBridgeNorth)*.5f,BayBridgeNorth-BayBridgeSouth,12,BayBridgeHalf);
-            b.Finish("The bridge of three bells",town,paint);
+            Immutable(b.Finish("The bridge of three bells",town,paint));
+            glass.Finish("Bridge lamps • panes",town,GlassPane,false,false);
             edges.Finish("Crown bridge parapets",town,paint,true);
         }
 
         void Promenade()
         {
-            var lane=new BayMesh();var trim=new BayMesh();
+            var lane=new BayMesh();var trim=new BayMesh();var paving=new BayMesh();
             // Shallow relief over a graded, continuously drivable stone bed.
             void Pave(float x,float z,int length,float w,float yaw,float y)
             {
                 var q=Yaw(yaw);
                 Vector3 p=V(x,y,z);
-                lane.Box(p-Up(.064f),V(w,.126f,length),sand*.83f,q);
-                for(int k=0;k<length;k++)
-                {
-                    float offset=(k%2)*.76f;
-                    int count=w<7?2:4;
-                    for(int i=0;i<count;i++)
-                    {
-                        float left=i*w/count+(i==0?0:offset);
-                        float right=(i+1)*w/count+(i+1==count?0:offset);
-                        var center=p+q*V((left+right-w)*.5f,0,(k+.5f)-length*.5f);
-                        lane.Box(center,V(right-left-.031f,.019f,.969f),Color.Lerp(bone,sand,J(.37f,1)),q);
-                    }
-                }
+                lane.surface=FinishID.Paving;
+                lane.Box(p-Up(.064f),V(w,.126f,length),C(0xae957b),q);
+                Flags(paving,p,q,w,length,false,x>=47);
+                // Existing downstream house colours and tree positions are seeded.
+                for(int k=0;k<length*(w<7?2:4);k++)J();
                 foreach(int s in signs)
-                    lane.Box(p+q*V(s*(w*.5f-.38f),.012f,0),V(.131f,.018f,length),oak,q);
+                    lane.Box(p+q*V(s*(w*.5f-.11f),.006f,0),V(.181f,.012f,length),C(0x9f8771),q);
             }
             Pave(0,-332,70,10,0,4.044f);
             Pave(0,-412,34,8,0,4.028f);
@@ -97,13 +96,28 @@ public sealed partial class BayIsland
             Pave(66,-433,132,6,90,4.024f);
             Pave(65,-276,91,8.99f,0,4.048f);
             Pave(27,-304,22,6,0,4.018f);
+            // The observatory closes the bend of the lane. Carry the
+            // paving round to the actual sill without consuming a new seed.
+            lane.Box(V(27,3.96f,-291.58f),V(6,.116f,2.84f),sand);
+            Flags(paving,V(27,4.018f,-291.58f),Quaternion.identity,6,2.84f);
+            lane.Box(V(30.4f,3.977f,-293),V(.8f,.167f,4.64f),sand);
+            Flags(paving,V(30.4f,4.061f,-293),Yaw(90),4.64f,.8f,true);
+            foreach(int s in signs)
+                lane.Box(V(28.52f,4.03f,-293+s*2.345f),V(4.97f,.034f,.094f),brass);
             Pave(-26,-308,16,4,0,4.016f);
             // Shopfronts, the town square mosaic and the original lectern path.
             foreach(int s in signs)
-                lane.Box(V(s*6.39f,4.026f,-348.17f),V(3.01f,.102f,38),bone);
+            {
+                lane.Box(V(s*6.39f,4.026f,-348.17f),V(3.01f,.102f,38),C(0xa9947c));
+                Flags(paving,V(s*6.39f,4.077f,-348.17f),Quaternion.identity,3.01f,38,true);
+                Runoff(paving,s);
+            }
             lane.Box(V(0,4.019f,-318),V(39,.038f,12.6f),sand);
             foreach(int s in signs)
                 lane.Box(V(s*13.83f,4.019f,-312),V(6.5f,.05f,3.11f),bone);
+            foreach(int s in signs)
+                Flags(paving,V(0,4.038f,-318+s*5.65f),Yaw(90),1.3f,39,true);
+            lane.surface=FinishID.Stone;
             Vector3 center=V(0,4.079f,-318);
             for(int i=0;i<48;i++)
             {
@@ -113,6 +127,7 @@ public sealed partial class BayIsland
                 foreach(float r in new[]{3.83f,5.03f})
                     lane.Box(center+Ring(a)*r,V(.124f*r,.022f,.14f),cider,q);
             }
+            DetailBatch(paving,"Cut limestone • raised courses",town,V(0,4,-345),238,false);
             lane.Finish("Honey-stone paving",town,paint,false,false);
 
             // A continuous route from the provincial highway. Use the actual

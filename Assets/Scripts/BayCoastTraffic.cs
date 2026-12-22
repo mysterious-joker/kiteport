@@ -268,7 +268,7 @@ public sealed partial class BayIsland
             // Watch the lane for a parked car or a driver still clearing the
             // box. The tangent is only useful for a few metres in a bend.
             if(near && Physics.SphereCast(p+Vector3.up*1.12f+dir*3.84f,.94f,dir,out var obstacle,
-                   turn==0?33:6,1,QueryTriggerInteraction.Ignore))
+                   turn==0?33:6,1|LivingBody.Mask,QueryTriggerInteraction.Ignore))
                 room=Min(room,obstacle.distance-1.5f);
             room=Max(0,Min(room,stop));
             float desired=Min(limit,Sqrt(room*8.4f));

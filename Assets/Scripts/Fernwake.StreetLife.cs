@@ -59,18 +59,38 @@ public sealed partial class Fernwake
         var jacket=new BayMesh();
         var hue=C(i switch{0=>0x29717a,1=>0xf9e5bb,2=>0xab6041,3=>0xb15478,4=>0x398695,_=>0x454361});
         var skin=C(i%3==0?0xbe794f:0xf3b693);
-        jacket.Pole(V(0,.826f,0),V(0,1.391f,0),.147f,.188f,hue,7);
-        jacket.Oval(V(0,1.609f,0),V(.129f,.167f,.144f),skin,7,4);
-        jacket.Oval(V(0,1.69f,-.021f),V(.142f,.14f,.157f),walnutWood,8,4);
-        for(int j=-1;j<=1;j+=2)
-            jacket.Pole(V(.145f*j,1.34f,0),V(.231f*j,.871f,.08f),.086f,.055f,hue,6);
+        // Three cheap, shared meshes per far guest. Keep face direction,
+        // elbows and a contrasting collar visible at the LOD hand-off.
+        var hair=i switch{0=>C(0x6a3425),1=>C(0x241c24),3=>C(0x3f2b30),5=>C(0x9b7e6a),_=>walnutWood};
+        var belt=Color.Lerp(hue,walnutWood,.47f);
+        jacket.Pole(V(0,.817f,0),V(0,1.06f,0),.178f,.152f,hue,8);
+        jacket.Pole(V(0,1.06f,0),V(0,1.407f,0),.152f,.174f,hue,8);
+        jacket.Pole(V(0,1.037f,0),V(0,1.074f,0),.16f,.162f,belt,8);
+        jacket.Pole(V(0,1.407f,0),V(0,1.505f,0),.174f,.064f,hue,8);
+        jacket.Pole(V(0,1.495f,0),V(0,1.635f,0),.063f,.057f,skin,7);
+        jacket.Oval(V(0,1.665f,.009f),V(.109f,.136f,.121f),skin,8,5);
+        jacket.Oval(V(0,1.728f,-.024f),V(.119f,.103f,.128f),hair,8,5);
+        jacket.Oval(V(0,1.651f,-.062f),V(.109f,.105f,.085f),hair,7,4);
+        if(i==2||i==5)jacket.Oval(V(0,1.539f,-.116f),V(.096f,.181f,.067f),hair,7,4);
+        if(i%2==1)jacket.Pole(V(0,1.423f,0),V(0,1.523f,0),.154f,.079f,C(0xdbb579),8);
+        for(int side=-1;side<=1;side+=2)
+        {
+            var elbow=V(.235f*side,1.118f,.023f);
+            var wrist=V(.222f*side,.892f,.119f);
+            jacket.Pole(V(.146f*side,1.39f,0),elbow,.083f,.065f,hue,6);
+            jacket.Pole(elbow,wrist,.064f,.052f,hue,6);
+            jacket.Oval(wrist+V(0,-.055f,.017f),V(.033f,.074f,.045f),skin,6,4);
+            jacket.Oval(V(.041f*side,1.66f,.117f),V(.012f,.012f,.005f),walnutWood,5,3);
+        }
         var person=distant[i]=jacket.Finish("Market silhouette",transform,bay.paint,false,false);
         var leg=new BayMesh();
-        leg.Pole(Vector3.zero,V(0,-.79f,0),.104f,.068f,bluePaint,6);
-        leg.Oval(V(0,-.816f,.034f),V(.072f,.063f,.113f),walnutWood,8,4);
+        leg.Pole(Vector3.zero,V(0,-.38f,.025f),.093f,.071f,bluePaint,7);
+        leg.Pole(V(0,-.38f,.025f),V(0,-.78f,0),.071f,.059f,bluePaint,7);
+        leg.Oval(V(0,-.816f,.05f),V(.069f,.063f,.138f),walnutWood,8,4);
         var pivot=leg.Finish("Stride",person,bay.paint,false,false);
         pivot.localPosition=V(-.098f,.88f,0);
         Instantiate(pivot,person).localPosition=V(.098f,.88f,0);
+        LivingBody.Person(person,true);
         return person;
     }
     void StreetTick(float dt)
@@ -152,9 +172,15 @@ public sealed partial class Fernwake
             var actor=path.far;
             if(!actor.gameObject.activeSelf)actor.gameObject.SetActive(true);
             actor.SetPositionAndRotation(pos,facing);
-            float s=path.moving?Sin(time*5.91f+path.phase)*23:0;
-            actor.GetChild(0).localRotation=Quaternion.Euler(s,0,0);
-            actor.GetChild(1).localRotation=Quaternion.Euler(-s,0,0);
+            float s=path.moving?Sin(time*5.91f+path.phase)*19:0;
+            float rock=.817f*Cos(s*Deg2Rad)+.064f;
+            for(int leg=0;leg<2;leg++)
+            {
+                var pivot=actor.GetChild(leg);
+                float tilt=leg==0?s:-s;
+                pivot.localPosition=V(leg==0?-.098f:.098f,rock+.05f*Sin(tilt*Deg2Rad),0);
+                pivot.localRotation=Quaternion.Euler(tilt,0,0);
+            }
         }
         for(int i=0;i<Faces;i++)if(walkers[i]!=null && castAt[i]==null)Toggle(walkers[i].actor.gameObject,false);
         soundscape?.Busking(dt,musician);

@@ -4,11 +4,10 @@ using static BayMesh;
 
 public sealed partial class Fernwake
 {
-    // Role numbers are shared with the routines in town. This factory has no
-    // fixed collision proxy. The baker, in particular, has a delivery route.
-    Figure Neighbor(int role,string name,Vector3 at,float yaw,float scale=1,bool resident=false,bool student=false,bool guest=false)
+    // Moving and stationary residents share the same attached collision rig.
+    Figure Neighbor(int role,string name,Vector3 at,float yaw,float scale=1,bool resident=false,bool student=false,bool guest=false,GuildFace guild=GuildFace.None)
     {
-        var p=new Figure(6,bay,lightInk,Cameo,role,resident,student,guest);
+        var p=new Figure(6,bay,lightInk,Cameo,role,resident,student,guest,guild);
         p.actor.name=name;
         p.actor.SetPositionAndRotation(at,Yaw(yaw));
         p.actor.localScale=Vector3.one*scale;
@@ -32,7 +31,7 @@ public sealed partial class Fernwake
                     float u=j/11f;
                     var start=V(role%2==0?.034f:-.035f,.082f+.057f*u,.092f-.069f*u);
                     var end=V(.088f*s,-.082f+.048f*u,-.078f-.017f*u);
-                    Strand(m,hair*(1+.161f*Sin(j*3)),.024f,.002f,start,
+                    Tress(m,hair*(1+.161f*Sin(j*3)),.024f,.002f,start,
                         V(.054f*s,.04f+.137f*u,.116f-.018f*u),V(.14f*s,.059f,.023f-.104f*u),end,10);
                 }
                 if(longHair)
@@ -41,18 +40,18 @@ public sealed partial class Fernwake
                     {
                         float u=j/8f;
                         var p=V(.104f*s*u,.027f,-.116f+.057f*u);
-                        Strand(m,hair*(.9f+.16f*Sin(7*j)),.031f,.003f,p,p+V(.016f*s,-.069f,-.109f),
+                        Tress(m,hair*(.9f+.16f*Sin(7*j)),.031f,.003f,p,p+V(.016f*s,-.069f,-.109f),
                             V(u*.111f*s,-.212f,-.146f),V(s*.103f*u,-.352f+.061f*Sin(j),-.189f),12);
                     }
                 }
                 if(traveller?role==5:role==0||role==7)
                 {
-                    Strand(m,hair,.012f,.002f,V(.003f*s,-.054f,.108f),V(.021f*s,-.056f,.116f),
+                    Tress(m,hair,.012f,.002f,V(.003f*s,-.054f,.108f),V(.021f*s,-.056f,.116f),
                         V(.04f*s,-.069f,.101f),V(.053f*s,-.044f,.083f),10);
                     for(int j=0;j<6;j++)
                     {
                         float u=j/5f;
-                        Strand(m,hair*(.93f+.09f*Cos(j)),.014f,.002f,
+                        Tress(m,hair*(.93f+.09f*Cos(j)),.014f,.002f,
                             V(.062f*u*s,-.092f+.028f*u,.095f-.029f*u),
                             V(.073f*u*s,-.115f,.083f),V(.043f*u*s,-.138f,.076f),V(.042f*u*s,-.177f+.041f*u,.101f),9);
                     }
@@ -64,7 +63,7 @@ public sealed partial class Fernwake
                     for(int j=0;j<7;j++)
                     {
                         float u=j/6f;
-                        Strand(m,Color.Lerp(hair,pearl,.11f*u),.013f,.004f,
+                        Tress(m,Color.Lerp(hair,pearl,.11f*u),.013f,.004f,
                             V(s*.075f,.107f-.082f*u,.067f),
                             V(s*.13f,.118f-.096f*u,.024f),V(s*.129f,.048f-.126f*u,-.106f),
                             V(s*.027f,.002f,-.141f),12,.64f);
@@ -88,7 +87,7 @@ public sealed partial class Fernwake
                 {
                     float w=i/10f;
                     var a=knot+V(.096f*w-.048f,.05f,0);
-                    Strand(m,Color.Lerp(hair,pearl,.067f*(i%3)),.012f,.005f,a,
+                    Tress(m,Color.Lerp(hair,pearl,.067f*(i%3)),.012f,.005f,a,
                         a+V(.044f,.049f,-.078f),a+V(-.06f,-.16f,-.077f),knot+V(0,-.052f,-.004f),13);
                 }
                 m.Pole(knot+V(-.095f,-.012f,.032f),knot+V(.095f,.037f,.023f),.004f,.003f,gold);
@@ -123,18 +122,37 @@ public sealed partial class Fernwake
         void TravellingCoat(BayMesh m)
         {
             Color scarf=role%3==0?rust:role%3==1?C(0x5fa095):C(0xc69c51);
-            Loft(m,scarf,0,24,.04f,Level(1.421f,.149f,.137f),Level(1.478f,.144f,.125f),
-                Level(1.547f,.086f,.094f));
-            float side=role%2==0?1:-1;
-            var p=V(.071f*side,1.46f,.123f);
-            var tail=V(-.067f*side,1.198f,.189f);
-            Strand(m,scarf,.052f,.041f,p,V(0,1.374f,.191f),V(-.039f*side,1.293f,.18f),tail,11,.41f);
-            for(int i=-2;i<=2;i++)
+            if(role is 1 or 2 or 5 or 7)
             {
-                var fringe=tail+V(.013f*i,0,0);
-                m.Pole(fringe,fringe+V(.009f*side,-.043f+.008f*Abs(i),.002f),.0045f,.002f,pearl,5);
+                Loft(m,scarf,0,24,.04f,Level(1.421f,.149f,.137f),Level(1.478f,.144f,.125f),
+                    Level(1.547f,.086f,.094f));
+                float side=role%2==0?1:-1;
+                var p=V(.071f*side,1.46f,.123f);
+                var tail=V(-.067f*side,1.198f,.189f);
+                Strand(m,scarf,.052f,.041f,p,V(0,1.374f,.191f),V(-.039f*side,1.293f,.18f),tail,11,.41f);
+                for(int i=-2;i<=2;i++)
+                {
+                    var fringe=tail+V(.013f*i,0,0);
+                    m.Pole(fringe,fringe+V(.009f*side,-.043f+.008f*Abs(i),.002f),.0045f,.002f,pearl,5);
+                }
+                Jewel(m,p,V(.018f,.018f,.018f),gold);
             }
-            Jewel(m,p,V(.018f,.018f,.018f),gold);
+            else
+            {
+                var jacket=Color.Lerp(cloth,ink,.34f);
+                var piping=Color.Lerp(cloth,pearl,.4f);
+                Loft(m,jacket,0,24,.018f,Level(1.427f,.129f,.112f),Level(1.459f,.128f,.109f),
+                    Level(1.522f,.073f,.083f));
+                Loft(m,piping,0,24,0,Level(1.515f,.083f,.089f),Level(1.523f,.074f,.083f));
+                foreach(int side in both)
+                {
+                    var at=V(.072f*side,1.483f,.092f);
+                    Strand(m,jacket,.043f,.008f,at,V(.185f*side,1.418f,.158f),V(.091f*side,1.293f,.19f),
+                        V(.012f*side,1.175f,.152f),12,.4f);
+                }
+                for(int i=0;i<4;i++)
+                    m.Oval(V(0,1.139f+i*.07f,.142f+.011f*i),V(.008f,.008f,.004f),piping,7,4);
+            }
             var border=Color.Lerp(cloth,ink,.31f);
             var stitching=Color.Lerp(cloth,pearl,.32f);
             Loft(m,border,0,28,.023f,Level(.818f,.201f,.152f),Level(.841f,.203f,.154f));
@@ -157,18 +175,82 @@ public sealed partial class Fernwake
                 }
             }
         }
+        // Curved bib and apron. Gather the skirt into the waistband and
+        // leave the back open for a walking stride. Binding follows the folds.
+        void Apron(BayMesh m,Color fabric)
+        {
+            var thread=Color.Lerp(fabric,pearl,.32f);
+            var border=Color.Lerp(fabric,ink,.26f);
+            float length=role==4?.234f:.307f;
+            Vector3 Pattern(float u,float h)
+            {
+                float a=u*1.54f;
+                float opening=.039f*h;
+                float fold=.011f*Sin(15*u+1.9f*h)*h;
+                return V(Sin(a)*(.192f+opening+fold),1.022f-length*h+h*.016f*Cos(a*3),
+                    Cos(a)*(.16f+opening*1.72f+fold)+.009f);
+            }
+            for(int i=0;i<=24;i++)
+            for(int j=0;j<=8;j++)
+            {
+                float u=i/12f-1,t=j/8f;
+                var normal=Vector3.Cross(Pattern(u,t+.01f)-Pattern(u,t-.01f),Pattern(u+.01f,t)-Pattern(u-.01f,t)).normalized;
+                int k=m.Point(Pattern(u,t),normal,j==8||i==0||i==24?border:fabric);
+                if(i>0&&j>0)m.Quad(k-10,k-9,k,k-1);
+                if(j==8&&i>0)m.Pole(Pattern(u-1f/12,.946f),Pattern(u,.946f),.002f,.002f,thread,5);
+            }
+            Loft(m,border,0,28,.01f,Level(.989f,.203f,.174f),Level(1.033f,.193f,.168f));
+            Vector3 Bib(float u,float h)
+            {
+                float drape=Sin(h*PI);
+                return V((.136f-.041f*h+.007f*drape)*u,1.008f+.359f*h+.012f*h*u*u,
+                    .171f-.033f*u*u+.005f*Sin(h*3*PI)+.004f*Sin(4*PI*u)*drape);
+            }
+            for(int i=0;i<=16;i++)
+            for(int j=0;j<=8;j++)
+            {
+                float u=i/8f-1,t=j/8f;
+                var normal=Vector3.Cross(Bib(u+.01f,t)-Bib(u-.01f,t),Bib(u,t+.01f)-Bib(u,t-.01f)).normalized;
+                int k=m.Point(Bib(u,t),normal,j==8||i==0||i==16?border:fabric);
+                if(i>0&&j>0)m.Quad(k-10,k-1,k,k-9);
+            }
+            foreach(int s in both)
+            {
+                var end=Bib(.86f*s,.974f);
+                Strand(m,border,.014f,.014f,end,V(.123f*s,1.399f,.139f),
+                    V(.104f*s,1.503f,.087f),V(.111f*s,1.5f,-.044f));
+                m.Oval(end+Vector3.forward*.014f,V(.007f,.007f,.004f),gold,8,5);
+                Strand(m,border,.014f,.014f,V(.111f*s,1.5f,-.044f),V(.138f*s,1.438f,-.137f),
+                    V(.086f*s,1.24f,-.155f),V(-.041f*s,1.021f,-.148f));
+                Strand(m,fabric,.018f,.007f,V(0,1.017f,-.165f),V(s*.133f,.963f,-.232f),
+                    V(s*.092f,.86f,-.188f),V(s*.054f,.762f,-.21f));
+            }
+            m.Box(V(-.022f,1.16f,.179f),V(.111f,.091f,.005f),border);
+            m.Box(V(-.022f,1.202f,.182f),V(.114f,.009f,.004f),thread);
+            if(role==1)
+            {
+                // Ada's flour-dusted pocket, with a wooden scoring knife.
+                m.Pole(V(-.044f,1.204f,.177f),V(-.067f,1.267f,.18f),.01f,.011f,C(0x512c1c),10);
+                m.Oval(V(-.067f,1.267f,.18f),Vector3.one*.011f,gold,8,5);
+                for(int i=0;i<9;i++)
+                    m.Oval(V(-.019f+.013f*Sin(i*4),1.131f+.005f*i,.182f),V(.007f,.004f,.001f),
+                        Color.Lerp(fabric,snow,.36f+.07f*Sin(i)),6,4);
+            }
+            if(role==4)
+            {
+                var p=V(-.021f,1.133f,.184f);
+                m.Pole(p,p+V(.006f,.048f,0),.0037f,.002f,C(0x517677),6);
+                m.Oval(p+V(.007f,.048f,0),V(.009f,.012f,.002f),C(0x517677),9,5);
+            }
+        }
+
         void AtWork(BayMesh m)
         {
             Color leather=C(0x753a2b);
             if(role==1||role==2||role==4)
             {
                 var linen=role==1?leather:role==2?C(0xe1cf8b):snow;
-                Loft(m,linen,0,30,.023f,Level(.722f,.243f,.226f),
-                    Level(.941f,.221f,.163f),Level(1.012f,.174f,.151f));
-                m.Face(V(-.111f,1.007f,.168f),V(.111f,1.007f,.168f),V(.108f,1.383f,.164f),V(-.108f,1.383f,.164f),linen);
-                foreach(int s in both)Strand(m,linen,.014f,.014f,V(.109f*s,1.364f,.169f),V(.133f*s,1.399f,.139f),
-                    V(.104f*s,1.497f,.087f),V(.111f*s,1.509f,-.044f));
-                m.Box(V(-.035f,1.161f,.172f),V(.12f,.096f,.004f),Color.Lerp(linen,ink,.21f));
+                Apron(m,linen);
                 if(role==2)for(int j=0;j<4;j++)
                 {
                     var tip=V(-.095f+.033f*j,1.256f+.034f*Cos(j*13),.182f);

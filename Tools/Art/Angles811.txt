@@ -1,0 +1,11 @@
+view FernReturn 21.17 3.64 21.5 20.92 4.13 .5 60
+view UpperLanding 13.25 10.52 49.26 25 11.52 56.3 59
+view VillageBank 8 5.65 -360 6 6 -327 61
+view Headland -6 5.68 -363 11 9 -383 63
+view BlackRoad 951 6.87 -574.5 1090 66 -669 63
+view SteelSlope 1077 36 -685 1310 143 -879 61
+view DryRiver -1282 17.6 -1340 -1266 18 -1360 61
+view MillRoad -1334 15.58 499 -1310 24 545 61
+view GateGarden -440 10.66 -835 -447 11 -790 60
+view RoofShift -1507 11.3 -1060 -1514 13 -1100 61
+view BackStreet -1002 6.8 -572 -1030 14 -567 65

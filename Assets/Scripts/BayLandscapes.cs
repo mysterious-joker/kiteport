@@ -57,8 +57,9 @@ public sealed partial class BayIsland
         }
         for(int i=0;i<13;i++)
         {
-            var p=Ground(19,31+i*1.6f);
-            for(int k=0;k<3;k++)
+            if(i<4 || i>=11)continue;
+            var p=Ground(19.9f,31+i*1.6f);
+            for(int k=0;k<2;k++)
             {
                 var pt=p+V(-k*.45f,-2.18f*k,0);
                 b.Oval(pt-V(0,1.8f,0),V(1.93f,2.29f,2.12f),C(0xa8886a),9,6,.26f);
@@ -73,7 +74,7 @@ public sealed partial class BayIsland
         for(int j=-4;j<33;j++)
         {
             var p=Ground(19.7f,j);
-            if(Abs(j-24)<3)continue;
+            if(Abs(j-24)<3 || j>=27)continue;
             if(j<30)
             {
                 for(int k=0;k<6;k++)
@@ -85,13 +86,8 @@ public sealed partial class BayIsland
                 if(j%4==0)
                 {
                     var hedge=V(18.46f,2.47f,j);
-                    town.Box(hedge,V(1.02f,.48f,2.26f),timber);
-                    for(int l=0;l<9;l++)
-                    {
-                        var sprig=hedge+V(R(-.42f,.33f),R(.24f,.58f),R(-1,1));
-                        town.Oval(sprig,V(.38f,.32f,.39f),C(0x5b962d),8,4,.23f,.14f);
-                        town.Oval(sprig+Vector3.up*.26f,Vector3.one*.147f,l%2==0?C(0xff759d):gold,6,4);
-                    }
+                    if(j!=4)QuayBed(town,hedge,2.24f,j+6);
+                    for(int l=0;l<27;l++)R();
                 }
             }
             town.Box(p-Vector3.up*1.92f,V(1.24f,3.72f,1.02f),C(0xb09278));
@@ -102,14 +98,11 @@ public sealed partial class BayIsland
                 town.Pole(p,p+Vector3.up*.92f,.1f,.074f,tile,8);
                 town.Oval(p+Vector3.up*.92f,Vector3.one*.12f,gold,8,4);
             }
-            if(Abs(j+.5f-24)>2.6f)
+            if(Abs(j+.5f-24)>2.6f && (j<2||j>3))
                 town.Pole(p+Vector3.up*.79f,Ground(19.7f,j+1)+Vector3.up*.79f,.047f,.047f,timber);
         }
-        for(int i=0;i<2;i++)
-        {
-            float z=i==0?9.9f:30.4f;
-            Block(root,Ground(19.7f,z)+V(0,.4f,0),V(.26f,.82f,i==0?22.7f:6.6f));
-        }
+        Block(root,V(19.7f,2.55f,.27f),V(.26f,.82f,3.46f));
+        Block(root,V(19.7f,2.55f,12.65f),V(.26f,.82f,17.3f));
         for(int j=0;j<2;j++)
         {
             float len=j==0?25:3;
@@ -140,19 +133,40 @@ public sealed partial class BayIsland
                 town.Face(start,end,tip,tip,j%3==0?gold:j%3==1?copper:tile);
             }
         }
-        // A fountain in the lane between the two rows of shops.
-        var f=Ground(31.2f,14);
-        town.Pole(f,f+Vector3.up*.62f,1.68f,1.72f,plaster,22);
-        town.Pole(f+Vector3.up*.64f,f+Vector3.up*.67f,1.53f,1.53f,C(0x51dedb),22);
-        town.Pole(f,f+Vector3.up*2.14f,.42f,.22f,trim,12);
-        town.Pole(f+Vector3.up*1.47f,f+Vector3.up*1.7f,.48f,1.05f,tile,18);
-        town.Oval(f+Vector3.up*2.26f,Vector3.one*.27f,gold);
-        for(int i=0;i<10;i++)
-        {
-            var d=Ring(i*PI*.2f);
-            town.Pole(f+d+Vector3.up*1.7f,f+d*1.3f+Vector3.up*.65f,.054f,.038f,C(0x98eef3));
+        // A scallop cistern fed from Wildflower’s rear wall. The return
+        // pavement is only 3.3 m wide after the back rooms were built.
+        var f=Ground(25.7f,11.1f)+V(4.598f,0,2.29f);
+        var lip=C(0xd6ae77);var wet=C(0x28515b);var water=C(0x4faeab);
+        Vector3 Shell(float a,float r,float y)=>f+V(.622f*Cos(a)*r,y,.903f*Sin(a)*r);
+        town.Box(f+V(.062f,1.21f,0),V(.13f,2.36f,1.87f),lagoon);
+        for(int j=-5;j<=5;j++) {
+            float a=j*.256f;
+            Vector3 petal=f+V(.159f,1.28f+.99f*Cos(a),.832f*Sin(a));
+            town.Pole(f+V(.183f,1.225f,0),petal,.006f,.086f,j%2==0?tile:wet,8);
+            town.Pole(petal,petal+V(.022f,.077f,0),.094f,.072f,lip,9);
         }
-        Block(root,f+Vector3.up*.32f,V(2.9f,.62f,2.9f));
+        for(int i=0;i<24;i++) {
+            float a=(i-12)*PI/24,b=(i-11)*PI/24;
+            var foot=Shell(a,.88f,-.54f);var next=Shell(b,.88f,-.54f);
+            var r=Shell(a,1,.746f);var t=Shell(b,1,.746f);
+            town.Face(foot,r,t,next,i%4==1?C(0xc8b089):C(0xd9c59d));
+            town.Pole(r,t,.073f,.073f,lip,8);
+            town.Pole(Shell(a,.98f,.62f),Shell(b,.98f,.62f),.041f,.041f,wet,7);
+            town.Face(Shell(0,0,.71f),Shell(b,1,.71f),Shell(a,1,.71f),Shell(a,1,.71f),water);
+        }
+        foreach(int side in new[]{-1,1}) {
+            var pier=f+V(.108f,.17f,.929f*side);
+            town.Box(pier+V(0,.972f,0),V(.216f,2.34f,.108f),trim);
+            town.Box(pier+V(0,2.14f,0),V(.31f,.118f,.23f),lip);
+        }
+        town.Oval(f+V(.197f,1.36f,0),V(.133f,.176f,.17f),gold,16,7);
+        town.Pole(f+V(.205f,1.36f,0),f+V(.382f,1.36f,0),.074f,.053f,lip,12);
+        Vector3 Flow(float u)=>f+V(.38f+.119f*u,1.36f-.652f*u*u,0);
+        for(int k=0;k<10;k++)town.Pole(Flow(.1f*k),Flow(.1f*(k+1)),.018f,.016f,C(0xbeeff0),6);
+        for(int k=0;k<18;k++)
+            town.Pole(Flow(1)+Ring(k*PI/9)*.081f,Flow(1)+Ring((k+1)*PI/9)*.081f,.009f,.007f,trim,5);
+        Block(root,f+V(.31f,.165f,0),V(.66f,1.23f,1.84f));
+        Block(root,f+V(.1f,1.52f,0),V(.216f,1.65f,1.97f));
     }
 
     void Blossom(BayMesh b,Vector3 p,float h)
@@ -321,6 +335,7 @@ public sealed partial class BayIsland
         wing.Pole(V(0,0,-.27f),V(0,0,-.52f),.043f,.167f,gold,5);
         for(int i=-1;i<=1;i+=2) wing.Oval(V(.089f*i,.07f,.17f),Vector3.one*.032f,C(0x242f36),6,4);
         fish[0]=wing.Finish("Mandarin fish",root,paint,false,false);
+        LivingBody.Attach(fish[0],Vector3.zero,.125f,.72f,2,true,true);
         for(int i=1;i<fish.Length;i++)fish[i]=Object.Instantiate(fish[0],root);
         for(int i=0;i<steam.Length;i++)steam[i]=Object.Instantiate(mist[0],root);
     }

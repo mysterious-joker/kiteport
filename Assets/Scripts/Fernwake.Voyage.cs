@@ -41,8 +41,17 @@ public sealed partial class Fernwake
         return contacts>=3;
     }
 
+    static bool TouchesLiving(Vector3 p,Quaternion q,int kind)
+    {
+        bool sea=kind==2;
+        float high=sea?.5f:kind==3?1.06f:.77f;
+        return Physics.CheckBox(p+q*V(0,high,0),V(sea?1.03f:1.008f,high+.06f,sea?2.46f:CoastCar.Fleet[kind].length-.08f),
+            q,LivingBody.Mask,QueryTriggerInteraction.Ignore);
+    }
+
     bool Blocked(Vector3 p,Quaternion q,int kind)
     {
+        if(TouchesLiving(p,q,kind))return true;
         if(kind==2)
             return Physics.CheckBox(p+V(0,.78f,0),V(1.02f,.52f,2.5f),q,WorldMask,QueryTriggerInteraction.Ignore);
         // Trim the corners of the swept volume and clear kerbs. A full-height
@@ -186,7 +195,7 @@ public sealed partial class Fernwake
             var at=position+Yaw(angle)*offset;
             if(!RoadFloor(at,out var floor,model) || Abs(floor.point.y-position.y)>(Offroad?1.73f:1.16f))continue;
             var p=floor.point;
-            if(Physics.CheckCapsule(p+V(0,.37f,0),p+V(0,1.21f,0),.32f,ObstacleMask,
+            if(Physics.CheckCapsule(p+V(0,.37f,0),p+V(0,1.21f,0),.32f,ObstacleMask|LivingBody.Mask,
                                     QueryTriggerInteraction.Ignore))continue;
             if(Physics.Linecast(position+Vector3.up,p+Vector3.up,ObstacleMask,QueryTriggerInteraction.Ignore))continue;
             exit=p;return true;
@@ -430,6 +439,12 @@ public sealed partial class Fernwake
                 valid=false;
             }
             else valid=false;
+            // Stop short rather than bouncing off a pedestrian. The tight swept
+            // hull is evaluated at substeps <= 32 cm, even during a boost.
+            if(valid && TouchesLiving(next,rot,model)){
+                mph=0;driftAngle=0;
+                break;
+            }
             if(!valid || Blocked(next,rot,model))
             {
                 // Unwind against the actual blocked direction rather than

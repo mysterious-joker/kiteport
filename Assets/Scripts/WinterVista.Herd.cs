@@ -149,6 +149,9 @@ sealed partial class WinterVista
         }
         deer=body.Finish("Twelve branches",root,paint);
         deer.SetPositionAndRotation(Snare,Yaw(135));
+        var stagHit=LivingBody.Attach(deer,V(0,1.06f,0),.293f,1.42f);
+        stagHit.Add(V(0,1.52f,.607f),.19f,1.01f,1);
+        foreach(int s in new[]{-1,1})stagHit.Add(V(0,.52f,.44f*s),.127f,1.05f,1);
         for(int i=0;i<4;i++)
         {
             var leg=new BayMesh();

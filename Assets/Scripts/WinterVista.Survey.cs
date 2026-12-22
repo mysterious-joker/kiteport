@@ -64,7 +64,7 @@ sealed partial class WinterVista
             pieces.Oval(rock,V(2.73f,h,2.44f),steel,8,6,.25f);
             pieces.Oval(rock+up*h*.74f,V(2.01f,h*.38f,2.06f),snow,7,5,.26f);
             Stop(rock+up*h*.45f,V(4.16f,h*1.2f,3.65f));
-            if(j<30)BayIsland.WinterPines(pieces,Ground(x+2,z-17),8+j*.13f);
+            if(j<30)Cedar(Ground(x+2,z-17),8+j*.13f,j,81*j);
         }
         // A second cot at camp, hand-forged picks on hooks and the
         // soup bowl, left within reach of the damaged register.

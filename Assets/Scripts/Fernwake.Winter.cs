@@ -66,11 +66,11 @@ public sealed partial class Fernwake
                     var b=H(.068f,.048f+.132f*t,.155f-.078f*t);
                     var c=H(.132f,.061f+.063f*t,.085f-.116f*t);
                     var d=H(.112f,-.008f+.051f*t,-.035f-.073f*t);
-                    Strand(m,Color.Lerp(hair,warm,.17f+.115f*Sin(j*2)),.016f,.012f,a,b,c,d,16);
+                    Tress(m,Color.Lerp(hair,warm,.17f+.115f*Sin(j*2)),.016f,.012f,a,b,c,d,16);
                     if(j%3==0)
                     {
                         var edge=V(s*.007f,.006f,.013f);
-                        Strand(m,warm,.0011f,.0005f,a+edge,b+edge,c+edge,d+edge,16);
+                        Tress(m,warm,.0011f,.0005f,a+edge,b+edge,c+edge,d+edge,16);
                     }
                 }
                 // Loose frost-lit curls taper toward the brows, following the hairline.
@@ -81,8 +81,8 @@ public sealed partial class Fernwake
                     var mid=H(.018f+.057f*k,.088f,.151f-.018f*k);
                     var curl=H(.014f+a+.078f*k,.043f+.011f*Sin(5*k),.127f-.02f*k);
                     var end=H(.037f+.062f*k,.052f-.053f*k*k+.008f*Sin(9*k),.111f-.039f*k*k);
-                    Strand(m,Color.Lerp(hair,warm,.086f+.18f*k),.0145f,.00033f,start,mid,curl,end,24,.59f);
-                    if(j%2==0)Strand(m,warm,.001f,.00015f,start,mid+V(0,0,.013f),curl+V(0,0,.008f),end,19);
+                    Tress(m,Color.Lerp(hair,warm,.086f+.18f*k),.0145f,.00033f,start,mid,curl,end,24,.59f);
+                    if(j%2==0)Tress(m,warm,.001f,.00015f,start,mid+V(0,0,.013f),curl+V(0,0,.008f),end,19);
                 }
                 // Falling locks sit outside the eyelash silhouette.
                 for(int i=0;i<4;i++)
@@ -90,7 +90,7 @@ public sealed partial class Fernwake
                     var p=H(.094f+i*.004f,.052f,.07f-i*.01f);
                     var q=H(.134f,-.006f,.064f);
                     var d=H(.105f,-.079f,.043f+i*.008f);
-                    Strand(m,i==2?warm:hair,.012f,.0008f,p,q,H(.097f,-.027f,.099f),d,17);
+                    Tress(m,i==2?warm:hair,.012f,.0008f,p,q,H(.097f,-.027f,.099f),d,17);
                 }
                 m.Oval(H(.115f,-.032f,-.057f),V(.041f,.042f,.045f),port,20,12);
                 Jewel(m,H(.133f,-.029f,-.019f),V(.014f,.015f,.009f),lake);
@@ -155,26 +155,63 @@ public sealed partial class Fernwake
                 var wrist=s<0?X(.159f,.954f,.171f):X(.229f,1.004f,.247f);
                 var axis=(wrist-elbow).normalized;
                 sleeve.Oval(shoulder,V(.081f,.083f,.086f),cloth,16,10);
-                Strand(sleeve,blue,.085f,.064f,shoulder,X(.221f,1.376f,.019f),
-                    X(.238f,1.212f,0),elbow,14,.98f);
+                SewSleeve(sleeve,shoulder,elbow,.083f,.063f,blue,s,false);
                 sleeve.Oval(elbow,Vector3.one*.063f,blue,15,10);
-                Strand(sleeve,cloth,.063f,.045f,elbow,elbow+axis*.09f,wrist-axis*.097f,wrist,12,1);
+                SewSleeve(sleeve,elbow,wrist,.063f,.047f,cloth,s,true);
+                var seam=wrist-axis*.063f+X(.052f,0,0);
+                Strand(sleeve,lilac,.004f,.002f,elbow+X(.061f,0,0),elbow+axis*.08f+X(.079f,0,0),
+                    seam-axis*.047f,seam,9);
                 sleeve.Pole(wrist-axis*.071f,wrist,.055f,.058f,deep,20);
                 for(int j=0;j<2;j++)sleeve.Pole(wrist-axis*(.068f*j+.004f),wrist-axis*(.068f*j-.004f),
                     .059f,.059f,gold,22);
                 var palm=wrist+axis*.066f;
-                sleeve.Oval(palm,V(.057f,.047f,.075f),port,20,12);
-                sleeve.Oval(palm+X(-.049f,.016f,.007f),V(.021f,.028f,.042f),port,14,9);
+                sleeve.Pole(wrist,palm,.042f,.05f,port,16);
+                sleeve.Oval(palm,V(.052f,.057f,.073f),port,20,12);
+                sleeve.Oval(palm+X(-.044f,.016f,.007f),V(.027f,.027f,.046f),port,14,9);
+                for(int k=0;k<14;k++)
+                {
+                    float a=k*PI/7;
+                    var edge=Vector3.Cross(axis,Vector3.right).normalized;
+                    var across=Vector3.Cross(edge,axis).normalized;
+                    var fleece=wrist-axis*.009f+(edge*Sin(a)+across*Cos(a))*.054f;
+                    sleeve.Oval(fleece,V(.013f,.013f,.016f),k%3==0?moon:snow,9,5);
+                }
                 sleeve.Pole(wrist-axis*.041f,wrist-axis*.002f,.059f,.061f,snow,18);
                 for(int j=0;j<3;j++)
                     sleeve.Pole(palm+X(.042f,-.021f,.012f*j),palm+X(.051f,.022f,.012f*j),.0029f,.0029f,gold,6);
             }
             // An oilskin field pocket holds a gilded sounding fork and a
             // calibrated ice pin. The two tines have different coloured tips.
-            var pouch=V(-.057f,.819f,.158f);
-            m.Oval(pouch,V(.128f,.116f,.053f),C(0x795343),23,14);
-            m.Oval(pouch+V(.001f,.044f,.011f),V(.129f,.061f,.062f),C(0xb76a4b),24,14);
+            var pouch=V(-.068f,.845f,.165f);
+            var hide=C(0x674033);var flap=C(0x995139);
+            Loft(m,hide,pouch.x,28,.008f,Level(.745f,.052f,.027f,.157f),
+                Level(.763f,.103f,.048f,.161f),Level(.814f,.123f,.053f,.168f),
+                Level(.915f,.126f,.05f,.166f),Level(.939f,.111f,.032f,.165f),
+                Level(.936f,.109f,.03f,.165f),Level(.909f,.105f,.028f,.166f));
+            Loft(m,flap,pouch.x,28,.008f,Level(.842f,.114f,.049f,.178f),
+                Level(.86f,.125f,.055f,.176f),Level(.921f,.13f,.056f,.169f),
+                Level(.94f,.114f,.034f,.165f));
+            foreach(int s in both)
+            {
+                var top=V(pouch.x+.072f*s,1.043f,.111f);
+                Strand(m,hide,.017f,.017f,top,top+V(.037f,.007f,.033f),pouch+V(.062f*s,.122f,.035f),
+                    pouch+V(.062f*s,.067f,.037f),10,.5f);
+                m.Oval(pouch+V(.062f*s,.071f,.059f),V(.005f,.005f,.004f),gold,8,5);
+            }
             Jewel(m,pouch+V(0,.003f,.065f),V(.019f,.022f,.011f),gold);
+            foreach(int s in both)
+            {
+                var tab=pouch+V(s*.063f,.052f,.046f);
+                Strand(m,C(0x764538),.012f,.01f,tab,tab+V(.019f,-.009f,.024f),
+                    tab+V(.023f,-.114f,.011f),tab+V(.023f,-.132f,-.026f));
+                m.Oval(tab+V(.013f,-.051f,.013f),V(.005f,.006f,.004f),gold,8,5);
+            }
+            for(int j=-7;j<=7;j++)
+            {
+                float t=j/7f,x=t*.094f,y=.032f*t*t;
+                var seam=pouch+V(x,.014f+y*.015f,.067f-.016f*t*t);
+                m.Pole(seam,seam+V(.007f,.004f*t,0),.0017f,.0017f,pearl,5);
+            }
             foreach(int d in both)
             {
                 var a=pouch+V(.05f+d*.018f,.087f,0);
@@ -185,9 +222,16 @@ public sealed partial class Fernwake
             Loft(m,blue,0,40,.012f,Level(.869f,.189f,.139f),Level(.986f,.157f,.13f),
                 Level(1.09f,.138f,.119f),Level(1.176f,.149f,.125f),Level(1.285f,.174f,.149f,.009f),
                 Level(1.384f,.194f,.122f),Level(1.459f,.178f,.103f),Level(1.495f,.074f,.068f));
-            Loft(m,skin,0,28,0,Level(1.439f,.073f,.072f),Level(1.527f,.051f,.055f),Level(1.636f,.056f,.059f));
-            Loft(m,deep,0,32,0,Level(1.449f,.122f,.107f),Level(1.501f,.075f,.074f),Level(1.532f,.063f,.062f));
-            Loft(m,gold,0,32,0,Level(1.514f,.071f,.068f),Level(1.521f,.069f,.067f));
+            Loft(m,skin*.95f,0,28,0,Level(1.439f,.073f,.072f),Level(1.527f,.053f,.056f),
+                Level(1.591f,.059f,.058f,.004f),Level(1.628f,.063f,.062f,.004f));
+            Loft(m,deep,0,40,0,Level(1.446f,.159f,.125f),Level(1.463f,.134f,.115f),
+                Level(1.498f,.087f,.085f),Level(1.53f,.067f,.067f),Level(1.536f,.059f,.059f),
+                Level(1.531f,.05f,.049f));
+            Loft(m,gold,0,40,0,Level(1.514f,.079f,.077f),Level(1.521f,.075f,.074f));
+            Loft(m,lilac,0,40,0,Level(1.486f,.107f,.1f),Level(1.492f,.096f,.092f));
+            var frostPin=V(0,1.452f,.124f);
+            Stitch(m,frostPin,.031f,moon);
+            Jewel(m,frostPin+Vector3.forward*.006f,V(.011f,.014f,.008f),lake);
             Loft(m,deep,0,36,0,Level(1.014f,.165f,.14f),Level(1.077f,.156f,.133f));
             Jewel(m,V(0,1.048f,.136f),V(.041f,.052f,.017f),gold);
             Jewel(m,V(0,1.048f,.149f),V(.026f,.038f,.011f),lake);
@@ -196,7 +240,14 @@ public sealed partial class Fernwake
                 Vector3 X(float x,float y,float z)=>V(x*s,y,z);
                 // Dense collar of ivory feathers tipped with lavender.
                 var a=X(.121f,1.461f,-.029f);var d=V(0,1.335f,.158f);
-                Strand(m,snow,.087f,.038f,a,X(.256f,1.48f,.014f),X(.152f,1.303f,.179f),d,18);
+                Strand(m,snow,.071f,.036f,a,X(.256f,1.48f,.014f),X(.152f,1.303f,.179f),d,18);
+                for(int k=0;k<15;k++)
+                {
+                    float t=k/14f,angle=1.59f*t;
+                    var basePoint=X(.195f*Sin(angle),1.343f+.111f*t*t,.159f*Cos(angle)+.012f);
+                    Strand(m,k%3==1?moon:snow,.021f,.002f,basePoint,basePoint+X(.007f,.028f,.007f),
+                        basePoint+X(.02f,.042f,.004f),basePoint+X(.029f,.046f+.007f*Sin(k*4),-.014f),7,.5f);
+                }
                 for(int j=0;j<30;j++)
                 {
                     float u=j/29f,theta=u*PI*.79f;
@@ -227,10 +278,10 @@ public sealed partial class Fernwake
                     float a=j*2.4f;
                     var start=V(.015f*Cos(a),0,.013f*Sin(a));
                     var middle=V(.047f*side+.029f*Cos(a),-.067f,.055f+.025f*Sin(a));
-                    Strand(tail,j%3==1?hair*1.23f:hair,.014f,.019f,start,start+V(.01f*side,-.033f,-.02f),
+                    Tress(tail,j%3==1?hair*1.23f:hair,.014f,.019f,start,start+V(.01f*side,-.033f,-.02f),
                         middle+V(.031f*side,.012f,-.051f),middle,15);
                     tail.Oval(middle,Vector3.one*.0192f,j%3==1?hair*1.23f:hair,16,9);
-                    Strand(tail,j%3==1?hair*1.23f:hair,.019f,.0007f,middle,middle+V(-.014f*side,-.008f,.022f),
+                    Tress(tail,j%3==1?hair*1.23f:hair,.019f,.0007f,middle,middle+V(-.014f*side,-.008f,.022f),
                         middle+V(-.019f*side,-.026f,.044f),middle+V(-.021f*side,.009f+.006f*Sin(a),.068f),16);
                 }
                 var t=tail.Finish("Ribbon curls",head,finish);
@@ -271,9 +322,6 @@ public sealed partial class Fernwake
             train=cloak.Finish("Snowdrop mantle",body,finish);
             train.localPosition=V(0,1.407f,-.008f);
             previousBearing=actor.eulerAngles.y;
-            skinRenderer=head.GetComponent<MeshRenderer>();
-            lipRenderer=mouth.GetComponent<MeshRenderer>();
-            expression=new MaterialPropertyBlock();
         }
 
         MaterialPropertyBlock expression;
@@ -290,9 +338,10 @@ public sealed partial class Fernwake
 
         public void Smile(float smile,float say)
         {
-            expression.SetVector("_StoryPose",new Vector4(smile,say,0,1));
+            if(veyRig!=null){VeyExpression(smile,say);return;}
+            expression.SetVector("_StoryPose",new Vector4(smile,say,0,MouthLine));
             skinRenderer.SetPropertyBlock(expression);
-            expression.SetVector("_StoryPose",new Vector4(smile,say,1,1));
+            expression.SetVector("_StoryPose",new Vector4(smile,say,1,MouthLine));
             lipRenderer.SetPropertyBlock(expression);
         }
 

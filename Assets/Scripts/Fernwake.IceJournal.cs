@@ -65,7 +65,7 @@ public sealed partial class Fernwake
         string line=Pair($"{count} of 3 frost flowers. The vane catches a different hollow stem at each turn. Match both sides of the recording, then try the horn under the red tent.",
             $"已结出 {count} 朵霜花，最多三朵。风标每转一格，风就吹进另一根空心花茎。配好刻筒两侧的花纹，再回红帐篷试奏。");
         string left=Pair("Turn left","左转"),right=Pair("Turn right","右转");
-        if(CanWeave && (progress.frostNotes&1)!=0 && count!=(i==0?3:2))Ask(title,line,Turn,left,right,Pair("Weave wind  /  12","织风  /  12 灵力"));
+        if(CanWeave && (developerMode || (progress.frostNotes&1)!=0) && count!=(i==0?3:2))Ask(title,line,Turn,left,right,FreeCasting?Pair("Weave wind  /  Free","织风  /  免消耗"):Pair("Weave wind  /  12","织风  /  12 灵力"));
         else Ask(title,line,Turn,left,right);
     }
     void TestFlowers()
@@ -108,7 +108,7 @@ public sealed partial class Fernwake
             else progress.starWheel=(progress.starWheel+(i==0?1:3))%4;
             Save();Chime();
             Notice(Pair("E    Check the two red eyes","E    核对两只红眼"));
-        },Pair("Quarter turn right","右转四分之一圈"),refract?Pair("Refract  /  12","折光  /  12 灵力"):Pair("Quarter turn left","左转四分之一圈"),Pair("Release the hammer","放开钟锤"));
+        },Pair("Quarter turn right","右转四分之一圈"),refract?(FreeCasting?Pair("Refract  /  Free","折光  /  免消耗"):Pair("Refract  /  12","折光  /  12 灵力")):Pair("Quarter turn left","左转四分之一圈"),Pair("Release the hammer","放开钟锤"));
     }
     void RingSeats()
     {

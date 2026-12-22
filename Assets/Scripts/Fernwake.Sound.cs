@@ -20,6 +20,7 @@ public sealed partial class Fernwake
     void LateUpdate() => soundscape?.Schedule();
     void OnDestroy()
     {
+        DetachDeveloperInput();
         soundscape?.Dispose();
         if(swellGrid)Destroy(swellGrid);
     }
@@ -215,6 +216,7 @@ sealed partial class BayAudio
     public void Step(bool pier)
     {
         if(swimming || muted) return;
+        if(KeepFootstep())return;
         var surface=indoors || pier ? Surface.Cedar : wet ? Surface.Sand : Surface.Grass;
         footprint++;
         int n=(footprint+variation.Next(2)*2)%Variants;

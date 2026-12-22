@@ -72,7 +72,7 @@ public sealed partial class Fernwake
 
     void OnGUI()
     {
-        if(bay==null || !bay.root || !body) return;
+        if(bay==null || !bay.root || !body || (testRun && castCloseup)) return;
         if(letters==null)
         {
             letters=new GUIStyle(GUI.skin.label) { padding=new RectOffset(), clipping=TextClipping.Clip, wordWrap=false };
@@ -89,6 +89,7 @@ public sealed partial class Fernwake
         else if(page==Page.FieldLog) LogHud();
         else if(page==Page.Taking) PickupHud();
         else if(page==Page.Recovery || page==Page.Repose) RecoveryHud();
+        else if(page==Page.Developer) DeveloperPanel();
         else if(page==Page.Help || page==Page.Reset || page==Page.LastChance) SettingsExtra();
         else if(page==Page.Codex)FieldNotes();
         else if(page==Page.Coda)CodaCaption();
@@ -96,7 +97,14 @@ public sealed partial class Fernwake
         else if(page==Page.Inquiry)InquiryCard();
         else if(page==Page.Talk)Talking();
         else if(page!=Page.Explore) Panel();
-        else if(hud || building) HeadsUp();
+        else if(hud || building)
+        {
+            HeadsUp();
+            if(developerMode){
+                Plate(24,height-49,196,31,basalt,12);
+                Text(24,height-49,196,31,Words.Pair("DEV   /   Saving off","开发者模式   /   不存档"),15,gilt,true,TextAnchor.MiddleCenter);
+            }
+        }
         if(!welcome && (film!=0 || page==Page.Talk || page==Page.Book || page==Page.Codex || page==Page.Inquiry || page==Page.Coda))
             SwitchLabel();
         GUI.matrix=previous;
@@ -114,6 +122,7 @@ public sealed partial class Fernwake
         BookHud();
         VitalHud();
         GarageRibbon();
+        if(Lionwind.Near(Here))KeepHud();
         if(sailing) {Hint("Crossing to "+(outbound?"Harbour market":"Otter Pier"),height-75,314,paper);return;}
         float rx=width-267;
         Plate(rx,22,243,49,tint,18);
@@ -206,6 +215,9 @@ public sealed partial class Fernwake
         y+=33;
         string title=page switch {Page.Map=>townChart?"Aurelia":localChart?"Fernwake Bay":"World atlas",Page.Bag=>"Backpack",Page.Ferryman=>"Pip’s ferry",Page.Shop=>BayIsland.Shops[room],_=>Words.Pair("Settings","设置")};
         Text(x,y,w-63,44,title,30,ink,true);
+        if(page==Page.Menu && Button(x+228,y+3,238,39,developerMode?
+            Words.Pair("D   Developer mode   ·   ON","D   开发者模式   ·   已开启"):
+            Words.Pair("D   Developer mode","D   开发者模式"),developerMode)){Show(Page.Developer);return;}
         if(page==Page.Bag || page==Page.Shop)
             Text(x+332,y,134,44,progress.coins+" coins",17,sea,true,TextAnchor.MiddleRight);
         y+=54;
@@ -268,7 +280,7 @@ public sealed partial class Fernwake
         {
             Text(x,y,470,26,"WASD   Move     Shift   Run     Space   Jump     E   Interact",15,ink,true);
             Text(x,y+29,477,25,"Swipe or drag to look. Pinch to zoom. R to recenter.",15,ink);
-            Text(x,y+57,470,25,ReadLeaf(0)?"L   Journal    J   Book    G   Echo    T   Fly    1–3   Cars    K   View    V   Sail":Words.Pair("L   Journal      M   Map      1–3   Cars      K   View      V   Sail","L   手记      M   地图      1–3   车位      K   视角      V   航行"),15,ink);
+            Text(x,y+57,470,25,CanEcho?"L   Journal    J   Book    G   Echo    T   Fly    1–3   Cars    K   View    V   Sail":Words.Pair("L   Journal      M   Map      1–3   Cars      K   View      V   Sail","L   手记      M   地图      1–3   车位      K   视角      V   航行"),15,ink);
             y+=95;
             Text(x,y,191,26,$"Look speed   {sensitivity:0.00}×",16,ink,true);
             sensitivity=GUI.HorizontalSlider(new Rect(x+198,y+7,254,22),sensitivity,.3f,2.2f);
@@ -288,9 +300,12 @@ public sealed partial class Fernwake
             else if(Button(x+235,y,231,41,"Wait until morning"))Rest();
             y+=53;
             if(Button(x,y,219,44,Words.Pair("Controls & Help","操作与帮助")))Show(Page.Help);
-            if(Button(x+229,y,237,44,Words.Pair("New Game / Reset Progress","新游戏 / 重置进度")))Show(Page.Reset);
+            if(developerMode){
+                if(Button(x+229,y,237,44,Words.Pair("Leave developer mode","退出开发者模式")))RequestDeveloperExit();
+            }
+            else if(Button(x+229,y,237,44,Words.Pair("New Game / Reset Progress","新游戏 / 重置进度")))Show(Page.Reset);
             if(Button(x,y+55,220,41,"Resume",true))Show(Page.Explore);
-            if(Button(x+229,y+55,237,41,"Save and quit"))
+            if(Button(x+229,y+55,237,41,developerMode?Words.Pair("Quit without saving","不保存并退出游戏"):"Save and quit"))
             {
                 Save();
 #if UNITY_EDITOR

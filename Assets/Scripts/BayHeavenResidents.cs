@@ -19,8 +19,7 @@ public sealed partial class Fernwake
             var coat=resident.Find("Coat");
             residentsHead[slot]=coat.Find("Portrait");
             residentsEyes[slot]=residentsHead[slot].Find("Gaze");
-            BayIsland.Block(bay.root,at+Vector3.up*(sitting?.53f:.84f)*size,
-                (sitting?V(.68f,1.09f,.59f):V(.49f,1.7f,.42f))*size);
+            if(sitting)resident.GetComponent<LivingBody>().Seated();
             foreach(var f in resident.GetComponentsInChildren<MeshFilter>())
             {
                 f.gameObject.layer=6;

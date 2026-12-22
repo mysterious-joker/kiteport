@@ -8,40 +8,64 @@ public sealed partial class BayIsland
     {
         readonly Transform[] epicycle=new Transform[3], birds=new Transform[5];
         readonly Transform[,] wings=new Transform[5,2];
-        readonly Transform[] lanternFolk=new Transform[4];
         void HangingPeaks()
         {
+            var collectors=new BayMesh();
             // Counterweights rise in pairs across the sky. Keep the northwest
             // slope clear between the bridge bell and the observatory.
             foreach(var p in new[]{
-                V(-138,89,-51),V(134,77,-44),V(-183,127,44),V(194,124,65),
+                V(-138,89,-51),V(158,128,-75),V(-183,127,44),V(242,157,-137),
                 V(-86,136,245),V(103,178,278),V(11,216,373),V(-274,118,-129),
-                V(127,136,-216),V(274,194,169),V(305,168,-161),V(-352,144,207)})
+                V(167,136,-282),V(195,151,167),V(349,164,-236),V(-352,144,207)})
             {
                 float r=GardenRange(23,40);
-                Peak(p,r,false);
+                CanopyShelf(p,r,1.26f,1.41f,2);
                 if(p.y>180)
                 {
-                    Pagoda(p,r*.39f,6);
+                    Pagoda(p+V(-r*.25f,0,0),r*.295f,4);
+                    foreach(int side in sides) {
+                        var terrace=p+V(r*.44f,0,side*r*.4f);
+                        foreach(int j in sides)foreach(int k in sides)Pillar(terrace+V(j*5,0,k*4),8,.57f);
+                        Roof(terrace+Up(8.2f),18,17,5.6f,malachite);
+                    }
                 }
                 else
                 {
-                    var hall=p+Up(9);
-                    body.Box(hall,V(r*1.13f,18,r*.91f),malachite);
-                    for(int k=-2;k<=2;k++)
-                    {
-                        var e=hall+V(k*r*.21f,0,-r*.47f);
-                        detail.Box(e,V(.16f*r,13,.7f),light);
-                        detail.Box(e,V(.026f*r,14,.86f),red);
+                    // Open vermilion precincts replace the old closed boxes.
+                    // Side bays carry silk screens, with the centre left open.
+                    for(int j=-2;j<=2;j++)foreach(var side in sides){
+                        var pillar=p+V(j*r*.207f,0,side*r*.32f);
+                        Pillar(pillar,12,Min(1.12f,r*.03f));
+                        if(Abs(j)==2) Lantern(pillar+V(0,11,side*2),1.08f);
+                        if(Abs(j)!=2)continue;
+                        body.Box(pillar+V(-j*.05f*r,5,0),V(r*.194f,10,.32f),red);
+                        for(int n=0;n<4;n++){
+                            var slat=pillar+V(-j*(.018f+.021f*n)*r,6.21f,side*.21f);
+                            detail.Box(slat,V(r*.032f,4.8f,.21f),moon);
+                        }
                     }
-                    Roof(hall+Up(9),r*1.62f,r*1.23f,r*.4f,gold);
-                    body.Box(hall+Up(23),V(r*.7f,18,r*.61f),red);
-                    Roof(hall+Up(31),r*1.23f,r*.89f,r*.34f,ochre);
+                    body.Box(p+Up(12.44f),V(r*1.1f,1.23f,r*.88f),malachite);
+                    Roof(p+Up(13),r*1.54f,r*1.19f,r*.34f,gold);
+                    if(p.x<0 || p.y>131){
+                        var loft=p+Up(17);
+                        body.Box(loft+Up(4.53f),V(r*.66f,11,r*.48f),red);
+                        foreach(var side in sides)for(int j=-3;j<=3;j++){
+                            var pane=loft+V(j*r*.079f,7,side*r*.241f);
+                            detail.Box(pane,V(.053f*r,4.32f,.39f),light);
+                        }
+                        Roof(loft+Up(10),r*1.22f,r*.84f,r*.29f,ochre);
+                    }
+                }
+                foreach(var s in sides){
+                    // The spill comes from twin forebays on the seaward edge.
+                    var q=p+V(s*r*.24f,.038f,-r*.817f);
+                    detail.Box(q,V(.41f*r,.07f,.32f*r),malachite);
+                    Wisp(collectors,q+Up(.059f),Vector3.right*r*.205f,Vector3.forward*r*.16f,ice,.91f);
                 }
                 Cascade(p,r);
                 for(int s=-1;s<=1;s+=2)
                     PeachTree(p+V(s*r*.72f,0,-r*.27f),12);
-                var spindle=p-Up(r*1.82f);
+                var spindle=p-Up(r*1.34f);
                 body.Pole(spindle,spindle-Up(18),1.6f,.7f,light,7);
                 for(int n=0;n<3;n++)
                 {
@@ -54,25 +78,34 @@ public sealed partial class BayIsland
             // itself stands alone, reachable only by ascending in flight.
             CloudStreet(V(-86,136,245),V(11,216,373));
             CloudStreet(V(11,216,373),V(103,178,278));
-            CloudStreet(V(103,178,278),V(274,194,169));
+            CloudStreet(V(103,178,278),V(195,151,167));
             Flush("Ministry of the winds");
             Observatory();
             for(int i=0;i<78;i++)
             {
                 var p=Vector3.Scale(Ring(i*2.4f),V(268,0,265))*GardenRange(.68f,1.71f)-Up(GardenRange(11,42));
                 if(Abs(p.x)<61 && p.z<0)continue;
+                // The weir walk spans y=168..200 on the western rim.
+                // Bank the cloud beneath its ropes and spring spillways.
+                if(p.z< -181 && Abs(p.x)<203)p.y=Min(p.y,-73);
                 var d=Ring(i*3.37f);
-                Wisp(clouds,p,d*GardenRange(56,145),Up(GardenRange(16,35)),C(0xe8f5ff),.68f);
+                Wisp(clouds,p-Up(12),d*GardenRange(56,145),Up(GardenRange(16,35)),C(0xe8f5ff),.193f);
                 if(i%3==0)Wisp(clouds,p,Vector3.right*89,Vector3.forward*90,snow,.72f);
             }
             for(int i=0;i<36;i++)
             {
                 var p=V(i%2==0?1:-1,0,0)*GardenRange(34,87)+V(0,-i*.68f,-187-i*10);
-                Wisp(clouds,p,Vector3.forward*67,Up(20),snow,.76f);
+                Wisp(clouds,p-Up(32),Vector3.forward*41,Up(12),snow,.13f);
             }
+            collectors.Finish("Collectors",frame,VeilMaterial(3),false,false);
             clouds.Finish("Cloud straits",frame,VeilMaterial(0),false,false);
             spill.Finish("Twenty-four sky rivers",frame,VeilMaterial(1),false,false);
             Cranes();
+            RidgeStreet();
+            Concourse();
+            ArchGarden();
+            Monsoon();
+            CloudMirror();
         }
         void Cascade(Vector3 p,float r)
         {
@@ -95,7 +128,7 @@ public sealed partial class BayIsland
                         if(j>0 && k==1)spill.Quad(n-3,n-2,n,n-1);
                     }
                 }
-                Wisp(clouds,Trace(.77f),across*5,Up(22),pearl,.76f);
+                Wisp(clouds,Trace(.77f),across*5,Up(13),pearl,.244f);
             }
         }
         void CloudStreet(Vector3 a,Vector3 b)
@@ -185,6 +218,7 @@ public sealed partial class BayIsland
                 m.Oval(V(.179f*s,.49f,3.12f),Vector3.one*.05f,midnight,5,3);
             }
             birds[0]=m.Finish("Star crane",frame,paint,false,false);
+            LivingBody.Attach(birds[0],Vector3.zero,.438f,2.34f,2,true,true);
             for(int i=1;i<birds.Length;i++)birds[i]=Object.Instantiate(birds[0],frame);
             for(int i=0;i<birds.Length;i++)
             {
@@ -207,16 +241,10 @@ public sealed partial class BayIsland
                     else wings[i,k]=Object.Instantiate(wings[0,k],birds[i]);
                 }
             }
-            m=new BayMesh();
-            m.Pole(Vector3.zero,Up(1.52f),.51f,.28f,malachite,8,aqua);
-            m.Oval(Up(1.75f),V(.25f,.32f,.25f),moon,8,5);
-            m.Pole(Up(1.94f),Up(2.27f),.65f,.06f,ochre,8,light);
-            foreach(int s in sides)m.Pole(V(s*.25f,1.31f,0),V(s*.48f,.65f,.27f),.13f,.28f,moon,6);
-            lanternFolk[0]=m.Finish("Couriers of the southern gate",frame,paint);
-            for(int i=1;i<lanternFolk.Length;i++)lanternFolk[i]=Object.Instantiate(lanternFolk[0],frame);
         }
         void PalaceTick(float t)
         {
+            WeirTick(t);
             for(int i=0;i<epicycle.Length;i++)
                 epicycle[i].localRotation=Quaternion.Euler(i*37,45*Sin(t*.14f+i),t*(i*7+4));
             for(int i=0;i<birds.Length;i++)
@@ -228,12 +256,6 @@ public sealed partial class BayIsland
                 birds[i].SetLocalPositionAndRotation(p,q);
                 for(int k=0;k<2;k++)
                     wings[i,k].localRotation=Quaternion.Euler(0,0,(2*k-1)*(10+22*Sin(t*2.08f+i*.33f)));
-            }
-            for(int i=0;i<lanternFolk.Length;i++)
-            {
-                float u=Repeat(t*1.38f+i*24.7f,184);
-                var p=V(i%2==0?-6:6,.47f+.21f*Cos(t+i),-147+PingPong(u,92));
-                lanternFolk[i].SetLocalPositionAndRotation(p,Yaw(u<92?0:180));
             }
         }
     }

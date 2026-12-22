@@ -52,7 +52,12 @@ public static partial class Words
         Pair("Princess Vey   ·   Warden of the ice","薇雅公主   ·   守冰人");
         Pair("The Wind Has No Direction","风无定向");
         Pair("One Last Night at Home","在家乡的最后一个夜晚");
-        Chinese=test?Array.IndexOf(Environment.GetCommandLineArgs(),"-bayCN")>=0:PlayerPrefs.GetInt(Locale,0)==1;
+        // Interactive Winterglass visits read the preferred language while keeping
+        // their temporary switches isolated from story mode.
+        var args=Environment.GetCommandLineArgs();
+        Chinese=test ? Array.IndexOf(args,"-bayCN")>=0 ||
+            (Array.IndexOf(args,"-neralAtelier")>=0 && PlayerPrefs.GetInt(Locale,0)==1)
+            : PlayerPrefs.GetInt(Locale,0)==1;
         Face=Font.CreateDynamicFontFromOSFont(new[]{"PingFang SC","Hiragino Sans GB","Heiti SC","Arial Unicode MS","Microsoft YaHei","Noto Sans CJK SC","Arial"},20);
         paint=new Material(Resources.Load<Shader>("SignPaint"));
         paint.mainTexture=Face.material.mainTexture;

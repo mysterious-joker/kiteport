@@ -4,11 +4,11 @@ using static BayMesh;
 
 public sealed partial class BayIsland
 {
-    static void RobedFigure(BayMesh body,BayMesh b,Vector3 p,Color robe,Color sash,bool court)
+    static void RobedFigure(BayMesh body,BayMesh b,Vector3 p,Color robe,Color sash,bool court,bool active=false,float lineage=0)
     {
         // These non-speaking figures share the static district meshes. Keep
         // their brows, hands and layered collars readable at the counter.
-        float age=Sin(2.317f*p.x+3.96f*p.z);
+        float age=Sin(lineage+2.317f*p.x+3.96f*p.z);
         bool grey=age>.56f;
         Color skin=Color.Lerp(C(0xf5c9a2),C(0xbd7b5f),.41f+.38f*age);
         Color dark=C(0x282435),hair=grey?C(0xbda999):dark,ivory=C(0xffedc9);
@@ -26,9 +26,9 @@ public sealed partial class BayIsland
                 if(!first && i>0)m.Quad(k-slices-2,k-slices-1,k,k-1);
             }
         }
-        Band(body,.04f,.347f,.246f,robe,true);
-        Band(body,.097f,.335f,.242f,sash);
-        Band(body,.12f,.329f,.232f,robe);
+        Band(body,active?.475f:.04f,.347f,.246f,robe,true);
+        Band(body,active?.53f:.097f,.335f,.242f,sash);
+        Band(body,active?.55f:.12f,.329f,.232f,robe);
         Band(body,.96f,.199f,.141f,robe);
         Band(body,1.018f,.185f,.133f,sash);
         Band(body,1.12f,.195f,.135f,sash);
@@ -59,25 +59,28 @@ public sealed partial class BayIsland
                 b.Pole(A(.003f,-.051f,-.113f),A(.071f,-.095f,-.115f),.012f,.002f,hair,7);
             b.Pole(A(.034f,.116f,-.058f),A(.084f,.052f,-.06f),.027f,.033f,hair,10);
             b.Pole(A(.084f,.052f,-.06f),A(.099f,-.029f,-.031f),.033f,.004f,hair,10);
-            var shoulder=p+V(j*.208f,1.433f,0);
-            var elbow=p+V(j*.291f,1.125f,-.064f);
-            var wrist=p+V(j*.128f,1.184f,-.273f);
-            b.Oval(shoulder,V(.094f,.082f,.094f),robe,12,7);
-            b.Pole(shoulder,elbow,.091f,.117f,robe,12);
-            b.Oval(elbow,Vector3.one*.118f,robe,12,7);
-            b.Pole(elbow,wrist,.122f,.082f,robe,12);
-            b.Pole(Vector3.Lerp(wrist,elbow,.13f),wrist,.089f,.085f,sash,12);
-            b.Oval(wrist+V(-j*.052f,.025f,-.026f),V(.068f,.037f,.032f),skin,12,7);
-            for(int finger=0;finger<4;finger++)
+            if (!active)
             {
-                var hand=wrist+V(-j*.061f,.043f-finger*.013f,-.047f);
-                b.Pole(hand,hand+V(-j*.048f,.012f,-.019f),.009f,.006f,skin,8);
+                var shoulder=p+V(j*.208f,1.433f,0);
+                var elbow=p+V(j*.291f,1.125f,-.064f);
+                var wrist=p+V(j*.128f,1.184f,-.273f);
+                b.Oval(shoulder,V(.094f,.082f,.094f),robe,12,7);
+                b.Pole(shoulder,elbow,.091f,.117f,robe,12);
+                b.Oval(elbow,Vector3.one*.118f,robe,12,7);
+                b.Pole(elbow,wrist,.122f,.082f,robe,12);
+                b.Pole(Vector3.Lerp(wrist,elbow,.13f),wrist,.089f,.085f,sash,12);
+                b.Oval(wrist+V(-j*.052f,.025f,-.026f),V(.068f,.037f,.032f),skin,12,7);
+                for(int finger=0;finger<4;finger++)
+                {
+                    var hand=wrist+V(-j*.061f,.043f-finger*.013f,-.047f);
+                    b.Pole(hand,hand+V(-j*.048f,.012f,-.019f),.009f,.006f,skin,8);
+                }
             }
             var collar=p+V(.088f*j,1.493f,-.091f);
             b.Pole(collar,H(1.272f)-Vector3.forward*.15f,.025f,.015f,ivory,9);
             b.Pole(collar+V(.03f*j,0,0),H(1.219f)-Vector3.forward*.149f,.022f,.014f,sash,8);
         }
-        b.Pole(H(1.229f)-Vector3.forward*.315f,H(1.37f)-Vector3.forward*.301f,.029f,.031f,ivory,10);
+        if(!active)b.Pole(H(1.229f)-Vector3.forward*.315f,H(1.37f)-Vector3.forward*.301f,.029f,.031f,ivory,10);
         if(!court)
         {
             b.Oval(face+V(0,.12f,.09f),V(.065f,.056f,.059f),hair,12,8);

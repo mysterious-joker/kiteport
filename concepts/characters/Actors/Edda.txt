@@ -1,0 +1,11 @@
+Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.
+
+Edda  /  埃达    ·    01  Aurelia    ·    157 cm
+
+New/Edda.png
+Single subject. Use the front silhouette. Verify details against the supporting art.
+Supporting references  Atlas/14-Lin-Sol-Edda.png
+
+At the library mark the ledger, look over the glasses and nod to a shelf. Keep the floral collar, silver streaks and plum knit. Separate the keys and bookmark.
+
+Match head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result.

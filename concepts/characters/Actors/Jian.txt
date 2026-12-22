@@ -1,0 +1,11 @@
+Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.
+
+Master Jian  /  简师父    ·    12  Court of Lanterns    ·    178 cm
+
+New/Jian.png
+Single subject. Use the front silhouette. Verify details against the supporting art.
+Supporting references  Atlas/08-Jian.png
+
+Near the court lesson, move weight through the feet, float one ginkgo leaf just off the palm, then lower the wrist and wait. Preserve the kind creases, ivory beard, topknot and teal cloud trim. Keep the flight lesson wingless.
+
+Match head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result.

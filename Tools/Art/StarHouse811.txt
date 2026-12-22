@@ -1,0 +1,12 @@
+view LanternRoad 15 6.3 -293 38 10.7 -293 62
+view Planetarium 22 7.23 -301 36 9 -293 64
+view Entrance 28 6.05 -293 39 7 -293 63
+view Machine 32.69 5.76 -293 38 7.16 -293 65
+view Orrery 37 5.85 -295.7 38.95 6.2 -291.1 68
+view Drum 38 5.9 -293 38.38 15 -296 68
+view Eyepiece 35.35 5.84 -289.47 38 7.8 -292.3 61
+view ArchWindow 41 6.19 -294 27 6.18 -293 67
+view East 54.1 9.04 -285 37.5 9.71 -293 65
+view Twilight 28 21.3 -278 39 10.43 -293 61
+view Zenith 37.42 25.9 -293 38 4.23 -293.9 59
+walk StarHouse 18 4.2 -293 90 -10 walk 25 4.2 -293 walk 29 4.2 -293 walk 33.5 4.2 -293 face 91 -33 1.42 walk 35 4.2 -290 walk 38 4.2 -289.64 face 167 -20 2.22 walk 35 4.2 -290 walk 33 4.2 -293 walk 27 4.2 -293 face 88 -21 2

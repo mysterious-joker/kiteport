@@ -43,7 +43,7 @@ public sealed partial class Fernwake
             castRig[8].Perform(.32f,i>0);
             head.Find("Gaze").localScale=Vector3.one;
             castRig[8].Smile(i==0?0:.88f,i==2?.87f:0);
-            head.localRotation=i==3?Quaternion.Euler(-17,21,4):Quaternion.identity;
+            castRig[8].PortraitPose(i==3?V(-17,21,4):Vector3.zero);
             Frame(head.position+Vector3.up*.05f,princess.forward*1.14f,43);
             if(i==4)Frame(princess.position+Vector3.up*.695f,Yaw(-15)*princess.forward*2.12f+Vector3.up*.23f,42);
             yield return hold;

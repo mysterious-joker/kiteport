@@ -7,219 +7,194 @@ public sealed partial class Fernwake
     Material cameoPaint;
     Material Cameo=>cameoPaint?cameoPaint:cameoPaint=new Material(Resources.Load<Shader>("Cameo"));
 
+    enum GuildFace { None, Mael, Soraya }
     sealed partial class Figure
     {
         readonly BayMesh pupilMesh=new(),mouthMesh=new(),browMesh=new();
         readonly Transform pupils,mouth,brows;
         readonly int role;
+        readonly GuildFace keeper;
         readonly bool royal;
         readonly Material finish;
         float openness;
         bool Villager=>role>=0;
-
-        // Work in metres with the origin between the pupils. The same surface
-        // carries the eyelid margins, nose and lips, so the details continue to
-        // meet the cheeks even under an oblique light or a side-on view.
-        // Eye-line coordinates. The polar radius in X, the bony width at
-        // the angle of the jaw and the fold under the chin are independent.
-        // Never scale the jaw to open a mouth.
-        float Chin=>student?.091f:royal?.091f:elder?.124f:Villager?.109f+.006f*Cos(3*role):id switch{3=>.113f,4=>.107f,6=>.123f,7=>.114f,9=>.109f,_=>.116f};
-        float Forehead=>student?.145f:royal?.142f:.14f;
-        float MouthLine=>royal?.048f:Chin*.544f;
-        float CheekWidth=>student?.102f:royal?.104f:!Villager && id==9?.092f:id==3?.096f:id==4?.091f:id==6&&!Villager?.1f:Villager?.093f+.005f*Sin(role*2.4f):.094f;
-        float Width(float y)
-        {
-            float u=y/(y<0?Chin:Forehead);
-            float round=Sqrt(Max(.00012f,1-u*u));
-            if(y>=0)return CheekWidth*Pow(round,.96f);
-            float chin=SmoothStep(0,1,InverseLerp(.26f,1,-u));
-            float taper=royal?.184f:elder?.086f:id==6&&!Villager?.04f:Villager?.118f+.057f*Sin(role*2.34f):id==4?.218f:id==9?.205f:id==7?.157f:.144f;
-            float cheek=royal?.057f:.029f;
-            return CheekWidth*round*(1-taper*chin+cheek*Bump(y+.027f,0,.019f,1));
-        }
+        bool Young=>student||royal;
+        bool StrongJaw=>keeper!=GuildFace.Soraya && !Young && (Villager?role is 0 or 3 or 6 or 7:id is 2 or 5 or 6);
+        float Identity=>keeper==GuildFace.Mael?1.61f:keeper==GuildFace.Soraya?5.27f:Villager?role*2.57f+(traveller?1.37f:resident?.79f:.18f):id*1.21f;
+        // One anatomical space for the skin, the socket, eyelid contact and the lip seam.
+        // Measurements in metres before the final costume/age scale. The origin is at eye height.
+        float Chin=>keeper==GuildFace.Mael?.127f:keeper==GuildFace.Soraya?.118f:Young?.096f:elder?.132f:Villager?.120f+.007f*Cos(Identity):id switch{
+            2=>.109f,3=>.12f,4=>.118f,6=>.13f,7=>.124f,9=>.119f,_=>.122f};
+        float Forehead=>Young?.139f:.132f;
+        float MouthLine=>Young?.0545f:Chin*.558f;
+        float CheekWidth=>keeper==GuildFace.Mael?.081f:keeper==GuildFace.Soraya?.088f:Young?.091f:Villager?.0865f+.005f*Sin(Identity):id switch{
+            2=>.091f,3=>.084f,4=>.087f,5=>.089f,6=>.095f,7=>.089f,9=>.085f,_=>.088f};
+        float NoseTip=>keeper==GuildFace.Mael?.046f:keeper==GuildFace.Soraya?.042f:Young?.032f:elder?.048f:id==4?.039f:id==7?.043f:.043f+.0035f*Sin(Identity);
+        float Socket=>Young?.0368f:.0359f+.0017f*Sin(Identity);
+        float LipHalf=>Young?.0217f:elder?.0315f:id==7?.031f:.0263f+.0018f*Cos(Identity*3);
         static float Bump(float x,float y,float w,float h)
         {
             x/=w;y/=h;
             return Exp(-x*x-y*y);
         }
+        // The mandibular angle persists below the cheekbone. A rounded, projecting
+        // mental eminence returns beneath it. Rear cranium terminates higher at the nape.
+        float Width(float y)
+        {
+            float radius=CheekWidth;
+            if(y>=0){
+                float u=Clamp01(y/Forehead);
+                return radius*Sqrt(Max(.0001f,1-u*u))*(1+.099f*Sin(PI*u)-.037f*Bump(u-.145f,0,.145f,1));
+            }
+            float t=Clamp01(-y/Chin);
+            float jaw=StrongJaw?.073f:Young?.042f:id==4?.149f:.119f+.02f*Cos(Identity);
+            float taper=1-jaw*t*t;
+            float rounds=(Young?.020f:.013f)*Sin(t*PI*2);
+            return radius*(taper+rounds)*Pow(Max(.00001f,1-t*t*(Young?1:t)),Young?.493f:StrongJaw?.47f:.53f);
+        }
         float Depth(float x,float y,float c)
         {
-            float u=Abs(x);
-            float v=y/(y<0?Chin:Forehead);
-            float under=SmoothStep(0,1,InverseLerp(.29f,1,-v));
-            float cap=Sqrt(Max(.00012f,1-v*v));
-            float z=(royal?.011f:.007f)+.063f*under+c*(royal?.108f:.101f)*cap*(1-.46f*under);
-            if(c<=0)return z;
-            float s=(royal?.0074f:.0052f)*Bump(u-.052f,y+.025f,.029f,.021f)
-                    -.0042f*Bump(u-.041f,y,.022f,.014f)
-                    +.0021f*Bump(u-.039f,y-.025f,.029f,.011f)
-                    +.0015f*Bump(u-.004f,y+MouthLine-.006f,.003f,.007f)
-                    +.009f*Bump(u,y+MouthLine,.029f,.019f);
-            float tip=royal?.0285f:.036f;
-            float bridge=student?.009f:elder?.022f:royal?.0075f:id==4?.011f:.015f;
-            s+=bridge*Bump(u,y+.016f,.010f,.032f)
-               +(royal?.009f:elder?.018f:.0135f)*Bump(u,y+tip,.0115f,.009f)
-               +(royal?.003f:.0054f)*Bump(u-.01f,y+tip+.002f,.006f,.005f);
-            return z+s*SmoothStep(0,1,Clamp01(c*2));
+            float u=Abs(x), v=Clamp01(-y/Chin);
+            float t=Clamp01(y/Forehead);
+            float center=-.003f-.023f*t*t+.073f*SmoothStep(0,1,InverseLerp(.57f,1,v));
+            if(c<=0)return center+c*.116f*Sqrt(Max(.00001f,1-t*t-v*v));
+            float rim=.104f*Sqrt(Max(.0001f,1-t*t));
+            // Forward offset of incisors, lower lip hollow and rolled chin.
+            float face=rim+.003f*Sin(t*PI*2)-.003f*v-.011f*Pow(v,4)
+                +(Young?.0007f:.0035f)*Bump(v-.878f,0,.12f,1)
+                -(Young?.00037f:.0013f)*Bump(v-.712f,0,.08f,1)-.019f*Pow(v,20);
+            float z=center+(face-center)*Pow(c,.994f+.079f*v);
+            float lateral=u-Socket;
+            float cheekbone=(Young?.0092f:.005f)*Bump(u-.049f,y+(Young?.031f:.023f),.032f,Young?.034f:.026f);
+            float socket=-(elder?.0092f:Young?.004f:.0058f)*Bump(lateral,y-.003f,.022f,.015f);
+            float brow=(StrongJaw?.006f:.0038f)*Bump(lateral,y-.02f,.025f,.012f);
+            float hollow=(Young?0f:elder?-.0029f:-.0012f)*Bump(u-.061f,y+.057f,.017f,.022f);
+            float philtrum=.00136f*Bump(u-.004f,y+MouthLine-.010f,.0027f,.008f);
+            float muzzle=(Young?.0051f:.0062f)*Bump(u,y+MouthLine,.033f,.021f)
+                -.00123f*Bump(u-LipHalf,y+MouthLine,.006f,.006f);
+            float branch=.012f+.51f*Max(0,-y-NoseTip);
+            float crease=-(elder?.0032f:Young?.00022f:.00115f)*Bump(u-branch-.005f,y+MouthLine-.007f,.0037f,.019f);
+            float bridge=Young?.0077f:elder?.0182f:id==4?.0097f:id==7?.0132f:.0142f+.002f*Cos(Identity);
+            float nose=bridge*Bump(u,y+NoseTip*.49f,.009f,.027f)
+                +(Young?.0102f:elder?.0201f:id==4?.014f:.0175f)*Bump(u,y+NoseTip,.010f,.0097f)
+                +(Young?.0047f:.0084f)*Bump(u-.0124f,y+NoseTip+.0032f,.0061f,.0062f)
+                -.0035f*Bump(u-.008f,y+NoseTip+.0074f,.0041f,.0038f);
+            float trough=-(elder?.0017f:Young?.00016f:.00075f)*Bump(lateral,y+.0121f+Abs(lateral)*.2f,.023f,.0042f);
+            float variation=.0012f*Sin(Identity+3*x)*Bump(x-.045f,y+.038f,.021f,.051f);
+            return z+(cheekbone+socket+brow+hollow+philtrum+muzzle+crease+nose+trough+variation)*SmoothStep(0,1,Clamp01(c*2.5f));
         }
+
         Vector3 Cheek(float x,float y,float lift=0)
         {
             float v=x/Width(y);
             return V(x,y,Depth(x,y,Sqrt(Max(0,1-v*v)))+lift);
         }
 
-        void Face(BayMesh m,BayMesh eyes,BayMesh lit)
+        void Face(BayMesh m,BayMesh gaze,BayMesh lit)
         {
-            int rings=royal?86:resident?58:Villager?39:52,steps=royal?112:resident?80:Villager?52:72;
-            var blush=Color.Lerp(skin,id==2||aquatic?C(0x50ecdf):C(0xff737d),royal?.31f:.22f);
-            var mark=Color.Lerp(skin,C(0x532739),.36f);
-            var hairline=royal?C(0x754252):elder?C(0xa39b9b):hair;
-            var lip=royal?C(0xdd8379):Color.Lerp(skin,rust,elder?.43f:.6f);
-            Vector3 Surface(int i,float v)
+            // Cache the surface before computing finite differences. This makes the
+            // same nose and orbital topology practical for the rotating street cast.
+            int rings=royal?100:resident?68:Villager?48:88;
+            int steps=royal?100:resident?74:Villager?56:88;
+            int stride=steps+1;
+            var grid=new Vector3[(rings+1)*stride];
+            for(int i=0;i<=rings;i++)
             {
-                float y=Lerp(-Chin+.00003f,Forehead-.00003f,i/(float)rings);
-                // Spend extra samples on the central third of the face.
-                float a=(v-.49f*Sin(v));
-                float x=Width(y)*Sin(a);
-                return V(x,y,Depth(x,y,Cos(a)));
+                float y=Lerp(-Chin+.00002f,Forehead-.00002f,i/(float)rings);
+                float width=Width(y);
+                for(int j=0;j<=steps;j++)
+                {
+                    float v=2*PI*j/steps;
+                    float a=v-.62f*Sin(v);
+                    float x=width*Sin(a);
+                    grid[i*stride+j]=V(x,y,Depth(x,y,Cos(a)));
+                }
             }
+            var blush=Color.Lerp(skin,id==2||aquatic?C(0x50ecdf):C(0xee656b),royal?.285f:.188f);
+            var shadow=Color.Lerp(skin,C(0x492430),.59f);
+            var lip=Color.Lerp(skin,C(0xaa464e),Young?.59f:StrongJaw?.44f:.68f);
+            float mouthY=MouthLine;
             for(int i=0;i<=rings;i++)
             for(int j=0;j<=steps;j++)
             {
-                float a=2*PI*j/steps;
-                var p=Surface(i,a);
-                // Convert tangent lengths to centimetres before the cross
-                // product. In metres, closely sampled skin patches dip below
-                // Unity's normalisation threshold and lose their normals.
-                var n=Vector3.Cross((Surface(i,a+.012f)-Surface(i,a-.012f))*100,
-                    (Surface(i+1,a)-Surface(i-1,a))*100).normalized;
-                float x=Abs(p.x), y=p.y;
-                float tint=Bump(x-.056f,y+.033f,.023f,.017f)+.68f*Bump(x,y+.036f,.013f,.012f);
-                var hue=Color.Lerp(skin,blush,tint);
-                hue=Color.Lerp(hue,mark,(royal?.09f:id==7?.43f:.25f)*Bump(x-.039f,y-.007f,.023f,.012f));
-                hue*=.98f+.02f*Cos(a)-.11f*SmoothStep(0,1,InverseLerp(.042f,.088f,y));
+                int ix=i*stride+j;
+                Vector3 p=grid[ix];
+                var a=grid[j==steps?ix-steps+1:ix+1]-grid[j==0?ix+steps-1:ix-1];
+                var b=grid[i==rings?ix:ix+stride]-grid[i==0?ix:ix-stride];
+                var n=Vector3.Cross(a*100,b*100).normalized;
+                float u=Abs(p.x),y=p.y;
+                float flush=Bump(u-.049f,y+.032f,.021f,.016f)+.85f*Bump(u,y+NoseTip,.016f,.011f);
+                float orbit=Bump(u-Socket,y-.004f,.023f,.012f);
+                float fatigue=Bump(u-Socket,y+.011f,.021f,.007f);
+                float occlusion=.27f*Bump(u,y+NoseTip+.008f,.016f,.004f)+.155f*Bump(u,y+mouthY+.011f,.019f,.004f);
+                var hue=Color.Lerp(skin,blush,flush);
+                hue=Color.Lerp(hue,shadow,orbit*(Young?.16f:elder?.61f:.37f)+fatigue*(id==7?.47f:elder?.38f:Young?.06f:.12f)+occlusion);
+                hue*=.98f+.018f*n.z-.13f*SmoothStep(0,1,InverseLerp(.047f,.087f,y));
+                hue*=1-.27f*SmoothStep(0,1,InverseLerp(.85f,1,-y/Chin));
                 int k=m.Point(p,n,hue,.3f);
-                if(i>0 && j>0)m.Quad(k-steps-2,k-steps-1,k,k-1);
+                if(i>0 && j>0)m.Quad(k-stride-1,k-stride,k,k-1);
             }
             foreach(int s in both)
             {
                 Vector3 X(float x,float y,float z)=>V(x*s,y,z);
                 Vector3 S(float x,float y,float lift=.001f)=>Cheek(s*x,y,lift);
-                m.Oval(S(.0093f,royal?-.032f:-.041f),V(.0026f,.00127f,.0014f),Color.Lerp(mark,ink,.26f),9,5);
-                m.Oval(X(CheekWidth-.002f,-.018f,0),V(.014f,.031f,.018f),skin,12,7);
-                m.Oval(X(CheekWidth+.008f,-.016f,.01f),V(.006f,.018f,.011f),mark,10,6);
+                // Nostril shadow follows the underside of each sculpted ala.
+                for(int i=0;i<=12;i++)
+                {
+                    float t=i/6f-1,x=.0094f+t*.0035f,y=-NoseTip-.0071f+t*.00096f;
+                    int k=m.Point(S(x,y,.00075f),V(0,-.72f,.69f),shadow*.51f,.3f);
+                    m.Point(S(x,y-(1-t*t)*.00165f,.00078f),V(0,-.85f,.51f),shadow*.42f,.3f);
+                    if(i>0)m.Quad(k-2,k-1,k+1,k);
+                }
+                // Concha, tragus and the outer folded ridge, inclined toward the skull.
+                m.Oval(X(CheekWidth-.001f,-.016f,.006f),V(.0128f,.033f,.016f),skin*.96f,13,9);
+                m.Oval(X(CheekWidth+.007f,-.014f,.013f),V(.0048f,.019f,.009f),Color.Lerp(skin,shadow,.59f),11,7);
+                Strand(m,skin,.0038f,.0024f,X(CheekWidth+.007f,-.031f,.009f),
+                    X(CheekWidth+.025f,.021f,.013f),X(CheekWidth+.009f,.028f,.018f),X(CheekWidth-.002f,.003f,.018f),14);
                 if(!elder && !royal && !Villager)
                 {
-                    m.Pole(X(.101f,-.041f,.008f),X(.105f,-.074f,.012f),.0023f,.0018f,gold,5);
-                    lit.Oval(X(.105f,-.074f,.012f),V(.005f,.009f,.005f),cloth,8,5);
+                    m.Pole(X(CheekWidth+.007f,-.041f,.009f),X(CheekWidth+.012f,-.068f,.013f),.0017f,.0011f,gold,6);
+                    lit.Oval(X(CheekWidth+.012f,-.068f,.013f),V(.0043f,.007f,.0043f),cloth,8,5);
                 }
-                float span=resident?student?.053f:elder?.043f:.047f+.003f*Cos(role):royal?.055f:elder?.039f:Villager?.043f+.0032f*Sin(role):id==7?.044f:.047f;
-                Vector3 Lid(float t,float v,float lift=0)
-                {
-                    float curve=Max(0,Sin(PI*t));
-                    if(royal)curve=Pow(curve,.806f);
-                    float y=(t-.5f)*(royal?.0045f:elder?-.001f:id==4?.0065f:.004f)
-                        +curve*v*(resident?student?.0168f:elder?.0094f:.0141f+.001f*Sin(role):elder?.0062f:royal?.0202f:id==7?.0109f:id==9?.014f:.0123f)*(v<0?.8f:1);
-                    return S((royal?.016f:.018f)+span*t,y,.002f+curve*(.008f-.003f*v*v)+lift);
-                }
-                const int count=16;
-                for(int j=0;j<count;j++)
-                {
-                    float t=j/(float)count,u=(j+1)/(float)count;
-                    int a=eyes.Point(Lid(t,-1),Vector3.forward,pearl);
-                    eyes.Point(Lid(u,-1),Vector3.forward,pearl);
-                    eyes.Point(Lid(u,0),Vector3.forward,Color.white);
-                    eyes.Point(Lid(t,0),Vector3.forward,Color.white);
-                    eyes.Point(Lid(u,1),Vector3.forward,C(0xb5adc9));
-                    eyes.Point(Lid(t,1),Vector3.forward,C(0xb5adc9));
-                    eyes.Quad(a,a+1,a+2,a+3);eyes.Quad(a+3,a+2,a+4,a+5);
-                    float Lash(float a)=>.00044f+Sin(PI*Pow(a,1.44f))*(royal?.0024f:elder?.00094f:.0017f);
-                    eyes.Pole(Lid(t,1,.001f),Lid(u,1,.001f),Lash(t),Lash(u),ink,7);
-                    eyes.Pole(Lid(t,-1),Lid(u,-1),.0009f,.0009f,mark,4);
-                    if(royal || resident && role is 1 or 2 or 5 or 8 || !Villager && id is 3 or 4 or 7 or 9)
-                    {
-                        eyes.Pole(Lid(t,1.22f),Lid(u,1.22f),.00068f,.00068f,mark,4);
-                        if(j>=12 && j%2==0)
-                          eyes.Pole(Lid(t,1),Lid(t,1)+X(.002f+t*.003f,.003f,.0025f),.00083f,.00015f,ink,4);
+                if(keeper==GuildFace.Soraya && s==-1)
+                    m.Oval(S(.034f,-.036f,.00041f),Vector3.one*.00141f,shadow*.52f,8,5);
+                if(keeper==GuildFace.Mael)
+                    for(int fleck=0;fleck<6;fleck++)
+                        m.Oval(S(.047f+.0031f*fleck,-.023f+.005f*Sin(fleck*1.07f),.00025f),
+                            Vector3.one*(.0007f+.00032f*Cos(fleck*2.07f)),Color.Lerp(skin,shadow,.58f),6,4);
+                EyeAndBrow(m,gaze,s,shadow);
+                if(Young || resident && role is 1 or 2 or 8 || id==9 && !Villager)
+                    for(int i=0;i<11;i++){
+                        float x=.033f+.029f*(.5f+.5f*Sin(i*3.7f+s*3));
+                        float y=-.024f-.014f*(.5f+.5f*Cos(i*1.8f+s));
+                        m.Oval(S(x,y,.00021f),Vector3.one*(.00059f+.00033f*Cos(i)),Color.Lerp(shadow,skin,.65f),5,3);
                     }
-                }
-                var pupil=Lid(royal?.443f:.466f,.095f,.0017f);
-                float r=resident?student?.0152f:elder?.0084f:.0125f:royal?.0172f:elder?.0061f:id==7?.0101f:id==9?.0126f:.0112f;
-                // Iris curves around the surface together with the white.
-                // A radial gradient, limbal ring and bright lower half keep
-                // the eyes distinct at the ordinary conversation distance.
-                for(int row=0;row<=5;row++)
-                for(int j=0;j<=20;j++)
+                if(elder || id==7 || !Villager && id==6)
                 {
-                    float t=row/5f,a=j*.1f*PI;
-                    float dx=Cos(a)*r*t,dy=Sin(a)*r*t;
-                    var surface=S(Abs(pupil.x)+dx,pupil.y+dy,.0128f-.0027f*t*t);
-                    var n=X(dx/r*.53f,dy/r*.62f,1).normalized;
-                    var c=Color.Lerp(iris,royal?C(0x5ce7e9):id==7?C(0xe78841):pearl,(royal?.39f:.162f)*(1-Sin(a)));
-                    c*=.9f-.21f*Sin(a)+.082f*Cos(10*a);
-                    int k=pupilMesh.Point(surface,n,row==5?ink:row<=2?C(0x0d0d23):c,1);
-                    if(j>0 && row>0)pupilMesh.Quad(k-22,k-21,k,k-1);
-                }
-                pupilMesh.Oval(pupil+V(-.37f*r,.36f*r,.0057f),V(.223f*r,.211f*r,.0013f),Color.white,8,5);
-                pupilMesh.Oval(pupil+V(.285f*r,-.41f*r,.0034f),Vector3.one*(r*.107f),pearl,6,4);
-                var browA=S(.017f,royal?.034f:elder?.019f:id==7?.025f:.024f,.002f);
-                var browD=S(.074f,royal?.031f:.018f,.001f);
-                Strand(browMesh,hairline,elder?.006f:royal?.003f:.0039f,.0005f,
-                    browA,S(.031f,royal?.042f:.029f,.003f),S(.053f,royal?.043f:.033f,.007f),browD,13,.64f);
-                if(royal || resident && role is 1 or 2 or 8 || id==9 && !Villager)
-                {
-                    for(int j=0;j<5;j++)
-                    {
-                        float x=.049f+.0043f*j;
-                        m.Oval(S(x,-.032f-.0031f*Cos(7*j+s),.00068f),Vector3.one*((royal?.00113f:.00145f)+.00031f*Cos(j)),Color.Lerp(mark,skin,.21f),6,4);
+                    for(int j=0;j<3;j++){
+                        float y=.03f+.008f*j;
+                        var line=Color.Lerp(shadow,skin,.45f);
+                        if(elder)Strand(m,line,.00041f,.0001f,S(0,y),S(.014f,y-.003f,.002f),S(.035f,y,.002f),S(.044f,y-.004f));
+                        float u=.0017f*j;
+                        Strand(m,line,.00058f,.00006f,S(.051f,-.003f),S(.056f,-u,.0017f),S(.061f,-u*2,.0017f),S(.067f,-u*4));
                     }
-                }
-                if(elder)
-                {
-                    for(int j=0;j<3;j++)
-                    {
-                        float y=.037f+.009f*j;
-                        Strand(m,mark,.00059f,.0001f,S(0,y),S(.017f,y-.003f,.002f),S(.036f,y,.002f),S(.05f,y-.002f));
-                        Strand(m,mark,.00094f,.0003f,S(.024f,-.015f-j*.004f),
-                            S(.051f,-.024f-j*.004f,.002f),S(.059f,-.012f,.003f),S(.074f,-.009f*j));
-                    }
-                    Strand(m,mark,.0014f,.0002f,S(.018f,-.044f),S(.032f,-.046f,.0015f),
-                        S(.042f,-.064f,.002f),S(.04f,-.08f));
                 }
                 if(id==2||aquatic)
                     for(int j=0;j<4;j++)
-                        lit.Oval(S(.041f+j*.009f,-.031f+j*.004f,.001f),Vector3.one*.0023f,jade,7,4);
+                        lit.Oval(S(.041f+j*.008f,-.031f+j*.004f,.001f),Vector3.one*.00155f,jade,7,4);
                 if(id==7||role==0||role==5||resident&&role==6)
                 {
                     var frame=id==7?C(0x492638):gold;
-                    for(int k=0;k<28;k++)
+                    for(int k=0;k<32;k++)
                     {
-                        Vector3 Lens(int i)=>X(.041f+.031f*Cos(PI*i/14),.024f*Sin(PI*i/14),.119f);
-                        m.Pole(Lens(k),Lens(k+1),.00197f,.00197f,frame,5);
+                        Vector3 Lens(int i)=>X(Socket+.028f*Cos(PI*i/16),.021f*Sin(PI*i/16)-.002f,.118f);
+                        m.Pole(Lens(k),Lens(k+1),.00114f,.00114f,frame,6);
                     }
-                    m.Pole(X(.072f,0,.119f),X(.1f,.018f,-.008f),.0025f,.002f,frame,7);
-                    m.Pole(X(.01f,.005f,.118f),X(0,.01f,.123f),.002f,.003f,frame,7);
+                    m.Pole(X(Socket+.028f,0,.118f),X(.097f,.018f,-.008f),.0017f,.0016f,frame,7);
+                    m.Pole(X(Socket-.028f,.005f,.118f),X(0,.01f,.123f),.0014f,.0015f,frame,7);
                 }
             }
-            // The lower satin lip and the line inside it share a moving strip.
-            // Animation stretches that strip, leaving its upper margin still.
-            for(int i=0;i<=32;i++)
-            {
-                float t=i/16f-1,x=t*(royal?.020f:elder?.032f:.024f);
-                float edge=1-t*t;
-                float bow=(royal?.0021f:.0031f)+.0012f*Sin(Abs(t)*PI*2);
-                float y=-MouthLine+(royal?.0032f:resident?.0038f:.002f)*t*t;
-                var p=Cheek(x,y,.004f*edge+.001f);
-                int k=m.Point(Cheek(x,y+bow*edge,.002f*edge+.0007f),V(0,.3f,1),lip,.3f);
-                m.Point(p,V(0,-.45f,1),Color.Lerp(lip,ink,.35f),.3f);
-                if(i>0)m.Quad(k-2,k-1,k+1,k);
-                // Coordinates of mouth strip relative to upper margin.
-                int a=mouthMesh.Point(p+V(0,MouthLine,.00009f),Vector3.forward,C(0x5c2636));
-                mouthMesh.Point(p+V(0,MouthLine-.0022f*edge,.0002f),Vector3.forward,C(0x6b2539));
-                mouthMesh.Point(p+V(0,MouthLine-.0044f*edge,.0008f),V(0,.35f,1),Color.Lerp(lip,pearl,.24f),.3f);
-                mouthMesh.Point(Cheek(x,y-.0071f*edge,.001f)+V(0,MouthLine,0),V(0,-.7f,1),lip,.3f);
-                if(i>0)for(int j=0;j<3;j++)mouthMesh.Quad(a-4+j,a-3+j,a+j+1,a+j);
-            }
+            LipSeam(m,lip);
         }
     }
 }

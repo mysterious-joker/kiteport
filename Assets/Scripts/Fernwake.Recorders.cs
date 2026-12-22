@@ -39,6 +39,7 @@ public sealed partial class Fernwake
     }
     void MeasureTide(int p)
     {
+        if(p==13){RelayControl();return;}
         string title=PlaceLabel(p);
         if(ResolvedStop(p)){ShowInstrument(p,title,Conclusion(p),null);return;}
         var proof=p switch{
@@ -49,11 +50,11 @@ public sealed partial class Fernwake
             4=>("The ring has a missing collar. The lower notch faces the broken street where the harbour flooded.","圆环缺一块铜箍。下方凹槽朝着被海水淹没的断街。"),
             15=>("A test weight rises two marks. An ember falls two marks, exposing the underside of a collar.","试重上升两格，余烬下沉两格，露出箍环背面。"),
             14=>("The hooves wore three bends in the vanished bed. Only one modern channel follows all three curves.","干涸河床上，蹄印磨出三道弯。只有一条现代水道与它们完全相合。"),
-            _=>("Stopping the mill silences the steady hum. Three knocks persist in the steel. The expedition tag names Vey’s brother. Board report, 4 April · fell through spring ice.","停转风车后嗡鸣消失，钢里还留着三响。考察牌写着薇雅哥哥的名字。理事会4月4日报告称他春季坠冰。")
+            _=>throw new System.ArgumentOutOfRangeException(nameof(p))
         };
-        if(p==0 || p==3 || p==13 || p==15 || p==4 || p==6 || p==14)
+        if(p==0 || p==3 || p==15 || p==4 || p==6 || p==14)
         {
-            var act=p switch{0=>Pair("Tap bronze & replay","轻敲并回放"),3=>Pair("Send a test pulse","送出脉冲"),4=>Pair("Fit the rubbing","嵌入拓片"),13=>Pair("Stop the mill","停下风车"),15=>Pair("Raise the weight","抬起试重"),14=>Pair("Lay down the map","覆盖地图"),_=>Pair("Replay the flood","回放洪水")};
+            var act=p switch{0=>Pair("Tap bronze & replay","轻敲并回放"),3=>Pair("Send a test pulse","送出脉冲"),4=>Pair("Fit the rubbing","嵌入拓片"),15=>Pair("Raise the weight","抬起试重"),14=>Pair("Lay down the map","覆盖地图"),_=>Pair("Replay the flood","回放洪水")};
             var q=Inquiries[NumberFor(p)-1];
             Ask(title,p==0?Pair("Repair cradle, today 07:10. Clapper removed. The event spool reads 07:32. Tap the bronze, then follow both needles on the same clock.","维修架，今日07:10已卸钟锤。事发记录为07:32。轻敲钟身，再看共用一只钟的双针。"):Pair(q.q,q.cn),_=>{
                 if(p==0)soundscape?.GateCall(1);
@@ -78,7 +79,7 @@ public sealed partial class Fernwake
         };
         ShowInstrument(p,title,Pair(en,zh),a=>{
             if(a==2){MeasureTide(p);return;}
-            if(a!=(p is 9 or 13 or 15?0:1)){
+            if(a!=(p is 9 or 15?0:1)){
                 var q=Inquiries[NumberFor(p)-1];
                 Ask(title,Pair("The paths fail to meet. "+q.test,"两端没能接通。"+q.testCn),_=>TraceTest(p,en,zh),Pair("Try again","再试一次"));return;
             }
@@ -127,6 +128,7 @@ public sealed partial class Fernwake
                     3 or 4=>0,
                     6 when j==0=>0,
                     13 when j==0=>u<.25f?12*Sin(90*u):0,
+                    13=>-24*Max(0,1-Abs(u-.38f-.22f*Clamp(Round((u-.38f)/.22f),0,2))*38),
                     17 when j==0=>6*Sin(35*u),
                     18=>j==0?0:15*Sin(50*u)*Clamp01(1-2*u),
                     _=>beat

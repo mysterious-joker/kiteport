@@ -1,0 +1,2 @@
+walk Alleyway 31.7 4 26.1 180 5 walk 31.85 3 17.1 walk 31.88 3 12 walk 31.83 3 4 face 0 2 1 walk 31.85 3 14.12 face -88 6 1 walk 31.9 3 23.5
+walk SpringBank 695 178 -1087 146 -1 run 695 178 -1096 run 700 178 -1097 face 90 7 3 run 695 178 -1097 run 695 168 -1156

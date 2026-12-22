@@ -48,6 +48,7 @@ public sealed partial class Fernwake
         soundscape?.Score(0,0);
         HideOrbit();
         HideStones();
+        bay.PlainsFire(-1);
         if(shoreWave)shoreWave.gameObject.SetActive(false);
         if(lessonStage)lessonStage.gameObject.SetActive(false);
         if(film==LessonCut)for(int k=0;k<3;k++)
@@ -215,7 +216,21 @@ public sealed partial class Fernwake
             int id=t<88.75f?3:t<92.5f?7:t<96.25f?8:0;
             Vector3 p=Descent(id,t);
             Vector3 arm=id==7?V(-9,67,-19):id==8?V(38,41,11):V(-36,38,23);
-            Dolly(p+arm*1.6f,p+arm*.62f,p,u,53);
+            // One brief cut from the same descent, across the procession.
+            // Firefall still owns the original ten arcs. No local impact.
+            float fromCamp=(t-88.75f)/1.68f;
+            bay.PlainsFire(fromCamp);
+            if(fromCamp>=0 && fromCamp<1)
+            {
+                Dolly(V(-1277.31f,16.72f,-1385.3f),V(-1276.31f,16.87f,-1384.93f),
+                    V(-1275.6f,20.25f,-1374),fromCamp,62);
+                GlowAt(V(-1277.31f,16.87f,-1381.25f),1,5.8f*(1-fromCamp));
+            }
+            else
+            {
+                if(t>90.43f)shimmer.enabled=false;
+                Dolly(p+arm*1.6f,p+arm*.62f,p,u,53);
+            }
         }
         else
         {

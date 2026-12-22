@@ -23,19 +23,21 @@ public sealed partial class Fernwake
             orchards07[i]=p;
             var branch=new BayMesh();var fruitMesh=new BayMesh();
             Vector3 bend=V(.09f,1.04f,-.14f);
+            if(i<2)branch.surface=FinishID.Oak;
             branch.Pole(Vector3.down*.32f,bend,.15f,.096f,C(0x674133));
             for(int j=0;j<7;j++)
             {
                 var tip=Ring(2.4f*j)*(.62f+.15f*(j%2))+Vector3.up*(1.43f+j*.125f);
                 branch.Pole(bend,tip,.075f,.019f,C(0x805136));
-                branch.Oval(tip+Vector3.up*.29f,V(.71f,.5f,.6f),j%2==0?C(0x27664b):C(0x75ac54),9,6,.21f,.44f);
+                if(i<2)BayIsland.OrchardSprig(branch,tip,j);
+                else branch.Oval(tip+Vector3.up*.29f,V(.71f,.5f,.6f),j%2==0?C(0x27664b):C(0x75ac54),9,6,.21f,.44f);
                 var stem=tip-Vector3.up*.25f;
                 fruitMesh.Pole(tip,stem,.015f,.012f,bronze,5);
                 fruitMesh.Oval(stem,V(.117f,.126f,.117f),red?C(0xf34d35):C(0x58ffef),12,7);
                 if(!red)fruitMesh.Oval(stem+Vector3.up*.083f,V(.077f,.146f,.071f),C(0x98ffae),10,7);
                 fruitMesh.Oval(stem+V(.05f,.036f,-.096f),V(.019f,.039f,.018f),gold07,6,4);
             }
-            branch.Finish("The orchard",bay.root,bay.paint,false,false).position=p;
+            branch.Finish("The orchard",bay.root,i<2?bay.OrchardPaint:bay.paint,false,i<2).position=p;
             crop[i]=fruitMesh.Finish("Fruit",bay.root,red?bay.paint:lightInk,false,false);crop[i].position=p;
         }
         foreach(var gauge in new[]{BayGaugeGround,TideGauge,Weights})
@@ -83,6 +85,7 @@ public sealed partial class Fernwake
         }
         fish.Pole(Vector3.back*.8f,V(0,.24f,-2.24f),.051f,.007f,steel);
         pulseRay=fish.Finish("Spotted harp ray",bay.root,bay.paint,false,false);
+        LivingBody.Attach(pulseRay,Vector3.zero,.246f,1.64f,0,true,true);
         var net=new BayMesh();
         for(int j=0;j<4;j++)net.Pole(V(-.45f,.31f,.1f*j),V(.45f,-.27f,-.2f+j*.11f),.023f,.021f,C(0xe79336));
         netCord=net.Finish("Snagged line",pulseRay,bay.paint);
@@ -102,10 +105,10 @@ public sealed partial class Fernwake
             if(crop[i].gameObject.activeSelf!=available)crop[i].gameObject.SetActive(available);
         }
         scaleArm.localRotation=Quaternion.Euler(0,0,ResolvedStop(9)?0:15);
-        pulseRay.position=RayBed+V(progress.reefSong?Sin(time*.6f):0,.42f+.26f*Sin(2*time),0);
+        pulseRay.position=RayBed+V(CanResonate?Sin(time*.6f):0,.42f+.26f*Sin(2*time),0);
         pulseRay.localRotation=Quaternion.Euler(4*Sin(time),20,7*Sin(time*2));
-        netCord.gameObject.SetActive(!progress.reefSong);
-        traceGlyph.gameObject.SetActive(ReadLeaf(0) && (Surging || !progress.bridgeEcho) && At(FirstEcho,42));
+        netCord.gameObject.SetActive(!CanResonate);
+        traceGlyph.gameObject.SetActive(CanEcho && (FreeCasting || !progress.bridgeEcho) && At(FirstEcho,42));
         traceGlyph.position=FirstEcho+Vector3.up*(.24f+.07f*Sin(4*time));
         traceGlyph.localRotation=Yaw(time*39);
     }
@@ -122,7 +125,7 @@ public sealed partial class Fernwake
         string p=WinterPrompt(use);if(!string.IsNullOrEmpty(p))return p;
         p=GaragePrompt(use);if(!string.IsNullOrEmpty(p))return p;
         p=TradePrompt(use);if(!string.IsNullOrEmpty(p))return p;
-        if(ReadLeaf(0) && At(FirstEcho,2.65f))
+        if(CanEcho && At(FirstEcho,2.65f))
         {
             if(use)BridgeMemory();
             return Pair("E   Touch the brass plate   ·   • • —","E   触摸铜片   ·   • • —");
@@ -133,13 +136,13 @@ public sealed partial class Fernwake
         {
             if(use)
             {
-                if(progress.reefSong){progress.spirit=100;Chime();Save();}
+                if(CanResonate){progress.spirit=100;Chime();Save();}
                 else Ask(Pair("A spotted ray","斑点鳐"),ReadLeaf(2)?Pair("A pulse of fear. A net is pinching its fin.","一阵恐惧。网线勒住了它的鳍。"):Pair("A line is caught on its fin.","网线缠住了鳍。"),n=>{
                     if(n>0)return;progress.reefSong=true;progress.spirit=100;FieldLife();soundscape?.GateCall(3);
                     LogEvent("ray",5,4,"The freed ray sang until my spirit filled.","脱困的鳐唱起歌，我恢复了灵力。");Save();
                 },Pair("Untangle","解开"),Pair("Leave","离开"));
             }
-            return progress.reefSong?Pair("E   Reef song   +100 spirit","E   礁歌   灵力 +100"):Pair("E   Inspect the line","E   查看网线");
+            return CanResonate?Pair("E   Reef song   +100 spirit","E   礁歌   灵力 +100"):Pair("E   Inspect the line","E   查看网线");
         }
         if(At(BayIsland.CatGarden,2.8f))
         {

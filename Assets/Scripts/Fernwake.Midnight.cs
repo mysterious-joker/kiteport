@@ -95,7 +95,7 @@ public sealed partial class Fernwake
                 if(n==2)return;
                 if(n==1)
                 {
-                    if(!ReadLeaf(0)){Notice(Pair("No Echo yet. Use the physical clue.","还不会读回声，试试展厅里的线索。"));return;}
+                    if(!CanEcho){Notice(Pair("No Echo yet. Use the physical clue.","还不会读回声，试试展厅里的线索。"));return;}
                     if(!SpendSpirit(6))return;
                     t.method=3;
                 }
@@ -103,7 +103,7 @@ public sealed partial class Fernwake
                 else t.method=2;
                 t.step=2;Save();InspectWork(i);
             },i==0?Pair("Look upstairs","去楼上看"):i==1?Pair("Tilt mirror","转动镜子"):Pair("Lay the rubbing","叠放拓片"),
-               Surging?Pair("Echo   ·   Free","回声   ·   免费"):Pair("Echo   −6","回声   −6"),Dismiss);
+               FreeCasting?Pair("Echo   ·   Free","回声   ·   免费"):Pair("Echo   −6","回声   −6"),Dismiss);
             return;
         }
         var report=i switch{

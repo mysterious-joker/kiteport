@@ -1,0 +1,11 @@
+Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.
+
+Tavi  /  塔维    ·    07  Sporelight    ·    129 cm
+
+New/Tavi.png
+Single subject. Use the front silhouette. Verify details against the supporting art.
+Supporting references  Atlas/11-Tavi-Sayo-Kos.png
+
+At the nursery path, test airflow with a ribbon, listen toward the vents, then soften the brow when the nursery recovers. Keep compact adult proportions, wide expressive ears and a pleated golden gill cape.
+
+Match head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result.

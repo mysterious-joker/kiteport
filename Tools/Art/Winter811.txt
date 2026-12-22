@@ -1,0 +1,2 @@
+walk Refuge 321 32.22 1390 0 4 walk 321 32.3 1399 walk 321 32 1409 face 62 7 2 face 180 4 2
+walk Night 274 32.14 1457 -25 -5 face -25 -5 16

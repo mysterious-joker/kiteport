@@ -17,6 +17,7 @@ public sealed partial class Fernwake
     }
     [Serializable] sealed class SaveData
     {
+        public int relayBrake,reliefPin;
         public bool libraryLoan, librarySky, millClosed;
         public bool balanced, riverLit, treasuryOpen, nightBoat, organMemory, barrelMemory, liftUp;
         public int version, observed, tested, gates, focused, motorTrials;
@@ -103,7 +104,7 @@ public sealed partial class Fernwake
     void PreparePlots()
     {
         saveFile=ActiveProfile;
-        if(testRun) saveFile=Path.Combine(Application.temporaryCachePath,"fernwake-check-"+Guid.NewGuid().ToString("N")+".json");
+        if(testRun) saveFile=developerTrialResume ?? Path.Combine(Application.temporaryCachePath,"fernwake-check-"+Guid.NewGuid().ToString("N")+".json");
         progress=new SaveData();
         if(!testRun)
         {
@@ -139,15 +140,22 @@ public sealed partial class Fernwake
         Display(progress.home);
     }
 
-    void Save()
+    void Save()=>TrySave();
+
+    bool TrySave()
     {
-        if(saveFile==null || resetting) return;
+        if(developerMode || saveFile==null || resetting) return false;
         progress.onStair=body && body.enabled && !swimming && !flying && ride==null && BayIsland.OnIncenseSteps(Here);
         if(progress.onStair){progress.stair=Here;progress.stairYaw=yaw;}
         if(body && body.enabled && !welcome && film==0 && !InTestDrive && page!=Page.Recovery){
             progress.localResume=!flying && ride==null && !Sledding && !sailing && (body.isGrounded || swimming) &&
-                (BayIsland.DryVault(Here) || BayIsland.ReadingOrCouncilFloor(Here) || Here.z>1000 && Here.x>100 && Here.x<1400 || swimming && Abs(Here.x+490)<105 && Abs(Here.z-215)<108);
-            if(progress.localResume){progress.lastFoot=Here;progress.lastYaw=yaw;progress.wasDiving=swimming;}
+                (Lionwind.Near(Here) || BayIsland.DryVault(Here) || BayIsland.ReadingOrCouncilFloor(Here) || Here.z>1000 && Here.x>100 && Here.x<1400 || swimming && Abs(Here.x+490)<105 && Abs(Here.z-215)<108);
+            if(progress.localResume){
+                bool below=Lionwind.BelowFoundations(Here);
+                progress.lastYaw=yaw;
+                progress.lastFoot=below?KeepFoothold(ref progress.lastYaw):Here;
+                progress.wasDiving=swimming && !below;
+            }
         }
         if(!welcome && film==0 && ride==null && !flying && page!=Page.Recovery && NearTower &&
             (passenger || body && body.enabled && body.isGrounded))
@@ -181,9 +189,11 @@ public sealed partial class Fernwake
                 snapshotPending=false;
             }
             else File.Move(temp,saveFile);
+            return true;
         }
         catch (IOException ex) { Debug.LogWarning(ex.Message); Notice("Could not write the local save."); }
         catch (UnauthorizedAccessException ex) { Debug.LogWarning(ex.Message); Notice("Save folder is read-only."); }
+        return false;
     }
 
     void Display(List<Piece> list)

@@ -31,9 +31,63 @@ public sealed partial class BayIsland
         readonly System.Random orchardSeed=new(9016);
         float GardenRange(float lo,float hi)=>Lerp(lo,hi,(float)orchardSeed.NextDouble());
         readonly BayMesh skyPool=new(), clouds=new(), spill=new();
+        // Timber screens and stepped eave supports bridge the human-scale
+        // passage to the outsized imperial clerestory. No new blocking mesh.
+        void ImperialScreens()
+        {
+            var trim=new BayMesh{surface=FinishID.Oak};
+            void Panel(Vector3 center,int n,float pitch,float height)
+            {
+                trim.surface=FinishID.Oak;
+                for(int i=-n;i<=n;i++){
+                    var c=center+V(i*pitch,0,0);
+                    trim.Box(c,V(pitch*.917f,height,.244f),malachite);
+                    trim.Box(c-V(0,0,.14f),V(pitch*.798f,height*.874f,.124f),C(0xeeb872));
+                    for(int j=-2;j<=2;j++)trim.Box(c+V(j*pitch*.14f,0,-.24f),V(pitch*.021f,height*.91f,.192f),cherry);
+                    for(int j=-1;j<=1;j++)trim.Box(c+V(0,height*.267f*j,-.306f),V(pitch*.84f,.092f,.092f),cedar);
+                    trim.Box(c-V(0,0,.406f),Vector3.one*.84f,indigo,Yaw(45));
+                    trim.Oval(c-V(0,0,.96f),V(.41f,.41f,.181f),gold,12,7);
+                    foreach(int s in sides){
+                        trim.Box(c+V(0,height*.51f*s,0),V(pitch+.008f,.31f,.47f),cedar);
+                        var foot=c+V(0,-height*.61f,0);
+                        for(int k=0;k<4;k++){
+                            var tip=foot+V(.48f*(k+1)*s,.31f*k,-.42f*k);
+                            trim.Box(tip,V(.31f+.174f*k,.49f,.95f+k*.17f),k%2==0?enamel:cherry);
+                            trim.Box(tip+V(0,0,-.56f-.092f*k),V(.29f+.18f*k,.23f,.17f),bronze);
+                        }
+                    }
+                }
+            }
+            Panel(V(0,54,51.76f),6,5.31f,9.84f);
+            Panel(V(0,45.43f,-80.13f),4,4.61f,5.63f);
+            foreach(int s in sides)
+            for(int k=0;k<4;k++){
+                var p=V(s*(16.53f+11*k),34.39f,42.1f);
+                trim.Box(p,V(10.82f,3.97f,1.03f),enamel);
+                for(int i=-4;i<=4;i++){
+                    trim.Box(p+V(1.17f*i,0,-.66f),V(.52f,3.35f,.13f),cherry);
+                    trim.Box(p+V(1.17f*i,0,-.79f),V(.49f,.49f,.19f),gold,Quaternion.Euler(0,0,45));
+                }
+                trim.Box(p+V(0,-2.06f,0),V(11.32f,.28f,1.83f),bronze);
+            }
+            trim.Scenery("Hall of balance • mortised screens",frame,chisel);
+        }
+
         void SkyCourt()
         {
-            Road(-180,75,21,C(0xeef5ef),gold);
+            chisel=new Material(Resources.Load<Shader>("Aurelia")){name="Court • tea wood, porcelain and gilt"};
+            ImperialScreens();
+            // Break the glare of the old unbroken white enamel roadway.
+            var lane=new BayMesh{surface=FinishID.Paving};
+            for(int j=0;j<128;j++){
+                var axis=V(0,.017f,-179+2*j);
+                for(int n=-5;n<=5;n++){
+                    var c=Abs(n)==5?malachite:Color.Lerp(C(0xb7aca0),C(0xe4dac6),.56f+.33f*Cos(2.81f*n+4.52f*j));
+                    lane.Box(axis+V(n*1.87f,0,0),V(1.857f,.049f,1.986f),c);
+                }
+                foreach(var s in sides)lane.Box(axis+V(s*8.53f,.023f,0),V(.094f,.024f,2),bronze);
+            }
+            lane.Scenery("Caravan approach • inlaid pavers",frame,chisel);
 
             // Nine channels carry the weight of the floating peaks. Two
             // channels flank the causeway. The other seven point up the stair.
@@ -112,7 +166,9 @@ public sealed partial class BayIsland
                 detail.Pole(top,top+Up(ht),.61f,.16f,gold);
                 detail.Oval(top+Up(ht*.56f),Vector3.one*(ht*.265f),moon);
             }
-            Flush("Southern gate • two dragons");
+            body.Scenery("Southern gate • two dragons",frame,chisel,true);
+            detail.Scenery("Southern gate • lanterns",frame,chisel);
+            body=new BayMesh();detail=new BayMesh();
             ThroneDistrict();
             Precincts();
             skyPool.Finish("Lotus channels",frame,VeilMaterial(3),false,false);
@@ -168,14 +224,10 @@ public sealed partial class BayIsland
         {
             var fork=p+V(h*.14f,h*.41f,0);
             body.Pole(p,fork,.074f*h,.052f*h,C(0x532837),7);
-            for(int i=0;i<7;i++)
-            {
-                float size=GardenRange(.24f,.36f)*h;
-                var end=fork+Ring(2.4f*i)*(h*.36f)+Up(h*GardenRange(.11f,.45f));
-                body.Pole(fork,end,.041f*h,.009f*h,C(0x683a49),5);
-                detail.Oval(end,V(size,size*.54f,size),Color.Lerp(rose,C(0xffd0c0),i*.14f),7,4,.23f,.48f);
-                var fruit=end-Up(size*.55f);
-                detail.Oval(fruit,V(.34f,.41f,.39f),C(0xffba43),6,4);
+            for(int i=0;i<4;i++){
+                var v=Ring(2.4f*i+.36f*p.z)*GardenRange(.25f,.48f)*h+Up(h*GardenRange(.19f,.52f));
+                FloweringArm(detail,detail,fork,v,h*.407f,i+p.x,Color.Lerp(rose,C(0xffebd7),i*.29f));
+                if(i==2)detail.Oval(fork+v-Up(.19f*h),V(.22f,.29f,.21f),C(0xffba43),8,5);
             }
         }
 
@@ -239,8 +291,8 @@ public sealed partial class BayIsland
                     Roof(p+Up(9.15f),19,23,4.9f,C(0x339e95));
                     Lantern(p+V(-s*6.5f,8,0),.82f);
                 }
-                Pagoda(V(s*116,0,64),16,6);
-                Pagoda(V(s*103,0,-106),13,5);
+                Pagoda(V(s*116,0,64),s<0?12:17,s<0?3:6);
+                Pagoda(V(s*103,0,-106),s<0?15:11,s<0?5:3);
                 for(int n=0;n<11;n++)
                     PeachTree(V(s*GardenRange(68,87),0,n<6?(-49+n*6):(11+6*(n-6))),GardenRange(7,14));
                 // Two accessible flights rise from the audience hall to the

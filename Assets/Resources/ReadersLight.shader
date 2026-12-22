@@ -53,18 +53,25 @@ Shader "Neral/ReadersLight"
                 float3 h=p-float3(-5.38,5.25,2.53);
                 float sq=min(min(dot(a,a),dot(b,b)),min(dot(e,e),dot(h,h)));
                 float3 sky=float3(0,6.11,7.31)-p;
-                float pools=2.8/(1.+sq*2.6);
+                float pools=1.43/(1.+sq*3.4);
                 float chandelier=9./(5.+dot(sky,sky));
                 float window=exp2(-.44*abs(p.z))*(1.-.55*_Storm.x);
                 float3 key=half3(.72,.79,1.)*(.18+.42*day+window*day*.63);
-                key+=half3(1.,.64,.31)*(.31+pools+.94*chandelier);
+                float height=smoothstep(3.8,8.7,p.y);
+                key+=half3(1.,.64,.31)*(.22+pools+.69*chandelier)*(1.-.67*height);
+                key*=lerp(half3(1.,1.,1.),half3(.56,.65,.81),height);
+                float paper=smoothstep(.42,.64,c.b)*smoothstep(.49,.8,c.g);
+                float fibres=noise2(grainUV*float2(112.,307.));
+                c*=1.+(fibres-.49)*paper*.16*(1.-smoothstep(1.5,4.,d));
                 float3 diffuse=c*key*(.86+.14*n.y)*(.82+.32*grain);
                 // Contact in the recesses, gold tooling catching the high light.
                 float shelf=abs(frac((p.y-.16)*2.04)-.5);
                 float shelves=max(smoothstep(6.5,6.85,abs(p.x)),smoothstep(14.94,15.2,p.z));
                 diffuse*=1.-shelves*smoothstep(.23,.5,shelf)*.41;
                 float spec=pow(saturate(dot(n,normalize(view+normalize(sky+float3(0,.08,0))))),24.);
-                diffuse+=gilding*(c*(.26+.24*chandelier)+.48*spec);
+                diffuse+=gilding*(c*(.096+.16*chandelier)+.73*spec*spec);
+                float high=max(diffuse.r,max(diffuse.g,diffuse.b));
+                if(high>.67)diffuse*=(.67+.33*(1.-exp(-3.*(high-.67))))/high;
                 // The bright arcs of the planetarium are reflected in the wood.
                 if(p.y<.043 && abs(p.x)>2.08){
                     float3 reflected=p+view*(6.11/max(.05,view.y));

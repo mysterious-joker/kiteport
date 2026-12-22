@@ -77,19 +77,25 @@ Shader "Kiteport/FirstLight"
                     half3 bounce=half3(.56,.76,1.)*archLight+half3(1.,.61,.29)*pool;
                     // Light refracted by the four pairs of tall, three-part windows.
                     // The patches follow the sun across the pews and aisle.
-                    float along=p.z+_SunVector.z*.48*(5.-p.y)+p.x*.22;
+                    // Project to the inside face of the uphill lancets. At noon only sky
+                    // fill travels sideways. The direct image lengthens toward evening.
+                    float run=(5.75-sign(_SunVector.x)*p.x)/max(.015,abs(_SunVector.x));
+                    float level=p.y+run*_SunVector.y;
+                    float trans=smoothstep(1.69,1.91,level)*(1.-smoothstep(5.34,6.31,level));
+                    float along=p.z+_SunVector.z*run;
                     float across=abs(p.x+_SunVector.x*1.72);
                     float pane=frac((along-2.24)/3.86+.5)-.5;
-                    float band=frac(3.*pane+.5)-.5;
+                    trans*=smoothstep(.64,1.63,along)*(1.-smoothstep(14.88,15.36,along));
+                    float band=frac(5.586*pane+.5)-.5;
                     float edge=smoothstep(.035,.115,.317-abs(pane));
-                    float poolShape=edge*smoothstep(.028,.22,.498-abs(band))*smoothstep(.58,4.25,across);
+                    float poolShape=trans*edge*(1.-smoothstep(.17,.35,abs(band)));
                     half3 tint=lerp(half3(.15,.46,.98),half3(.99,.24,.18),step(.095,band));
                     tint=lerp(tint,half3(1.,.69,.19),step(.62,abs(sin(along+across))));
                     float beams=poolShape*day*day*(1.-.67*_Storm.x)*saturate(up)*(1.-smoothstep(1.6,4.,p.y));
                     float metal=saturate((c.r-c.b)*2.)*smoothstep(.11,.5,c.g);
                     float spec=pow(saturate(dot(n,normalize(eye+float3(.34,.7,-.2)))),22.);
                     light=(c*(bounce+.11)*up+metal*(c*.28+spec*.47))*(.9+.22*grain);
-                    light+=tint*beams*(c+.2)*.83;
+                    light+=tint*beams*(c+.27)*1.31;
                     float3 feet=f.world-_ExplorerFoot.xyz;
                     float contact=dot(feet.xz,feet.xz)+abs(feet.y);
                     light*=1.-.58*_ExplorerFoot.w*(1.-smoothstep(0.,.45,contact));

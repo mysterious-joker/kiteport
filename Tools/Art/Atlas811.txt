@@ -1,0 +1,13 @@
+# Aim a little to one side of the hands in third person, so the player's
+# head is left of the gap. Each walk starts ~0.83s after t=0.
+walk KnottedSilk 1075.25 222.1 -1255 168 4 walk 1075.17 222 -1260.73 face 135 5 6.6 face 64 6 2
+walk CopperHorn 1075 246.1 -1421 147 4 walk 1076.1 246 -1426.6 face 95 2 3 face 130 -7 1.5
+walk MistReturn 1075 246.1 -1407 0 -8 face 0 -8 1.5 fly 1078 274 -1370 face 127 -33 3.4
+view GoldenHour 811.2 215.43 -1160 1021 281 -1160 59
+view BellCare 1072.7 216.62 -928 1075 216.7 -924.5 58
+view RainCare 947 216.7 -1177 943 216.4 -1175.4 52
+view HighReverse 857 245.5 -1155 771 218 -1160 59
+view OpenCrown 1087 366 -1351 1204 419 -1464 65
+view KeeperAndCalf 1065 247.6 -1423.9 1081 247 -1430 59
+view LongHorn 1101 251 -1441 1155 256 -1494 64
+view Rivulet 773 194.5 -1104 767 192.69 -1096 58

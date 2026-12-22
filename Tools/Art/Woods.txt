@@ -1,0 +1,3 @@
+walk Rowan 210 7.12 -403 180 -10 walk 210 17 -435.33 walk 234 17 -435.33 walk 234 7 -404 walk 210 7 -403
+walk Lagoon 488 12.2 -768 90 7 walk 522 1 -768 walk 551 0 -768 walk 570 4 -768 walk 588 12 -768 face -90 6 2
+walk Soar 518 2 -768 90 4 fly 537 11 -768 fly 566 19 -768 fly 581 21 -768 face -90 23 2

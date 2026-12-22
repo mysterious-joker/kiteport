@@ -101,13 +101,9 @@ public sealed partial class BayIsland
         for(int i=-1;i<=1;i+=2)
         {
             Box(i*(w*.5f-.23f),h*.5f,-2.44f,.22f,h,.16f,oak);
-            Box(i*w*.32f, .5f,-2.79f,1.57f,.47f,.49f,oak);
-            for(int j=0;j<9;j++)
-            {
-                float x=i*w*.32f+R(-.69f,.69f);
-                b.Oval(W(x,.78f,-2.82f),V(.23f,.23f,.21f),C(0x387442),8,4);
-                b.Oval(W(x,R(.85f,1.13f),-2.89f),Vector3.one*.117f,j%3==0?gold:C(0xfb6575),6,4);
-            }
+            QuayBed(b,W(i*w*.32f,.5f,-2.79f),1.57f,id+1);
+            // Preserve the global seed stream for saved plots and neighbouring foliage.
+            for(int j=0;j<18;j++)R();
         }
         Box(w*.27f,h+.77f,.77f,.68f,1.97f,.79f,plaster);
         Box(w*.27f,h+1.76f,.77f,.85f,.19f,.88f,timber);
@@ -132,6 +128,7 @@ public sealed partial class BayIsland
             b.Box(mid,V(w*.104f,.10f,1.23f),color,q*Quaternion.Euler(-17,0,0));
             b.Box(W((i-4)*w*.103f,2.54f,-3.51f),V(w*.104f,.24f,.09f),color,q);
         }
+        if(id==0 || id==2)Lightwell(b,p,p.z,3.79f);
         Vector3 lamp=W(-w*.5f,0,-3.2f);
         lamp=Ground(lamp.x,lamp.z);
         Lamp(b,lamp);
@@ -231,7 +228,7 @@ public sealed partial class BayIsland
         Drum(13,14.8f,1.35f,1.35f,trim);
         Drum(14.8f,15.9f,1.8f,.2f,copper);
         Drum(15.5f,18,.12f,.05f,gold);
-        shell.Finish("Bay Museum rotunda",root,paint,true);
+        shell.Finish("Bay Museum rotunda",root,BayStone,true);
         var clock=museum+V(7,0,-5);
         Block(root,clock+Vector3.up*8,V(4.08f,23,4.08f));
         town.Box(clock+Vector3.up*8,V(4.05f,23,4.05f),plaster);
@@ -261,7 +258,7 @@ public sealed partial class BayIsland
             Block(root,mid+Vector3.up*9,V(6.18f,1.04f,3.2f));
             Block(root,mid+V(-3,2.75f,0),V(1.29f,11,3));
             town.Box(mid+Vector3.up*9,V(6.18f,1.04f,3.2f),plaster);
-            town.Box(mid+Vector3.up*9.63f,V(6.17f,.28f,3.4f),oak);
+
             town.Box(mid+V(-3,2.75f,0),V(1.29f,11,3.0f),plaster);
             for(int k=0;k<11;k++)
             {
@@ -269,19 +266,8 @@ public sealed partial class BayIsland
                 town.Box(mid+V(Cos(angle)*2.88f,6.2f+Sin(angle)*2.69f,0),V(1.1f,1.12f,3.12f),trim,Quaternion.Euler(0,0,angle*Rad2Deg));
             }
         }
-        town.Finish("Clockwork museum and harbor",root,paint);
-        var sky=new BayMesh();
-        sky.Oval(Vector3.zero,V(2.55f,2.53f,5.4f),plaster,24,14);
-        for(int i=-1;i<=1;i+=2)
-        {
-            sky.Pole(V(0,0,3.6f*i),V(0,0,4.05f*i),1.95f,1.72f,copper,20);
-            sky.Box(V(i*1.23f,0,-4.43f),V(3,.13f,1.68f),copper);
-            sky.Pole(V(0,-2.1f,i*1.37f),V(0,-3,i*1.04f),.078f,.078f,timber);
-        }
-        sky.Box(V(0,.6f,-4.8f),V(.14f,3.3f,1.52f),copper);
-        sky.Box(V(0,-3.1f,0),V(1.85f,.8f,3.02f),oak);
-        sky.Box(V(0,-2.93f,0),V(1.89f,.34f,2.2f),lagoon);
-        airship=sky.Finish("The mail dirigible",root,paint);
+        town.Finish("Clockwork museum and harbor",root,BayStone);
+        PostOffice();
     }
 
     void Dockside()
@@ -308,7 +294,7 @@ public sealed partial class BayIsland
             Block(root,Local(0,-.12f,-2.12f),V(3.71f,.24f,10.08f),turn);
             Lamp(pier,Local(-1.42f,0,2.54f));
         }
-        pier.Finish("Oiled cedar piers",root,paint);
+        pier.Finish("Oiled cedar piers",root,BayStone);
         ferryman=BayCreatures.Otter(root);
         ferryman.SetPositionAndRotation(Pier+V(-.68f,.02f,.31f),Yaw(161));
         ferry=BayCreatures.Ferry(root);

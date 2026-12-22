@@ -32,6 +32,7 @@ Shader "Kiteport/Island"
             float _LightLevel;
             float4 _ExplorerFoot, _Storm, _Headlights;
             #include "Weather.hlsl"
+            #include "LionwindLight.hlsl"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -45,6 +46,7 @@ Shader "Kiteport/Island"
                 o.paint=SRGBToLinear(i.col.rgb)*_Tint.rgb;
                 return o;
             }
+            #include "Hillside.hlsl"
             half4 frag(Vertex i):SV_Target
             {
                 float dist=distance(_WorldSpaceCameraPos,i.world);
@@ -113,6 +115,17 @@ Shader "Kiteport/Island"
                     float3 lightDir=normalize(float3(-.47,.72,-.31));
                     float contour=saturate(dot(n,lightDir));
                     stone*=.56+.55*contour;
+                    // The six pairs of oil bowls share the same 8.8 m
+                    // spacing as the bearing ribs along the sloped shaft.
+                    if(abs(p.x-620.)<3.8 && p.z>507. && p.z<560.)
+                    {
+                        float oilZ=510.675+8.8*clamp(round((p.z-510.675)/8.8),0.,5.);
+                        float3 delta=float3(abs(p.x-620.)-1.956,p.y-(8.97-.400727*(oilZ-506.)),p.z-oilZ);
+                        float ember=exp2(-1.17*dot(delta,delta));
+                        stone+=half3(1.26,.56,.18)*flicker*ember*(i.paint+.039);
+                        stone+=half3(2.7,1.41,.3)*exp2(-68.*dot(delta,delta))*flicker;
+                        stone+=half3(.49,.51,.46)*i.paint*exp2(-.127*(p.z-507.))*_LightLevel;
+                    }
                     stone+=gold*half3(1.,.72,.33)*(.048+.65*edgeGold+.075*wash)*flicker;
                     // Pool the light at floor level. The travelling lamp should
                     // still give sandals, plinths and columns a contact shadow.
@@ -124,6 +137,10 @@ Shader "Kiteport/Island"
                     stone*=1.-.49*(1.-smoothstep(.01,.55,blob));
                     lit=lerp(lit,stone,smoothstep(500.,514.,p.z)*(1.-smoothstep(7.,14.,p.y)));
                 }
+                float3 passLocal=i.world-float3(-1330.,14.,605.);
+                if(abs(passLocal.x)<41. && passLocal.z> -30. && passLocal.z<50.)
+                    lit=KeepLight(passLocal,lit,i.paint,n,_WorldSpaceCameraPos-i.world,dist,mottled,length(contact-float3(0,1.3,0)));
+                lit=GroveLight(i.world,lit,dist,_LightLevel,sun.direction);
                 float fog=1-exp(-max(0,dist-20)*(.00131+.00165*_Storm.x));
                 fog=lerp(fog,1.,smoothstep(965.,1520.,dist));
                 lit=lerp(lit,unity_FogColor.rgb,saturate(fog));

@@ -114,11 +114,13 @@ public sealed partial class BayIsland
                     if(blossoms&&i%3==1)m.Oval(end,V(.136f,.114f,.136f),C(i%2==0?0xffccb5:0xfff3bf),5,3);
                 }
             }
-            m.Finish("Border garden",root,paint,false,false).gameObject.layer=6;
+            // Keep the random stream unchanged in other regions. The
+            // Copper verge was replaced by the procession in BayTrails.
+            if(start.x!=-1270&&start.x!=453&&start.x!=-435)m.Finish("Border garden",root,paint,false,false).gameObject.layer=6;
         }
         Verge(V(453,12,-876),291,4.9f,101,0x30cda9,true);
         Verge(V(-435,9,-851),572,4.2f,84,0xe56093,true);
-        Verge(V(-1330,14,511),312,6,91,0xded64a,true);
+        Verge(V(-1446,14,511),312,6,91,0xded64a,true);
         Verge(V(-1270,16,-1410),246,4,50,0xf2bc53);
         Verge(V(1250,9,54),184,6,79,0x12b272,true);
         Verge(V(620,32,1054),169,14.2f,118,0x78aaa6);

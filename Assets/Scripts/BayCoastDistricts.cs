@@ -239,6 +239,7 @@ public sealed partial class BayIsland
         // A pair of intake towers draw air past a relic held in a magnetic
         // bearing. The public forecourt doubles as a service approach.
         var intake=V(-970,5,-505);
+        DynamoPlumbing(intake);
         for(int s=-1;s<=1;s+=2)
         {
             Biscayne(m,glass,lights,p+V(s==1?30:-27,0,27),s==1?16:12,15,s==1?25:16,MFrost);
@@ -374,7 +375,7 @@ public sealed partial class BayIsland
     {
         var cargo=new[]{C(0xc15a44),C(0x28788a),C(0x49677d),C(0xf6a445)};
         for(int i=-2;i<=2;i++)
-        for(int j=-3;j<=3;j++)
+        for(int j=-1;j<=3;j++) // South rows made way for the dry dock and public stair.
         {
             var foot=p+V(i*20,0,j*6);
             for(int row=0;row<1+Abs((i*5+j)%4);row++)

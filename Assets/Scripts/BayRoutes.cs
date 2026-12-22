@@ -97,9 +97,14 @@ public sealed partial class BayIsland
             var size=V(width,.65f,len+1);
             // Small offset between crossing decks prevents fighting at intersections.
             var centre=mid+rot*V(0,-.325f-.002f*(id++%7),0);
-            road.Box(centre,size,asphalt,rot);
+            bool arrival=(a.x==818 && b.x==893)||(a.x==835 && b.z==-1160);
+            road.Box(centre,size,arrival?C(0xb6b1a6):asphalt,rot);
             Block(root,centre,size,rot);
             root.GetChild(root.childCount-1).gameObject.layer=TerrainLayer;
+            if(arrival){
+                PilgrimWay(road,a,dir,rot,len);
+                continue;
+            }
             for(int s=-1;s<=1;s+=2)
             {
                 road.Box(mid+rot*V(s*(width*.5f-.45f),.017f,0),V(.26f,.03f,len),white,rot);

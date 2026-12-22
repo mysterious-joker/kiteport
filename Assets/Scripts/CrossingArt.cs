@@ -30,6 +30,7 @@ sealed class CrossingArt
         var core=frame.Finish(title,world,paint);
         roof.Finish(title+" roof",core,paint,true).gameObject.layer=6;
         details=trim.Finish(title+" instruments",core,paint,false,false).gameObject;
+        if(i==1) BayIsland.SaffronInlays(details.transform,p);
         light.Finish(title+" lanterns",details.transform,shine,false,false).gameObject.layer=6;
         west=a.Finish(title+" west",core,shine,false,false).gameObject;
         east=b.Finish(title+" east",core,shine,false,false).gameObject;
@@ -180,44 +181,11 @@ sealed class CrossingArt
         Bower(p,6.13f,0,true);
         Bower(p+V(-15,0,-13.5f),4.2f,-63,false);
         Bower(p+V(15,0,-16),4.5f,70,false);
-        Bower(p+V(8,0,21),4.6f,28,false);
-        // A broken forest edge frames the east and west paths. The high
-        // trees stay legible beyond the lower bracken and rowan berries.
-        for(int k=0;k<42;k++)
-        {
-            var v=p+Ring(2*PI*k/42)*(39+3*Sin(k*24.4f));
-            if(v.z<p.z-23 && Abs(v.x-p.x)<7 || Abs(v.z-p.z)<7)continue;
-            float h=9+4*Cos(k*2.1f);
-            frame.Oval(v+U(h*.31f),V(4.24f,.626f*h,4.03f),pine*(.85f+.26f*Sin(k)),8,5,.28f,.31f);
-        }
-        for(int k=0;k<110;k++)
-        {
-            float radius=9+17*Abs(Sin(k*4.725f));
-            var v=p+Ring(k*2.39f)*radius;
-            if(Abs(v.x-p.x)<5 || Abs(v.z-p.z)<5 ||
-                (v-p-V(8,0,21)).sqrMagnitude<49 ||
-                (v-p-V(-15,0,-13.5f)).sqrMagnitude<49 ||
-                (v-p-V(15,0,-16)).sqrMagnitude<49)continue;
-            trim.Oval(v+U(.17f),V(1.4f,.714f,1.05f),pine*1.22f,8,4,.27f);
-            for(int n=0;n<6;n++)
-            {
-                var branch=Ring(n*2.41f+k);
-                var tip=v+branch*(.62f+n*.17f)+U(.29f+.104f*n);
-                trim.Pole(v,tip,.045f,.013f,leaf,4);
-                trim.Oval(tip,V(.49f,.339f,.52f),leaf*(.91f+.08f*n),6,3,.18f,.31f);
-                trim.Oval(tip+U(.297f),Vector3.one*.089f,k%3==0?crimson:gold,5,3);
-            }
-        }
-        for(int j=0;j<17;j++)
-        {
-            float a=j*2*PI/17;
-            var v=p+Ring(a)*(32+6*Sin(j*24.4f));
-            if(v.z>p.z+21 && Abs(v.x-p.x)<11 || v.z<p.z && Abs(v.x-p.x)<8)continue;
-            Tree(v,16+7*Cos(j*13.178f),j);
-        }
+        // The eastern bower is now the spring cottage in BayOrchard.Grove.
+        // The living frame and the two receiving trees are supplied by
+        // CanopyWalk. Keep the evidence and both of its animated routes here.
         foreach(int s in sides)
         {
-            Tree(p+V(11*s,0,3),26,4+s);
             var magic=s<0?west:east;
             for(int j=0;j<3;j++)
             for(int k=0;k<32;k++)
@@ -376,6 +344,57 @@ sealed class CrossingArt
         }
         light.Oval(p+V(1.5f,2.6f,0),V(.145f,.32f,.144f),glint);
     }
+    void CypressWalk(Vector3 foot,float h,int seed)
+    {
+        // Ascending sprays catch sunlight on the outer branchlets. Keep
+        // gaps in the foliage around the canal-side trellis posts.
+        var top=foot+V(.18f*Sin(seed),h,.17f*Cos(seed));
+        frame.Pole(foot,top,.171f,.017f,oak,9);
+        for(int j=0;j<88;j++){
+            float t=j/100f+.035f;
+            var axis=Ring(j*2.398f+.92f*seed);
+            var right=Vector3.Cross(Vector3.up,axis);
+            float width=h*(.19f+.035f*Sin(j+seed))*Pow(1-t,.44f);
+            var root=Vector3.Lerp(foot,top,t);
+            var end=root+axis*width+U(h*.145f);
+            var twig=Vector3.Lerp(root,end,.57f);
+            var color=Color.Lerp(pine,leaf,.093f+.32f*t+.174f*Sin(4.7f*j+seed));
+            for(int k=-1;k<=1;k++){
+                var tip=end+right*k*.239f+U(.41f+.18f*Sin(k+j));
+                var n=(axis+U(.31f)).normalized;
+                var reach=twig+right*k*.19f;
+                float span=.22f+.24f*Abs(Sin(.71f*j));
+                var a=frame.Point(root,n,pine*.53f);
+                frame.Point(reach-right*span,n,color*.76f,.193f);
+                frame.Point(tip,n,color*1.23f,.34f);
+                frame.Point(reach+right*span,n,color,.24f);
+                frame.Quad(a,a+1,a+2,a+3);
+                if(k==0)continue;
+                trim.Pole(root,twig,.037f,.019f,oak,4);
+                for(int l=0;l<6;l++){
+                    var at=Vector3.Lerp(twig,tip,.144f*l);
+                    var side=right*.137f*(l%2==0?-1:1);
+                    var b=trim.Point(at,n,color,.033f*l);
+                    trim.Point(at+axis*.048f+side,n,color*.94f,.036f*l);
+                    trim.Point(at+axis*.128f+1.48f*side+U(.341f),n,color*1.27f,.204f);
+                    trim.Tri(b,b+1,b+2);
+                }
+            }
+        }
+        for(int j=0;j<94;j++){
+            var d=Ring(j*2.398f+seed);
+            var tangent=Vector3.Cross(Vector3.up,d);
+            var baseP=foot+d*(.39f+.92f*Abs(Cos(1.69f*j)));
+            var tip=baseP+U(.54f+.26f*Sin(j*1.3f))+d*.26f;
+            var c=Color.Lerp(pine,leaf,.61f+.29f*Cos(j*13));
+            int k=trim.Point(baseP,d,c*.53f);
+            trim.Point(tip-tangent*.155f-U(.241f),d,c,.11f);
+            trim.Point(tip,d,c*1.23f,.23f);
+            trim.Point(tip+tangent*.155f-U(.267f),d,c,.12f);
+            trim.Quad(k,k+1,k+2,k+3);
+        }
+    }
+
     void Court(Vector3 p,BayMesh west,BayMesh east)
     {
         Cupola(p,8.73f,7.63f);
@@ -404,13 +423,8 @@ sealed class CrossingArt
             {
                 var tree=p+V(s*9.5f,0,-17-5.47f*j);
                 float h=6.27f+1.6f*Cos(j*3.55f);
-                frame.Pole(tree,tree+U(h*.84f),.17f,.039f,oak);
-                frame.Oval(tree+U(h*.46f),V(1.36f,h*.45f,1.25f),pine,11,6,.14f,.27f);
-                frame.Oval(tree+U(h*.76f),V(.78f,h*.38f,.744f),teal*.79f,9,5,.14f,.35f);
+                CypressWalk(tree,h,j*5+s);
                 Block(tree+U(h*.45f),V(.91f,.81f*h,.91f));
-                trim.Oval(tree+U(.26f),V(1.87f,.412f,1.86f),leaf,10,4,.29f);
-                for(int n=0;n<10;n++)
-                    trim.Oval(tree+Ring(n*PI/5)*1.67f+U(.5f),V(.241f,.292f,.212f),j%2==0?crimson:glint,6,4,.16f,.36f);
                 if(j<4)
                 {
                     var fence=p+V(s*9.5f,.56f,-19.74f-5.47f*j);

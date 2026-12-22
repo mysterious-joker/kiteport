@@ -1,0 +1,11 @@
+Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.
+
+Soraya  /  索拉雅    ·    04  Saffron Court    ·    171 cm
+
+New/Soraya.png
+Single subject. Use the front silhouette. Verify details against the supporting art.
+Supporting references  Atlas/12-Mael-Soraya.png
+
+Under the north dome, read a water mark, rotate the brass instrument and sight toward the southern calendar bowl. Preserve her coiled dark hair, steady eyes and constellation mantle.
+
+Match head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result.

@@ -14,7 +14,7 @@ public sealed partial class Fernwake
     {
         if(Inside || ride!=null || seated)return;
         if(swimming && Here.y< -1.52f){Notice("Rise near the surface to take flight");return;}
-        if(!CanLift){Notice("Master Jian teaches flight at the Court of Lanterns");return;}
+        if(!developerMode && !CanLift){Notice("Master Jian teaches flight at the Court of Lanterns");return;}
         if(flying)
         {
             if(glideLock)return;
@@ -22,7 +22,7 @@ public sealed partial class Fernwake
             if(descending)Notice("Landing    /    Space to rise again");
             return;
         }
-        if(!Surging && progress.spirit<12){Notice(Words.Pair("X   Catch Breath to 12. Takeoff costs 3.","按 X 调息至12点。起飞消耗3点。"));return;}
+        if(!FreeCasting && progress.spirit<12){Notice(Words.Pair("X   Catch Breath to 12. Takeoff costs 3.","按 X 调息至12点。起飞消耗3点。"));return;}
         SpendSpirit(3);breathing=false;fallDistance=0;glideLock=false;
         if(swimming || wading){Burst();Splash();launchVertical=11;}
         else launchVertical=7.9f;
@@ -37,8 +37,8 @@ public sealed partial class Fernwake
     {
         if(glideLock){descending=true;fast=false;launchVertical=Min(0F,launchVertical);}
         else if(diveAxis>0)descending=false;
-        float horizontal=HaveFlight?(fast?49:18):progress.windGate==0?8:13;
-        float climb=HaveFlight?(fast?25:12):7;
+        float horizontal=FullFlight?(fast?49:18):progress.windGate==0?8:13;
+        float climb=FullFlight?(fast?25:12):7;
         var desired=Yaw(yaw)*axis.normalized*horizontal;
         float rate=axis.sqrMagnitude<.01f?9:Vector3.Dot(desired,velocity)<0?8:fast?3.9f:6.8f;
         float turn=Vector3.Dot(body.transform.right,desired.normalized);
@@ -47,7 +47,7 @@ public sealed partial class Fernwake
         float lift=glideLock?-4.6f:descending?-Min(18,climb):climb*diveAxis;
         if(descending && Physics.Raycast(Here,Vector3.down,out var under,6,WorldMask))
             lift=Max(lift,-2.2f-under.distance*2.75f);
-        if(HaveFlight && !descending && diveAxis==0)
+        if(FullFlight && !descending && diveAxis==0)
             {
             // The resting chase view looks slightly down. Keep a level cruise
             // there, reserving steep dives for a deliberate look or Q.
@@ -56,7 +56,7 @@ public sealed partial class Fernwake
         }
         if(glideLock){lift=-3.6f;launchVertical=Clamp(launchVertical,-4,0);}
         launchVertical=Lerp(launchVertical,lift,1-Exp(-dt*(descending?10:6)));
-        float limit=HaveFlight?585:248;
+        float limit=FullFlight?585:248;
         launchVertical=Min(launchVertical,Max(0,(limit-Here.y)*2));
         var delta=(velocity+Vector3.up*launchVertical)*dt;
         delta.x=Clamp(Here.x+delta.x,-Boundary,Boundary)-Here.x;
@@ -67,6 +67,7 @@ public sealed partial class Fernwake
         var start=Here;
         CollisionFlags hit=0;
         for(int j=0;j<n;j++)hit|=body.Move(delta/n);
+        if(Lionwind.BelowFoundations(Here)){ReturnToKeep(yaw);return;}
         if((hit&CollisionFlags.Above)!=0)launchVertical=Min(0,launchVertical);
         if((hit&CollisionFlags.Sides)!=0)
             velocity=Vector3.ClampMagnitude(Vector3.ProjectOnPlane((Here-start)/Max(.001f,dt),Vector3.up),velocity.magnitude);
@@ -111,8 +112,13 @@ public sealed partial class Fernwake
     {
         flightBlend=MoveTowards(flightBlend,flying?1:0,dt*3.8f);
         float age=(time-burstAt)/.63f;
-        sprayArc.gameObject.SetActive(age<1);
-        if(age<1)
+        // A rewound review clock must never enlarge the old launch geometry.
+        // Wind shelter uses a fading radial disturbance on the actual surface.
+        bool inlet=Abs(splashAt.x-546)<39&&Abs(splashAt.z+768)<41;
+        bool spray=age>=0&&age<1&&!inlet;
+        Shader.SetGlobalVector("_GladeSplash",new Vector4(splashAt.x,splashAt.z,age,inlet&&age>=0&&age<2?1:0));
+        sprayArc.gameObject.SetActive(spray);
+        if(spray)
         {
             sprayArc.position=splashAt;
             sprayArc.localScale=V(.5f+age,Sin(age*PI),.5f+age);

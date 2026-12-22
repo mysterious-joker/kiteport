@@ -146,6 +146,7 @@ public sealed partial class BayIsland
             // museum dome. Transplant them without changing the seed.
             if((x-34)*(x-34)+(z-46)*(z-46)<14*14)
                 p=Ground(48+Abs(x-34)*.42f,43+(z-46)*.76f);
+            if(x>6 && x<31 && z>46 && z<59)p=Ground(47+.164f*x,36+.75f*(z-46));
             if(z< -35 || Abs(x)>39)
                 Pine(trees,p,R(7,18));
             else Tree(trees,p,R(4,10),R()<.36f);

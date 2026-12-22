@@ -31,7 +31,7 @@ public sealed partial class Fernwake
     bool Surging=>progress.surge>0;
     bool SpendSpirit(float amount)
     {
-        if(Surging)return true;
+        if(FreeCasting)return true;
         if(progress.spirit<amount)
         {
             Notice(Pair("Low spirit. X to catch breath, eat a star pear or rest at home.","灵力不足。上岸按 X 调息，吃星梨，或回家休息。"));return false;
@@ -52,7 +52,7 @@ public sealed partial class Fernwake
             progress.spirit=100;
             if(!Surging){Notice(Pair("The light faded. Spirit is full.","光芒散去，灵力充盈。"));Save();}
         }
-        else if(flying)
+        else if(flying && !developerMode)
         {
             previousSpirit=progress.spirit;
             float cost=velocity.magnitude>24?1.24f:velocity.sqrMagnitude>4?.49f:.24f;
@@ -190,11 +190,13 @@ public sealed partial class Fernwake
             if(breathing)Disc(x+17,y+74,5+3*Sin(breathAge*PI),patina);
             Text(x+29,y+62,187,26,breathing?Pair("Breathe  ·  +3/s to 12","调息  ·  每秒3点至12"):Pair("X   Catch Breath to 12","X   调息至12点"),13,patina,true);
         }
-        if(previewCast && ReadLeaf(0))
+        if(previewCast && CanEcho)
         {
             bool ice=SurfaceSpell;
             Plate(width*.5f-253,85,506,42,tint,12);
-            Text(width*.5f-246,85,492,42,ice?
+            Text(width*.5f-246,85,492,42,FreeCasting?
+                (ice?Pair("Release G   ·   Frostpath   /   Free     Esc   Cancel","松开 G  凝冰路  免消耗    /    Esc  取消"):
+                Pair("Release G   ·   Echo   /   Free     Esc   Cancel","松开 G  读回声  免消耗    /    Esc  取消")):ice?
                 Pair("Release G   ·   Frostpath   −12     /     Esc   Cancel","松开 G  凝冰路  −12    /    Esc  取消"):
                 Pair("Release G   ·   Read traces   −6     /     Esc   Cancel","松开 G  读回声  −6    /    Esc  取消"),16,paper,true,TextAnchor.MiddleCenter);
             if(ice){
@@ -206,7 +208,7 @@ public sealed partial class Fernwake
                 }
             }
         }
-        if(ReadLeaf(0) && !flying && ride==null && !building)
-            Text(x+6,y+(Surging || breathPrompt?98:72),203,23,Surging?Pair("G   /   Free","G   /   免消耗"):SurfaceSpell?Pair("G   Frostpath   −12","G   凝冰   −12"):Pair("G   Echo   −6","G   回声   −6"),14,ink,true);
+        if(CanEcho && !flying && ride==null && !building)
+            Text(x+6,y+(Surging || breathPrompt?98:72),203,23,FreeCasting?Pair("G   /   Free","G   /   免消耗"):SurfaceSpell?Pair("G   Frostpath   −12","G   凝冰   −12"):Pair("G   Echo   −6","G   回声   −6"),14,ink,true);
     }
 }

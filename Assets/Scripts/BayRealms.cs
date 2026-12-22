@@ -745,10 +745,12 @@ public sealed partial class BayIsland
             for(int i=0;i<shoals.Length;i++)
             {
                 var fish=new BayMesh();
+                var bodies=new Vector4[19];
                 for(int j=0;j<19;j++)
                 {
                     var q=V(Rand(-6,6),Rand(-2,2),Rand(-9,9));
                     float r=Rand(.38f,.86f);
+                    bodies[j]=new Vector4(q.x,q.y,q.z,r);
                     var color=i%2==0?gold:rose;
                     fish.Oval(q,V(.26f,.49f,1)*r,color,7,4);
                     fish.Pole(q+Vector3.back*.17f*r,q+Vector3.forward*.11f*r,.43f*r,.42f*r,pearl,6);
@@ -758,6 +760,9 @@ public sealed partial class BayIsland
                         fish.Oval(q+V(.186f*s,.11f,.61f)*r,Vector3.one*(.083f*r),midnight,5,3);
                 }
                 shoals[i]=fish.Finish("Reef shoal",frame,paint,false,false);
+                var first=bodies[0];
+                var school=LivingBody.Attach(shoals[i],first,.33f*first.w,1.93f*first.w);
+                for(int j=1;j<bodies.Length;j++)school.Add(bodies[j],.33f*bodies[j].w,1.93f*bodies[j].w);
             }
         }
 

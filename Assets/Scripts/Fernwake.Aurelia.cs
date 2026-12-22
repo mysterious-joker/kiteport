@@ -66,9 +66,42 @@ public sealed partial class Fernwake
         if(LeafCount==10)tracked=9;
         AureliaTime(0);
     }
+    // Use the same route after a clock skip. The first part of the trip
+    // and Ada's published delivery hours have not moved.
+    static Vector3 BreadWalk(float hour)
+    {
+        float metres=Min(50.77f,Min(hour-5,8-hour)*68*1.08f);
+        var p=metres<12?Vector3.Lerp(jobs[1],V(1,4.053f,-363),metres/12):
+              metres<38?Vector3.Lerp(V(1,4.053f,-363),V(1,4.053f,-337),(metres-12)/26):
+              metres<48.2f?Vector3.Lerp(V(1,4.053f,-337),V(-9.2f,4.15f,-337),(metres-38)/10.2f):
+              metres<49.7f?Vector3.Lerp(V(-9.2f,4.15f,-337),V(-9.82f,4.15f,LinCounter.z),(metres-48.2f)/1.5f):
+              Vector3.Lerp(V(-9.82f,4.15f,LinCounter.z),V(-10.89f,4.15f,LinCounter.z),(metres-49.7f)/1.07f);
+        p.y=Abs(p.x)>7.79f?4.15f:Abs(p.x)>=4.9f?4.074f:4.053f;
+        return p;
+    }
+
+    // Walk clear of the kneading bench, then slide each panel by its
+    // actual brass pull. Stand off the sill by the length of a bent arm.
+    static Vector3 BakeryDusk(float hour)
+    {
+        Vector3 Step(Vector3 from,Vector3 to,float a,float b)=>Vector3.Lerp(from,to,InverseLerp(a,b,hour));
+        Vector3 AlongSill(int sign)=>V(8.41f,4.15f,BakeryGrip(hour,sign).z-.19f*sign);
+        var door=V(8.94f,4.15f,-363);
+        var start=jobs[1]+V(0,.025f,0);
+        if(hour<18.312f)return Step(start,door,18.26f,18.312f);
+        if(hour<18.352f)return Step(door,V(8.94f,4.15f,-365.26f),18.312f,18.352f);
+        if(hour<18.373f)return Step(V(8.94f,4.15f,-365.26f),AlongSill(1),18.352f,18.373f);
+        if(hour<18.403f)return AlongSill(1);
+        if(hour<18.42f)return Step(AlongSill(1),AlongSill(-1),18.403f,18.42f);
+        if(hour<18.447f)return AlongSill(-1);
+        if(hour<18.464f)return Step(AlongSill(-1),V(8.94f,4.15f,-366.43f),18.447f,18.464f);
+        if(hour<18.52f)return Step(V(8.94f,4.15f,-366.43f),door,18.464f,18.52f);
+        return Step(door,start,18.52f,18.58f);
+    }
+
     void AureliaTime(float dt)
     {
-        bay.AureliaTick(Here,dt,time,Day,daylight,Stage>=1,Stage>=2,LeafCount);
+        bay.AureliaTick(Here,dt,time,Day,daylight,Stage>=1,Stage>=2,progress.leaves);
         bay.ClockRepaired(progress.clockRepair==2);
         TraceTime(dt);CrossingTick(dt);
         FinaleTime();
@@ -84,6 +117,9 @@ public sealed partial class Fernwake
             var actor=townfolk[i].actor;
             bool baker=i==1 && Day>=5 && Day<8;
             bool gathering=film==AssemblyCut || Stage==5 && i==6;
+            bool shutter=i==1 && Day>=18.26f && Day<18.58f && !gathering;
+            bool atWindow=shutter && Day>=18.352f && Day<18.447f;
+            bool settingDown=baker && Day>=5.681f && Day<BreadLeft;
             Vector3 place=jobs[i];
             if(gathering)
             {
@@ -91,14 +127,11 @@ public sealed partial class Fernwake
                 place=AureliaShore+V(3.9f+1.6f*Sin(i*2),.021f,(i-3)*1.58f);
             }
             else if(i==7)place=AureliaShore+V(2.12f,.018f,-1.28f);
+            else if(shutter)place=BakeryDusk(Day);
             else if(baker)
             {
-                // Return along the same street after bringing the first loaves to the bookshop.
-                float metres=Min(45,Min(Day-5,8-Day)*68*1.08f);
-                place=metres<12?Vector3.Lerp(jobs[1],V(1,4.053f,-363),metres/12):
-                    metres<38?Vector3.Lerp(V(1,4.053f,-363),V(1,4.053f,-337),(metres-12)/26):
-                    Vector3.Lerp(V(1,4.053f,-337),V(-6,4.074f,-337),(metres-38)/7);
-                place.y=place.x>7.79f?4.15f:Abs(place.x)>=4.9f?4.074f:4.053f;
+                place=BreadWalk(Day);
+                bay.PedestrianDoor(place);
             }
             else
             {
@@ -114,17 +147,47 @@ public sealed partial class Fernwake
             bool active=At(place,78) || gathering;
             if(actor.gameObject.activeSelf!=active)actor.gameObject.SetActive(active);
             actor.position=place;
+            bool carrying=baker && Day<BreadLeft && active && !gathering && At(LinCounter,49);
+            if(baker && Day<BreadLeft && bay.Breakfast.gameObject.activeSelf!=carrying)
+                bay.Breakfast.gameObject.SetActive(carrying);
             if(!active)continue;
             bool speaking=SpeakingToResident && talkingTo==i;
             bool moving=!gathering && !speaking && dt>.0001f && walk.sqrMagnitude>.0000001f && walk.sqrMagnitude<.16f;
-            Vector3 face=gathering?AureliaLake-place:speaking?Here-place:moving?walk:At(place,4)?Here-place:
+            Vector3 face=gathering?AureliaLake-place:atWindow || settingDown?Vector3.left:speaking?Here-place:moving?walk:At(place,4)?Here-place:
                 baker||i==7?Vector3.left:i==4?Vector3.right:(place.x>0?Vector3.left:Vector3.right);
             face.y=0;
             if(face.sqrMagnitude>.000001f)actor.rotation=Quaternion.Slerp(actor.rotation,Quaternion.LookRotation(face),dt==0?1:1-Exp(-dt*7));
             townfolk[i].Perform(dt,speaking,moving?walk.magnitude/(dt*1.35f):0,gathering);
-            if(i==1)townfolk[i].CarryLoaves(baker && !gathering && Day<6.5f);
+            if(carrying)townfolk[i].CarryLoaves(bay.Breakfast,InverseLerp(BreadReady,BreadLeft,Day));
+            if(atWindow)
+            {
+                int sign=Day<18.403f?1:Day>18.42f?-1:0;
+                if(sign!=0)townfolk[i].DrawShutter(sign,Day);
+            }
         }
+        ContactShadows();
     }
+
+    readonly Vector4[] neighbourFeet=new Vector4[4];
+    // Near feet benefit from soft contact even when direct sun is blocked by a roof.
+    void ContactShadows()
+    {
+        for(int i=0;i<4;i++)neighbourFeet[i]=new Vector4(0,0,0,361);
+        void Include(Vector3 p)
+        {
+            float d=(p-Here).sqrMagnitude;
+            if(d>=neighbourFeet[3].w)return;
+            int index=3;
+            while(index>0 && d<neighbourFeet[index-1].w){
+                neighbourFeet[index]=neighbourFeet[index-1];index--;
+            }
+            neighbourFeet[index]=new Vector4(p.x,p.y,p.z,d);
+        }
+        foreach(var person in townfolk)if(person.actor.gameObject.activeSelf)Include(person.actor.position);
+        foreach(var path in rounds)if(path.local && path.Working(Day))Include(path.current);
+        Shader.SetGlobalVectorArray("_NeighbourFeet",neighbourFeet);
+    }
+
     string InquiryPrompt(bool use)
     {
         if(use)talkingTo=-1;

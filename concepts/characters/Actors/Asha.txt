@@ -1,0 +1,11 @@
+Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.
+
+Asha  /  阿莎    ·    12  Court of Lanterns    ·    170 cm
+
+New/Asha.png
+Single subject. Use the front silhouette. Verify details against the supporting art.
+Supporting references  Atlas/07-Asha.png
+
+Keep the opening voice in amber. At the final observatory link steady the headset, recognize the child and let a hesitant smile break through. Preserve the family eyebrows and freckles, scarf, survey suit and compass patch. Respect signal framing and ending choices.
+
+Match head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result.

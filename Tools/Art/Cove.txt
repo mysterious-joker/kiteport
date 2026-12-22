@@ -1,0 +1,2 @@
+walk Cove -570 5.1 475 180 9 walk -570 3 451 walk -570 .1 433 walk -570 -1 422 face 115 0 1 dive -570 -5 399 dive -565 -12 378 dive -553 -17 349 dive -525 -19 320 dive -489 -22 307
+walk Pilot -490 -21 177 0 0 dive -490 -22 186 dive -488.2 -22 193 dive -488 -22 203 dive -490 -23 211 face 180 3 1

@@ -27,7 +27,7 @@ public sealed partial class Fernwake
     void RestoreIce()
     {
         bay.OpenSealDoor(ReadLeaf(1));
-        looseSnow=ResolvedStop(19)?1:0;
+        looseSnow=SledAvailable?1:0;
         guideNode=progress.stagSafe?Hooves.Length:0;
         winter.rope.gameObject.SetActive(!progress.stagSafe);
         winter.deer.SetPositionAndRotation(progress.stagSafe?Hooves[^1]:W.Snare,Yaw(135));
@@ -53,7 +53,7 @@ public sealed partial class Fernwake
         wheel.rotation=Quaternion.Slerp(wheel.rotation,Quaternion.Euler(0,0,180-progress.starWheel*90),approach);
         WinterRange(winter.sketch.gameObject,ResolvedStop(19));
         WinterRange(winter.sight.gameObject,bellSeat<0 && ResolvedStop(20));
-        if(ResolvedStop(19))looseSnow=MoveTowards(looseSnow,1,dt*.39f);
+        if(SledAvailable)looseSnow=MoveTowards(looseSnow,1,dt*.39f);
         WinterRange(winter.treads.gameObject,looseSnow>.12f);
         WinterRange(winter.powder.gameObject,looseSnow<1);
         winter.powder.position=V(-3.5f,-2.09f,-.39f)*SmoothStep(0,1,looseSnow);
@@ -71,6 +71,7 @@ public sealed partial class Fernwake
         WinterRange(winter.details[2],At(W.Market,241));
         WinterRange(winter.details[3],At(W.Refuge,312));
         if(WinterRange(sugarSeller.actor.gameObject,At(W.Market,97)))sugarSeller.Perform(dt,page==Page.Inquiry && subject==SnowKeeper);
+        WinterDispatch(dt);
         if(!camp && !lake)return;
         IceShapes(dt);
         if(!Sledding && !At(winter.sled.position,50))winter.sled.SetPositionAndRotation(W.Sled,Yaw(-90));
@@ -197,14 +198,14 @@ public sealed partial class Fernwake
         {
             if(use)
             {
-                if(!ResolvedStop(19))Notice(Pair("Snow binds the runners. The listening horn is under red canvas to the east.","雪封住了滑条。东边的红帐篷里有只听音筒。"));
+                if(!SledAvailable)Notice(Pair("Snow binds the runners. The listening horn is under red canvas to the east.","雪封住了滑条。东边的红帐篷里有只听音筒。"));
                 else
                 {
                     Sledding=true;sledSpeed=0;freeLook=recentering=false;
                     velocity=Vector3.zero;vertical=0;
                 }
             }
-            return ResolvedStop(19)?Pair("E    Sled down to the lake","E    乘雪橇滑到湖边"):Pair("E    Check the buried sled","E    查看被埋的雪橇");
+            return SledAvailable?Pair("E    Sled down to the lake","E    乘雪橇滑到湖边"):Pair("E    Check the buried sled","E    查看被埋的雪橇");
         }
         if(At(W.Chart,5))
         {

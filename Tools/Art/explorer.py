@@ -1,8 +1,9 @@
 """Build Fernwake's explorer with Blender 5.2.
 
 Run Blender in background with --factory-startup --python explorer.py.
-Append -- --preview /tmp/explorer to render a turnaround before publishing.
-Use --quick with --preview to skip ambient occlusion and FBX output.
+Append -- --preview /tmp/explorer to render a Cycles turnaround alongside the export.
+Add --no-export for a Cycles review without writing Unity assets, or --quick
+for an EEVEE preview that also skips ambient occlusion.
 Coordinates below are in turnaround pixels, measured up from the boots,
 with positive depth toward the nose. Each pivot owns a single smooth mesh.
 """
@@ -21,6 +22,9 @@ args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 resources = Path(__file__).resolve().parents[2] / 'Assets/Resources'
 preview = Path(args[args.index('--preview')+1]) if '--preview' in args else None
 quick = '--quick' in args
+export = not quick and '--no-export' not in args
+if not export and not preview:
+    raise SystemExit('--quick and --no-export require --preview <output-prefix>')
 scale = 1.5 / 845
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -441,7 +445,7 @@ curl([(11,790,2,6,6),(9,814,1,10,9),(-2,834,2,10,8),(-18,839,7,7,6),
 curl([(12,794,1,7,7),(28,815,0,9,7),(48,823,-4,7,6),(51,837,-9,.8,.8)])
 
 print('Explorer vertices',len(verts),flush=True)
-texture = preview.with_suffix('.png') if quick else resources / 'ExplorerPalette.png'
+texture = resources / 'ExplorerPalette.png' if export else preview.with_suffix('.png')
 write_texture(texture)
 mat = bpy.data.materials.new('ExplorerCanvas')
 mat.use_nodes = True
@@ -496,7 +500,7 @@ for j,(name,(center,parent,start,first)) in enumerate(items):
         center = center - parts[parent][0]
     obj.location = blender(center)
     mesh.materials.append(mat)
-if not quick:
+if export:
     # Unity binds ExplorerPalette at runtime. Even STRIP writes the source image's
     # absolute path into FBX metadata, so export only the UVs and material slot.
     palette = tex.image
@@ -506,9 +510,11 @@ if not quick:
         path_mode='STRIP',bake_anim=False,add_leaf_bones=False)
     tex.image = palette
 if preview:
-    scene.render.engine = 'CYCLES'
-    scene.cycles.samples = 5 if quick else 10
-    scene.cycles.use_denoising = True
+    scene.render.engine = 'BLENDER_EEVEE' if quick else 'CYCLES'
+    print('Turnaround engine', scene.render.engine, flush=True)
+    if not quick:
+        scene.cycles.samples = 32
+        scene.cycles.use_denoising = True
     scene.render.resolution_x = 440
     scene.render.resolution_y = 880
     scene.render.resolution_percentage = 100

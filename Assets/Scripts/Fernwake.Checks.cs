@@ -26,6 +26,35 @@ public sealed partial class Fernwake
             File.WriteAllBytes(Path.Combine(folder,name+".png"),image.EncodeToPNG());
             Destroy(image);
         }
+        var args=System.Environment.GetCommandLineArgs();
+        if(DeveloperTrial){
+            yield return DeveloperChecks(Expect,Photo);
+            Application.Quit(failed?1:0);
+            yield break;
+        }
+        int survey=System.Array.IndexOf(args,"-shoreSheet");
+        if(testRun && survey>0 && survey+1<args.Length){
+            yield return ShoreSurvey(Expect,folder,args[survey+1]);
+            Application.Quit(failed?1:0);yield break;
+        }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayPresence")>=0){
+            yield return PresenceChecks(Expect,Photo);
+            Application.Quit(failed?1:0);yield break;
+        }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayPortraitSet")>=0){
+            yield return CastStudy(Expect,folder);
+            Application.Quit(failed?1:0);yield break;
+        }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayStreet")>=0){
+            yield return StreetReview(Expect,folder);
+            Application.Quit(failed?1:0);yield break;
+        }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayLion")>=0)
+        {
+            yield return LionReview(Expect,Photo,folder);
+            Debug.Log("LION FINISHED / words missing "+Words.Missing);
+            Application.Quit(failed?1:0);yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bayTownReel")>=0)
         {
             yield return TownReel(folder);
@@ -478,7 +507,12 @@ public sealed partial class Fernwake
             bool lead=i is 1 or 2 or 7 or 8 or 12;
             if(lead){
                 Expect(!ResolvedStop(MarkPorts[i]),"finding alone does not solve "+i);
-                Decide(0);Decide(i is 7 or 12?0:1);
+                Decide(0);
+                if(i==7){
+                    for(int m=0;m<85;m++)bay.keep.Tick(time,1/30f,Here,Braked,Day);
+                    Place(Lionwind.Origin+V(0,-9.85f,-4),0);Interact();
+                }
+                Decide(i is 7 or 12?0:1);
                 if(i==1)Decide(1);
                 Show(Page.Explore);
             }

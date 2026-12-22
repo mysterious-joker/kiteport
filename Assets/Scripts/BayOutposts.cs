@@ -5,7 +5,8 @@ using static BayMesh;
 public sealed partial class BayIsland
 {
     OutlyingSites sites;
-    void Outposts() => sites=new OutlyingSites(root,paint);
+    internal Lionwind keep;
+    void Outposts(){keep=new Lionwind(root,paint);sites=new OutlyingSites(root,paint);}
     void OutpostsTick(float t) => sites.Animate(t);
 
     sealed partial class OutlyingSites
@@ -20,15 +21,22 @@ public sealed partial class BayIsland
         float R(float lo,float hi)=>Lerp(lo,hi,(float)dice.NextDouble());
         readonly Transform root;
         readonly Material paint;
-        readonly Transform[] sails=new Transform[2], trunks=new Transform[6];
-        Transform gem, chime;
+        readonly Transform[] trunks=new Transform[6], herd=new Transform[6], shins=new Transform[24], feet=new Transform[24];
+        readonly Vector3[] meadows=new Vector3[6];
+        Transform gem, chime, herdView;
         BayMesh b=new();
 
         public OutlyingSites(Transform root,Material paint)
         {
             this.root=root;
             this.paint=paint;
-            Citadel(V(-1330,14,605));
+            // Keep the old seed sequence for the savanna, bazaar and woods.
+            for(int i=0;i<48;i++)R(0,1);
+            for(int i=0;i<125;i++){
+                float x=R(-104,111),z=R(-107,95);
+                if(Abs(x)<66 && z> -45 || Abs(x)<11)continue;
+                R(10,23);
+            }
             Savanna(V(-1270,16,-1350));
             Caravan(V(1250,9,150));
             Blossom(V(-435,9,-773));
@@ -36,10 +44,15 @@ public sealed partial class BayIsland
         }
         public void Animate(float t)
         {
-            for(int i=0;i<sails.Length;i++)
-                sails[i].localRotation=Quaternion.Euler(0,0,t*(16+4*i));
-            for(int i=0;i<trunks.Length;i++)
-                trunks[i].localRotation=Quaternion.Euler(9*Sin(1.2f*t+i),0,11*Sin(t*.87f+2*i));
+            if(!herdView && Camera.main)herdView=Camera.main.transform;
+            if(!herdView || (herdView.position-meadows[0]).sqrMagnitude<318*318)
+            {
+                for(int i=0;i<trunks.Length;i++)
+                {
+                    trunks[i].localRotation=Quaternion.Euler(9*Sin(1.2f*t+i),0,11*Sin(t*.87f+2*i));
+                    Graze(i,t);
+                }
+            }
             gem.localRotation=Quaternion.Euler(0,t*24,0);
             gem.localPosition=V(453,16+.63f*Sin(t*1.83f),-792);
             petalfall.Tick(t);
@@ -75,105 +88,6 @@ public sealed partial class BayIsland
                 Box(q,width,.042f,1.96f,paving*R(.86f,1.02f));
                 for(int s=-1;s<=1;s+=2)
                     Box(q+Vector3.right*(width*.5f+.4f)*s,.72f,.084f,1.96f,stone);
-            }
-        }
-
-        void Citadel(Vector3 p)
-        {
-            Pave(p+Vector3.back*98,8,96,stone);
-            for(int s=-1;s<=1;s+=2)
-            {
-                for(int f=-1;f<=1;f+=2)
-                {
-                    float z=f<0?-35:77;
-                    var wall=p+V(s*29,6,z);
-                    Box(wall,46,12,3,stone,true);
-                    for(int j=-5;j<=5;j++) Box(wall+V(j*4,7,0),2.41f,2.44f,3,pale);
-                    Tower(p+V(s*52,0,z),26,7);
-                }
-                Tower(p+V(s*11,0,-35),21,5.51f);
-                Box(p+V(s*52,6,21),3,12,112,stone,true);
-                for(int j=0;j<28;j++) Box(p+V(s*52,13,-33+4*j),3,2.44f,2.41f,pale);
-                // Bannered keep with steep slate roofs.
-                Tower(p+V(s*18,0,26),47,7);
-                Tower(p+V(s*16,0,55),62,8);
-                for(int j=0;j<3;j++)
-                {
-                    var q=p+V(s*36,0,-16+j*25);
-                    Box(q+Vector3.up*5,12,10,17,pale,true);
-                    for(int k=-2;k<=2;k++) Box(q+V(k*2.8f,5,-8.49f),.4f,9.9f,.54f,bark);
-                    for(int f=-1;f<=1;f+=2)
-                        b.Box(q+V(f*3.2f,12.4f,0),V(9.53f,1.2f,19),wood,Quaternion.Euler(0,0,-39*f));
-                    Box(q+V(0,2.14f,-8.6f),2.92f,4.28f,.53f,bark);
-                }
-            }
-            Box(p+V(0,13,-35),15,6.81f,4,stone,true);
-            Box(p+V(0,6,77),12,12,3,stone,true);
-            Box(p+V(0,18,41),36,36,29,pale,true);
-            for(int j=0;j<4;j++)
-            {
-                Box(p+V(0,7+j*9,41),36.8f,1,29.9f,stone);
-                for(int i=-2;i<=2;i++)
-                    Box(p+V(5*i,4+j*9,26.44f),1.63f,4,.31f,j==2?butter:ink);
-            }
-            Box(p+V(0,4.5f,26.15f),7.9f,9,.82f,bark);
-            Post(p+V(0,36,41),15,25.5f,1,navy,4);
-            Flag(p+V(0,51,41),vermilion);
-            // Sword in a split stone at the center of the courtyard.
-            Blob(p+Vector3.up*.74f,2.22f,1.73f,1.83f,stone,11,.26f);
-            Block(root,p+Vector3.up*1.08f,V(3.4f,2.16f,3));
-            Box(p+Vector3.up*3.68f,.56f,3.31f,.17f,pale);
-            Box(p+V(0,3.68f,-.1f),.11f,3.19f,.09f,light);
-            Box(p+Vector3.up*5.23f,2.66f,.33f,.61f,brass);
-            Post(p+Vector3.up*5.4f,1.39f,.18f,.18f,navy);
-            Blob(p+Vector3.up*6.88f,.32f,.32f,.32f,brass);
-            Finish("Keep of the old sword");
-            for(int i=0;i<2;i++)
-            {
-                var mill=p+V(i==0?-76:76,0,-67+i*16);
-                Post(mill,22,6.1f,4.51f,pale,12);
-                Post(mill+Vector3.up*22,8,6.22f,.13f,wood,12);
-                Block(root,mill+Vector3.up*11,V(10,22,10));
-                Box(mill+V(0,2,-5.91f),2.26f,4,.51f,bark);
-                Finish("Granary");
-                Blob(Vector3.zero,1.71f,1.71f,1.71f,bark);
-                for(int j=0;j<4;j++)
-                {
-                    var q=Quaternion.Euler(0,0,90*j);
-                    b.Box(q*V(0,8,0),V(.46f,16,.42f),wood,q);
-                    b.Box(q*V(1.67f,10,0),V(3.14f,11.73f,.22f),pale,q);
-                    for(int k=0;k<6;k++) b.Box(q*V(1.72f,5+2*k,-.19f),V(3.41f,.16f,.21f),bark,q);
-                }
-                sails[i]=Finish("Linen sails");
-                sails[i].localPosition=mill+V(0,19,-7.4f);
-            }
-            for(int i=0;i<125;i++)
-            {
-                var q=p+V(R(-104,111),0,R(-107,95));
-                if(Abs(q.x-p.x)<66 && q.z>p.z-45 || Abs(q.x-p.x)<11)continue;
-                float h=R(10,23);
-                if(q.z<p.z-46 && Abs(Abs(q.x-p.x)-76)<17)continue;
-                Post(q,h,.57f,.18f,bark,6);
-                for(int k=0;k<3;k++) Post(q+Vector3.up*h*(.26f+.23f*k),h*.47f,h*(.27f-.045f*k),.09f,k==1?green:jade,7);
-                Block(root,q+Vector3.up*3,V(1,6,1));
-            }
-            Finish("Marches • fir forest",false);
-        }
-
-        void Tower(Vector3 p,float h,float r)
-        {
-            Post(p,h,r,r,stone,12);
-            Block(root,p+Vector3.up*h*.5f,V(1.72f*r,h,1.72f*r));
-            var top=p+Vector3.up*h;
-            Post(top-Vector3.up*2,2,r,r*1.27f,pale,12);
-            Post(top,h*.36f,r*1.42f,.33f,navy,12);
-            Flag(top+Vector3.up*(h*.36f),vermilion);
-            for(int i=0;i<8;i++)
-            {
-                var slit=top+Ring(i*PI/4)*r-Vector3.up*6.18f;
-                b.Box(slit,V(.74f,3.56f,.21f),ink,Yaw(i*45));
-                b.Box(slit-Vector3.up*3.5f,V(1.92f,3.25f,.26f),vermilion,Yaw(i*45));
-                b.Box(slit-Vector3.up*3.5f,V(.43f,2.37f,.31f),butter,Yaw(i*45));
             }
         }
 
@@ -217,12 +131,44 @@ public sealed partial class BayIsland
             for(int j=0;j<6;j++)
             {
                 int side=j%2==0?-1:1;
-                var at=p+V(side*(9+j*4),0,j<2?-4:j<4?1:6);
-                Elephant(at,j==2||j==5?.61f:1.31f,side*26,j);
+                var at=p+V(side*(9+j*4),0,-6.1f+j*.5f);
+                Elephant(at,j==2||j==5?.61f:1.31f,j);
             }
         }
 
-        void Elephant(Vector3 p,float scale,float facing,int index)
+        void HerdPose(int i,float t,out Vector3 p,out Quaternion r)
+        {
+            float side=i%2==0?-1:1, a=t*(side<0?.207f:.224f)+.56f*i;
+            p=meadows[i]+V(side*2.19f*Cos(a),0,4.5f*Sin(a));
+            r=Quaternion.LookRotation(V(side*2.19f*Sin(a),0,-4.5f*Cos(a)));
+        }
+        void Graze(int i,float t)
+        {
+            HerdPose(i,t,out var p,out var r);
+            herd[i].SetLocalPositionAndRotation(p,r);
+            float size=herd[i].localScale.x,duration=size>1?1.07f:.66f;
+            Quaternion inv=Quaternion.Inverse(r);
+            for(int j=0;j<4;j++)
+            {
+                int k=i*4+j;
+                Vector3 hoof=V(j%2==0?-.73f:.73f,0,j<2?-.28f:1.16f);
+                // Two stance centres in world space keep each foot planted through the turn.
+                Vector3 At(float time){
+                    HerdPose(i,time,out var pos,out var rot);
+                    return inv*((pos-p)/size+rot*hoof);
+                }
+                float phase=Repeat(t/duration+.23f*i+(j==0?0:j==1?.5f:j==2?.735f:.235f),1);
+                float stance=t+(.31f-phase)*duration, lift=Clamp01((phase-.62f)/.38f);
+                var contact=Vector3.Lerp(At(stance),At(stance+duration),SmoothStep(0,1,lift))
+                            +Vector3.up*(.14f*Sin(PI*lift));
+                feet[k].localPosition=contact;
+                var axis=hoof+Vector3.up*2.05f-contact;
+                shins[k].localPosition=contact;
+                shins[k].localRotation=Quaternion.FromToRotation(Vector3.up,axis);
+                shins[k].localScale=V(1,axis.magnitude,1);
+            }
+        }
+        void Elephant(Vector3 p,float scale,int index)
         {
             Color hide=C(0x89878c);
             Blob(V(0,2.21f,.49f),1.37f,1.41f,1.96f,hide,12);
@@ -238,17 +184,24 @@ public sealed partial class BayIsland
                     b.Pole(tusk,tusk+V(.17f*i,-.46f,-.72f),.145f,.114f,pale);
                     b.Pole(tusk+V(.17f*i,-.46f,-.72f),tusk+V(.22f*i,-.26f,-1.08f),.114f,.016f,pale);
                 }
-                for(int s=-1;s<=1;s+=2)
-                {
-                    var foot=V(i*.73f,0,.44f+.72f*s);
-                    Post(foot,2.1f,.392f,.52f,hide);
-                    Post(foot,.17f,.421f,.415f,stone);
-                }
             }
             var animal=Finish("Acacia elephant");
             animal.localScale=Vector3.one*scale;
-            animal.SetLocalPositionAndRotation(p,Yaw(facing));
-            Block(animal,V(0,1.72f,0),V(2.54f,3.44f,3.62f));
+            herd[index]=animal;
+            meadows[index]=p;
+            var solid=LivingBody.Attach(animal,V(0,1.83f,0),1.18f,4.24f,2,true);
+            solid.Add(V(0,1.03f,.35f),.93f,3.28f);
+            solid.Add(V(0,2.69f,-1.12f),1.04f,2.3f);
+            for(int j=0;j<4;j++){
+                int k=4*index+j;
+                Post(Vector3.zero,1,.376f,.51f,hide);
+                shins[k]=Finish("Elephant leg");
+                shins[k].SetParent(animal,false);
+                Post(Vector3.zero,.23f,.421f,.392f,stone);
+                feet[k]=Finish("Foot pad");
+                feet[k].SetParent(animal,false);
+            }
+            Graze(index,0);
             Vector3 Bend(float u)=>V(0,-1.89f*u+.43f*Pow(u,7),-.86f*u);
             for(int i=0;i<12;i++) b.Pole(Bend(i/12f),Bend((i+1)/12f),.38f-i*.018f,.362f-i*.018f,hide,8);
             trunks[index]=Finish("Trunk");
@@ -280,6 +233,129 @@ public sealed partial class BayIsland
                 Blob(door+Vector3.up*12,2.12f,4.4f,.63f,ink,12);
                 Box(door+Vector3.up*21,4.51f,1.39f,1,blue);
             }
+            // The clear lane is wider than the path, so manual steering
+            // and the day traders share the same sheltered avenue.
+            var shade=new BayMesh();
+            var U=Vector3.up;
+            Color[] indigo={C(0x254955),C(0xba4d37),C(0x9e6b40),C(0x733445),C(0x31777a),C(0xc88524)};
+            Vector3 Stall(int row,int i,int side)
+            {
+                float depth=row==0?15.1f+1.62f*Sin(1.81f*i+side*.74f)+.89f*Cos(.95f*i+side*1.43f):
+                    row==1?32.4f+5.26f*Cos(2.36f*i-side*.96f):55.3f+6*Sin(1.97f*i-side*1.42f);
+                float offset=row==0?1.62f*Sin(i*3.18f+.83f*side):1.75f*Sin(1.34f*i+side*2.01f+row*.84f);
+                return p+V(depth*side,0,-86+i*14+offset);
+            }
+            // Stretch the fabric across rigid timber hoops. It hangs lower
+            // in the middle of a bay. Wind can lift the unweighted hem.
+            void Pavilion(Vector3 at,int side,int row,int i,Color cover)
+            {
+                var cross=Vector3.right*side;
+                int n=row==0?17:11;
+                float eave=2.94f+.28f*Sin(i*1.96f+side+row);
+                float peak=eave+1.23f+.62f*Cos(.94f*i+side*.67f);
+                float radius=4.27f+.23f*Sin(i*1.31f+row);
+                var apex=at+U*peak;
+                shade.surface=FinishID.Oak;
+                foreach(int end in new[]{-1,1}){
+                    var join=apex+V(0,0,end*3.16f);
+                    shade.Pole(join-U*peak,join+U*.24f,.109f,.088f,bark,7);
+                    shade.Pole(join+U*.231f,join+U*.52f,.167f,.013f,brass,8);
+                }
+                shade.Pole(apex+Vector3.back*radius,apex+Vector3.forward*radius,.113f,.112f,wood,8);
+                foreach(int half in new[]{-1,1}){
+                    Vector3 Fabric(float t,float z){
+                        float sag=.25f*(1-z*z)+.31f*Sin(t*PI);
+                        return at+cross*(half*t*(half<0?4.73f:3.46f))+
+                            V(0,Lerp(peak,eave,t)-sag+.047f*Sin(PI*n*z),radius*z);
+                    }
+                    shade.surface=FinishID.Oak;
+                    shade.Pole(Fabric(1,-1),Fabric(1,1),.063f,.068f,wood,7);
+                    foreach(int j in new[]{-1,1}){
+                        var edge=Fabric(1,.74f*j);
+                        shade.Pole(apex+V(0,0,3.16f*j),edge,.072f,.069f,bark,6);
+                        shade.Pole(at+V(0,1.71f,3.16f*j),edge,.072f,.047f,wood,6);
+                        if(half==1 || row>0)continue;
+                        // Lanterns are supported by the cross beam, above a
+                        // stall corner, away from the buyer's approach.
+                        var lamp=edge+cross*1.64f+U*.154f;
+                        shade.surface=FinishID.Iron;
+                        shade.Pole(lamp,lamp+U*.64f,.021f,.019f,brass,5);
+                        shade.Pole(lamp,lamp+U*.125f,.143f,.034f,brass,8);
+                        shade.surface=FinishID.Glow;
+                        shade.Pole(lamp-U*.299f,lamp,.12f,.138f,butter,8,amber);
+                        shade.surface=FinishID.Brass;
+                        shade.Pole(lamp-U*.371f,lamp-U*.293f,.047f,.154f,wood,8);
+                    }
+                    shade.surface=FinishID.Linen;
+                    for(int j=0;j<n;j++){
+                        float v=2f*j/n-1,w=v+2f/n;
+                        var color=j==0||j==n-1?brass:(i%3==1?j%3==0:j%6<2)?pale:cover;
+                        if(i%3==2)color=Color.Lerp(color,cover,.65f);
+                        for(int k=0;k<5;k++){
+                            float a=k*.2f;
+                            shade.Face(Fabric(a,v),Fabric(a,w),Fabric(a+.2f,w),Fabric(a+.2f,v),color);
+                        }
+                        var l=Fabric(1,v);var r=Fabric(1,w);
+                        var dir=half*cross;
+                        float h=.312f+.149f*Sin(i*3.14f+j*.21f);
+                        int first=shade.Point(l,dir,cover);
+                        shade.Point(r,dir,cover);
+                        shade.Point(r-U*h,dir,color,.26f);
+                        shade.Point((l+r)*.5f-U*(h+.19f),dir,color,.47f);
+                        shade.Point(l-U*h,dir,color,.28f);
+                        shade.Quad(first,first+1,first+2,first+4);
+                        shade.Tri(first+2,first+3,first+4);
+                    }
+                }
+                // Dyed carpets hang from the rear edge of selected stalls.
+                // Alternate height and breadth so that the side aisles open up.
+                if((row+i+side+8)%3==0)return;
+                for(int nCarpet=0;nCarpet<3;nCarpet++){
+                    var atBar=at+cross*2.85f+V(0,eave+.09f,nCarpet*1.81f-1.72f);
+                    var color=indigo[(nCarpet*2+i+side+6)%6];
+                    shade.Box(atBar-U*.82f,V(.073f,1.79f,1.721f),color);
+                    foreach(int end in new[]{-1,1}){
+                        shade.Box(atBar-cross*.046f+U*(-.82f+.71f*end),V(.034f,.093f,1.721f),butter);
+                        shade.Box(atBar-cross*.047f+V(0,-.82f,.724f*end),V(.032f,1.79f,.066f),brass);
+                    }
+                    var medallion=atBar-cross*.069f-U*.82f;
+                    shade.Box(medallion,V(.047f,.726f,.726f),brass,Quaternion.Euler(45,0,0));
+                    shade.Box(medallion-cross*.031f,V(.048f,.49f,.49f),color,Quaternion.Euler(45,0,0));
+                }
+            }
+            // Sailcloth over the first crossing, then a glimpse of clear
+            // sky. The lowest rope is well above carts and road vehicles.
+            foreach(int i in new[]{0,2,5}){
+                var left=Stall(0,i,-1)+V(-.41f,7.73f,0);
+                var right=Stall(0,i,1)+V(.33f,7.04f,0);
+                shade.surface=FinishID.Oak;
+                foreach(var q in new[]{left,right}){
+                    shade.Pole(V(q.x,p.y,q.z),q+U*.34f,.142f,.071f,bark,8);
+                    shade.Pole(q+U*.317f,q+U*.689f,.153f,.009f,brass,9);
+                    shade.Pole(q-Vector3.forward*3.46f,q+Vector3.forward*3.46f,.111f,.115f,wood,8);
+                }
+                shade.surface=FinishID.Linen;
+                for(int j=0;j<13;j++){
+                    float width=.458f;
+                    Vector3 Sheet(float t,float a)=>Vector3.Lerp(left,right,t)+V(.16f*Sin(PI*t)*a,
+                        -1.68f*Sin(PI*t)+.21f*Cos(a*.38f)-.17f*Cos(a*PI),width*(a-6.5f)+.68f*Sin(t*PI));
+                    bool gap=(j>1&&j<11&&i!=0)||(j==3&&i==0);
+                    for(int k=0;k<19;k++){
+                        float t=k/19f,v=(k+1)/19f;
+                        var a=Sheet(t,j);var b1=Sheet(v,j);
+                        if(j==0||j==12||gap&&j==7)
+                            shade.Pole(a,b1,.028f,.021f,bark,4);
+                        var c=j%5==0?C(0xa5442d):j%3==0?C(0xeaa64e):C(0xffe2ad);
+                        if(!gap)shade.Face(a,b1,Sheet(v,j+1),Sheet(t,j+1),c);
+                        if(gap&&j==7){
+                            var h=shade.Point(a,Vector3.back,c);
+                            shade.Point(b1,Vector3.back,c);
+                            shade.Point((a+b1)*.5f+V(.27f,-.674f,.16f),Vector3.back,c,.92f);
+                            shade.Tri(h,h+1,h+2);
+                        }
+                    }
+                }
+            }
             for(int s=-1;s<=1;s+=2)
             {
                 var tower=hall+V(s*31,0,-19);
@@ -295,29 +371,26 @@ public sealed partial class BayIsland
                 for(int row=0;row<3;row++)
                 for(int i=0;i<8;i++)
                 {
-                    var at=p+V((15+22*row)*s,0,-86+i*14);
-                    var cover=cloth[(row+i)%6];
-                    Box(at+Vector3.up*.82f,6,1.63f,7,bark,true);
-                    for(int f=-1;f<=1;f+=2)
-                    {
-                        Post(at+V(0,0,3*f),4.42f,.11f,.11f,wood,6);
-                        b.Box(at+V(f*2.42f,4.13f,0),V(5.47f,.31f,8.91f),cover,Quaternion.Euler(0,0,-f*16));
-                        Box(at+V(4.91f*f,3.01f,0),.16f,1.24f,8.94f,cover);
-                    }
+                    var at=Stall(row,i,s);
+                    var cover=indigo[(row+2*i+(i/3)+(s>0?1:4))%6];
+                    // The outer bays stay economical. The counter facing the public
+                    // lane has a low toe board, linen valance and fired serving bowls.
+                    bool close=row==0;
+                    float level=close?.92f:1.63f;
+                    Box(at+Vector3.up*(level/2),6,level,7,bark,true);
+                    if(close)SpiceBench(at,s,cover,i);
+                    Pavilion(at,s,row,i,cover);
                     for(int j=-2;j<=2;j++)
                     {
+                        if(close)continue;
                         var basket=at+V(-2.16f*s,1.63f,j*1.3f);
                         Post(basket,.65f,.33f,.56f,wood,6);
                         Blob(basket+Vector3.up*.65f,.54f,.47f,.54f,cloth[j+2],7);
                     }
                 }
             }
-            Post(p,.92f,2.19f,2.45f,brass,18);
-            Post(p+Vector3.up*.92f,.04f,2.26f,2.26f,light,18);
-            Post(p,3.9f,.53f,.24f,blue);
-            Post(p+Vector3.up*3,.68f,.37f,1.38f,brass);
-            for(int i=0;i<8;i++)
-                b.Pole(p+Ring(i*PI/4)*1.26f+Vector3.up*3.61f,p+Ring(i*PI/4)*1.83f+Vector3.up*.91f,.069f,.12f,light,6);
+            shade.Scenery("Seven Wells • silks at the spice crossing",root,marketCraft);
+            Cistern(p);
             Block(root,p+Vector3.up*.46f,V(4.22f,.92f,4.22f));
             Finish("Grand bazaar • spice tents and brass fountain");
         }
@@ -384,15 +457,12 @@ public sealed partial class BayIsland
 
         void Mushroom(Vector3 p,float h,Color color)
         {
+            if(p.x>477 && p.z> -832 && p.z< -694)return; // leave the new channel clear after consuming the original seed
             var head=p+V(.078f*Sin(p.z),1,.093f*Cos(p.x))*h;
-            b.Pole(p,head,h*.104f,h*.057f,pale,8);
-            Blob(head,h*.41f,h*.12f,h*.41f,butter,9);
-            Blob(head+Vector3.up*.109f*h,h*.47f,h*.174f,h*.47f,color,10);
-            for(int i=0;i<6;i++)
-            {
-                var spot=head+(Ring(i*PI/3)*.342f+Vector3.up*.222f)*h;
-                Blob(spot,.058f*h,.034f*h,.058f*h,butter,6);
-            }
+            var knee=Vector3.Lerp(p,head,.57f)+Ring(p.x+p.z)*(.045f*h);
+            b.Pole(p-Vector3.up*.4f,knee,h*.119f,h*.061f,Color.Lerp(stone,pale,.64f),9,pale);
+            b.Pole(knee,head,h*.061f,h*.162f,pale,9,butter);
+            Bonnet(b,head,h*.43f,h*(.195f+.068f*Sin(p.z)),Color.Lerp(C(0xa06039),color,.35f),p.x,h>8?24:10);
             var q=Quaternion.FromToRotation(Vector3.up,head-p);
             Block(root,(head+p)*.5f,V(.14f*h,h,.14f*h),q);
         }

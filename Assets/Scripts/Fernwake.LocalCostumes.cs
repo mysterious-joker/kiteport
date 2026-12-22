@@ -149,7 +149,7 @@ public sealed partial class Fernwake
 
         // The basket rim and both handles use the same coordinates as
         // CarryMarket. A tapered willow frame keeps the contents together.
-        public Transform MarketBasket(bool bakery=false)
+        public Transform MarketBasket()
         {
             var m=new BayMesh();
             var willow=C(0x995e2d);
@@ -183,7 +183,7 @@ public sealed partial class Fernwake
                     Strand(m,cane,.011f,.012f,from,from+V(.023f*s,.066f,0),to+V(0,0,.022f*end),to);
                 }
             }
-            if(bakery || role%3==0)
+            if(role%3==0)
             {
                 for(int i=-1;i<=1;i++)
                 {
@@ -214,7 +214,7 @@ public sealed partial class Fernwake
                         p+V(.019f*(i-3),.126f,-.049f),p+V(.029f*(i-3),.111f+.033f*Sin(i),-.081f),8,.3f);
                 }
             }
-            var item=m.Finish(bakery?"Ada's first batch":"Market basket",body,finish);
+            var item=m.Finish("Market basket",body,finish);
             item.gameObject.SetActive(false);
             return item;
         }
@@ -228,7 +228,7 @@ public sealed partial class Fernwake
         }
         void FitTrade()
         {
-            if(role==1){breadBasket=MarketBasket(true).gameObject;return;}
+            if(role==1)return; // Ada carries the same board that ends up at Lin’s.
             var m=new BayMesh();
             var wood=C(0x664131);
             if(role==0 || role==6)

@@ -1,8 +1,10 @@
 # Neral: The Thirteenth Chime
 
-**尼拉尔：第十三声钟响**　/　Zilora Studio　/　0.8.4 · Apple silicon · English / 简体中文
+**尼拉尔：第十三声钟响**　/　Zilora Studio　/　0.8.13 · Apple silicon · English / 简体中文
 
-[The Swan Who Lost the Lake · 找不到湖的天鹅](docs/aurelia-084.md) · [The night river and the two melodies · 冥河与两段旋律](docs/heritage-082.md) · [Sailing and local recovery](docs/sailing-081.md) · [0.8 playtest notes](docs/iteration-08.md) · [21 investigations and solutions · 剧透](docs/routes-08.md) · [Local jobs · 委托](docs/local-work-08.md) · [Starling Motor Club](docs/starling-08.md) · [Winter, tomb and Pearl routes](docs/crossings-08.md)
+[Lionwind Keep · 狮风堡](docs/lionwind.md) · [The Swan Who Lost the Lake · 找不到湖的天鹅](docs/aurelia-084.md) · [The night river and the two melodies · 冥河与两段旋律](docs/heritage-082.md) · [Sailing and local recovery](docs/sailing-081.md) · [0.8 playtest notes](docs/iteration-08.md) · [21 investigations and solutions · 剧透](docs/routes-08.md) · [Local jobs · 委托](docs/local-work-08.md) · [Starling Motor Club](docs/starling-08.md) · [Winter, tomb and Pearl routes](docs/crossings-08.md)
+
+[试玩手册 · Playtest guide (PDF, spoilers from page 3)](docs/Neral-0.8.13-Playtest-ZH.pdf) · [人物与生灵 · 2D character atlas (PDF)](docs/Neral-2D-Character-Atlas.pdf) · [角色原画 · Original character artwork](concepts/characters/)
 
 ![Aurelia at the start of Neral](docs/neral/Title.jpg)
 
@@ -10,7 +12,9 @@ Four years after Asha disappeared on a survey flight, a stone fell beside your h
 
 ## Begin in Aurelia
 
-Open `Builds/Latest/Neral.app` or the versioned copy at `Builds/0.8.4/Neral.app`. The title screen and pause menu display the version. Close the earlier player and Unity Editor before playing. Choose a language at startup or press **F2** or the backtick key during play. The opening plays once per adventure. **Space** or **Esc** skips it. **L → Field notes & films → Memories → The amber sky** replays it.
+**18 · Lionwind Keep** — Press **O** inside the fort for the floor plan. Use **E** by the sword or at the east test mill. The upper study overlooks both mills. The gallery stair starts just east of the sword and descends from the south.
+
+Open `Builds/Latest/Neral.app` or the versioned copy at `Builds/0.8.13/Neral.app`. See [the environment review](docs/environment-0812.md) for the paired Unity captures and test procedure. The title screen and pause menu display the version. Close the earlier player and Unity Editor before playing. Choose a language at startup or press **F2** or the backtick key during play. The opening plays once per adventure. **Space** or **Esc** skips it. **L → Field notes & films → Memories → The amber sky** replays it.
 
 - **Walk toward the amber.** Use **E** to examine it. Walk back a few steps to the loose brass plate and press **E**. Echo Reading also works. This clue stays available after the glow fades.
 - **L** records what happened and offers three levels of hints. **J** reveals only the stone you have recovered. **M** lets you follow a lead, pin another place or take a shorter trip. Neral has 21 investigations, ten leaves and five chapters. Several can be completed out of order.
@@ -19,7 +23,9 @@ Open `Builds/Latest/Neral.app` or the versioned copy at `Builds/0.8.4/Neral.app`
 
 ## 从奥蕾莉亚出发
 
-打开 `Builds/Latest/Neral.app`，在标题页或暂停菜单核对版本。0.8.4 的市立图书馆在礼拜堂西边。进去后绕过前台，沿阅览灯走到尽头，按 **E** 翻看旧借阅簿。
+打开 `Builds/Latest/Neral.app`，在标题页或暂停菜单核对版本。在 18 号地点狮风堡按 **O** 查看平面图，在庭剑或东侧试验风车旁按 **E** 操作。二楼书房能俯瞰两座风车。听音廊的楼梯就在庭剑东侧，从南端下楼。
+
+市立图书馆在礼拜堂西边。进去后绕过前台，沿阅览灯走到尽头，按 **E** 翻看旧借阅簿。
 
 ![《尼拉尔：第十三声钟响》中文标题画面](docs/neral/TitleCN.jpg)
 
@@ -62,6 +68,18 @@ Open `Builds/Latest/Neral.app` or the versioned copy at `Builds/0.8.4/Neral.app`
 ## Local adventures / 本地存档
 
 Neral and the earlier Zilora 0.8.x releases share Adventure 01 and its backups. Close one version before starting another. The Mac release keeps the bundle ID `com.kiteport.fernwake` and preference key `Kiteport.Locale`. On first launch it checks the previous `~/Library/Application Support/Kiteport/Kiteport/fernwake-01.json` against the existing profile under `~/Library/Application Support/Kiteport/Zilora/`. It validates active saves and pending writes before considering backups. The first upgrade keeps a byte copy at `.pre-0.8`. The `.imported` marker survives a confirmed reset. The original Kiteport player keeps a separate adventure. Later sessions there do not merge into Neral.
+
+**Temporary developer mode (0.8.13)**
+
+Open **Esc → Settings → Developer mode** or press **D** in Settings. Type the six digits or use the on-screen pad, then choose **Unlock**. The game saves the current adventure first. Try all nine abilities, every car and paint, the sled and all seeds. Pick a car with the arrows and assign it to **1–3**. Open **Abilities and tools** for controls and practice. Use **Refill** to replenish supplies and both bars.
+
+**Leave developer mode** reloads the normal checkpoint. Quitting also discards all temporary play. Journal entries, story choices, building and purchases made during developer mode do not carry over. Switching languages retains the active session.
+
+**临时开发者模式（0.8.13）**
+
+按 **Esc → 设置 → 开发者模式**，也可以在设置页按 **D**。用键盘或屏幕数字键输入六位密码，再点 **开启**。游戏会先保存正常冒险进度。九项能力、全部车辆及车漆、雪橇和所有种子均可使用。按左右方向键选车，再按 **1–3** 分配车位。点 **能力与工具** 查看操作和练习，随时可补满生命、灵力和物资。
+
+**退出开发者模式** 会重新读取正常存档。退出游戏也会丢弃试玩期间的改动，包括手记、剧情选择、建造和购买。切换语言会保留当前试玩状态。
 
 Settings → New Game / Reset Progress has two confirmation screens. This clears the shared Neral adventure and its local backups, including the last night, while preserving preferences and the original older folder. **请勿在正式存档上测试重置。** 《尼拉尔》沿用 Zilora 0.8.x 的本地存档及备份。请勿同时运行这两个版本。两次确认后，共用存档和备份将被清除，最早的 Kiteport 独立存档和偏好设置保留。
 

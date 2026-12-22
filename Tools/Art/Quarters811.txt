@@ -1,0 +1,14 @@
+view CoveAcross -582 33 372 -576 5 447 62
+view HarborFromLip -575 7.31 461 -570 0 427 60
+view CityLayer -1516 16 -1084 -1503 16 -1051 58
+view PassRoad 957 10.1 -574.6 1095 29 -665 64
+view AshShadow 1085 26 -660 954 22 -571 59
+view ValleyGate 220 11.21 -382 225 18.78 -419 64
+view OrchardStair 210 8.7 -406 211 17 -430 60
+view SunCourt 1100 225 -1182 1156 241 -1160 60
+view StreetGlass 31.73 3.71 15.34 30.36 3.28 13.12 63
+view NorthLane 1.57 5.67 -345 1 5.5 -384 58
+view Carillon 19.5 4.15 23.68 24 4.81 9.8 58
+view LowWater 19 4.02 21.7 8 .84 11.2 64
+view Grist -1328.17 15.7 495 -1331 19 544 56
+view Portico 202.8 9.89 -390.26 222 16.78 -421 62

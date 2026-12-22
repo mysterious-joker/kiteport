@@ -12,7 +12,7 @@ public sealed partial class Fernwake
     float meltAt=-100, crest=-100;
     Vector3 freezePoint;
     bool NearMill=>(Here-BayIsland.Mill).sqrMagnitude<19*19;
-    bool SurfaceSpell=>progress.frost && swimming && Here.y> -1.52f;
+    bool SurfaceSpell=>CanFrost && swimming && Here.y> -1.52f;
     void MakeFloe()
     {
         var ice=new BayMesh();
@@ -58,7 +58,7 @@ public sealed partial class Fernwake
     }
     bool BorrowHeat()
     {
-        if(NearMill && !progress.frost)
+        if(NearMill && !CanFrost)
         {
             if(!ReadLeaf(3)){Notice("The wheel speaks the language of the tide pilots");return true;}
             progress.frost=true;LogEvent("ice",2,3,"Iru’s wheel taught me to lay a path over water.","水轮教我在水面凝出冰路。");

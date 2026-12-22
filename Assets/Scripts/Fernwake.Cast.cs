@@ -125,6 +125,7 @@ public sealed partial class Fernwake
         Melt();
         bay.WheelTime(dt,progress.frost);
         bay.OrchardTick(time,progress.airSolved);
+        TradeWalk(dt);
         actors[0].gameObject.SetActive(!ReadLeaf(0));
         actors[0].SetPositionAndRotation(Stations[0].at+V(0,.62f+.1f*Sin(3*time),0),Yaw(203+25*Sin(time*1.35f)));
         glyphs.gameObject.SetActive(progress.translated && !ReadLeaf(1));

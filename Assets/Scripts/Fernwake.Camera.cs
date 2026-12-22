@@ -169,6 +169,11 @@ public sealed partial class Fernwake
             }
         }
 
+        if(InPalace && ride==null && !flying){
+            float transition=SmoothStep(0,1,Max(Here.z-629,13.95f-Here.y)*.39f);
+            reach=Lerp(reach,Min(reach,3.16f),transition);
+            shoulder*=1-.67f*transition;
+        }
         // Smooth foot impacts but keep the horizontal pivot on the character.
         // Rotating shouldn't slide the character across the screen.
         if(!cameraReady)followHeight=pivot.y;
@@ -214,5 +219,6 @@ public sealed partial class Fernwake
         eye.transform.SetPositionAndRotation(pivot+direction*cameraArm,look);
         cameraReady=true;
         if(!LiveInput)NeighborLens();
+        if(atCasement || casementBlend>0)CasementView(dt);
     }
 }

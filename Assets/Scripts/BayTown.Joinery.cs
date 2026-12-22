@@ -54,7 +54,7 @@ public sealed partial class BayIsland
         var fittings=stock[i]=new GameObject("Fittings").transform;
         fittings.SetParent(floor,false);
         fittings.localScale=V(scale,1,gallery?1:.657f);
-        fittings.gameObject.AddComponent<BayRooms>().Furnish(i,paint);
+        fittings.gameObject.AddComponent<BayRooms>().Furnish(i,BayStone);
         float span=gallery?1.33f:.748f;
         float h=gallery?3.24f:2.34f;
         float z=gallery?-7.57f:-3.5f;
@@ -67,7 +67,34 @@ public sealed partial class BayIsland
                 m.Box(V(0,-.017f,(j-10)*.3333f),V(width,.034f,.327f),Color.Lerp(oak,trim,.27f+.079f*Cos(j*13)));
             var back=V(0,1.802f,3.41f);
             Block(floor,back,V(width,3.63f,.18f));
-            m.Box(back,V(width,3.63f,.18f),plaster);
+            if(i>3)m.Box(back,V(width,3.63f,.18f),plaster);
+            else {
+                // Keep the continuous collision plane as glazing, see the
+                // actual shop and street through a pair of deep reveals.
+                var paint=i%2==1?lagoon:C(0x944938);
+                void Rear(float x,float y,float z,float w,float h,float d,Color c)
+                    =>m.Box(V(x,y,z),V(w,h,d),c);
+                Rear(0,.5925f,3.41f,width,1.21f,.18f,plaster);
+                Rear(0,3.101f,3.41f,width,1.034f,.18f,plaster);
+                Rear(0,1.89f,3.41f,.608f,1.39f,.18f,plaster);
+                for(int side=-1;side<=1;side+=2){
+                    float x=side*.987f;
+                    Rear(side*(width*.25f+.835f),1.89f,3.41f,width*.5f-1.67f,1.39f,.18f,plaster);
+                    foreach(int d in new[]{-1,1}){
+                        Rear(x+d*.644f,1.89f,3.42f,.09f,1.39f,.272f,timber);
+                        Rear(x,1.89f+.656f*d,3.42f,1.34f,.094f,.29f,trim);
+                    }
+                    Rear(x,1.89f,3.42f,.052f,1.37f,.085f,trim);
+                    Rear(x,1.97f,3.42f,1.32f,.063f,.08f,trim);
+                    Rear(x,1.139f,3.505f,1.6f,.122f,.388f,oak);
+                    if(side==1&&i==1)continue;
+                    Rear(x+side,1.89f,3.559f,.569f,1.433f,.073f,paint);
+                    for(int l=0;l<12;l++)Rear(x+side,1.283f+l*.11f,3.608f,.461f,.074f,.062f,paint*(.77f+.03f*l));
+                }
+                Rear(0,2.685f,3.565f,width,.14f,.236f,timber);
+                for(int k=-2;k<=2;k++)Rear(k*width*.223f,3.037f,3.574f,.117f,1.1f,.18f,oak);
+                if(i!=1)Rear(0,.123f,3.536f,width,.257f,.197f,C(0xb39671));
+            }
             m.Box(V(0,1.11f,3.28f),V(width,.124f,.114f),oak);
             float wall=width*.5f-span;
             Block(floor,V(0,2.94f,-3.41f),V(width,1.224f,.18f));
@@ -103,14 +130,14 @@ public sealed partial class BayIsland
                 leaf.Box(V(k*(.5f*span-.047f),h*.5f,0),V(.096f,h,.093f),timber);
             leaf.Box(V(0,1.304f,0),V(span,.042f,.065f),trim);
             leaf.Oval(V(-s*(span*.5f-.122f),.92f,-.083f),V(.052f,.059f,.062f),gold,8,5);
-            var slider=shopPanels[i,(s+1)/2]=leaf.Finish("Split leaf",floor,paint);
+            var slider=shopPanels[i,(s+1)/2]=leaf.Finish("Split leaf",floor,BayStone);
             slider.localPosition=V(s*.5f*span,0,z-.128f);
             var hit=slider.gameObject.AddComponent<BoxCollider>();
             hit.center=V(0,.5f*h,0);hit.size=V(span,h,.092f);
             m.Box(V(s*(span+.052f),.5f*h,z),V(.115f,h,.15f),timber);
         }
         m.Box(V(0,h,z),V(2*span+.26f,.106f,.155f),gold);
-        m.Finish("Street and interior joinery",floor,paint);
+        m.Finish("Street and interior joinery",floor,BayStone);
     }
 }
 
@@ -124,6 +151,7 @@ public sealed partial class Fernwake
         // floor before the player starts shopping or uses the sofa.
         if(flying && Inside && !descending)descending=true;
         bay.BayShopTick(Here,Day,dt);
+        PostCrowd(dt);
         for(int i=0;i<5;i++)
         {
             var slot=bay.shopFloor[i];
@@ -132,8 +160,6 @@ public sealed partial class Fernwake
             {
                 var where=slot.TransformPoint(V(0,0,2.286f));
                 shopkeepers[i]=Neighbor(trades[i],hosts[i],where,bay.facingDoor[i]+180,.956f);
-                var hit=shopkeepers[i].actor.gameObject.AddComponent<CapsuleCollider>();
-                hit.center=V(0,.88f,0);hit.height=1.76f;hit.radius=.233f;
             }
             var person=shopkeepers[i];
             if(person==null)continue;

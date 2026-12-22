@@ -132,8 +132,20 @@ public sealed partial class Fernwake
                 V(-1815,1.05f,-464.7f+.24f*k),V(-1823,1.06f,-464.7f+.24f*k));
             Go(Errand.Guest,6,1,1.06f+.06f*k,3+k,V(-1849+off,5.16f,-785),V(-1849+off,5.16f,-766),
                 V(-1849+off,5.16f,-741));
-            Go(Errand.Guest,k<2?5:16,2,.77f+.25f*k,8-k,V(-1543+off,5.13f,-540),V(-1531+off*.48f,5.14f,-540),
-                V(-1531+off*.48f,5.14f,-519),V(-1527,5.14f,-518));
+            // Guests follow the two brass borders of the lobby inlay. Keep
+            // the middle clear in both directions, even when all five arrive
+            // at dusk. Queue alongside the lounge or desk, off the lift axis.
+            var hotel=BayIsland.Maris;
+            float side=k%2==0?1:-1;
+            float lane=side*(1.57f+.69f*(k/2));
+            float z=-21.3f-.57f*(k/2);
+            Go(Errand.Guest,k<2?5:16,2,.77f+.25f*k,8-k,
+                hotel+V(side*(12.6f-off),.01f,z),
+                hotel+V(lane+.88f*side,.02f,z),
+                hotel+V(lane,.02f,z+1.3f),
+                hotel+V(lane,.02f,-6.25f),
+                hotel+V(3.8f*side,.02f,-4.38f+.87f*(k/2)),
+                hotel+V(4.75f*side,.02f,-4.38f+.87f*(k/2)));
         }
         Go(Errand.Clerk,0,24,.25f,8,Curator+V(-.35f,0,-.83f),Curator+V(.27f,0,-.83f));
         Go(Errand.Clerk,0,24,.29f,9,Rostrum+V(-1,.02f,-.73f),Rostrum+V(-1,.02f,.64f));
@@ -163,9 +175,12 @@ public sealed partial class Fernwake
                V(620+side*(7+k*7.8f),7.038f,486.2f));
             Go(Errand.Clerk,5,20,.52f,8,V(620+side*(7+k*7.8f),7.068f,488.78f),V(621+side*(7+k*7.8f),7.068f,488.78f));
             Go(Errand.Porter,5,21,.96f+.14f*i,3+k,V(633+.65f*i,32.04f,1102),V(633+.65f*i,32.04f,1121),V(641,32.04f,1121));
-            Go(Errand.Market,5,23,1.03f+.11f*i,3+k,V(1250+side*(5+k),9.06f,56),V(1250+side*(5+k),9.06f,78+14*k),
-                V(1250+side*10.96f,9.06f,78+14*k));
-            Go(Errand.Clerk,5,1,.51f,3+i,V(1250+side*11.43f,9.04f,77+14*k),V(1250+side*11.43f,9.04f,79+14*k));
+            float n=k+1;
+            float stall=15.1f+1.62f*Sin(1.81f*n+side*.74f)+.89f*Cos(.95f*n+side*1.43f);
+            float counter=64+14*n+1.62f*Sin(n*3.18f+.83f*side);
+            Go(Errand.Market,5,23,1.03f+.11f*i,3+k,V(1250+side*(5+k),9.06f,56),V(1250+side*(5+k),9.06f,counter),
+                V(1250+side*(stall-4.52f),9.06f,counter));
+            Go(Errand.Clerk,5,1,.51f,3+i,V(1250+side*(stall-3.69f),9.04f,counter-1.12f),V(1250+side*(stall-3.69f),9.04f,counter+1.12f));
             Go(Errand.Market,5,1,1.02f+.11f*i,7,V(335+side*(1+.67f*k),8.08f,505),V(335+side*(1+.67f*k),8.08f,536));
         }
         // Each of the twelve neighbours has a particular job. One casting
@@ -193,12 +208,17 @@ public sealed partial class Fernwake
             Lane(-23.84f,-308.26f),Lane(-27.62f,-308.26f),Reading(-.26f,-.42f),Reading(-.26f,.48f),
             Reading(-.26f,1.53f),Reading(-5.11f,1.53f),Reading(-5.11f,7.31f),Reading(-6.04f,7.31f));
         Town(4,Errand.Guest,6.7f,23,1.34f,12,Square(4.43f,-317.75f),Square(18,-317.75f),Square(22.1f,-316.09f),Square(26.8f,-316.09f),
-            Square(28.5f,-319),V(30.6f,4.17f,-319),V(33.84f,4.17f,-319),V(33.84f,4.17f,-322.04f));
+            Square(28.5f,-319),V(30.6f,4.17f,-319),V(32.84f,4.17f,-319),
+            // Cross the north return window beside the bentwood chairs,
+            // between the two settings, and pause for the view of the square.
+            V(35.19f,4.17f,-316.52f),V(35.19f,4.17f,-313.06f),
+            V(33.12f,4.17f,-313.06f),V(31.63f,4.17f,-313.06f),
+            V(31.04f,4.17f,-313.75f));
         Town(5,Errand.Scribe,7,20,.76f,18,Court(-3.38f,-260),Court(-2.04f,-260),
             Court(-2.04f,-257.57f),Court(-2.04f,-255.39f),Court(-3.5f,-255.39f));
         Town(6,Errand.Guest,0,24,1.06f,11,Court(-3.42f,-266.05f),Court(-1.48f,-266.05f),
             Court(-1.48f,-262.47f),Court(-3.53f,-262.47f));
-        Town(7,Errand.Guest,7,23,1.2f,6,Square(-14,-312.4f),Square(-14,-316.96f),
+        Town(7,Errand.Guest,7,23,1.2f,6,Square(-15.36f,-312.4f),Square(-15.36f,-316.96f),
             Square(-4.51f,-316.96f),Square(-3.16f,-314.62f),Square(.65f,-313.44f),
             Square(3.35f,-314.61f),Square(4.61f,-317.12f),Square(10.2f,-317.12f));
         Town(8,Errand.Shopper,6.4f,22,1.19f,9,Lane(-43,-330.86f),Lane(-23.64f,-330.86f),
@@ -208,5 +228,11 @@ public sealed partial class Fernwake
             var a=V(-23-8.17f*i,4.022f,-323.21f);
             Town(9+i,Errand.Clerk,6+i*.48f,22.8f+i*.35f,.76f+i*.038f,6+i*2.7f,a+Vector3.left*1.12f,a+Vector3.right*.92f);
         }
+        // The dry dock stairs, rooftop and return alley exist on the same
+        // continuous surfaces. Keep through movements away from shop doors.
+        Go(Errand.Porter,5.8f,17.5f,1.17f,4,V(-1524,5.12f,-1073.5f),V(-1497.5f,5.12f,-1073.5f),V(-1497.5f,5.12f,-1071.4f));
+        Go(Errand.Clerk,11,2,.73f,8,V(-1507.7f,9.4f,-1058.83f),V(-1502,9.4f,-1058.83f));
+        Go(Errand.Parcel,6.3f,16.8f,.97f,6,V(20.22f,2.05f,3.1f),V(20.22f,2.05f,18.6f),V(21.86f,2.05f,19));
+        Go(Errand.Market,7.4f,19.9f,1.16f,9,V(21.82f,2.05f,11.3f),V(21.79f,2.05f,4.01f),V(22.03f,2.05f,3.2f));
     }
 }

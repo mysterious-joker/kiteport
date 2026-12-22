@@ -49,9 +49,8 @@ public sealed partial class Fernwake
         for(int i=0;i<2;i++)
         {
             walk.District(i,GuildHalls[i],out fittings[i],out boughs[i,0],out boughs[i,1]);
-            stewards[i]=Neighbor(i==0?8:6,StewardName(i),Witness(i),208,i==0?1.04f:1);
+            stewards[i]=Neighbor(i==0?8:6,StewardName(i),Witness(i),208,i==0?1.04f:1,guild:i==0?GuildFace.Mael:GuildFace.Soraya);
             stewards[i].GuildDress(i==0,bay.paint);
-            BayIsland.Block(bay.root,Witness(i)+V(0,.86f,0),V(.48f,1.7f,.47f));
             UpdatePact(i);
         }
         CrossingTick(0);

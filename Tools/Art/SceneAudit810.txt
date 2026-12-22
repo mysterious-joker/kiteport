@@ -1,0 +1,16 @@
+view MushroomLane 453 13.62 -872 453 15.65 -831 60
+view MushroomDoor 452 13.56 -862 439 15.34 -856 55
+view MushroomRoom 442 13.57 -857.7 437 13.60 -855 64
+view MushroomRow 453 18.3 -840 465 15.56 -831 63
+view RowanHill 222 12.5 -392 222 15 -429 58
+view RowanFromAbove 244 33 -458 222 14 -426 55
+view RowanSquare 209.6 18.57 -435 232 18.5 -436 61
+view CloudAscent 767 201 -1160 1032 261 -1160 55
+view Gate 858 216.6 -1160 1128 241 -1160 58
+view Court 977 216.6 -1160 1128 241 -1160 58
+view SkyHall 1085 218 -1160 1165 232 -1160 58
+view TentStreet 1075 224.1 -1254 1075 229 -1290 60
+view TentStreetBack 1075 230.7 -1302 1075 218 -1226 60
+view HarbourTrade 13.5 11.15 52.25 26.5 10.85 52.25 62
+view SnowRoof 330 34 1395 321 35 1410 60
+view HerdSide 1130 248.7 -1468 1150 247 -1496 58

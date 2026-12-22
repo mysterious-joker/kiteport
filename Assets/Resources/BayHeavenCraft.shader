@@ -64,6 +64,20 @@ Shader "Kiteport/BayHeavenCraft"
                     diffuse=diffuse*(.89+.22*veins)+c*(.24+.48*edge);
                     diffuse+=metal*(c*half3(.5,.46,.24)+spec*sun.shadowAttenuation*sun.color);
                 }
+                if(_Court>1.5 && d<45.)
+                {
+                    // The swans' outward curves are rubbed bright. Narrow seams hold copper salts.
+                    float2 uv=float2(p.x+p.z*.72,p.y+p.z*.43);
+                    float salt=noise2(uv*8.34)*.62+noise2(uv*44.3)*.38;
+                    float plumage=smoothstep(.02,.12,c.g-c.r);
+                    float worn=smoothstep(.29,.79,n.y*.69+(1.-salt)*.61);
+                    float3 sheen=reflect(-eye,n);
+                    float soft=smoothstep(-.12,.56,sheen.y)*_LightLevel;
+                    float sunFlash=pow(saturate(dot(n,normalize(eye+sun.direction))),82.)*direct;
+                    float3 oxide=diffuse*(.53+.64*salt);
+                    float3 alloy=half3(.49,.246,.069)*(.19+soft*.79+direct*.66+sunFlash*3.);
+                    diffuse=lerp(diffuse,lerp(oxide,alloy,worn*.84),plumage*(1.-smoothstep(27.,45.,d)));
+                }
                 float3 foot=p-_ExplorerFoot.xyz;
                 diffuse*=1.-.43*_ExplorerFoot.w*(1.-smoothstep(0.,.42,dot(foot.xz,foot.xz)+abs(foot.y)*.41));
                 float fog=1.-exp(-max(0.,d-20.)*(.00131+.00165*_Storm.x));

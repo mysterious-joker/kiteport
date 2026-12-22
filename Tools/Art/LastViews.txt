@@ -1,0 +1,42 @@
+view MushroomLane 453 13.62 -872 453 15.65 -831 60
+view MushroomDoor 452 13.56 -862 439 15.34 -856 55
+view MushroomRoom 442 13.57 -857.7 437 13.60 -855 64
+view MushroomRow 453 18.3 -840 465 15.56 -831 63
+view RowanHill 222 12.5 -392 222 15 -429 58
+view RowanFromAbove 244 33 -458 222 14 -426 55
+view RowanSquare 209.6 18.57 -435 232 18.5 -436 61
+view ValleyGate 220 11.21 -382 225 18.78 -419 64
+view OrchardStair 210 8.7 -406 211 17 -430 60
+view NorthLane 1.57 5.67 -345 1 5.5 -384 58
+view Portico 202.8 9.89 -390.26 222 16.78 -421 62
+view FarSpring 581 21 -768 629 31 -765 63
+view Dawnfan 534 2.01 -761 541 2.39 -754 48
+view Outlet 700 179.62 -1098 705 178.75 -1097 66
+view Spring 772 194 -1094 767 192.72 -1095 63
+view Spill 706 180.2 -1106 705 178.45 -1097 63
+view ThirdWell 635 228.4 -1142 631 226.21 -1140 66
+view Elms 202 10 -385 224 15 -421 62
+view Lower 200.8 9 -391 214 16 -423
+view Rill 201 9 -394 231 9 -398 65
+view Return 234 14 -423 227 9 -393 60
+view Porch 199 19 -435.6 211 18 -435.6 61
+view Loft 222 12 -380 226 19 -424 58
+view IceBridge 325 33.67 1386 320 35.5 1408 59
+view FarBank 554 .33 -768 589 8 -768 61
+view Outcrop 575 4 -768 614 16 -768 58
+view RainPath 449 13.6 -825 454 17 -873 60
+view AirAbove 513 28 -744 571 7 -769 65
+view Headland -6 5.68 -363 11 9 -383 63
+view 01-route .52 5.64 -359.3 2.65 6.07 -338
+view 01-reverse 4.5 5.64 -328 0 6 -368
+view 01-detail 6.22 5.41 -353.5 7.83 5.48 -353.1
+view 06-route 230 8.6 -442 222 19 -423
+view 06-reverse 210 18.6 -433 233 17.8 -434
+view 06-detail 236 8.55 -432 243 9 -430
+view 07-route 496 13.55 -768 575 9 -768
+view 07-reverse 575 14 -768 526 2 -768
+view 07-detail 524 1.4 -768 575 8 -768
+view 07-aerial 536 24 -738 558 4 -772
+view 11-route 669 159 -1160 695 172 -1158
+view 11-reverse 695 180 -1086 695 170 -1140
+view 11-detail 695 170 -1151 695 171 -1120

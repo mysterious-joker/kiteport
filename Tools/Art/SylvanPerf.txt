@@ -1,0 +1,6 @@
+bench rowan 210 10 -401 210 22 -443 -5
+bench canopy 163 43 -367 257 34 -468 23
+bench harbour 20.9 3 -2 21 9.3 51 5
+bench lagoon 495 15 -768 582 21 -768 18
+bench clouds 570 148 -1160 1160 272 -1160 15
+bench lake 277 38 1350 327 37 1430 13

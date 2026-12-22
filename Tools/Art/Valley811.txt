@@ -1,0 +1,3 @@
+walk Arrival 204 11 -377 159 4 walk 201 8 -390 walk 201 7 -411 walk 205 7 -411 walk 206 7 -404 walk 210 7 -403 face 167 -16 1.6 walk 210 17 -435.4 walk 234 17 -435.4 walk 234 7 -404 walk 210 7 -403 face 0 6 1.5
+walk Highwalk 210 16.75 -433.4 255 4 walk 210 17 -435.5 walk 190 18 -435.5 walk 190 22.6 -408 walk 222 19.6 -408 face 0 16 1.5 walk 255 23 -408 walk 255 20 -435.5 walk 235 17 -435.5 walk 211 17 -435.5
+walk Backtrack 210 7.12 -403 90 -6 walk 234 7 -403 walk 234 17 -435.33 walk 210 17 -435.33 walk 210 7 -404 face 0 -3 1.6 fly 212 36 -373 fly 258 64 -395 fly 262 51 -454 face -35 29 2

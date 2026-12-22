@@ -30,6 +30,10 @@ public sealed partial class BayIsland
         +35*Range(x,896,974,72); // Clear the road cut at (935, 1220), including its 34 m grading skirt.
     public static float SnowLine(float x)=>1453+20*Sin((1170-x)*.022f)*Line(x,359,470)*Line(1170-x,1,79)+
         40*Line(x,374,535)*Line(1130-x,0,240);
+    internal static float MeltLine(float x){
+        float d=x-321;
+        return 1398.4f-.196f*d+1.241f*Sin(d*.19f)-.77f*Sin(d*.39f);
+    }
     static float WinterGrade(float x,float z,float h)
     {
         if(z<1150 || z>1690 || x<40 || x>1420)return h;
@@ -48,6 +52,16 @@ public sealed partial class BayIsland
         // Footpath from the valley to the south entrance of the lake.
         h=Lerp(h,32,Range(z-1352+Min(0,x-382)*(-.51f),-12,12,31)*Range(x,310,480,24));
         h=Lerp(h,32,Range(x,466,481,18)*Range(z,1268,1357,16));
+        // A twisting brook follows the terrain mesh. At the existing bridge
+        // the centre sample remains 1398.4 with flush shoes on both banks.
+        if(x>292 && x<376 && z>1366 && z<1435){
+            float mask=Range(x,303,359,10);
+            float stream=Abs(z-MeltLine(x));
+            float clearing=Max(Line(Abs(x-321),7,17),Line(Abs(z-1407),11,25));
+            float drift=PerlinNoise(.108f*x,.096f*z);
+            h+=mask*clearing*Line(stream,3,8)*Range(z,1382,1416,14)*(.66f+5.8f*drift*drift);
+            h-=mask*1.073f*(1-Line(stream,1,4.59f));
+        }
         float basin=Patch(x,z,254,316,1446,1494,23);
         float vent=Patch(x,z,220,255,1464,1476,24);
         return Lerp(h,22,Max(basin,vent));
@@ -95,7 +109,7 @@ sealed partial class WinterVista
     }
     void Details(int i,string label)
     {
-        var t=m.Finish(label,root,paint);
+        var t=m.Finish(label,root,i==1?paint:winterCraft);
         lit.Finish("Illuminated inlay",t,light,false,false);
         details[i]=t.gameObject;m=new();lit=new();
     }
@@ -104,18 +118,22 @@ sealed partial class WinterVista
     {
         root=parent;paint=body;light=glow;
         ice=new Material(Resources.Load<Shader>("HollowIce"));
+        winterCraft=new Material(Resources.Load<Shader>("Aurelia")){name="Winterglass • fir, frost and old bronze"};
         Arch();
         clear.Finish("Bellflower • hollow stems",root,ice,false,false);clear=new();
         Flush("Bellflower • wind-carved vault",true);
         Lake();
         Passage();
         Camp();
+        AlpineLanterns();
         Details(0,"Listening expedition");
         Observatory();
         Herd();
+        FirstStars();
         Details(1,"The lent sky");
         AlpineGrove();
         MarketDay();
+        ProcessionalWay();
         Details(2,"Sugar glass");
         Ribbon();
         Survey();
@@ -134,7 +152,6 @@ sealed partial class WinterVista
     }
     void AlpineGrove()
     {
-        var grove=new BayMesh();
         // Keep the old crossing between the icefall and the western
         // towers open. On the run, the groves alternate at the bends.
         Vector3[] clusters={V(335,0,1410),V(305,0,1407),V(263,0,1401),V(247,0,1519),
@@ -151,13 +168,11 @@ sealed partial class WinterVista
                 p=Ground(p.x,p.z);
                 if(p.x>=345 && p.x<=1176 && Abs(p.z-BayIsland.SnowLine(p.x))<11)continue;
                 if(Abs(p.x-286)<58 && p.z>1417 && p.z<1518 || Abs(p.x-321)<7 && Abs(p.z-1410)<8)continue;
-                grove.Pole(p-up*1.22f,p+up*(h*.76f),.042f*h,.019f*h,wood,7);
-                BayIsland.WinterPines(grove,p,h);
-                Stop(p+up*(h*.32f),V(.058f*h,.76f*h,.058f*h));
+                if(Abs(p.x-321)<31&&Abs(p.z-1405)<28)continue;
+                Cedar(p,h,i+j,37*j+141*i);
                 j++;
             }
         }
-        grove.Finish("Shelter belts",root,paint).gameObject.layer=6;
     }
     void Ribbon()
     {
@@ -296,7 +311,7 @@ sealed partial class WinterVista
         for(int i=0;i<74;i++)
         {
             var p=V(286,32.03f,1468)+Vector3.Scale(Ring(i*.085f),V(55,0,48));
-            if(Abs(p.x-286)<8||p.x<272&&Abs(p.z-1470)<11)continue;
+            if((p-V(246,32,1496)).sqrMagnitude<117 || Abs(p.x-286)<8||p.x<272&&Abs(p.z-1470)<11)continue;
             m.Oval(p,V(3.5f,.56f+.51f*Sin(i*3.8f),3.3f),frost,9,4,.28f);
         }
         Flush("The hoarfrost shelf");

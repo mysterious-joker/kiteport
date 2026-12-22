@@ -20,8 +20,9 @@ public sealed partial class BayIsland
 
     void IncenseSteps()
     {
-        var stone=new BayMesh();
-        var posts=new BayMesh();
+        var stone=new BayMesh{surface=FinishID.Paving};
+        var wall=new BayMesh{surface=FinishID.Brass};
+        var posts=new BayMesh{surface=FinishID.Oak};
         var slab=new BayMesh();
         var ivory=C(0xd7d5c8);var celadon=C(0x57918a);var jade=C(0x1e5861);var bronze=C(0xffbf4a);
         Vector3 At(float x)=>V(x,IncenseHeight(x),ProcessionZ);
@@ -55,6 +56,10 @@ public sealed partial class BayIsland
             previous=x;
         }
 
+        void Stripe(Vector3 p,float run,float width,Color tint){
+            var r=Vector3.right*(run*.5f);var w=Vector3.forward*(width*.5f);
+            wall.Face(p-r-w,p-r+w,p+r+w,p+r-w,tint);
+        }
         void Landing(float x,float length)
         {
             var p=At(x+length*.5f);
@@ -87,6 +92,18 @@ public sealed partial class BayIsland
             {
                 var p=At(start+(j+.5f)*tread);
                 stone.Box(p-Vector3.up*.191f,V(tread+.0004f,.392f,12),j%2==0?ivory:C(0xd4caba));
+                // Dress the steps in place. The single hidden bed generated
+                // by Cross() and the two contact posts stay unchanged.
+                for(int s=-1;s<=1;s+=2){
+                    var edge=p+V(0,.013f,s*4.82f);
+                    wall.surface=FinishID.Stone;
+                    Stripe(edge,tread-.019f,1.46f,j%6==0?jade:celadon);
+                    wall.surface=FinishID.Brass;
+                    Stripe(edge+V(0,.004f,-s*.647f),tread-.039f,.064f,bronze);
+                }
+                wall.surface=FinishID.Stone;
+                for(int k=-2;k<=2;k++)
+                    Stripe(p+V(0,.009f,k*2f+(j%2==0?.32f:-.54f)),tread-.002f,.016f,C(0x897d6f));
                 // Short risers and inlaid nosings run north/south, exactly
                 // perpendicular to the slope. The old step was rotated 90°.
                 if(j%7==0)stone.Box(p+V(-.173f,.005f,0),V(.079f,.012f,11.89f),bronze);
@@ -106,6 +123,27 @@ public sealed partial class BayIsland
                     stone.Pole(foot+Vector3.up*2.81f,foot+Vector3.up*3.53f,.384f,.343f,bronze,8);
                     stone.Pole(foot+Vector3.up*3.52f,foot+Vector3.up*3.79f,.588f,.143f,jade,8);
                     stone.Oval(foot+Vector3.up*3.86f,Vector3.one*.121f,bronze,10,6);
+                    wall.surface=FinishID.Brass;
+                    foreach(float y in new[]{.49f,.63f,1.87f,2.65f,2.81f})
+                        wall.Pole(foot+Vector3.up*y,foot+Vector3.up*(y+.081f),y<1?.189f:.157f,y<1?.18f:.153f,bronze,10);
+                    var head=foot+Vector3.up*2.79f;
+                    wall.Pole(head,head+Vector3.up*.091f,.44f,.471f,jade,8);
+                    wall.Pole(head+Vector3.up*.68f,head+Vector3.up*.761f,.618f,.61f,jade,8);
+                    wall.surface=FinishID.Glow;
+                    wall.Pole(head+Vector3.up*.103f,head+Vector3.up*.66f,.404f,.417f,C(0xffc466),8);
+                    wall.surface=FinishID.Brass;
+                    for(int k=0;k<8;k++){
+                        var radial=Ring(k*PI/4);
+                        var a=head+radial*.421f;
+                        var b=head+radial*.426f+Vector3.up*.721f;
+                        wall.Pole(a,b,.027f,.025f,jade,6);
+                        if(k%2==0)continue;
+                        var eave=b+radial*.297f+Vector3.up*.088f;
+                        wall.Pole(b,eave,.047f,.038f,jade,6);
+                        wall.Pole(eave,eave-Vector3.up*.198f,.011f,.011f,bronze,5);
+                        wall.Pole(eave-Vector3.up*.198f,eave-Vector3.up*.303f,.041f,.085f,bronze,8);
+                    }
+                    stone.surface=FinishID.Paving;
                 }
             }
             Landing(start+SlopeRun,flight==Flights-1?RestPad+.45f:RestPad*2);
@@ -114,7 +152,9 @@ public sealed partial class BayIsland
         var bed=slab.Finish("Incense Steps • uninterrupted bed",root,paint,true,false);
         bed.gameObject.layer=TerrainLayer;
         bed.GetComponent<MeshRenderer>().enabled=false;
-        stone.Finish("Incense Steps • limestone and jade",root,paint,false,false);
-        posts.Finish("Incense Steps • lanterns",root,paint,true);
+        var trim=new Material(Resources.Load<Shader>("Aurelia")){name="Pilgrim • limestone and bronze"};
+        stone.Finish("Incense Steps • limestone and jade",root,trim,false,false);
+        wall.Finish("Incense Steps • keeper lamps",root,trim).gameObject.layer=6;
+        posts.Finish("Incense Steps • lanterns",root,trim,true);
     }
 }

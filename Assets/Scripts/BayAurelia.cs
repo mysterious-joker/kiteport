@@ -42,6 +42,9 @@ public sealed partial class BayIsland
         // Leave the chapel footings flat up to the last terrain cell under its north wall.
         float hill=InverseLerp(-297,-274,z)*Range(x,-21,21,9);
         float baseY=4+hill*10*(1-Patch(x,z,-24,-5,-311,-291,4));
+        // Hold the north end of the Star House lane flat across the
+        // triangles on both sides of the paving. Keep the hill behind it.
+        baseY=Lerp(baseY,4,Patch(x,z,23,34,-301,-289,6));
         float radius=Sqrt((x+103)*(x+103)+.574f*(z+330)*(z+330))+1.9f*Sin(.13f*x+.09f*z);
         baseY=Lerp(-7,baseY,Line(radius,35,50));
         float stream=z+381.5f+8*Sin(x*.057f)*Line(Abs(x),16,72);
@@ -62,13 +65,13 @@ public sealed partial class BayIsland
         Abs(p.x)<9 && p.z> -269.18f && p.z< -252.9f && Abs(p.y-14.14f)<.58f;
     public void PedestrianDoor(Vector3 p)=>aurelia.HoldDoor(p);
     public bool InAureliaRoom(Vector3 p)=>aurelia.InRoom(p);
-    public void AureliaTick(Vector3 p,float dt,float time,float hour,float daylight,bool chime,bool passage,int count)
-        =>aurelia.Tick(p,dt,time,hour,daylight,chime,passage,count);
+    public void AureliaTick(Vector3 p,float dt,float time,float hour,float daylight,bool chime,bool passage,int leaves)
+        =>aurelia.Tick(p,dt,time,hour,daylight,chime,passage,leaves);
 
     sealed partial class BellTown
     {
         readonly Transform town;
-        readonly Material paint, warm=new Material(Resources.Load<Shader>("BayHeavenCraft"));
+        readonly Material paint, warm;
         static readonly Color oak=C(0x573530), cider=C(0xb0673d), bone=C(0xffe2ae), ink=C(0x203348),
             brass=C(0xf7b750), dark=C(0x13283b), cabernet=C(0x953646), jade=C(0x197873),
             azur=C(0x2c5784), sand=C(0xdcb18a), glow=C(0xffdf78), fern=C(0x38834d);
@@ -99,7 +102,11 @@ public sealed partial class BayIsland
 
         public BellTown(Transform parent,Material mat)
         {
-            paint=mat;
+            var localShader=Resources.Load<Shader>("Aurelia");
+            paint=new Material(localShader);
+            warm=new Material(localShader);
+            warm.SetFloat("_Joinery",1);
+            using var surfaces=new AureliaSurface(paint,warm);
             town=new GameObject("Aurelia • the long homecoming").transform;
             town.SetParent(parent,false);
             Bridges();
@@ -121,6 +128,7 @@ public sealed partial class BayIsland
             Quarter();
             Lakeside();
             NightMarket();
+            foreach(var r in rooms)AureliaSurface.Bind(r.frame,r.size,paint,warm);
             Tick(AureliaSpawn,0,0,9,1,false,false,0);
         }
 
@@ -155,7 +163,7 @@ public sealed partial class BayIsland
 
         // Prebuilt, immutable walls, stairs and collision never stream out. The compact
         // joinery batches reappear before even a fast car can reach a shop window.
-        public void Tick(Vector3 p,float dt,float time,float hour,float daylight,bool chime,bool passage,int count)
+        public void Tick(Vector3 p,float dt,float time,float hour,float daylight,bool chime,bool passage,int leaves)
         {
             var center=p-V(-27,5,-332);
             bool close=center.sqrMagnitude<(nearby?610*610:560*560);
@@ -164,6 +172,7 @@ public sealed partial class BayIsland
                 nearby=close;
                 foreach(var r in rooms)r.detail.SetActive(false);
             }
+            HomeTick(p,leaves,hour);
             if(!nearby)return;
             Festival(hour,time,daylight);
             foreach(var r in rooms)
@@ -183,20 +192,18 @@ public sealed partial class BayIsland
                 var offset=Vector3.right*(.75f+SmoothStep(0,1,amount)*1.54f);
                 d.left.localPosition=-offset;d.right.localPosition=offset;
             }
-            if(previous!=count)
-            {
-                previous=count;
-                for(int k=0;k<souvenirs.Length;k++)souvenirs[k].SetActive(k<count);
-            }
             hand.localRotation=Quaternion.Euler(0,0,chime?-14:-(hour%12)*30);
             minutes.localRotation=Quaternion.Euler(0,0,chime?-14:-hour*360);
             if(chime!=star.gameObject.activeSelf)star.gameObject.SetActive(chime);
             float t=chime && !passage?0:time;
             WindingTrain(t,hour,chime);
+            MeridianTick(t);
             beat.localRotation=Quaternion.Euler(0,0,chime?0:12*Sin(t*PI));
             FountainTick(t,daylight,p);
             CrownTick(t);
             LibraryTick(t,dt);
+            WorkshopTick(t,p,hour);
+            DetailStreetTick(p,time,hour,daylight);
             petal.position=V(.41f*Sin(t),6.3f+.36f*Sin(t*1.65f),-319.6f);
             petal.rotation=Quaternion.Euler(t*24,25*t,32);
             for(int k=0;k<mills.Length;k++)mills[k].localRotation=Quaternion.Euler(0,0,t*(9+2*k));

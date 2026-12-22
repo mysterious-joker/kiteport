@@ -36,6 +36,7 @@ done
 # Publish a single Finder entry after signing. Leave real directories and
 # unrelated links alone, and never advance it on a failed Unity build.
 if [ "$method" = KiteportBuild.SideBySide ]; then
+    /usr/bin/install -m 755 Tools/Art/Meet-Vey.command "Builds/$version/Meet Vey.command"
     latest=Builds/Latest
     if [ ! -e "$latest" ] && [ ! -L "$latest" ]; then
         ln -s "$version" "$latest"

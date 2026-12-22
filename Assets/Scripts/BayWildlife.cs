@@ -51,8 +51,7 @@ public sealed partial class BayIsland
         }
         var t=herdRoots[index]=animal.Finish("Island hornback",root,paint);
         t.localScale=Vector3.one*(index==0?1.2f:.77f);
-        var hit=t.gameObject.AddComponent<CapsuleCollider>();
-        hit.center=V(0,.85f,.27f); hit.radius=.73f; hit.direction=2; hit.height=2.9f;
+        LivingBody.Attach(t,V(0,.85f,.27f),.73f,2.9f);
         Transform previous=t;
         for(int j=0;j<5;j++)
         {

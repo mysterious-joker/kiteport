@@ -6,7 +6,7 @@ using static BayMesh;
 public sealed partial class Fernwake
 {
     Transform precipitation;
-    float storm;
+    float storm,streetWet;
     void Weather(float dt)
     {
         if(precipitation==null)
@@ -43,6 +43,9 @@ public sealed partial class Fernwake
         else if(Here.x< -1300 && Here.z<0 && Here.z> -1100)shower=SmoothStep(0,1,1-Abs(Day-15.5f)/.32f);
         else if(Here.x>300 && Here.z> -500)shower=0;
         storm=MoveTowards(storm,shower,dt*.29f);
+        streetWet=Max(storm,MoveTowards(streetWet,0,dt*.006f));
+        float evening=SmoothStep(0,1,InverseLerp(17.48f,18.24f,Day))*(1-SmoothStep(0,1,InverseLerp(18.49f,19.34f,Day)));
+        Shader.SetGlobalVector("_AureliaAir",new Vector4(streetWet,evening,Day,daylight));
         bool show=!BayIsland.DryVault(Here) && storm>.01f && Here.y> -1.6f && !(Abs(Here.x+740)<12 && Here.z>58 && Here.z<280);
         if(precipitation.gameObject.activeSelf!=show)precipitation.gameObject.SetActive(show);
         Shader.SetGlobalVector("_Storm",new Vector4(storm,winter?1:0,0,0));
@@ -84,6 +87,18 @@ public sealed partial class BayIsland
         for(int i=0;i<9;i++)list.Add(i==7?Cover(shopFloor[i],15,6.8f,15):Cover(shopFloor[i],2*halfShop[i],3.72f,7));
         foreach(var lodge in SnowLodges)list.Add(Cover(lodge,16,5.3f,12));
         for(int i=0;i<2;i++)list.Add(new Bounds(ArcadeFront(i)+V(0,2.3f,-7.2f),V(14.65f,5.4f,14.44f)));
+        var castle=Lionwind.Origin;
+        list.Add(new Bounds(castle+V(0,8.7f,36),V(60,18,24)));
+        // Only the strips below the signal stairs remain exposed at the top.
+        list.Add(new Bounds(castle+V(0,26.9f,58),V(18,6.2f,18)));
+        list.Add(new Bounds(castle+V(0,20.7f,36),V(40,6.8f,12)));
+        list.Add(new Bounds(castle+V(0,19,28),V(59,3.4f,4)));
+        list.Add(new Bounds(castle+V(0,-5.15f,18),V(65,10.3f,61)));
+        list.Add(new Bounds(castle+V(0,5,-35),V(25,10,10)));
+        foreach(int side in new[]{-1,1}){
+            list.Add(new Bounds(castle+V(28*side,3,-2),V(20,6,44)));
+            list.Add(new Bounds(castle+V(76*side,9,-59+8*side),V(12,18,12)));
+        }
         aurelia.AppendRoofs(list);
         AppendWinterRoofs(list);
         AppendCoastRoofs(list);

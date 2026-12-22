@@ -1,0 +1,970 @@
+{
+  "cast": [
+    {
+      "id": "Player",
+      "en": "Player",
+      "zh": "主角",
+      "z": "01",
+      "h": "150",
+      "place": "全程 · 探索者",
+      "line": "橘色飞行夹克和罗盘臂章呼应母亲。读石页时收肩，御风前先找重心。",
+      "action": "Keep the orange flight jacket, cream hood, freckled face, wind-lifted hair, compass on his right arm and twin-buckle pack. Crouch to read stone, shift weight before liftoff. Preserve backpack lag and all movement controls.",
+      "source": "01 02 03 04",
+      "refs": [
+        "Atlas/01-Player.png",
+        "Atlas/02-Player-Turnaround.png",
+        "Atlas/03-Player-Expressions.png",
+        "Atlas/04-Player-Gestures.png"
+      ],
+      "name": "Player",
+      "solo": true,
+      "img": "New/Player.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nPlayer  /  主角    ·    01  Aurelia    ·    150 cm\n\nNew/Player.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/01-Player.png, Atlas/02-Player-Turnaround.png, Atlas/03-Player-Expressions.png, Atlas/04-Player-Gestures.png\n\nKeep the orange flight jacket, cream hood, freckled face, wind-lifted hair, compass on his right arm and twin-buckle pack. Crouch to read stone, shift weight before liftoff. Preserve backpack lag and all movement controls.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Vey",
+      "en": "Princess Vey",
+      "zh": "薇雅公主",
+      "z": "19",
+      "h": "141*",
+      "place": "王座旁 · 冰层调查",
+      "line": "听到第三声时才抬眼，手指停在星图上。保留侧分卷发、柔和的鼻梁和稚气。",
+      "action": "At the throne she reads the layers, traces a star, stops at the third knock and meets the player's gaze. Let relief emerge only after the evidence. Preserve the portrait and child silhouette. Trial 141 cm including crown. Check her beside the player first.",
+      "source": "05 06",
+      "refs": [
+        "Atlas/05-Vey-Portrait.png",
+        "Atlas/06-Vey-Costume.png"
+      ],
+      "name": "Vey",
+      "solo": true,
+      "img": "New/Vey.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nPrincess Vey  /  薇雅公主    ·    19  Winterglass    ·    141 cm including tiara, trial value\n\nNew/Vey.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/05-Vey-Portrait.png, Atlas/06-Vey-Costume.png\n\nAt the throne she reads the layers, traces a star, stops at the third knock and meets the player's gaze. Let relief emerge only after the evidence. Preserve the portrait and child silhouette. Trial 141 cm including crown. Check her beside the player first.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result.\n\nPreserve Atlas 05 for the face and Atlas 06 for dress and hairstyle. Read Scale.html. Keep Player at 150 cm, compare Vey at 128 vs 141 cm with identical depth, then repeat in dialogue. Adjust VeyHeight uniformly, gaze anchor, body capsule, trigger, framing and tests. Never age her up or lengthen the crown."
+    },
+    {
+      "id": "Oren",
+      "en": "Oren",
+      "zh": "奥伦",
+      "z": "01",
+      "h": "169",
+      "place": "钟表店 · 钟表匠",
+      "line": "对照两块怀表，先收起放大镜，再向玩家展示指针。",
+      "action": "At the watch bench raise the loupe, compare two watches and tip the dials toward the player. Swept silver hair, curled moustache, worn leather apron. Rig glasses and watches separately.",
+      "source": "13",
+      "refs": [
+        "Atlas/13-Oren-Ada-Rue.png"
+      ],
+      "name": "Oren",
+      "solo": true,
+      "img": "New/Oren.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nOren  /  奥伦    ·    01  Aurelia    ·    169 cm\n\nNew/Oren.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/13-Oren-Ada-Rue.png\n\nAt the watch bench raise the loupe, compare two watches and tip the dials toward the player. Swept silver hair, curled moustache, worn leather apron. Rig glasses and watches separately.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Mael",
+      "en": "Mael",
+      "zh": "梅尔",
+      "z": "06",
+      "h": "181",
+      "place": "北厅 · 精灵接枝师",
+      "line": "两指扶稳接枝，待树琴响起再松手，安静地等玩家听出差别。",
+      "action": "At the north hall, listen toward the tree harp. Test the contact of a graft with two fingers and let the branch spring back. Silver hair, pointed ears, growth-ring embroidery and a tool sheath.",
+      "source": "12",
+      "refs": [
+        "Atlas/12-Mael-Soraya.png"
+      ],
+      "name": "Mael",
+      "solo": true,
+      "img": "New/Mael.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nMael  /  梅尔    ·    06  Rowanweald    ·    181 cm\n\nNew/Mael.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/12-Mael-Soraya.png\n\nAt the north hall, listen toward the tree harp. Test the contact of a graft with two fingers and let the branch spring back. Silver hair, pointed ears, growth-ring embroidery and a tool sheath.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Soraya",
+      "en": "Soraya",
+      "zh": "索拉雅",
+      "z": "04",
+      "h": "171",
+      "place": "穹顶厅 · 水历官",
+      "line": "先看水位，转动星盘，再指向南侧水历碗。",
+      "action": "Under the north dome, read a water mark, rotate the brass instrument and sight toward the southern calendar bowl. Preserve her coiled dark hair, steady eyes and constellation mantle.",
+      "source": "12",
+      "refs": [
+        "Atlas/12-Mael-Soraya.png"
+      ],
+      "name": "Soraya",
+      "solo": true,
+      "img": "New/Soraya.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nSoraya  /  索拉雅    ·    04  Saffron Court    ·    171 cm\n\nNew/Soraya.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/12-Mael-Soraya.png\n\nUnder the north dome, read a water mark, rotate the brass instrument and sight toward the southern calendar bowl. Preserve her coiled dark hair, steady eyes and constellation mantle.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Tavi",
+      "en": "Tavi",
+      "zh": "塔维",
+      "z": "07",
+      "h": "129",
+      "place": "育儿室村道 · 风口守护人",
+      "line": "试探丝带上的风，听到屋内的动静便回头，修好风口才舒展眉头。",
+      "action": "At the nursery path, test airflow with a ribbon, listen toward the vents, then soften the brow when the nursery recovers. Keep compact adult proportions, wide expressive ears and a pleated golden gill cape.",
+      "source": "11",
+      "refs": [
+        "Atlas/11-Tavi-Sayo-Kos.png"
+      ],
+      "name": "Tavi",
+      "solo": true,
+      "img": "New/Tavi.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nTavi  /  塔维    ·    07  Sporelight    ·    129 cm\n\nNew/Tavi.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/11-Tavi-Sayo-Kos.png\n\nAt the nursery path, test airflow with a ribbon, listen toward the vents, then soften the brow when the nursery recovers. Keep compact adult proportions, wide expressive ears and a pleated golden gill cape.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Iru",
+      "en": "Iru",
+      "zh": "伊露",
+      "z": "09",
+      "h": "220 L",
+      "place": "育儿礁 · 潮汐领航员",
+      "line": "用尾鳍稳住身体，再用手示范水流弯道。眼睛始终朝向正在听讲的玩家。",
+      "action": "Hover beside the nursery currents with small fin corrections. Sweep an arm along the flow and bank smoothly to lead. One tail, delicate gills, tide freckles and goggles high. Measure along the body from head to fluke.",
+      "source": "10",
+      "refs": [
+        "Atlas/10-Iru.png"
+      ],
+      "name": "Iru",
+      "solo": true,
+      "img": "New/Iru.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nIru  /  伊露    ·    09  Pearl Sanctuary    ·    220 cm length along centerline\n\nNew/Iru.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/10-Iru.png\n\nHover beside the nursery currents with small fin corrections. Sweep an arm along the flow and bank smoothly to lead. One tail, delicate gills, tide freckles and goggles high. Measure along the body from head to fluke.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Sayo",
+      "en": "Sayo",
+      "zh": "小夜",
+      "z": "10",
+      "h": "162",
+      "place": "铸钟坊 · 铸钟师",
+      "line": "轻提钟绳，让余音消散后再开口。袖口离开铃身，动作有分寸。",
+      "action": "At the bell workshop lift the suspension cord, let the tone decay and listen before speaking. Separate bell, cord and hands. Keep the two low buns, blossom pin, embroidered brick-red sleeves and navy obi.",
+      "source": "11",
+      "refs": [
+        "Atlas/11-Tavi-Sayo-Kos.png"
+      ],
+      "name": "Sayo",
+      "solo": true,
+      "img": "New/Sayo.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nSayo  /  小夜    ·    10  Petalfall    ·    162 cm\n\nNew/Sayo.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/11-Tavi-Sayo-Kos.png\n\nAt the bell workshop lift the suspension cord, let the tone decay and listen before speaking. Separate bell, cord and hands. Keep the two low buns, blossom pin, embroidered brick-red sleeves and navy obi.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Jian",
+      "en": "Master Jian",
+      "zh": "简师父",
+      "z": "12",
+      "h": "178",
+      "place": "天灯宫 · 御风导师",
+      "line": "一片银杏叶离开掌心，他把重量从后脚移到前脚，让玩家看懂御风。",
+      "action": "Near the court lesson, move weight through the feet, float one ginkgo leaf just off the palm, then lower the wrist and wait. Preserve the kind creases, ivory beard, topknot and teal cloud trim. Keep the flight lesson wingless.",
+      "source": "08",
+      "refs": [
+        "Atlas/08-Jian.png"
+      ],
+      "name": "Jian",
+      "solo": true,
+      "img": "New/Jian.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nMaster Jian  /  简师父    ·    12  Court of Lanterns    ·    178 cm\n\nNew/Jian.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/08-Jian.png\n\nNear the court lesson, move weight through the feet, float one ginkgo leaf just off the palm, then lower the wrist and wait. Preserve the kind creases, ivory beard, topknot and teal cloud trim. Keep the flight lesson wingless.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Kos",
+      "en": "Kos",
+      "zh": "科斯",
+      "z": "14",
+      "h": "175",
+      "place": "七井集市 · 失物商人",
+      "line": "起初拨动秤砣，听到女儿的消息时手停下来，眼神也柔和下来。",
+      "action": "At his stall test a small balance. Pause the practiced patter and soften the eyes at news of his daughter. Keep striped coat, copper turban and salt-and-pepper beard. Only react to the choice actually made.",
+      "source": "11",
+      "refs": [
+        "Atlas/11-Tavi-Sayo-Kos.png"
+      ],
+      "name": "Kos",
+      "solo": true,
+      "img": "New/Kos.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nKos  /  科斯    ·    14  Seven Wells    ·    175 cm\n\nNew/Kos.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/11-Tavi-Sayo-Kos.png\n\nAt his stall test a small balance. Pause the practiced patter and soften the eyes at news of his daughter. Keep striped coat, copper turban and salt-and-pepper beard. Only react to the choice actually made.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Sen",
+      "en": "Dr Sen",
+      "zh": "沈博士",
+      "z": "17",
+      "h": "167",
+      "place": "发电机旁 · 夜班工程师",
+      "line": "将音叉移离机器，听两次不同的振动。眼镜反光不能遮住她的眼神。",
+      "action": "At the dynamo, compare a tuning fork gauge before and after isolation. Follow the needle with her eyes, then focus on the player. Keep the fine plum glasses, dark bun and indigo utility jacket legible in neon.",
+      "source": "09",
+      "refs": [
+        "Atlas/09-Sen.png"
+      ],
+      "name": "Sen",
+      "solo": true,
+      "img": "New/Sen.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nDr Sen  /  沈博士    ·    17  Neon Mile    ·    167 cm\n\nNew/Sen.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/09-Sen.png\n\nAt the dynamo, compare a tuning fork gauge before and after isolation. Follow the needle with her eyes, then focus on the player. Keep the fine plum glasses, dark bun and indigo utility jacket legible in neon.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Asha",
+      "en": "Asha",
+      "zh": "阿莎",
+      "z": "12",
+      "h": "170",
+      "place": "高处观星台 · 测绘飞行员",
+      "line": "开场只有琥珀里的声音。最终接通信号时，抬手扶住耳机，认出孩子后才露出笑意。",
+      "action": "Keep the opening voice in amber. At the final observatory link steady the headset, recognize the child and let a hesitant smile break through. Preserve the family eyebrows and freckles, scarf, survey suit and compass patch. Respect signal framing and ending choices.",
+      "source": "07",
+      "refs": [
+        "Atlas/07-Asha.png"
+      ],
+      "name": "Asha",
+      "solo": true,
+      "img": "New/Asha.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nAsha  /  阿莎    ·    12  Court of Lanterns    ·    170 cm\n\nNew/Asha.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/07-Asha.png\n\nKeep the opening voice in amber. At the final observatory link steady the headset, recognize the child and let a hesitant smile break through. Preserve the family eyebrows and freckles, scarf, survey suit and compass patch. Respect signal framing and ending choices.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Ada",
+      "en": "Ada",
+      "zh": "艾达",
+      "z": "01",
+      "h": "160",
+      "place": "晨光面包房 · 面包师",
+      "line": "清晨提篮送面包，傍晚伸手逐扇合上窗板。",
+      "action": "Respect the morning delivery route to the bookshop and the evening shutter schedule. Shift weight around the bread basket. Match cap, curls and floury apron. Hands must reach both latches.",
+      "source": "13",
+      "refs": [
+        "Atlas/13-Oren-Ada-Rue.png"
+      ],
+      "name": "Ada",
+      "solo": true,
+      "img": "New/Ada.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nAda  /  艾达    ·    01  Aurelia    ·    160 cm\n\nNew/Ada.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/13-Oren-Ada-Rue.png\n\nRespect the morning delivery route to the bookshop and the evening shutter schedule. Shift weight around the bread basket. Match cap, curls and floury apron. Hands must reach both latches.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Rue",
+      "en": "Rue",
+      "zh": "芸香",
+      "z": "01",
+      "h": "165",
+      "place": "花坊 · 花草师",
+      "line": "捻起叶片辨认风送来的气味，随后绑好花束。",
+      "action": "At the flower counter pinch a leaf, follow the breeze, then bind the stems. Preserve auburn curls, flower pins, sage dress and linen work apron. Keep scissors separate.",
+      "source": "13",
+      "refs": [
+        "Atlas/13-Oren-Ada-Rue.png"
+      ],
+      "name": "Rue",
+      "solo": true,
+      "img": "New/Rue.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nRue  /  芸香    ·    01  Aurelia    ·    165 cm\n\nNew/Rue.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/13-Oren-Ada-Rue.png\n\nAt the flower counter pinch a leaf, follow the breeze, then bind the stems. Preserve auburn curls, flower pins, sage dress and linen work apron. Keep scissors separate.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Lin",
+      "en": "Lin",
+      "zh": "林",
+      "z": "01",
+      "h": "174",
+      "place": "折页书店 · 书商",
+      "line": "合上书，用一根手指夹住页码，等玩家说完。",
+      "action": "At the bookshop mark a page with one finger and close the book partway. Acknowledge the delivery if present. Dark swept hair, burgundy coat, satchel and easy smile.",
+      "source": "14",
+      "refs": [
+        "Atlas/14-Lin-Sol-Edda.png"
+      ],
+      "name": "Lin",
+      "solo": true,
+      "img": "New/Lin.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nLin  /  林    ·    01  Aurelia    ·    174 cm\n\nNew/Lin.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/14-Lin-Sol-Edda.png\n\nAt the bookshop mark a page with one finger and close the book partway. Acknowledge the delivery if present. Dark swept hair, burgundy coat, satchel and easy smile.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Sol",
+      "en": "Sol",
+      "zh": "索尔",
+      "z": "01",
+      "h": "176",
+      "place": "小勺咖啡馆 · 店主",
+      "line": "先稳稳放下托盘，才转向来客。",
+      "action": "At the café set the tray on a reachable dry surface before turning. Dark curls, kind eyes, teal canvas apron, spoon pocket and towel. Keep cups level on turns.",
+      "source": "14",
+      "refs": [
+        "Atlas/14-Lin-Sol-Edda.png"
+      ],
+      "name": "Sol",
+      "solo": true,
+      "img": "New/Sol.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nSol  /  索尔    ·    01  Aurelia    ·    176 cm\n\nNew/Sol.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/14-Lin-Sol-Edda.png\n\nAt the café set the tray on a reachable dry surface before turning. Dark curls, kind eyes, teal canvas apron, spoon pocket and towel. Keep cups level on turns.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Edda",
+      "en": "Edda",
+      "zh": "埃达",
+      "z": "01",
+      "h": "157",
+      "place": "图书馆 · 管理员",
+      "line": "用书签记下查到的那一行，从眼镜上方看向玩家。",
+      "action": "At the library mark the ledger, look over the glasses and nod to a shelf. Keep the floral collar, silver streaks and plum knit. Separate the keys and bookmark.",
+      "source": "14",
+      "refs": [
+        "Atlas/14-Lin-Sol-Edda.png"
+      ],
+      "name": "Edda",
+      "solo": true,
+      "img": "New/Edda.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nEdda  /  埃达    ·    01  Aurelia    ·    157 cm\n\nNew/Edda.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/14-Lin-Sol-Edda.png\n\nAt the library mark the ledger, look over the glasses and nod to a shelf. Keep the floral collar, silver streaks and plum knit. Separate the keys and bookmark.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Ivo",
+      "en": "Ivo",
+      "zh": "伊沃",
+      "z": "01",
+      "h": "179",
+      "place": "观测台 · 天文学家",
+      "line": "将星盘对准天际，再俯身给玩家看刻度。",
+      "action": "At the lens align the sky disc, then lower it to a child's viewing height. Preserve the brass kite pin, dark curls, glasses and night-blue coat.",
+      "source": "15",
+      "refs": [
+        "Atlas/15-Ivo-Dockmaster-Kes.png"
+      ],
+      "name": "Ivo",
+      "solo": true,
+      "img": "New/Ivo.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nIvo  /  伊沃    ·    01  Aurelia    ·    179 cm\n\nNew/Ivo.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/15-Ivo-Dockmaster-Kes.png\n\nAt the lens align the sky disc, then lower it to a child's viewing height. Preserve the brass kite pin, dark curls, glasses and night-blue coat.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Kes",
+      "en": "Kes",
+      "zh": "凯斯",
+      "z": "01",
+      "h": "173",
+      "place": "湖畔 · 渔人",
+      "line": "收紧线轮，朝逆流瀑布看一眼，再向玩家描述所见。",
+      "action": "At the lakeshore reel in slack and follow the climbing waterfall with his gaze. Weathered navy coat, grey beard and rust scarf. Ground both boots on the bank.",
+      "source": "15",
+      "refs": [
+        "Atlas/15-Ivo-Dockmaster-Kes.png"
+      ],
+      "name": "Kes",
+      "solo": true,
+      "img": "New/Kes.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nKes  /  凯斯    ·    01  Aurelia    ·    173 cm\n\nNew/Kes.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/15-Ivo-Dockmaster-Kes.png\n\nAt the lakeshore reel in slack and follow the climbing waterfall with his gaze. Weathered navy coat, grey beard and rust scarf. Ground both boots on the bank.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Pip",
+      "en": "Pip",
+      "zh": "皮普",
+      "z": "02",
+      "h": "98",
+      "place": "渡口 · 水獭码头长",
+      "line": "核对船位后，伸爪示意登船。柜台给他留出能看见玩家的高度。",
+      "action": "At Fernwake ferry landing check the berth then wave one paw toward the gangway. Raised work surface for a short otter, denim apron, active whiskers and thick tail. Keep his sightline unobstructed.",
+      "source": "15",
+      "refs": [
+        "Atlas/15-Ivo-Dockmaster-Kes.png"
+      ],
+      "name": "Pip",
+      "solo": true,
+      "img": "New/Pip.png",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nPip  /  皮普    ·    02  Fernwake Bay    ·    98 cm\n\nNew/Pip.png\nSingle subject. Use the front silhouette. Verify details against the supporting art.\nSupporting references  Atlas/15-Ivo-Dockmaster-Kes.png\n\nAt Fernwake ferry landing check the berth then wave one paw toward the gangway. Raised work surface for a short otter, denim apron, active whiskers and thick tail. Keep his sightline unobstructed.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Bruno",
+      "en": "Bruno",
+      "zh": "布鲁诺",
+      "z": "02",
+      "h": "183",
+      "place": "奶香面包店 · 烘焙师",
+      "line": "拍掉手上的面粉，打开面包架。",
+      "action": "At Sunloaf brush flour off his hands before offering milk bread. Heavy shoulders, dark curls, flour-white apron and blue bandanna.",
+      "source": "BayTrades:1",
+      "refs": [],
+      "name": "BayTrades",
+      "solo": false,
+      "img": "New/BayTrades.png",
+      "n": "1",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nBruno  /  布鲁诺    ·    02  Fernwake Bay    ·    183 cm\n\nNew/BayTrades.png\nCharacter 1 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt Sunloaf brush flour off his hands before offering milk bread. Heavy shoulders, dark curls, flour-white apron and blue bandanna.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Poppy",
+      "en": "Poppy",
+      "zh": "波比",
+      "z": "02",
+      "h": "163",
+      "place": "野花坊 · 花商",
+      "line": "修剪花茎，转动花束给玩家看。子午港分店另排班。",
+      "action": "At Wildflower trim stems and turn the arrangement to its best side. Coral dress, daisies and olive apron. Resolve the second counter in Port Meridian without simultaneous identical people.",
+      "source": "BayTrades:2",
+      "refs": [],
+      "name": "BayTrades",
+      "solo": false,
+      "img": "New/BayTrades.png",
+      "n": "2",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nPoppy  /  波比    ·    02  Fernwake Bay    ·    163 cm\n\nNew/BayTrades.png\nCharacter 2 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt Wildflower trim stems and turn the arrangement to its best side. Coral dress, daisies and olive apron. Resolve the second counter in Port Meridian without simultaneous identical people.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Rin",
+      "en": "Rin",
+      "zh": "凛",
+      "z": "02",
+      "h": "170",
+      "place": "潮池书店 · 图鉴书商",
+      "line": "翻到对应物种的图页，把书推向柜台边。",
+      "action": "At Tidepool Books find a species illustration and slide the guide forward. Round glasses, neat black waves and moss cable knit, distinct from Lin.",
+      "source": "BayTrades:3",
+      "refs": [],
+      "name": "BayTrades",
+      "solo": false,
+      "img": "New/BayTrades.png",
+      "n": "3",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nRin  /  凛    ·    02  Fernwake Bay    ·    170 cm\n\nNew/BayTrades.png\nCharacter 3 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt Tidepool Books find a species illustration and slide the guide forward. Round glasses, neat black waves and moss cable knit, distinct from Lin.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Clover",
+      "en": "Clover",
+      "zh": "可萝",
+      "z": "02",
+      "h": "166",
+      "place": "杜松茶馆 · 茶师",
+      "line": "闻香后倒茶，壶嘴绕开来客。霓虹大道分店另排班。",
+      "action": "At Juniper Tea smell the leaves and pour away from guests. Pale braid, juniper pin and deep teal dress. Resolve the second counter on Neon Mile with a different shift or relief staff.",
+      "source": "BayTrades:4",
+      "refs": [],
+      "name": "BayTrades",
+      "solo": false,
+      "img": "New/BayTrades.png",
+      "n": "4",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nClover  /  可萝    ·    02  Fernwake Bay    ·    166 cm\n\nNew/BayTrades.png\nCharacter 4 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt Juniper Tea smell the leaves and pour away from guests. Pale braid, juniper pin and deep teal dress. Resolve the second counter on Neon Mile with a different shift or relief staff.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Bamboo",
+      "en": "Bamboo",
+      "zh": "小竹",
+      "z": "02",
+      "h": "181",
+      "place": "橡木与黄铜 · 家具匠",
+      "line": "顺着木纹检查接缝，收好工具后交谈。",
+      "action": "At Oak and Brass check the joint along the grain, stow the gauge and look up. Athletic build, rolled plum sleeves, leather tool belt and sawdust.",
+      "source": "BayTrades:5",
+      "refs": [],
+      "name": "BayTrades",
+      "solo": false,
+      "img": "New/BayTrades.png",
+      "n": "5",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nBamboo  /  小竹    ·    02  Fernwake Bay    ·    181 cm\n\nNew/BayTrades.png\nCharacter 5 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt Oak and Brass check the joint along the grain, stow the gauge and look up. Athletic build, rolled plum sleeves, leather tool belt and sawdust.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "En",
+      "en": "En",
+      "zh": "恩",
+      "z": "10",
+      "h": "158",
+      "place": "茶屋 · 主人",
+      "line": "坐稳后转动茶碗，以壶印暗示与姐姐的联系。",
+      "action": "Keep the seated tea keeper at the Petalfall tea house. Rotate the bowl with two hands and let steam frame the lid seal. Silver-black bun, jade green kimono. Adapt hips and gaze for seated dialogue.",
+      "source": "Courtyard:1",
+      "refs": [],
+      "name": "Courtyard",
+      "solo": false,
+      "img": "New/Courtyard.png",
+      "n": "1",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nEn  /  恩    ·    10  Petalfall    ·    158 cm\n\nNew/Courtyard.png\nCharacter 1 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nKeep the seated tea keeper at the Petalfall tea house. Rotate the bowl with two hands and let steam frame the lid seal. Silver-black bun, jade green kimono. Adapt hips and gaze for seated dialogue.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Peach",
+      "en": "Peach seller",
+      "zh": "卖桃人",
+      "z": "12",
+      "h": "155",
+      "place": "天街 · 蟠桃摊",
+      "line": "等秤杆平稳后才把果子包起来。",
+      "action": "At the actual peach interaction point, wait for the balance to settle, then wrap one peach. Warm smile, silver buns and apricot layers. Keep separate from the bun vendor.",
+      "source": "Courtyard:2",
+      "refs": [],
+      "name": "Courtyard",
+      "solo": false,
+      "img": "New/Courtyard.png",
+      "n": "2",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nPeach seller  /  卖桃人    ·    12  Court of Lanterns    ·    155 cm\n\nNew/Courtyard.png\nCharacter 2 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt the actual peach interaction point, wait for the balance to settle, then wrap one peach. Warm smile, silver buns and apricot layers. Keep separate from the bun vendor.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Regent",
+      "en": "Regent",
+      "zh": "摄政王",
+      "z": "12",
+      "h": "188",
+      "place": "宫廷 · 摄政者",
+      "line": "从高座看向台阶下的玩家，再抬手指向远山。",
+      "action": "Keep the sightline from the player at the lower interaction mark to the raised court. Turn deliberately and acknowledge the distant mountains. A sculptural diadem, vermilion robes and upright bearing. No generic Jian clone.",
+      "source": "Courtyard:3",
+      "refs": [],
+      "name": "Courtyard",
+      "solo": false,
+      "img": "New/Courtyard.png",
+      "n": "3",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nRegent  /  摄政王    ·    12  Court of Lanterns    ·    188 cm\n\nNew/Courtyard.png\nCharacter 3 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nKeep the sightline from the player at the lower interaction mark to the raised court. Turn deliberately and acknowledge the distant mountains. A sculptural diadem, vermilion robes and upright bearing. No generic Jian clone.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Mira",
+      "en": "Mira",
+      "zh": "米拉",
+      "z": "16",
+      "h": "171",
+      "place": "栈桥西端 · 藏品仲裁人",
+      "line": "检查修补的痕迹，再示意玩家决定归还或续借。",
+      "action": "At the west end of the marina pier check the maker's mark with the loupe, then offer the recorded case decision. Amber glasses raised, braided bob, tailored sea-green vest.",
+      "source": "PierSnow:1",
+      "refs": [],
+      "name": "PierSnow",
+      "solo": false,
+      "img": "New/PierSnow.png",
+      "n": "1",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nMira  /  米拉    ·    16  Port Meridian    ·    171 cm\n\nNew/PierSnow.png\nCharacter 1 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt the west end of the marina pier check the maker's mark with the loupe, then offer the recorded case decision. Amber glasses raised, braided bob, tailored sea-green vest.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Soli",
+      "en": "Soli",
+      "zh": "索莉",
+      "z": "16",
+      "h": "111",
+      "place": "沙滩 · 排球水獭",
+      "line": "屈膝接球，暂停比赛时才转头招呼玩家。",
+      "action": "Use a low receiving stance on the beach volleyball court. Track the ball with the head before the paws, respond between rallies. Cinnamon coat, headband, coral jersey and flexible otter tail.",
+      "source": "PierSnow:2",
+      "refs": [],
+      "name": "PierSnow",
+      "solo": false,
+      "img": "New/PierSnow.png",
+      "n": "2",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nSoli  /  索莉    ·    16  Port Meridian    ·    111 cm\n\nNew/PierSnow.png\nCharacter 2 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nUse a low receiving stance on the beach volleyball court. Track the ball with the head before the paws, respond between rallies. Cinnamon coat, headband, coral jersey and flexible otter tail.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Anja",
+      "en": "Anja",
+      "zh": "安雅",
+      "z": "19",
+      "h": "163",
+      "place": "雪市 · 星梨摊主",
+      "line": "把星梨包进夏天留下的叶片里，递给玩家。",
+      "action": "At the snow market wrap a star pear in a dry summer leaf and offer it. Wind-reddened face, honey braid and cranberry shearling. Preserve both mitten shape and grip contact.",
+      "source": "PierSnow:3",
+      "refs": [],
+      "name": "PierSnow",
+      "solo": false,
+      "img": "New/PierSnow.png",
+      "n": "3",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nAnja  /  安雅    ·    19  Winterglass    ·    163 cm\n\nNew/PierSnow.png\nCharacter 3 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt the snow market wrap a star pear in a dry summer leaf and offer it. Wind-reddened face, honey braid and cranberry shearling. Preserve both mitten shape and grip contact.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Luc",
+      "en": "Luc",
+      "zh": "吕克",
+      "z": "18",
+      "h": "185",
+      "place": "正门 · 雄狮卫队",
+      "line": "巡看正门，等搭档接岗才挪步。",
+      "action": "Patrol the gate, check the approach and wait for Berthe to meet his eyes before relief. Strong shoulders, curled moustache and golden braid. Keep plume separate from stature.",
+      "source": "LionWatch:1",
+      "refs": [],
+      "name": "LionWatch",
+      "solo": false,
+      "img": "New/LionWatch.png",
+      "n": "1",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nLuc  /  吕克    ·    18  Lionwind Keep    ·    185 cm\n\nNew/LionWatch.png\nCharacter 1 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nPatrol the gate, check the approach and wait for Berthe to meet his eyes before relief. Strong shoulders, curled moustache and golden braid. Keep plume separate from stature.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Berthe",
+      "en": "Berthe",
+      "zh": "贝尔特",
+      "z": "18",
+      "h": "176",
+      "place": "正门 · 换岗卫兵",
+      "line": "确认门道畅通后点头，转身接岗。",
+      "action": "Check gate clearance, nod to Luc and pivot into the watch. Freckles, ginger braid, red plume and close-fitted uniform. Use her own cadence.",
+      "source": "LionWatch:2",
+      "refs": [],
+      "name": "LionWatch",
+      "solo": false,
+      "img": "New/LionWatch.png",
+      "n": "2",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nBerthe  /  贝尔特    ·    18  Lionwind Keep    ·    176 cm\n\nNew/LionWatch.png\nCharacter 2 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nCheck gate clearance, nod to Luc and pivot into the watch. Freckles, ginger braid, red plume and close-fitted uniform. Use her own cadence.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Gaspard",
+      "en": "Gaspard",
+      "zh": "加斯帕尔",
+      "z": "18",
+      "h": "170",
+      "place": "中庭 · 驿使",
+      "line": "快步进院，按住挎包，交谈后继续送信。",
+      "action": "Follow the dispatch path from the gate through the court. Steady the bag on turns. Keep his shorter shako, pale plume and sea-green riding jacket.",
+      "source": "LionWatch:3",
+      "refs": [],
+      "name": "LionWatch",
+      "solo": false,
+      "img": "New/LionWatch.png",
+      "n": "3",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nGaspard  /  加斯帕尔    ·    18  Lionwind Keep    ·    170 cm\n\nNew/LionWatch.png\nCharacter 3 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nFollow the dispatch path from the gate through the court. Steady the bag on turns. Keep his shorter shako, pale plume and sea-green riding jacket.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Clement",
+      "en": "Clément",
+      "zh": "克莱芒",
+      "z": "18",
+      "h": "171",
+      "place": "下层面包炉 · 面包师",
+      "line": "屈膝探看面包的颜色，退开热气才答话。",
+      "action": "At the lower oven inspect the crust, lean away from the heat and answer. Striped apron, wheat waistcoat and floury curls. Keep oven clearance.",
+      "source": "LionHouse:1",
+      "refs": [],
+      "name": "LionHouse",
+      "solo": false,
+      "img": "New/LionHouse.png",
+      "n": "1",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nClément  /  克莱芒    ·    18  Lionwind Keep    ·    171 cm\n\nNew/LionHouse.png\nCharacter 1 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt the lower oven inspect the crust, lean away from the heat and answer. Striped apron, wheat waistcoat and floury curls. Keep oven clearance.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Odile",
+      "en": "Odile",
+      "zh": "奥迪尔",
+      "z": "18",
+      "h": "174",
+      "place": "厨房至楼上 · 侍从",
+      "line": "上楼时保持托盘水平，转弯前放慢脚步。",
+      "action": "Carry broth level across landings and slow before stairs. When asked, find safe footing to turn. Garnet livery, brass fastenings and tall high coil.",
+      "source": "LionHouse:2",
+      "refs": [],
+      "name": "LionHouse",
+      "solo": false,
+      "img": "New/LionHouse.png",
+      "n": "2",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nOdile  /  奥迪尔    ·    18  Lionwind Keep    ·    174 cm\n\nNew/LionHouse.png\nCharacter 2 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nCarry broth level across landings and slow before stairs. When asked, find safe footing to turn. Garnet livery, brass fastenings and tall high coil.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Remi",
+      "en": "Rémi",
+      "zh": "雷米",
+      "z": "18",
+      "h": "173",
+      "place": "文书房 · 文书",
+      "line": "抄录完最后一个字才抬头，食指按住刚写的行。",
+      "action": "At the orderly room finish the stroke and keep his place before looking up. Dark tailcoat, gold waistcoat and inked cuff. Rig pen and ledger independently.",
+      "source": "LionHouse:3",
+      "refs": [],
+      "name": "LionHouse",
+      "solo": false,
+      "img": "New/LionHouse.png",
+      "n": "3",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nRémi  /  雷米    ·    18  Lionwind Keep    ·    173 cm\n\nNew/LionHouse.png\nCharacter 3 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt the orderly room finish the stroke and keep his place before looking up. Dark tailcoat, gold waistcoat and inked cuff. Rig pen and ledger independently.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Anais",
+      "en": "Anaïs",
+      "zh": "阿娜伊丝",
+      "z": "18",
+      "h": "166",
+      "place": "上层乐室 · 宫廷笛手",
+      "line": "吹完一小节才放低笛子，交谈后吸气续奏。",
+      "action": "In the music room release a phrase, lower the flute and breathe before resuming. Test lips, hands and finger holes. Cobalt gown, gold leaf comb and curly updo.",
+      "source": "LionRelay:1",
+      "refs": [],
+      "name": "LionRelay",
+      "solo": false,
+      "img": "New/LionRelay.png",
+      "n": "1",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nAnaïs  /  阿娜伊丝    ·    18  Lionwind Keep    ·    166 cm\n\nNew/LionRelay.png\nCharacter 1 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nIn the music room release a phrase, lower the flute and breathe before resuming. Test lips, hands and finger holes. Cobalt gown, gold leaf comb and curly updo.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Solene",
+      "en": "Solène",
+      "zh": "索莱娜",
+      "z": "18",
+      "h": "161",
+      "place": "客房 · 侍女",
+      "line": "随时间推移开合窗板，手掌贴住把手。",
+      "action": "In the guest chamber slide the shutters on their existing track at the scheduled hour. Reach the correct handle even after skipping time. Linen cap and sage dress.",
+      "source": "LionHouse:4",
+      "refs": [],
+      "name": "LionHouse",
+      "solo": false,
+      "img": "New/LionHouse.png",
+      "n": "4",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nSolène  /  索莱娜    ·    18  Lionwind Keep    ·    161 cm\n\nNew/LionHouse.png\nCharacter 4 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nIn the guest chamber slide the shutters on their existing track at the scheduled hour. Reach the correct handle even after skipping time. Linen cap and sage dress.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Bastien",
+      "en": "Bastien",
+      "zh": "巴斯蒂安",
+      "z": "18",
+      "h": "178",
+      "place": "谷物磨坊 · 磨坊主",
+      "line": "听磨石的节拍，搓开麦粒查看粗细。",
+      "action": "Follow the grain mill route. Listen to the rhythm, test the grist and turn without entering moving machinery. Ochre waistcoat and silver beard.",
+      "source": "LionRelay:2",
+      "refs": [],
+      "name": "LionRelay",
+      "solo": false,
+      "img": "New/LionRelay.png",
+      "n": "2",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nBastien  /  巴斯蒂安    ·    18  Lionwind Keep    ·    178 cm\n\nNew/LionRelay.png\nCharacter 2 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nFollow the grain mill route. Listen to the rhythm, test the grist and turn without entering moving machinery. Ochre waistcoat and silver beard.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    },
+    {
+      "id": "Eloi",
+      "en": "Éloi",
+      "zh": "埃卢瓦",
+      "z": "18",
+      "h": "180",
+      "place": "中继站 L · 技师",
+      "line": "检查刻度，听完中继声再放下工具。",
+      "action": "At Relay L check the dial, listen for the return pulse and turn from the mechanism. Goggles pushed up, green coat and a small brass gauge.",
+      "source": "LionRelay:3",
+      "refs": [],
+      "name": "LionRelay",
+      "solo": false,
+      "img": "New/LionRelay.png",
+      "n": "3",
+      "brief": "Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.\n\nÉloi  /  埃卢瓦    ·    18  Lionwind Keep    ·    180 cm\n\nNew/LionRelay.png\nCharacter 3 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.\n\nAt Relay L check the dial, listen for the return pulse and turn from the mechanism. Goggles pushed up, green coat and a small brass gauge.\n\nMatch head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result."
+    }
+  ],
+  "locations": [
+    [
+      "奥蕾莉亚",
+      "Aurelia",
+      "Townsfolk",
+      "Mail carrier and astronomy student near the shops and lens. Keep the bakery walk and cat by the house. Use the lower quays for water birds."
+    ],
+    [
+      "蕨湾",
+      "Fernwake Bay",
+      "Townsfolk Herds",
+      "Fishers and mail staff wait off the landing. Keep the long-neck mother and calf in the shallows. Hornbacks graze at Starfish Isle."
+    ],
+    [
+      "空中花园",
+      "Hanging Gardens",
+      "ShopsOtters TradeRoad",
+      "Use otter merchants 1–2 across four stalls. Give each a different coat, apron, muzzle, pace and product gesture. Canal workers check water levels."
+    ],
+    [
+      "藏红花庭",
+      "Saffron Court",
+      "TradeRoad",
+      "Woven cream layers, a lapis sash and sun cover. Water clerks check marks beside the channels. Keep the bowl clear."
+    ],
+    [
+      "太阳王大道",
+      "Sun Kings’ Road",
+      "TradeRoad",
+      "Place linen-clad vendors, porters and customers in the sunlit market above ground. Keep the tomb quiet and the lock reachable."
+    ],
+    [
+      "花楸林",
+      "Rowanweald",
+      "Hazelkin",
+      "High bridge courier slows at a crossing, net maker ties off knots by the stream, ferryman checks rope, baker cools bread near the hearth. Small adults about 110–130 cm."
+    ],
+    [
+      "萤蕈林",
+      "Sporelight",
+      "Sporelight Rookery",
+      "Pannier harvester, rain-cape worker, courier, nursery caretaker and rookery keeper. Alternate short strides and work breaks. Keep Tavi visible at the intake."
+    ],
+    [
+      "青铜海峡",
+      "Bronze Strait",
+      "TradeRoad",
+      "Salt-stained sailmakers shift a bolt of canvas away from the slipway. Preserve the guardian as a landmark and the orrery sightline."
+    ],
+    [
+      "珍珠圣殿",
+      "Pearl Sanctuary",
+      "Reef",
+      "Kelp gardener, shell diver and messenger follow different depths. Keep their hands clear of the fins. Slow their tails while listening. Avoid all current gates."
+    ],
+    [
+      "落樱乡",
+      "Petalfall",
+      "Townsfolk",
+      "A shrine visitor pauses, then walks on. Leave the full evening route from Yoru to En unobstructed."
+    ],
+    [
+      "香云天阶",
+      "Incense Steps",
+      "CloudStaff",
+      "Use plainer pilgrims resting on landings, looking up at cranes. Leave the balance beam, stairs and bridge clear. The halo keepers stay above."
+    ],
+    [
+      "天灯宫",
+      "Court of Lanterns",
+      "CloudStaff CourtHerd",
+      "Rain and bell keepers have different rituals. Archivists pass registers, the bun seller serves a customer and drovers guide cloud oxen far from the lesson. Keep the throne quiet and the market active."
+    ],
+    [
+      "琉脊山口",
+      "Glassback Pass",
+      "TradeRoad",
+      "Heat-shielded surveyors work from a safe rock shelf. Keep the weight test visible across the heat shimmer."
+    ],
+    [
+      "七井城",
+      "Seven Wells",
+      "ShopsOtters TradeRoad",
+      "Use otter merchants 3–4 as bases for four distinct traders. Dry woven wraps, brass repair tools, shades and call-and-response gestures. Keep Kos recognizable."
+    ],
+    [
+      "赤铜草原",
+      "Copper Plains",
+      "TradeRoad Herds",
+      "A tracker watches the watering place. Four adult elephants surround two calves with loose spacing. Let trunks curl, feet plant and ears fan at independent intervals."
+    ],
+    [
+      "子午港",
+      "Port Meridian",
+      "City",
+      "Lifeguard, art visitor, busker, hotel guests and skaters near the waterfront. Keep Mira's pier and Soli's volleyball court playable."
+    ],
+    [
+      "霓虹大道",
+      "Neon Mile",
+      "City",
+      "Maintenance crews, late commuters, music fans and customers use sidewalks. Place crossings on traffic phases. Keep shop, race and road access clear."
+    ],
+    [
+      "狮风堡",
+      "Lionwind Keep",
+      "LionWatch LionHouse LionRelay",
+      "Respect all ten distinct duty routes, work floors and shift times. Keep a shared early nineteenth-century cut and lion insignia. Their eye contact, expressions and posture stay individual."
+    ],
+    [
+      "霜镜王国",
+      "Winterglass",
+      "Townsfolk",
+      "Bread-cart cook, buyer and runner use the market loop. Cold hands and visible breath on exhale. Preserve Vey's throne and Anja's stall."
+    ],
+    [
+      "铃花冰川",
+      "Bellflower Glacier",
+      "Townsfolk",
+      "Researchers secure lines by the red tent. Plant boots in snow and turn away from gusts. Keep the horn, sled run and cylinder accessible."
+    ],
+    [
+      "借星湖",
+      "Lake of Borrowed Stars",
+      "Townsfolk",
+      "Sparse patrol near the refuge only. Give the stag space to lead without foot traffic crowding the fissure."
+    ]
+  ],
+  "regional": [
+    [
+      "Hazelkin",
+      "花楸林的四位邻居",
+      "高桥信使、织网人、渡船人、面包师",
+      "短步幅和叶兜帽是共同特征。信使在桥头让行，织网人在水边打结。",
+      "High courier, net maker, ferry keeper, baker"
+    ],
+    [
+      "Sporelight",
+      "萤蕈林的住户",
+      "采菌人、雨披工、送信员、育儿室照护者、巢园看守",
+      "同一片森林孕育的另一群小居民。褶边、雨披、菌篓随工作变化。",
+      "Pannier harvester, rain-cape worker, forest courier, caretaker, rookery keeper"
+    ],
+    [
+      "CloudStaff",
+      "天宫的神灵与百姓",
+      "雨神、司钟神、档案官、莲包摊主、牧人",
+      "神灵动作缓慢，让光环随转身略有延迟。摊主与买家要有来有往。",
+      "Rain keeper, bell keeper, archivist, bun vendor, herder"
+    ],
+    [
+      "ShopsOtters",
+      "两地的水獭商人",
+      "前两位在空中花园，后两位在七井城",
+      "根据八个摊位的货品变化衣装与动作。皮普的码头围裙只归皮普。",
+      "Garden stall 1, garden stall 2, desert stall 1, desert stall 2"
+    ],
+    [
+      "Reef",
+      "珍珠圣殿的居民",
+      "海藻园丁、采贝人、送信员",
+      "各自沿不同水层游动，交谈时尾鳍轻摆保持平衡。",
+      "Kelp gardener, shell diver, reef messenger"
+    ],
+    [
+      "Townsfolk",
+      "从港湾到雪原",
+      "邮差、观星学徒、渔人、参拜者、雪地跑腿人、考察员",
+      "随工作和天气换装。晴天逛集市，起风时护住帽沿，雪地里缩短步幅。",
+      "Post carrier, astronomy student, fisher, shrine visitor, rescue runner, polar researcher"
+    ],
+    [
+      "City",
+      "海边与夜班",
+      "救生员、藏家、街头乐手、夜班工人、音乐爱好者、轮滑客",
+      "给不同的人安排不同节奏。等红灯的人停下，轮滑客从路人之间绕开。",
+      "Lifeguard, collector, musician, maintenance worker, music fan, skater"
+    ],
+    [
+      "TradeRoad",
+      "从古代水渠到赤铜草原",
+      "水闸工、水历抄写员、香料商、缝帆匠、火山测绘员、追踪者",
+      "让衣料适应风沙、高温或海风，保持各自职业的轮廓。",
+      "Sluice keeper, water clerk, spice merchant, sailmaker, pass surveyor, tracker"
+    ],
+    [
+      "Rookery",
+      "萤蕈林的奇异生物",
+      "曙扇鹿、琉翼、苇行鸟",
+      "耳侧的扇褶先动，鹿才转头。琉翼乘风滑翔，苇行鸟涉水觅食。",
+      "Dawnfan, Glasswing, Reed runner"
+    ],
+    [
+      "CourtHerd",
+      "云上牧场",
+      "云牦牛、驮雾兽、星鹤",
+      "体型要从蹄印、落脚时的重量和身边牧人的高度读出来。",
+      "Cloud ox, Mist carrier, Star crane"
+    ],
+    [
+      "Herds",
+      "浅水与草原",
+      "蕨湾长颈兽母子、赤铜草原象群",
+      "两种生物分居两地。幼兽步子更短，转弯时跟随成年兽走内圈。",
+      "Sauropod and calf, elephant and calf"
+    ]
+  ],
+  "animals": [
+    [
+      "16",
+      "橘酱与夜罗",
+      "橘酱在奥蕾莉亚蹭玩家的小腿。夜罗是四只脚掌着地的橘纹白袜猫，夜里带玩家去药圃，走几步会回头等待。",
+      "Marmalade at Aurelia rubs the shin. Yoru wears four white socks and waits for the player on Petalfall’s night walk after 20:00. Match the existing ear height near 43 cm for Yoru. Separate single tails and grounded paws."
+    ],
+    [
+      "17",
+      "借星湖的白鹿",
+      "获救后轻试前蹄，确认玩家跟上才带路。脚印跟着蹄子落在雪面。",
+      "Preserve the rescue and red band at the snare. Step cautiously before leading. Place the white stag at the lake, not the palace. Start near 125 cm at shoulder, test shelter clearance."
+    ],
+    [
+      "18",
+      "天灯宫的五尾守护灵",
+      "在高处巡游，尾梢带出转向的弧度。它与落樱乡的夜罗是两个角色。",
+      "Keep the deliberate celestial orbit above the Jade Procession. Each of five tails follows the turn with a different delay. Do not transfer the orbit to Yoru."
+    ],
+    [
+      "19",
+      "月斑与斑点鳐",
+      "巨型蝠鲼低频拍动胸鳍，斑点鳐获救后在水流中缓缓转向。",
+      "Keep Moonspot’s existing route and scale. Rig the smaller rescue harp ray separately at Pearl Sanctuary. The sheet is not a size chart."
+    ],
+    [
+      "20",
+      "海星岛的角背龙",
+      "走近时抬头，喂橘子时才低下角扇。三只角背龙各自活动。",
+      "Keep all three feedable grazers at Starfish Isle in Fernwake Bay. Track the fruit with neck, eyes and jaw. Preserve the reach test, leg support and articulated tail."
+    ],
+    [
+      "21",
+      "琴翼兽 · 候选设计",
+      "保留为未采用的物种概念，不新增关卡或刷新点。",
+      "Optional concept only. No new spawn, gate or quest."
+    ]
+  ]
+}

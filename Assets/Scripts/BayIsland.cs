@@ -315,12 +315,13 @@ public sealed partial class BayIsland
             gull.Pole(shoulder,V(s*.74f,-.055f,-.12f),.064f,.006f,C(0xfffbed),5,C(0x2c5055));
         }
         birds[0]=gull.Finish("Tern",root,paint,false,false);
+        LivingBody.Attach(birds[0],Vector3.zero,.118f,.61f,2,true,true);
         for(int i=1;i<birds.Length;i++) birds[i]=Object.Instantiate(birds[0],root);
     }
 
     public void Tick(float time)
     {
-        EmpiresTick(time); RealmsTick(time); MetroTick(time); BeyondTick(time);
+        EmpiresTick(time); RealmsTick(time); MetroTick(time); BeyondTick(time); cove?.Tick(time);
         Flutter(time);
         Roam(time);
         float a=time*.058f+.80f;
@@ -330,8 +331,7 @@ public sealed partial class BayIsland
         // Follow on the inside of the loop, clear of the adult's swaying tail.
         var calf=herd+V(0,.27f,0)-facing.normalized*5.3f-Vector3.Cross(Vector3.up,facing.normalized)*3.75f;
         small.SetPositionAndRotation(calf,Quaternion.LookRotation(facing));
-        airship.position=V(13+36*Sin(.021f*time),24+.65f*Cos(.27f*time),62+18*Cos(.021f*time));
-        airship.rotation=Quaternion.Euler(0,74+Sin(time*.021f)*110,Sin(time*.23f)*3);
+        MailTime(time);
         for(int i=0;i<birds.Length;i++)
         {
             float b=time*(.12f+i*.006f)+i*.4f;

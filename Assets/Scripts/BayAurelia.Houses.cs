@@ -19,7 +19,10 @@ public sealed partial class BayIsland
             if(kind==Shop.Library){Scriptorium(f,en,zh);return;}
             if(kind==Shop.Chapel){FirstLight(f,en,zh);return;}
             var stone=new BayMesh();var trim=new BayMesh();var inside=new BayMesh();
-            var d=new BayMesh();
+            var panes=new BayMesh();
+            var detailTrim=royal?null:new BayMesh();
+            var d=new BayMesh{surface=FinishID.Oak};
+            if(!royal){stone.surface=FinishID.Plaster;inside.surface=FinishID.Oak;}
             d.Box(V(0,-.21f,depth*.5f),V(w+.18f,.42f,depth+.44f),cider);
             var sill=d.Finish("Oak sill",f,paint,true);
             sill.gameObject.layer=TerrainLayer;
@@ -27,10 +30,12 @@ public sealed partial class BayIsland
             for(int k=0;k<depth*2;k++)
                 inside.Box(V(0,.005f,k*.5f+.25f),V(w,.013f,.488f),
                     (royal?bone:kind==Shop.Home?C(0xd99b62):C(0xc88452))*J(.87f,1));
+            inside.surface=FinishID.Brass;
             inside.Box(V(0,.019f,.17f),V(3.14f,.018f,.4f),brass);
             stone.Box(V(0,cornice*.5f,depth),V(w,.01f+cornice,.32f),lime);
-            stone.Box(V(0,cornice-.12f,depth*.5f),V(w,.26f,depth),oak);
-            for(int k=0;k<=depth;k+=3)
+            if(kind!=Shop.Lens)stone.Box(V(0,cornice-.12f,depth*.5f),V(w,.26f,depth),oak);
+            inside.surface=FinishID.Oak;
+            for(int k=0;kind!=Shop.Lens && k<=depth;k+=3)
                 inside.Box(V(0,cornice-.31f,k),V(w,.28f,.32f),oak);
             foreach(int side in signs)
             {
@@ -43,7 +48,12 @@ public sealed partial class BayIsland
                     float pane=Min(flank-.6f,3.2f), band=(flank-pane)*.5f;
                     foreach(int edge in signs)
                         stone.Box(V(middle+edge*(flank-band)*.5f,2.07f,0),V(band,2.24f,.31f),lime);
-                    Window(f,trim,V(middle,1.99f,0),pane,2.14f,0,roof);
+                    if(royal)Window(f,trim,V(middle,1.99f,0),pane,2.14f,0,roof);
+                    else{
+                        var at=V(middle,1.99f,0);
+                        Block(f,at,V(pane,2.14f,.09f));
+                        Rebate(trim,panes,at,pane,0,roof,kind==Shop.Book && side<0,kind==Shop.Bread && side>0);
+                    }
                 }
                 else
                 {
@@ -55,14 +65,19 @@ public sealed partial class BayIsland
                 float px=side*width;
                 stone.Box(V(px,.46f,depth*.5f),V(.34f,.98f,depth),lime);
                 stone.Box(V(px,(cornice+3.11f)*.5f,depth*.5f),V(.34f,cornice-3.1f,depth),lime);
-                int panes=royal?5:depth>14?3:2;
-                float span=depth/panes;
-                for(int k=0;k<panes;k++)
+                int paneCount=royal?5:depth>14?3:2;
+                float span=depth/paneCount;
+                for(int k=0;k<paneCount;k++)
                 {
                     float pz=(k+.5f)*span;
                     foreach(int edge in signs)
                         stone.Box(V(px,2.015f,pz+span*.364f*edge),V(.34f,2.2f,span*.273f),lime);
-                    Window(f,trim,V(px,1.99f,pz),span*.46f,2.14f,-90*side,roof);
+                    if(royal)Window(f,trim,V(px,1.99f,pz),span*.46f,2.14f,-90*side,roof);
+                    else{
+                        var at=V(px,1.99f,pz);
+                        Block(f,at,V(span*.46f,2.14f,.09f),Yaw(-90*side));
+                        Rebate(trim,panes,at,span*.46f,-90*side,roof,false);
+                    }
                     trim.Box(V(px,cornice*.5f,span*k),V(.52f,cornice,.28f),oak);
                     if(royal)
                     {
@@ -83,40 +98,46 @@ public sealed partial class BayIsland
             stone.Box(V(0,(cornice+3.08f)*.5f,0),V(w,cornice-3.08f,.31f),lime);
             trim.Box(V(0,3.1f,-.19f),V(w,.21f,.33f),oak);
             trim.Box(V(0,cornice-.14f,-.17f),V(w,.27f,.32f),oak);
-            Doorway(f,0,false);
+            Doorway(f,0,false,!royal);
             if(royal)Doorway(f,18,true);
-            if(!tall)Gable(stone,trim,width,depth,cornice,lime,roof,
-                royal?8:kind==Shop.Lens?1.5f:kind==Shop.Home?5:3.1f+.35f*((int)kind%4));
+            if(!tall && kind!=Shop.Lens)Gable(stone,trim,width,depth,cornice,lime,roof,
+                royal?8:kind==Shop.Home?5:3.1f+.35f*((int)kind%4),detailTrim,kind);
+            if(!tall && !royal && kind!=Shop.Lens)Corners(trim,width,depth,cornice,kind);
             if(commercial)
             {
-                for(int i=-8;i<=8;i++)
-                {
-                    var c=i%2==0?roof:bone;
-                    var p=V(w*i/17f,3.66f,-1.13f);
-                    trim.Box(p,V(w/17+.003f,.1f,2.53f),c,Quaternion.Euler(-14,0,0));
-                    trim.Box(p+V(0,-.47f,-1.19f),V(w/17,.36f,.1f),c);
-                    trim.Oval(p+V(0,-.61f,-1.19f),V(w/34,.18f,.054f),c,7,3);
-                }
+                ShopCanvas(trim,w,roof);
                 foreach(int side in signs)
                     trim.Pole(V(side*(width-.2f),2.33f,0),V(side*(width-.2f),3.32f,-2.3f),.066f,.054f,brass);
             }
             float offset=commercial?-2.54f:-.57f;
-            trim.Box(V(0,3.65f,offset),V(4.57f,1.06f,.16f),brass);
-            trim.Box(V(0,3.65f,offset-.09f),V(4.36f,.91f,.075f),ink);
+            if(commercial || kind==Shop.Home)Signboard(trim,offset,kind);
+            else{
+                trim.Box(V(0,3.65f,offset),V(4.57f,1.06f,.16f),brass);
+                trim.Box(V(0,3.65f,offset-.09f),V(4.36f,.91f,.075f),ink);
+            }
             Words.Sign(f,V(0,3.65f,offset-.16f),0,.44f,en,zh);
             foreach(int side in signs)
             {
-                Lantern(trim,V(1.79f*side,2.43f,-.58f));
+                if(royal)Lantern(trim,V(1.79f*side,2.43f,-.58f));
+                else StreetLamp(trim,panes,V(1.79f*side,2.43f,-.709f),true);
                 if(!(side<0 && kind==Shop.Home))
-                    Flowerbox(trim,V(side*(1.4f+width)*.5f,.72f,-.43f),w*.24f,roof);
+                    Flowerbox(detailTrim??trim,V(side*(1.4f+width)*.5f,.72f,-.43f),w*.24f,roof);
             }
-            FitOut(f,stone,inside,kind,width,depth);
+            if(kind==Shop.Lens)StarHouse(f,stone,trim,panes,inside);
+            if(!royal)panes.Finish("Hand-blown panes",f,GlassPane,false,false);
+            if(kind==Shop.Bread)BakerShutters(f,trim);
+            stone.surface=inside.surface=FinishID.Auto;
+            if(kind!=Shop.Lens)FitOut(f,stone,inside,kind,width,depth);
             stone.Finish("Walls and rafters",f,paint,true);
-            trim.Finish("Shutters, eaves and leadwork",f,paint);
-            var detail=inside.Finish("The things we keep",f,warm,false,false);
+            var casing=trim.Finish("Shutters, eaves and leadwork",f,paint);
+            if(!royal){
+                Immutable(casing);
+                DetailBatch(detailTrim,"Hand-cut slate and climbing borders",f,f.position,146,true);
+            }
+            var detail=inside.Finish("The things we keep",f,warm,false,!royal);
             detail.GetComponent<MeshFilter>().sharedMesh.UploadMeshData(true);
             if(royal)MountCouncil(detail);
-            rooms.Add(new Room{frame=f,detail=detail.gameObject,size=new Vector2(width,depth),clearance=royal?cornice:5});
+            rooms.Add(new Room{frame=f,detail=detail.gameObject,size=new Vector2(width,depth),clearance=royal?cornice:kind==Shop.Lens?14.15f:5});
         }
 
         void Window(Transform f,BayMesh b,Vector3 p,float w,float h,float yaw,Color accent)
@@ -133,7 +154,7 @@ public sealed partial class BayIsland
             b.Box(p+q*V(0,h*.5f+.09f,-.1f),V(w+.48f,.13f,.73f),accent,q);
         }
 
-        void Doorway(Transform f,float z,bool secret)
+        void Doorway(Transform f,float z,bool secret,bool workshop=false)
         {
             var mount=new GameObject(secret?"Erased passage":"Pocket doors").transform;
             mount.SetParent(f,false);
@@ -143,6 +164,8 @@ public sealed partial class BayIsland
             {
                 var m=new BayMesh();
                 var color=secret?ink:oak;
+                if(workshop)Joinery(m,side);
+                else{
                 m.Box(V(0,1.55f,0),V(1.5f,3.1f,.13f),color);
                 for(int i=0;i<2;i++)
                 {
@@ -152,6 +175,7 @@ public sealed partial class BayIsland
                     m.Box(c,V(.52f,.52f,.28f),secret?brass:cider,Quaternion.Euler(0,0,45));
                 }
                 m.Pole(V(-.54f*side,1.31f,-.22f),V(-.54f*side,1.31f,.22f),.074f,.074f,brass);
+                }
                 var t=m.Finish("Carved door",mount,paint);
                 var box=t.gameObject.AddComponent<BoxCollider>();
                 box.center=V(0,1.55f,0);box.size=V(1.5f,3.1f,.15f);
@@ -161,22 +185,25 @@ public sealed partial class BayIsland
             doors.Add(d);
         }
 
-        static void Gable(BayMesh b,BayMesh m,float w,float depth,float y,Color lime,Color roof,float rise)
+        static void Gable(BayMesh b,BayMesh m,float w,float depth,float y,Color lime,Color roof,float rise,BayMesh detailTrim=null,Shop trade=Shop.Library)
         {
+            bool slate=detailTrim!=null;
             float ext=w+.92f;
             float angle=Atan2(rise,w);
             foreach(int s in signs)
             {
                 var rot=Quaternion.Euler(0,0,-s*angle*Rad2Deg);
                 var mid=V(s*ext*.5f,y+rise*(1-ext/(2*w)),depth*.5f);
+                if(slate)b.surface=FinishID.Slate;
                 b.Box(mid,V(ext/Cos(angle)+.16f,.3f,depth+2.03f),roof,rot);
-                for(int row=1;row<12;row++)
+                if(slate){b.surface=FinishID.Plaster;SlateCourse(detailTrim,m,w,depth,y,rise,s,roof);}
+                else for(int row=1;row<12;row++)
                 {
                     float t=row/12f;
                     m.Box(V(s*ext*t,y+rise*(1-ext*t/w)+.18f/Cos(angle),depth*.5f),
                         V(.093f,.044f,depth+2.04f),roof*.83f,rot);
                 }
-                m.Box(V(s*ext,y-rise*.92f/w,depth*.5f),V(.28f,.32f,depth+2.2f),brass);
+                if(!slate)m.Box(V(s*ext,y-rise*.92f/w,depth*.5f),V(.28f,.32f,depth+2.2f),brass);
                 m.Box(mid+V(0,0,-depth*.5f-1.08f),V(ext/Cos(angle)+.2f,.49f,.33f),oak,rot);
                 m.Box(mid+V(0,0,-depth*.5f-1.26f),V(ext/Cos(angle)+.21f,.092f,.09f),brass,rot);
                 float z=s<0?0:depth;
@@ -191,6 +218,7 @@ public sealed partial class BayIsland
             if(depth<30)
             {
                 var p=V(w*.58f,y+rise*.73f,depth*.76f);
+                if(slate){b.surface=FinishID.Stone;FireplaceFlashing(m,p,w,rise,y);}
                 b.Box(p,V(.92f,rise*.8f,1.26f),C(0xa75b47));
                 m.Box(p+Up(.38f*rise),V(1.14f,.34f,1.46f),bone);
             }
@@ -198,7 +226,8 @@ public sealed partial class BayIsland
             float r=Min(.9f,rise*.31f);
             m.Pole(eye,eye-Vector3.forward*.05f,r,r,brass,20);
             m.Pole(eye,eye-Vector3.forward*.08f,r*.81f,r*.81f,ink,20);
-            foreach(int j in signs)m.Box(eye-V(0,0,.11f),V(.108f,r*1.7f,.042f),glow,Quaternion.Euler(0,0,j*45));
+            if(slate && trade<=Shop.Cafe)MakersMark(m,eye,r,trade);
+            else foreach(int j in signs)m.Box(eye-V(0,0,.11f),V(.108f,r*1.7f,.042f),glow,Quaternion.Euler(0,0,j*45));
         }
 
         static void Lantern(BayMesh m,Vector3 p)
@@ -211,16 +240,5 @@ public sealed partial class BayIsland
                 m.Pole(p+V(.13f*side,-.26f,0),p+V(.21f*side,.32f,0),.023f,.023f,ink,5);
         }
 
-        void Flowerbox(BayMesh m,Vector3 p,float w,Color petals)
-        {
-            m.Box(p,V(w,.37f,.51f),cider);
-            m.Box(p+Up(.17f),V(w+.1f,.09f,.57f),bone);
-            for(int k=0;k<8;k++)
-            {
-                var bud=p+V(w*(k/7f-.5f),J(.23f,.39f),J(-.18f,.09f));
-                m.Oval(bud,V(.27f,.22f,.24f),fern*J(.65f,1),6,3,.17f,.34f);
-                m.Oval(bud+V(0,.14f,-.14f),V(.145f,.12f,.11f),k%3==1?brass:petals,6,3,.11f);
-            }
-        }
     }
 }

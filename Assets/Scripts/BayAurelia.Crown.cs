@@ -214,17 +214,6 @@ public sealed partial class BayIsland
             }
             Heritage(palace,trim);
             Turret(palace,trim,V(0,14,-230),5.89f,29,azur);
-            // Meridian slit and armillary over the observatory.
-            Vector3 observatory=V(38,9.28f,-293);
-            palace.Oval(observatory,V(6.18f,6.6f,6.18f),jade,24,14);
-            trim.Pole(observatory+Up(.83f),observatory+Up(1.23f),6.31f,6.26f,brass,28);
-            for(int i=0;i<14;i++)
-            {
-                var a=observatory+V(0,6.65f*Sin(i*PI/14),6.21f*Cos(i*PI/14));
-                var d=observatory+V(0,6.65f*Sin((i+1)*PI/14),6.21f*Cos((i+1)*PI/14));
-                trim.Pole(a,d,.46f,.46f,ink,8);
-            }
-            Orrery(trim,observatory+Up(8.83f),2.61f);
             palace.Finish("The Crown of Aurelia",town,paint,true);
             trim.Finish("Copper ribs and gold pennants",town,paint);
         }

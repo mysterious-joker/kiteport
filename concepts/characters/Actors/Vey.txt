@@ -1,0 +1,13 @@
+Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.
+
+Princess Vey  /  薇雅公主    ·    19  Winterglass    ·    141 cm including tiara, trial value
+
+New/Vey.png
+Single subject. Use the front silhouette. Verify details against the supporting art.
+Supporting references  Atlas/05-Vey-Portrait.png, Atlas/06-Vey-Costume.png
+
+At the throne she reads the layers, traces a star, stops at the third knock and meets the player's gaze. Let relief emerge only after the evidence. Preserve the portrait and child silhouette. Trial 141 cm including crown. Check her beside the player first.
+
+Match head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result.
+
+Preserve Atlas 05 for the face and Atlas 06 for dress and hairstyle. Read Scale.html. Keep Player at 150 cm, compare Vey at 128 vs 141 cm with identical depth, then repeat in dialogue. Adjust VeyHeight uniformly, gaze anchor, body capsule, trigger, framing and tests. Never age her up or lengthen the crown.

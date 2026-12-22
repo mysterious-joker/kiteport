@@ -1,0 +1,10 @@
+Build this individual in the existing Neral Unity world. Apply Astra-Character-Modeling.md first, including zero additional spend and no public upload of unreleased art. All paths below are relative to the packet root.
+
+Rin  /  凛    ·    02  Fernwake Bay    ·    170 cm
+
+New/BayTrades.png
+Character 3 from the LEFT. Use the indicated identity only. Prepare an isolated full-body image of this individual before single-image modeling. Never upload a lineup.
+
+At Tidepool Books find a species illustration and slide the guide forward. Round glasses, neat black waves and moss cable knit, distinct from Lin.
+
+Match head and hair silhouettes, apparent age, expression and costume from the artwork. Check the face in profile and at conversational distance. Keep clean separation around the hands or paws, equip props at runtime, and preserve the named activity, contacts and body scale in motion. Test approach, turn, interruption, talk or interaction and return to task. Use a dedicated near face and an economical distance version. Test the actual Unity actor and record the result.

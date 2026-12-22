@@ -102,8 +102,11 @@ public sealed partial class BayIsland
             // The bedroom sketch records a true plan of the lake, fountain,
             // streets and thirteen-ray compass; it faces into the bedroom.
             var p=V(5,2.31f,9.53f);
-            m.Box(p,V(4.43f,2.62f,.14f),oak);
+            m.surface=FinishID.Oak;
+            Board(m,p,Quaternion.Euler(90,0,0),4.43f,.14f,2.62f,.035f,oak);
+            m.surface=FinishID.Brass;
             m.Box(p+V(0,0,.081f),V(4.31f,2.51f,.052f),brass);
+            m.surface=FinishID.Paper;
             m.Box(p+V(0,0,.135f),V(4.17f,2.36f,.064f),bone);
             m.Box(p+V(0,0,.169f),V(3.96f,2.23f,.047f),C(0xc3b078));
             m.Oval(p+V(.96f,.11f,.2f),V(.49f,.621f,.013f),azur,17,8,.13f);
@@ -135,69 +138,57 @@ public sealed partial class BayIsland
             }
             m.Pole(compass,compass+V(0,0,.087f),.096f,.075f,brass,11);
             var chest=V(6.83f,.43f,10.15f);
+            b.surface=FinishID.Oak;
             b.Box(chest,V(1.61f,.81f,.88f),oak);
-            m.Box(chest+Up(.36f),V(1.74f,.18f,.99f),cider);
+            m.surface=FinishID.Oak;
+            for(int i=0;i<4;i++)
+                Board(m,chest+V(0,-.301f+.191f*i,.457f),Quaternion.identity,1.605f,.183f,.05f,.011f,
+                    Color.Lerp(cherry,walnut,.2f*i));
+            m.surface=FinishID.Brass;
+            m.surface=FinishID.Oak;
+            Board(m,chest+Up(.36f),Quaternion.identity,1.74f,.18f,.99f,.044f,cider);
+            m.surface=FinishID.Brass;
             foreach(int s in signs)
-                m.Box(chest+V(s*.593f,0,0),V(.087f,.96f,1.03f),brass);
+            {
+                m.Box(chest+V(s*.593f,.024f,0),V(.087f,.885f,1.03f),marigold);
+                for(int j=0;j<4;j++)
+                    m.Oval(chest+V(s*.593f,-.306f+.205f*j,.517f),V(.023f,.023f,.012f),brassBase,8,4);
+            }
             m.Box(chest+V(0,.21f,.504f),V(.211f,.31f,.063f),brass);
+            m.Pole(chest+V(0,.199f,.531f),chest+V(0,.199f,.551f),.038f,.034f,ink,12);
+            m.Box(chest+V(0,.148f,.548f),V(.023f,.068f,.007f),ink);
             var scroll=V(3.42f,.17f,9.97f);
+            m.surface=FinishID.Paper;
             foreach(int s in signs)
             {
                 var foot=scroll+V(.12f*s,0,.091f*s);
                 m.Pole(foot-Up(.074f),foot+V(.143f*s,.89f,.06f),.11f,.12f,bone,8);
                 m.Pole(foot+Up(.37f),foot+Up(.45f),.162f,.163f,cabernet,8);
             }
+            b.surface=FinishID.Porcelain;
             b.Pole(scroll-Up(.154f),scroll+Up(.349f),.226f,.316f,jade,12);
+            m.surface=FinishID.Brass;
             m.Pole(scroll+Up(.331f),scroll+Up(.395f),.33f,.339f,brass,12);
-        }
-
-        static void Quilt(BayMesh m,Vector3 bed)
-        {
-            // Each seam pulls down into the batting; the last rows fold over
-            // the lip of the bed. The tassels hang from the actual hem.
-            Vector3 Thread(int j,int i)
-            {
-                float across=(i-18)/18f;
-                float puff=Sin((i+j)*PI/6)*Sin((i-j)*PI/6);
-                float x=1.66f*across;
-                float y=.94f+.042f*Abs(puff)-.026f*Cos(i*.707f)*Sin(j*.37f);
-                float z=.521f-.118f*Min(j,15);
-                if(j>15)
-                {
-                    float a=(Min(19,j)-15)*PI/8;
-                    z-=.238f*Sin(a)+.019f*Cos(i*1.37f);
-                    y-=.179f*(1-Cos(a))+.097f*Max(j-19,0);
-                }
-                y-=.132f*Pow(Abs(across),8);
-                return bed+V(x,y,z);
-            }
-            for(int i=0;i<36;i++)
-            {
-                for(int j=0;j<23;j++)
-                {
-                    var a=Thread(j,i);var b=Thread(j,i+1);
-                    var c=Thread(j+1,i+1);var d=Thread(j+1,i);
-                    int motif=((i+j)/6+(i-j+24)/6)%2;
-                    Color cloth=j==0||j==21?brass:j<2||j>19?ink:motif==0?azur:jade;
-                    m.Face(a,b,c,d,cloth*(.927f+.071f*Cos(.41f*i+.83f*j)));
-                }
-                var tip=Thread(23,i);
-                m.Pole(tip,tip-Up(.084f+.024f*Sin(i)),.013f,.016f,brass,5);
-            }
-            foreach(int s in signs)
-            {
-                m.Box(bed+V(.79f*s,1.274f,1.133f),V(1.45f,.44f,.071f),oak);
-                m.Box(bed+V(.79f*s,1.274f,1.091f),V(1.27f,.31f,.039f),cider);
-                for(int i=-2;i<=2;i++)
-                    m.Box(bed+V(.79f*s+.195f*i,1.27f,1.057f),V(.106f,.106f,.035f),brass,Quaternion.Euler(0,0,45));
-            }
+            b.surface=m.surface=FinishID.Auto;
         }
 
         static void BedPicture(BayMesh m)
         {
             var center=V(5,2.89f,19.49f);
+            m.surface=FinishID.Oak;
             m.Box(center+V(0,0,.21f),V(3.28f,1.82f,.12f),oak);
+            m.surface=FinishID.Brass;
             m.Box(center+V(0,0,.145f),V(3.15f,1.7f,.04f),brass);
+            foreach(int side in signs)
+            {
+                m.surface=FinishID.Oak;
+                m.Box(center+V(0,.882f*side,.103f),V(3.32f,.117f,.193f),cherry);
+                m.Box(center+V(1.612f*side,0,.103f),V(.13f,1.821f,.193f),cherry);
+                m.surface=FinishID.Brass;
+                m.Box(center+V(0,.809f*side,.032f),V(3.141f,.032f,.049f),marigold);
+                m.Box(center+V(1.535f*side,0,.032f),V(.032f,1.61f,.049f),marigold);
+            }
+            m.surface=FinishID.Paper;
             // A woodcut of the bridge under the same moon as the opening.
             for(int k=0;k<14;k++)
                 m.Box(center+V(0,.722f-.111f*k,.081f),V(2.981f,.113f,.021f),
@@ -234,6 +225,30 @@ public sealed partial class BayIsland
                     m.Box(basePoint+V(.472f*j,.606f,0),V(.041f,.18f,.026f),bone);
                 }
             }
+            // The scar and five red boughs identify the maple just west of
+            // the bridge. In this print the crown barely clears the parapet.
+            var foot=center+V(-1.115f,-.586f,-.134f);
+            var knot=foot+V(-.019f,.497f,0);
+            m.Pole(foot,knot,.064f,.037f,walnut);
+            m.Oval(foot+V(-.02f,.33f,-.042f),V(.017f,.065f,.009f),marigold);
+            for(int j=-2;j<=2;j++)
+            {
+                var tip=knot+V(.153f*j+.055f,.435f-.053f*j*j,-.013f);
+                m.Pole(knot,tip,.034f,.016f,walnut);
+                for(int k=0;k<29;k++)
+                {
+                    var leaf=tip+DialPoint(k*2.4f)*(.028f*Sqrt(k));
+                    leaf.z-=k*.0018f;
+                    var tint=k<14?C(0xa73823):k%3==0?C(0xeb6324):marigold;
+                    var angle=DialPoint(23*k+.71f);
+                    var across=DialPoint(23*k+.71f+PI*.5f);
+                    float size=.025f+.032f*(1-k*.031f);
+                    m.Face(leaf-angle*size,leaf+across*size,leaf+angle*size,leaf-across*size,tint);
+                    m.Face(leaf-angle*size*.71f-across*size*.71f,leaf-angle*size*.71f+across*size*.71f,
+                        leaf+angle*size*.71f+across*size*.71f,leaf+angle*size*.71f-across*size*.71f,tint);
+                }
+            }
+            m.surface=FinishID.Auto;
         }
     }
 }

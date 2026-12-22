@@ -113,6 +113,12 @@ public sealed partial class Fernwake
         var p=progress.lastFoot;
         if(!progress.localResume || !float.IsFinite(p.x+p.y+p.z+progress.lastYaw) || p.magnitude>4000)return false;
         Physics.SyncTransforms();
+        // A pre-0.8.6 fall could be saved as a dive, bypassing the floor check.
+        if(Lionwind.BelowFoundations(p)){
+            ReturnToKeep(progress.lastYaw);
+            resumedBelowKeep=true;
+            return true;
+        }
         if(Physics.CheckCapsule(p+Vector3.up*.31f,p+Vector3.up*1.16f,.21f,WorldMask,QueryTriggerInteraction.Ignore))return false;
         if(!progress.wasDiving && !Physics.Raycast(p+Vector3.up*.23f,Vector3.down,.72f,WorldMask,QueryTriggerInteraction.Ignore))return false;
         Place(p,progress.lastYaw);

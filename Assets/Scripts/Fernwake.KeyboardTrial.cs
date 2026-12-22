@@ -13,7 +13,7 @@ public sealed partial class Fernwake
     // Keyboard events reach the same Update / Walk / Interact pipeline as human play.
     // Only inter-region travel is staged. Never open a real profile in this mode.
     Keyboard scriptedKeys;
-    bool LiveInput=>!testRun || scriptedKeys!=null;
+    bool LiveInput=>!testRun || atelierPlay || scriptedKeys!=null;
     IEnumerator InputRoute(Action<bool,string> verify,Func<string,IEnumerator> photo)
     {
         if(!testRun)throw new InvalidOperationException();
@@ -152,7 +152,9 @@ public sealed partial class Fernwake
             yield return AtSite(Relics[8].p+Vector3.back,e,one,two);yield return Done(15,7);
             yield return AtSite(TideGauge+Vector3.right*1.25f,e,one,two);yield return Done(16,7);
             yield return AtSite(V(-970,5.16f,-529),Key.N,e,one,skip);yield return Done(17,8);
-            yield return AtSite(Relics[7].p+Vector3.back,e,one,one);yield return Done(18,8);
+            yield return AtSite(Relics[7].p+Vector3.back,e,one);
+            for(int n=0;n<230 && bay.keep.Speed>0;n++)yield return frame;
+            yield return AtSite(Lionwind.Origin+V(0,-9.86f,-4),e,one);yield return Done(18,8);
             yield return AtSite(V(622,32.1f,1287),e,one);
             yield return AtSite(Tracks,e,one);yield return AtSite(IceSeam,Key.G,one);
             yield return AtSite(V(622,32.1f,1287),e,two);

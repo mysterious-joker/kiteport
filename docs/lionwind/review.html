@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lionwind Keep · 狮风堡 | Neral 0.8.5</title>
+<style>
+*{box-sizing:border-box}html{background:#181d20;color:#ffefd1}
+body{margin:0 auto;padding:0 5% 6em;max-width:1440px;font:17px/1.55 "Avenir Next",system-ui,sans-serif}
+nav,header,section,footer{padding:28px 0;border-bottom:1px solid #5b5143}
+nav{display:flex;flex-wrap:wrap;gap:1.5em;font-size:14px}nav b{margin-right:auto;letter-spacing:.16em}
+h1,h2{font-family:Baskerville,Georgia,"Songti SC",serif;font-weight:400;margin:.25em 0;line-height:1.14}
+h1{font-size:clamp(40px,6vw,104px)}h2{font-size:clamp(26px,3.6vw,52px)}p{max-width:68ch}small,figcaption{display:block;color:#d4bc95;margin:.55em 0}
+figure{margin:0}img,video{display:block;width:100%;height:auto}video{max-height:78vh;background:#0c1217}
+a{color:#edc284;text-underline-offset:.2em}a:hover{color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:1.35em 0}
+.zh{color:#cfcec5;font-size:.95em}
+.bench{background:#0e161a;padding:1.2em;color:#ecdfcd;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+audio{width:min(600px,100%)}button{cursor:pointer;border:1px solid #96805d;border-radius:2px;background:none;color:inherit;padding:6px 12px;margin:8px 6px 0 0}
+@media(max-width:710px){.grid{grid-template-columns:1fr;gap:14px}nav{gap:10px}nav b{width:100%}body{font-size:15px}}
+</style>
+<nav><b>NERAL　/　18　·　P13</b><a href="#walk">Walk</a><a href="#relay">Relay L</a><a href="#drawings">Plans</a><a href="#before">Comparison</a><a href="#inside">Rooms</a><a href="#checks">Checks</a></nav>
+<header><small>THE THIRTEENTH CHIME　 /　 0.8.5　 /　 ZILORA STUDIO</small>
+<h1>Lionwind Keep　狮风堡</h1>
+<p>The garrison carved the first pair of lions to warn the millers of a gale. Generations later, a steel line runs under the governor’s court. Stop one mill, put your ear to the sword and follow what’s left.</p>
+<p class="zh" lang="zh-Hans">旧时，守军凿出一对石狮，让穿过狮喉的风提醒磨坊主收帆。几代人过去，钢索从总督的剑庭下方穿过。停下东侧风车，听一听剑身里还有什么声音。</p>
+<a href="Lion0.8.5Night.png"><img alt="Sword court at 22h" src="Lion0.8.5Night.png"></a></header>
+<section id="walk"><small>I　 /　 1152 × 648　 /　 24 FPS</small><h2>Road to the sword, roof to the gallery</h2>
+<p>One continuous capture in the Mac player. The run starts at the southern road. Scripted steering uses the player’s movement, collisions, interaction and follow camera. Most of the HUD is hidden. The walk is silent. The shorter demonstration includes the recorded knocks.</p>
+<p class="zh">从南侧林道出发，全程连续录制。脚本控制行进方向，使用游戏实际移动、碰撞、互动与跟随镜头。大部分界面已隐藏。步行录像无声，下方短片配有廊内的三声敲击实录。</p>
+<video id="journey" preload="metadata" controls playsinline poster="Lion0.8.5Court.png" src="Walk.mp4"></video>
+<div id="jump"><button data-time="0">Road 林道</button><button data-time="21">Sword 庭剑</button><button data-time="31">Palace 宫殿</button><button data-time="60">Look down 书房</button><button data-time="89">Signal tower 信号塔</button><button data-time="148">Gallery 听音廊</button></div>
+<script>document.querySelectorAll('#jump button').forEach(btn=>btn.onclick=()=>{let film=document.querySelector('#journey');film.currentTime=+btn.dataset.time;film.play()})</script></section>
+<section id="relay"><small>II　 /　 IN-GAME EVIDENCE　 /　 CONTAINS THE SOLUTION</small><h2>One shaft falls silent</h2>
+<p>From the south-facing window, the east test mill is on the left. The grain mill on the right keeps turning. This demonstration uses staged cameras in the same build and cuts to the stylus, then to the coupling overhead. The window shot is silent. A separate take of the gallery audio starts with the stylus at 7.5 seconds.</p>
+<p class="zh">从书房向南看，左边是东侧试验风车，右边的磨坊仍在转动。本段使用游戏内固定机位，随后切至刻针和头顶的钢制联轴器。从 7.5 秒起，刻针画面配有单独录制的廊内声音。</p>
+<video controls preload="none" playsinline poster="Casement.png" src="Mills.mp4"></video>
+<p>The steel in the vault · 廊内三响</p><audio controls preload="none" src="Relay.wav"></audio>
+<small>Separate take from the game’s listener, music turned down. 独立录制的游戏声轨，配乐已调低。</small>
+<div class="grid">
+<figure><a href="RelayProof.png"><img alt="Tag and April report" loading="lazy" src="RelayProof.png"></a><figcaption>Plate 17 and the dispatch of 4 April</figcaption></figure>
+<figure><a href="RelayZH.png"><img alt="刻片与公文" loading="lazy" src="RelayZH.png"></a><figcaption>同一对话切换至简体中文</figcaption></figure>
+</div></section>
+<section id="drawings"><small>III　 /　 DRAWINGS</small><h2>Five levels and the roof</h2>
+<p>Open either drawing for full detail. In the keep, press O for a local plan. The short route to the gallery begins east of the sword. Enter from the south, descend and take two left turns.</p>
+<p class="zh">点击图纸放大。在堡内按 O 查看简图。走到剑东侧，从南端下楼，左转两次，即可到达听音廊。</p>
+<div class="grid"><figure><a href="Plan.svg"><img src="Plan.svg" alt="Floor plan"></a><figcaption>Plan · 宫堡平面图</figcaption></figure>
+<figure><a href="Section.svg"><img src="Section.svg" alt="Cross-section through sword and gallery"></a><figcaption>Section at the sword · 剑庭剖面图</figcaption></figure></div>
+<details><summary>In-game map · 堡内平面图</summary><img loading="lazy" alt="O key plan" src="LionPlanCN.png"></details></section>
+<section id="before"><small>IV　 /　 0.8.4 → 0.8.5</small><h2>Same ground, same lens</h2>
+<p>The earlier views use a separate build of revision 1808c15 with the camera check added. Both players used the same coordinates, orientation, field of view and 11 AM light. Select a view to open the original PNG.</p>
+<p class="zh">旧版从 0.8.4 源码单独构建并加入定点拍摄。两版使用相同的坐标、朝向、视角和上午十一时的光照。点击可查看原图。</p>
+<div class="grid"><!--BEFORE--></div></section>
+<section id="inside"><small>V　 /　 WALKABLE ROOMS AND DETAILS</small><h2>Within the walls</h2><div class="grid"><!--ROOMS--></div>
+<details><summary>Offline Blender references · 离线参考渲染</summary>
+<div class="grid"><figure><a href="Offline-LionwindSeal-EEVEE.png"><img loading="lazy" src="Offline-LionwindSeal-EEVEE.png" alt="EEVEE"></a><figcaption>EEVEE · work in progress</figcaption></figure><figure><a href="Offline-LionwindSeal-Cycles.png"><img loading="lazy" src="Offline-LionwindSeal-Cycles.png" alt="Cycles"></a><figcaption>Cycles · Metal reference</figcaption></figure></div></details></section>
+<section id="checks"><small>VI　 /　 APPLE M4 PRO　 /　 METAL</small><h2>Player checks</h2>
+<p>These are automated checks on disposable saves. Staged tests place the player at individual starting points. Only the walk is a continuous traversal. The timing run follows that path at a fixed simulation step with no image capture, with a 30 fps target. Times are in milliseconds. Memory is sampled Unity allocation, excluding process and driver overhead.</p>
+<p class="zh">自动检查使用独立测试存档。分项测试从指定位置出发，步行录像才是完整连续路线。性能采样沿同一路线关闭录屏，固定模拟步长，目标 30 帧。耗时单位为毫秒，内存仅统计 Unity 分配量。</p>
+<p>The two movies were captured immediately before the final ground-layer correction. The correction registers the existing slabs and ramps for terrain probes. The final route was then repeated with image capture off. The coverage includes the court shortcut, 20 rooms along the central galleries, both balcony rails, both mills, the wall circuit, an airborne landing and a reload below the sword.</p>
+<p class="zh">两段影片录于最后一次地面检测修复前，修复后在相同路线上关闭录屏复测。修复把现有石板和斜坡注册到地面检测层。实测包括庭院近路、走廊两侧的二十个房间、两处阳台护栏、两座风车、环墙步道、飞行降落和听音廊读档。</p>
+<pre class="bench"><!--TESTS--></pre>
+<a href="checks.txt">Check results · 测试记录</a>
+<h2>What still needs a player</h2>
+<p>These checks cannot judge whether a first-time visitor will notice the turn by the sword. The room pass checks access from the galleries. It does not cover every chair, every window, or every possible flight approach. The barred treasury and bricked postern are intentionally sealed. The governor’s residence is furnished across its main bays. Some rear service spaces are sparse. The smaller corner turrets and the lower mass of the old watch do not have a full set of rooms.</p>
+<p>Residents follow scheduled routes with procedural gestures. Their conversations are text. The boot, wind, mill and chamber sounds are synthesized. There is no recorded speech to muffle behind the doors. Hands, animals and clothing still use the game’s stylized rigs. The tower clock and wheels move automatically.</p>
+<p class="zh">还需要新玩家判断通往庭剑下方的入口是否好找。通行测试没有穷尽所有家具、窗口和飞行角度。库门和封死的后门刻意不可穿过。部分后勤空间仍较空，角楼和旧塔下部没有完整的内部房间。人物按日程行动，使用程序化动作与文字对白。风声、足音、机械声与回声为合成音效，尚无隔门传来的真人对白。钟楼机械为自动运转。</p>
+</section>
+</html>

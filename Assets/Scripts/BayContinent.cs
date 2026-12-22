@@ -85,8 +85,12 @@ public sealed partial class BayIsland
             h=Lerp(h,28+10*knoll,Line(knoll,0,.98f));
         }
         h=Coastline(x,z,h);
+        if(settled && x> -676 && x< -343 && z>380 && z<484) h=CoveGrade(x,z,h);
         if(settled)h=WinterGrade(x,z,CrossingGrade(x,z,AureliaGrade(x,z,h)));
+        h=SkyValleys(x,z,h);
         RouteGrade(ref h,x,z);
+        if(settled && x>165 && x<296 && z> -494 && z< -354)h=MillBank(x,z,h);
+        if(settled && x>488 && x<603 && z> -829 && z< -707) h=GladeGrade(x,z,h);
         if(x>552 && x<697 && z>501 && z<670)
         {
             // Excavate below the floor inside the solid pyramid. Outside
@@ -105,6 +109,13 @@ public sealed partial class BayIsland
         float p=PerlinNoise(x*.032f+12,z*.032f+33);
         float m=PerlinNoise(x*.0064f+14,z*.0064f+6);
         float t=.59f*p+.41f*m;
+        if(x>=171 && x<=297 && z> -492 && z< -356){
+            var baseTone=Color.Lerp(C(0x355339),C(0xb5ba62),Line(t,.32f,.74f));
+            float path=Min(Abs(z+403),Min(Abs(x-210),Abs(x-234)));
+            path=Min(path,Abs(x-238)*.78f);
+            baseTone=Color.Lerp(baseTone,C(0xa88758),.8f*(1-Line(path,1,3.9f)));
+            return Color.Lerp(C(0x3c4841),baseTone,Line(h,5.82f,6.99f));
+        }
         Color rock=Color.Lerp(C(0x484251),C(0xa9937e),t);
         Color dirt=Color.Lerp(C(0x286340),C(0xb0bf59),t);
         if(z>848)
@@ -124,10 +135,35 @@ public sealed partial class BayIsland
         else if(x>790 && z< -700) dirt=Color.Lerp(C(0x236257),C(0xb2dc8c),t);
         else if(x< -676 && x> -1682 && z<3 && z> -1123)dirt=C(0x717876);
         else if(z< -1130 && x< -700)dirt=Color.Lerp(C(0xac913d),C(0xffc464),p);
+        if(x>905 && x<1400 && z< -433 && z> -842){
+            float volcanic=Patch(x,z,966,1350,-727,-490,48);
+            dirt=Color.Lerp(dirt,Color.Lerp(C(0x4c4148),C(0xbb804a),p*.6f+m*.3f),volcanic);
+            rock=Color.Lerp(rock,C(0x4d3941),volcanic);
+        }
         if(x>1190 && z< -55 && z> -501)dirt=Color.Lerp(C(0x30283a),C(0x804032),t);
         if(x< -1645 && z> -1100 && z< -30)dirt=Color.Lerp(C(0xf3bb76),C(0xffefba),p);
         if(h<1.8f)dirt=Color.Lerp(C(0xe7bd7d),dirt,Line(h,.5f,1.8f));
         if(h< -1)dirt=Color.Lerp(C(0x133d59),C(0x63c2a7),p);
+        if(x> -676 && x< -343 && z>380 && z<484) dirt=CoveTone(x,z,h,dirt);
+        // Rainforest floor: a sheltered green pool grades into wet silt,
+        // upper fern beds and the openings worn into the settlement.
+        if(x>364 && x<730 && z> -936 && z< -644){
+            float forest=Patch(x,z,405,684,-891,-691,39);
+            float d=PerlinNoise(x*.109f,z*.109f+167);
+            float light=Line(.52f*t+.48f*d,.21f,.78f);
+            var colour=Color.Lerp(C(0x23493c),C(0x9ba64f),light);
+            var wet=Color.Lerp(C(0x3b4541),C(0x7b7444),light);
+            var sand=Color.Lerp(C(0xa76c43),C(0xf2cd89),light);
+            float cove=Patch(x,z,533,547,-761,-749,8);
+            var silt=Color.Lerp(wet,sand,Max(cove,Line(p,.38f,.63f)));
+            colour=Color.Lerp(silt,colour,Line(h,.3f+cove,2.2f+1.6f*d));
+            colour=Color.Lerp(C(0x174e47),colour,Line(h,-2,.24f));
+            float town=(1-Line(Abs(x-453+.72f*Sin(.13f*z)),.5f,5))*Range(z,-877,-800,8);
+            float river=(1-Line(Abs(z+768),.5f,4.6f))*Range(x,483,587,10);
+            colour=Color.Lerp(colour,C(0xb08a55),Max(town,river)*Line(h,1,4));
+            dirt=Color.Lerp(dirt,colour,forest);
+            rock=Color.Lerp(rock,wet,forest);
+        }
         return Color.Lerp(dirt,rock,Line(steep,.19f,.48f));
     }
 
@@ -167,6 +203,10 @@ public sealed partial class BayIsland
                 var normal=V(h[i,j+1]-h[i+2,j+1],2*step,h[i+1,j]-h[i+1,j+2]).normalized;
                 var k=mesh.Point(V(px,level,pz),normal,GroundTone(px,pz,level,1-normal.y));
                 dry|=level> -1;
+                // The castle provides its own deck and cellar floors. Cull whole
+                // 4.6 m quads here and lap their edges under the masonry skirts.
+                if(px> -1381 && px< -1277 && pz>=552 && pz<659 &&
+                    Lionwind.Excavated(px-step*.5f,pz-step*.5f))continue;
                 if(i>x && j>y && !BorderCell(i,j))mesh.Quad(k-rows-2,k-1,k,k-rows-1);
             }
             var land=mesh.Finish("Continental shelf",root,paint,true,dry);
@@ -209,5 +249,6 @@ public sealed partial class BayIsland
         Empires(); Realms(); Metro();
         Crossroads();
         aurelia=new BellTown(root,paint);
+        cove=new SoundingCove(root);
     }
 }

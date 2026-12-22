@@ -22,7 +22,7 @@ public sealed partial class Fernwake
         void Step(Vector3 axis)
         {
             Move(axis,false,false,dt);
-            bay.AureliaTick(Here,dt,time,Day,daylight,false,false,LeafCount);
+            bay.AureliaTick(Here,dt,time,Day,daylight,false,false,progress.leaves);
             Physics.SyncTransforms();
         }
         bool Walk(float x,float z,float tolerance=.23f)

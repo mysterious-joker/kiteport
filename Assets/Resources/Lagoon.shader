@@ -20,6 +20,7 @@ Shader "Kiteport/Lagoon"
             TEXTURE2D(_ContinentalDepth);
             SAMPLER(sampler_ContinentalDepth);
             float _ContinentalScale;
+            float4 _GladeWing, _GladeKites, _GladeSkim, _GladeSplash;
             float _BedScale;
             float4 _Daylight, _SunVector, _Swimmer;
             #if defined(SAILING)
@@ -158,6 +159,35 @@ Shader "Kiteport/Lagoon"
                 color=lerp(color,half3(.21,.68,.94),rim*.47);
                 color+=half3(.98,1,1)*(foam+glint*1.9);
                 color+=smoothstep(.88,.988,glitter)*(.13+.42*wave)*half3(.82,1,.96);
+                // The buried spur and groove extends beyond the break
+                // in the cove. A few pools read through the shallows. Do
+                // this before the mobile swimmer, sail and wake contributions.
+                if(abs(p.x+580.)<113. && p.y>361. && p.y<474.)
+                {
+                    float2 q=p-float2(-570.,428.);
+                    float falloff=(1.-smoothstep(74.,113.,abs(q.x+10.)))*
+                        smoothstep(-67.,-39.,q.y)*(1.-smoothstep(19.,46.,q.y));
+                    float2 stone=q+float2(.88,.41)*ripple;
+                    float karst=noise2(stone*float2(.105,.19))+
+                        .51*noise2(stone*float2(.235,.328))+
+                        .18*noise2(stone*float2(.84,.96));
+                    float bar=1.-smoothstep(9.,47.,abs(q.y)+.074*abs(q.x));
+                    float scatter=smoothstep(.63,1.126,karst)*bar;
+                    float bright=1.-smoothstep(.14,1.95,depth);
+                    float shallow=saturate(bright+.36*bar+.263*scatter);
+                    half3 tint=lerp(half3(.014,.173,.361),half3(.009,.553,.65),saturate(.37+bar*.73-.3*karst));
+                    tint=lerp(tint,half3(.31,.913,.774),shallow*shallow);
+                    tint*=1.-scatter*half3(.64,.55,.38);
+                    // Foam and glints follow the actual shoreline, not the
+                    // mottled shadows from the seabed. The wave skirts thin
+                    // to a ragged edge as they cross the limestone shelf.
+                    float waveTop=1.-smoothstep(.038,.145,abs(sin(depth*5.-t*1.1+wave+glitter*.47)));
+                    float fringe=waveTop*(1.-smoothstep(.45,1.32,depth))*smoothstep(.31,.73,ripple);
+                    tint+=half3(.095,.211,.224)*(surface-.413);
+                    tint+=half3(.92,.98,1.)*(.73*foam+.56*fringe+glint*2.06);
+                    tint+=half3(.49,.72,.99)*rim*.31;
+                    color=lerp(color,tint,.882*falloff);
+                }
                 float r=distance(p,_Swimmer.xy);
                 float wake=sin(15.*r-7.*t+4.6*ripple+3.*wave);
                 color+=half3(.28,.49,.42)*_Swimmer.z*smoothstep(.8,1.,wake)*(1.-smoothstep(.35,1.32+_Swimmer.w*.17,r));
@@ -181,6 +211,46 @@ Shader "Kiteport/Lagoon"
                 color=lerp(color,half3(.88,.985,1.)*(.90+.23*froth),spume);
                 foam+=spume;
                 #endif
+                // Wind shelter. The same bathymetry and swimming wake are used
+                // here as out at sea. Reflect the high walls and sliver of sky.
+                if(abs(p.y+768.)<41. && abs(p.x-546.)<39.)
+                {
+                    float3 reflected=reflect(-normalize(ray),normal);
+                    float2 dir=reflected.xz;
+                    float2 crest=p+dir*min(38.,13./max(.35,abs(ray.y/dist)));
+                    float shade=smoothstep(5.,25.,abs(crest.y+768.)+wave*6.);
+                    float2 axis=_GladeWing.zw;
+                    float2 crossAxis=float2(-axis.y,axis.x);
+                    float2 off=p-_GladeWing.xy;
+                    float width=abs(dot(off,crossAxis));
+                    float keel=abs(dot(off,axis)+.48*width);
+                    float fin=(1.-smoothstep(.36,1.57,keel+.12*width))*(1.-smoothstep(3.8,5.43,width));
+                    float2 echo=p+dir*11.+(ripple-.5)*.51-_GladeWing.xy;
+                    float image=(1.-smoothstep(.53,1.08,abs(dot(echo,axis))+.19*abs(dot(echo,crossAxis))));
+                    float2 rings=float2(length(p-_GladeKites.xy),length(p-_GladeKites.zw));
+                    float2 lens=smoothstep(.86,1.,sin(12.*rings-t*9.+.26*wave))*(1.-smoothstep(.47,2.9,rings));
+                    half3 river=lerp(half3(.077,.63,.38),half3(.004,.165,.112),saturate(depth*.46));
+                    river=lerp(river,lerp(half3(.53,.78,.76),half3(.025,.129,.092),shade),.13+.64*rim);
+                    river*=1.-.42*fin-.29*image;
+                    river+=.37*dot(lens,_GladeSkim.xy)+foam*.67+.063*(surface-.52);
+                    float2 spray=float2(distance(p,float2(562.,-757.)),distance(p,float2(562.,-779.)));
+                    river+=.31*dot((1.-smoothstep(.9,4.,spray)),smoothstep(.4,1.,sin(spray*6.-t*4.+ripple*1.2)));
+                    float gap=distance(p,_GladeSplash.xy)-.39-1.52*_GladeSplash.z+.18*(glitter-.5);
+                    river+=_GladeSplash.w*(1.-smoothstep(.2,2.,_GladeSplash.z))*exp2(-7.*gap*gap)*(.18+.12*sin(16.*gap));
+                    float mirrored=noise2(crest*float2(.1,.32)+.49*ripple);
+                    float border=smoothstep(4.,20.,abs(crest.y+768.)+4.*wave);
+                    river=lerp(river,half3(.026,.144,.072),.36*border*mirrored);
+                    // The two tilted cataracts share a plane. Trace both reflected
+                    // ribbons here without rendering the whole forest a second time.
+                    float planeFall=reflected.x-.302*reflected.y;
+                    float fallRay=(562.-p.x)/max(.001,planeFall);
+                    float fallY=fallRay*reflected.y;
+                    float fallArc=abs(p.y+768.+fallRay*reflected.z);
+                    float fallEdge=abs(fallArc-11.-.157*fallY+.45*(wave-.5));
+                    float cascadeMask=step(.01,planeFall)*step(.01,fallRay)*(1.-smoothstep(7.2,9.2,fallY))*smoothstep(0.,.7,fallY)*(1.-smoothstep(.32,1.54,fallEdge));
+                    river=lerp(river,half3(.63,.9,.81),cascadeMask*(.12+.3*glitter));
+                    color=lerp(color,river,.91);
+                }
                 float shine=dot(reflect(-ray/dist,normal),_SunVector.xyz);
                 color+=half3(1,.88,.53)*pow(saturate(shine),136)*1.37;
                 color*= _Daylight.a;

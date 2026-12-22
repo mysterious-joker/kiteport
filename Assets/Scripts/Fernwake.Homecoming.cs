@@ -96,6 +96,7 @@ public sealed partial class Fernwake
     }
     bool Checkpoint()
     {
+        if(developerMode)return true; // The last-night branch must stay in memory too.
         if(saveFile==null)return false;
         Save();
         try

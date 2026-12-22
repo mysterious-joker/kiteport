@@ -66,12 +66,18 @@ public sealed partial class Fernwake
 
     string FieldPrompt(bool use)
     {
+        if(Lionwind.Near(Here))
+        {
+            string action=LionPrompt(use);
+            if(!string.IsNullOrEmpty(action))return action;
+        }
         for(int i=0;i<Relics.Length;i++)
         {
+            if(i==7)continue; // The sword and the two remote mechanisms share LionPrompt.
             var item=Relics[i];
             if((Here-item.p).sqrMagnitude>30)continue;
             bool taken=(progress.finds&(1<<i))!=0;
-            if(i is 1 or 2 or 7 or 8 or 12)
+            if(i is 1 or 2 or 8 or 12)
             {
                 if(use){
                     progress.finds|=1<<i;
@@ -126,6 +132,7 @@ public sealed partial class Fernwake
         float bearing=DeltaAngle(yaw,Atan2(delta.x,delta.z)*Rad2Deg);
         float distance=delta.magnitude;
         string direction=Abs(bearing)<9?"Ahead":bearing<0?"Left  "+RoundToInt(-bearing)+"°":"Right  "+RoundToInt(bearing)+"°";
+        if(routePin && pin==13 && !ResolvedStop(13) && distance<2.5f)return;
         if(distance<(routePin||townPin>=0?2.5f:12)){Notice(target.name);pin=-1;routePin=false;return;}
         Plate(width*.5f-184,22,368,44,tint,20);
         Text(width*.5f-184,22,368,44,Words.FrameLabel($"{NumberFor(pin):00}  {target.name}   /   {RoundToInt(distance)} m   /   {direction}",$"{NumberFor(pin):00}  {Words.Zh(target.name)}   /   {RoundToInt(distance)} 米   /   "+(Abs(bearing)<9?"正前方":(bearing<0?"向左 ":"向右 ")+RoundToInt(Abs(bearing))+"°")),15,amber,true,TextAnchor.MiddleCenter);

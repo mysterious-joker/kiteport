@@ -39,8 +39,6 @@ public sealed partial class Fernwake
             if(nearby && concessionaires[i]==null)
             {
                 concessionaires[i]=Neighbor(i==0?2:4,hosts[item],p+V(0,.02f,-10.88f),0);
-                var hit=concessionaires[i].actor.gameObject.AddComponent<CapsuleCollider>();
-                hit.center=V(0,.883f,0);hit.height=1.77f;hit.radius=.246f;
             }
             var who=concessionaires[i];
             if(who==null)continue;

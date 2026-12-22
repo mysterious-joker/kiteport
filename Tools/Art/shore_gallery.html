@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neral · The sky has a shoreline</title>
+<style>
+:root{color-scheme:dark;--clay:#edc47c;--mute:#a9bfbc;--ink:#0c1a1e;--line:#304547}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:#faf3dd;font:16px/1.55 system-ui,sans-serif}main{max-width:1580px;margin:auto;padding:2.3vw 4.4vw 8vw}nav,header,.actions,.tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px}a{color:inherit;text-decoration-color:#947956;text-underline-offset:5px}a:hover{color:var(--clay)}h1,h2,.brand{font:normal clamp(32px,4vw,65px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:24px 0 14px}.brand{font-size:23px;letter-spacing:.15em;margin:0}h2{font-size:clamp(27px,3vw,42px)}h3{font-weight:500;margin:0}p,figcaption,small{color:var(--mute);max-width:83ch}section{margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}.eyebrow{font-size:12px;text-transform:uppercase;color:var(--clay);font-weight:600;letter-spacing:.16em}select,button{font:inherit;line-height:1.35;color:inherit;background:#13272b;padding:9px 13px;border:1px solid #456062;border-radius:5px;cursor:pointer}button:hover,button:focus,select:hover{border-color:#edc47c}button[aria-pressed=true]{color:var(--ink);background:var(--clay)}.viewer{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,25%);background:#071315;gap:18px;align-items:stretch;margin-top:24px}video{width:100%;max-height:75vh;aspect-ratio:16/9;display:block}.list{position:relative;min-width:0}.list>div{position:absolute;inset:0;overflow:auto}.list button{width:100%;text-align:left;display:flex;gap:15px;border:0;border-bottom:1px solid var(--line);background:none;border-radius:0;padding:13px 8px;font-size:15px;color:#c5d9d4}.list button span{color:var(--clay);font-variant-numeric:tabular-nums}.list button[aria-pressed=true],.list button:hover{background:#234447;color:white}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}figure{margin:0}figure a{display:block}img{width:100%;display:block;background:#091212;aspect-ratio:16/9;object-fit:contain}figcaption{font-size:14px;margin:6px 0}.tools{margin:20px 0;justify-content:space-between}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:12px 14px 15px 0;min-width:130px;text-align:left;vertical-align:top}td:first-child,th{color:var(--clay)}td:last-child{color:var(--mute)}details{margin:15px 0}summary{cursor:pointer;color:var(--clay)}code{font:13px/1.7 ui-monospace,monospace;color:var(--mute)}.pair{display:flex;gap:5px}.slim{width:74%}#remarks{min-height:3em}
+@media(max-width:800px){main{padding:5vw}.grid,.viewer{grid-template-columns:1fr}.list>div{position:static;max-height:180px}.slim{width:100%}select{max-width:100%}.viewer{gap:0}.actions{font-size:14px}section{margin-top:28px}.tools{gap:10px}}
+</style></head><body><main>
+<nav><span class="brand">NERAL</span><div class="actions"><a href="#passing">Paired walk</a><a href="#compare">Places</a><a href="#town">Home</a><a href="#winter">Vey</a><a href="#sources">Reference notes</a><a href="results.html">Tests</a></div></nav>
+<div style="margin-top:32px" class="eyebrow">The Thirteenth Chime &nbsp; / &nbsp; Mac player &nbsp; 0.8.10</div>
+<h1>The sky has a shoreline</h1>
+<p>Watch the cloth lift over the post cart and the same gust reach the high tents. Each reel starts at a staged position in the running Unity world. The player keeps control between these locations during ordinary play.</p>
+<div class="viewer"><video id="player" controls playsinline preload="metadata"></video><div class="list"><div id="routes"></div></div></div>
+<div class="tools"><h3 id="playing"></h3><a id="movie">Open movie ↗</a></div>
+<small>Silent recordings · scripted input · normal third-person follow camera, except for the Vey review lens · route recordings at 24 fps, home and Vey at 30 fps. Timing tests ran separately.</small>
+<section id="passing"><div class="eyebrow">21 approaches &nbsp; / &nbsp; Matching inputs</div>
+<h2>The same road in motion</h2>
+<p>On the left is 0.8.9 with the survey camera added. On the right is 0.8.10. These short noon walks start at the same coordinates with the same heading. Terrain, obstructions and camera clearance can change where the two characters end up. Each pair ends with the shorter run.</p>
+<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div>0.8.9 &nbsp;·&nbsp; Before</div><div>0.8.10 &nbsp;·&nbsp; After</div></div>
+<video style="aspect-ratio:32/9;margin-top:10px" id="walk" src="Comparison.mp4" controls playsinline preload="metadata"></video>
+<div class="tools"><select id="jump" aria-label="Play a specific approach"></select><a href="Comparison.mp4">Open paired movie ↗</a></div>
+<small id="outcome"></small></section>
+<section id="compare"><div class="eyebrow">01 — 21 &nbsp; / &nbsp; Matching lenses</div>
+<h2>Across Neral</h2><p>Choose a place, then an angle. The first pair uses the same world coordinates, field of view and time preset. Select an image to open the original PNG. Animation phases can differ.</p>
+<div class="tools"><select id="site" aria-label="Location"></select><select id="angle" aria-label="Camera"></select><div class="pair"><button id="light">Noon</button><button id="dark">Dusk</button></div></div>
+<div class="grid" id="comparison"></div>
+<p id="remarks"></p><code id="camera"></code>
+<details open><summary>Compare with Aurelia</summary><div class="grid" id="control"></div></details>
+</section>
+<section id="town"><div class="eyebrow">Fixed reference &nbsp; / &nbsp; Aurelia</div><h2>The street we came from</h2>
+<p>Each pair uses the town’s dedicated camera routine, including the rainy evening preset. The 0.8.9 control images matched all eight supplied files byte for byte.</p>
+<div class="actions"><select id="reference" aria-label="Home reference"><option>Lane</option><option>Square</option><option>Cafe</option><option>Leaves</option></select></div>
+<div class="grid" id="home" style="margin-top:20px"></div></section>
+<section id="winter"><div class="eyebrow">Temporary model &nbsp; / &nbsp; Winterglass</div><h2>Vey in the snow</h2>
+<p>Same station, dialogue and skeleton. The Lumière study supplied the visible features. The game uses a reduced two-level rig with baked fabrics and simplified hair and fur. These are player screenshots.</p><div id="vey" class="grid"></div>
+<details><summary>Compare Vey at three matching angles</summary><p>Both players used the same Winterglass camera routine. The mantle fibres, hair and embroidery use simpler geometry than the study.</p><div id="faces" class="grid"></div></details></section>
+<section id="sources"><h2>What each reference contributed</h2><p>The 15 stills include four two-panel compositions. The film times refer to the source footage. The routes in the game are free to explore in either direction.</p>
+<div class="table"><table><thead><tr><th>Source</th><th>In the world</th><th>Where to look</th><th>Scope and limits</th></tr></thead><tbody>@LEDGER@</tbody></table></div></section>
+</main><script>
+const places=@SCENES@,movies=@MOVIES@,shots=@SHOTS@,notes=@NOTES@
+const el=x=>document.getElementById(x)
+function play(i,start){
+ let [name,title]=movies[i]
+ el('player').src=el('movie').href=name+'.mp4'
+ el('playing').textContent=title
+ Array.from(el('routes').children).forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+ if(start)el('player').play().catch(()=>{})
+}
+movies.forEach(([n,t],i)=>{const b=document.createElement('button');b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+t;b.onclick=()=>play(i,true);el('routes').append(b)})
+play(0,false)
+const chapters=@CHAPTERS@, jump=el('jump'), walk=el('walk')
+places.forEach(([id,port,en,cn])=>jump.add(new Option(id+'    '+en+'  /  '+cn,id)))
+function describe(n){
+ let [t,frames,before,after]=chapters[n]
+ const result=flag=>flag==='PASS'?'reached the marker':'stopped short'
+ el('outcome').textContent='0.8.9 '+result(before)+'   ·   0.8.10 '+result(after)+'   ·   '+(frames/24).toFixed(1)+' seconds shown'
+}
+walk.ontimeupdate=()=>{let n=0;while(n+1<chapters.length&&chapters[n+1][0]<=walk.currentTime+.001)n++;if(n!==jump.selectedIndex){jump.selectedIndex=n;describe(n)}}
+jump.onchange=()=>{let n=jump.selectedIndex;walk.currentTime=chapters[n][0];describe(n);walk.play().catch(()=>{})}
+walk.onplay=()=>el('player').pause()
+el('player').onplay=()=>walk.pause()
+describe(0)
+const shot=(src,label)=>'<figure><a target="_blank" href="'+src+'"><img src="'+src+'" loading="lazy" alt="'+label+'"></a><figcaption>'+label+'</figcaption></figure>'
+const pair=(file,label)=>shot('old/'+file,'0.8.9  ·  '+label)+shot('new/'+file,'0.8.10  ·  '+label)
+let dusk=false
+const s=el('site'),a=el('angle')
+places.forEach(([id,port,en,cn])=>s.add(new Option(id+'    '+en+'  /  '+cn,id)))
+function compare(){
+ let [id,port,en,cn]=places[s.selectedIndex]
+ let key=a.value
+ let sub=key.slice(3)
+ let title=en+'   /   '+sub
+ el('comparison').innerHTML=pair(key+(dusk?'-Dusk':'')+'.png',title)
+ el('remarks').textContent=notes[s.selectedIndex]
+ let f=shots[key]
+ el('camera').textContent=port+'    ·    '+f.slice(0,3).join('  ')+'    →    '+f.slice(3,6).join('  ')+'    /    '+(f[6]||'56')+'°'
+ for(let k of ['light','dark'])el(k).setAttribute('aria-pressed',dusk===(k==='dark'))
+ let ref=['06','09','16','21'].includes(id)&&sub==='detail'?'Cafe':['07','15','18'].includes(id)||sub==='detail'?'Leaves':['01','02','10','16','17'].includes(id)?'Lane':'Square'
+ el('control').innerHTML=shot('old/'+(dusk?'Dusk':'Noon')+ref+'.png','Aurelia  ·  '+ref)+shot('new/'+key+(dusk?'-Dusk':'')+'.png','Current  ·  '+title)
+}
+function select(){
+ a.replaceChildren()
+ Object.keys(shots).filter(x=>x.startsWith(s.value+'-')).forEach(key=>{
+ let label=key.slice(3).replaceAll('-',' ')
+ if(['03-reverse','12-detail','13-edge'].includes(key))label+=' · obstructed'
+ a.add(new Option(label,key))})
+ compare()
+}
+s.value='02';select()
+s.onchange=select;a.onchange=compare
+el('light').onclick=()=>{dusk=false;compare()};el('dark').onclick=()=>{dusk=true;compare()}
+function home(){
+ let ref=el('reference').value
+ el('home').innerHTML=['Noon','Dusk'].map(t=>pair(t+ref+'.png',ref+' / '+t)).join('')
+}
+el('reference').onchange=home;home()
+el('faces').innerHTML=[0,45,85].map(v=>pair('Face'+v+'.png','Winterglass · '+v+'°')).join('')
+el('vey').innerHTML=['Winterglass','Vey-Profile','Vey-Detail','Vey-Dialogue','Vey-Switch'].map((v,i)=>shot('people/'+v+'.png',['Approach','Profile','Conversation distance','English dialogue','F2 in the same conversation'][i])).join('')
+</script></body></html>

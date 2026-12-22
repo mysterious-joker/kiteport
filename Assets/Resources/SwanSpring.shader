@@ -18,7 +18,7 @@ Shader "Neral/Swan Spring"
             CBUFFER_START(UnityPerMaterial)
                 float4 _WaterClock;
             CBUFFER_END
-            float4 _SunVector, _Storm;
+            float4 _SunVector, _Storm, _AureliaAir;
             struct Stream
             {
                 float4 clip:SV_POSITION;
@@ -47,7 +47,9 @@ Shader "Neral/Swan Spring"
                     // Time down each stream is baked from the launch velocity.
                     // Advect surface waves along the accelerating parabola.
                     float pulse=sin(23.*(dye.r-t)+37.*dye.g);
-                    p+=normal*(.0035*pulse+.004*dye.b*sin(49.*(dye.r-t)));
+                    float breakup=smoothstep(.63,.91,dye.b);
+                    float bead=cos(59.*(dye.r-t)+32.*dye.g);
+                    p+=normal*(.0023*pulse+breakup*(.009*bead-.005));
                 }
                 o.local=p;
                 o.world=TransformObjectToWorld(p);
@@ -74,13 +76,18 @@ Shader "Neral/Swan Spring"
                 else if(i.dye.a>.25)
                 {
                     float slide=(i.dye.r-t)*6.+i.dye.g*12.;
+                    float breakup=smoothstep(.63,.87,i.dye.b)*(1.-smoothstep(10.,28.,rangeToEye));
+                    float bead=cos(59.*(i.dye.r-t)+32.*i.dye.g);
+                    float crossWidth=abs(dot(normalize(i.normal),eye));
+                    // Rounded shoulders and a narrow neck, rather than a flat cut through the jet.
+                    clip(1.07-breakup*(.66+.38*(1.-crossWidth)-bead));
                     float shine=noise2(float2(slide*2.72,i.normal.y*2.4+i.normal.x));
                     float rim=1.-abs(dot(normalize(i.normal),eye));
                     float hot=smoothstep(.57,.87,shine);
                     hue=lerp(half3(.038,.338,.446),half3(.84,1.,1.),saturate(.16+rim*.93+hot*.68));
                     hue+=half3(.13,.18,.19)*sin(slide*4.)*.3;
                     hue*=lerp(half3(1.,1.,1.),half3(.65,.84,1.),lamp);
-                    opacity=.49+.34*rim+.16*hot;
+                    opacity=(.49+.34*rim+.16*hot)*(1.-breakup*(.41-.36*bead));
                 }
                 else
                 {
@@ -107,6 +114,19 @@ Shader "Neral/Swan Spring"
                     hue=lerp(half3(.016,.38,.43),half3(.022,.49,.66),lamp)*light;
                     hue+=half3(.17,.43,.54)*rim+half3(.19,.45,.48)*ring;
                     hue+=spec*(1.-lamp)+half3(.055,.15,.09)*lamp*lampRing;
+                    // The brightest window is Little Spoon, east across the square.
+                    float3 reflected=reflect(-eye,n);
+                    float windows=pow(abs(reflected.x),12.)+.58*pow(abs(reflected.z),18.);
+                    float band=pow(saturate(1.-abs(reflected.y-.34)),5.);
+                    float pane=pow(saturate(.52+.48*sin(46.*(reflected.x+reflected.z))),3.);
+                    hue+=half3(1.31,.64,.17)*lamp*windows*band*(.2+.8*pane);
+                    hue*=1.-.45*lamp;
+                    // A short-lived alignment in wet weather. Stage time freezes with the chime.
+                    float glimmer=(1.-smoothstep(.018,.049,abs(_AureliaAir.z-18.33)))*smoothstep(.17,.71,_AureliaAir.x);
+                    float2 field=(p+reflected.xz*.45+slope*.18)*3.25;
+                    float2 pin=abs(frac(field)-.5);
+                    float spark=exp2(-dot(pin,pin)*84.)+.34*exp2(-min(pin.x,pin.y)*29.-max(pin.x,pin.y)*5.);
+                    hue+=half3(1.23,1.27,1.49)*spark*glimmer*smoothstep(.52,.79,noise2(floor(field)*.88));
                     hue=lerp(hue,half3(.81,1.,.94),saturate(foam));
                     opacity=saturate(.74+.16*rim+.1*ring+.23*foam);
                 }

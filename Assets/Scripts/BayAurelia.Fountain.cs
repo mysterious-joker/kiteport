@@ -18,7 +18,7 @@ public sealed partial class BayIsland
             works.Falls();
             works.stone.Finish("Hourglass fountain",square,paint);
             var bronze=new Material(Resources.Load<Shader>("BayHeavenCraft"));
-            bronze.SetFloat("_Court",1);
+            bronze.SetFloat("_Court",2);
             works.chased.Finish("Verdigris, cloisonné and fire gilt",square,bronze);
             // The camera and character collide with broad surfaces only. No snagging
             // on feathers, small medallions or any of the water paths.
@@ -47,6 +47,7 @@ public sealed partial class BayIsland
         {
             bool near=(p-spray.position).sqrMagnitude<225*225;
             if(spray.gameObject.activeSelf!=near)spray.gameObject.SetActive(near);
+            if(near)Shader.SetGlobalFloat("_AureliaFlow",t);
             if(near)springWater.SetVector(WaterClock,new Vector4(t,1-Clamp01(daylight),0,0));
         }
 
@@ -283,9 +284,9 @@ public sealed partial class BayIsland
                     float vy=Sqrt(19.62f*rise);
                     float duration=(vy+Sqrt(vy*vy+19.62f*(h-Level)))/9.81f;
                     float vr=(Impact-r)/duration;
-                    for(int j=0;j<=20;j++)
+                    for(int j=0;j<=48;j++)
                     {
-                        float u=j/20f,t=duration*u;
+                        float u=j/48f,t=duration*u;
                         var point=d*(r+vr*t)+Up(h+vy*t-4.905f*t*t);
                         var velocity=d*vr+Up(vy-9.81f*t);
                         var b=Vector3.Cross(velocity,side).normalized;

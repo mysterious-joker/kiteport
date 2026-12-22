@@ -36,12 +36,20 @@ public sealed class ExplorerArt : MonoBehaviour
     Vector3 open, closed, hipRest, hipUp;
     float phase, stroke, clock, pace, air, landing, blinkAt;
     bool airborne;
+    AtelierRig skin;
 
     public static ExplorerArt Create(Transform parent)
     {
         var root = new GameObject("Fernwake Explorer").transform;
         root.SetParent(parent, false);
         var art = root.gameObject.AddComponent<ExplorerArt>();
+        art.skin=AtelierRig.TryCreate("Player",root,1.5f);
+        if(art.skin)
+        {
+            art.Bind(art.skin.transform);
+            art.Pose(0,true,0);
+            return art;
+        }
         var model = Instantiate(Resources.Load<GameObject>("Explorer"), root, false);
         var canvas = Resources.Load<Material>("ActorPaint");
         foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>())
@@ -58,15 +66,18 @@ public sealed class ExplorerArt : MonoBehaviour
             parts[item.name] = item;
 
         // Infer units and forward from the authored landmarks, independent of FBX handedness.
-        eyes = parts["Eyes"];
         var waist = parts["Coat"].parent;
         Vector3 Local(Transform t) => transform.InverseTransformPoint(t.position);
-        var up = Local(parts["Coat"]) - Local(waist);
-        var front = Vector3.ProjectOnPlane(Local(eyes) - Local(parts["Head"]), up);
-        model.localRotation = Quaternion.Inverse(Quaternion.LookRotation(front, up)) * model.localRotation;
-        const float unit = 1.5f / 845;
-        model.localScale *= 31 * unit / up.magnitude;
-        model.localPosition += Vector3.up * (335 * unit) - Local(waist);
+        if(!skin)
+        {
+            eyes = parts["Eyes"];
+            var up = Local(parts["Coat"]) - Local(waist);
+            var front = Vector3.ProjectOnPlane(Local(eyes) - Local(parts["Head"]), up);
+            model.localRotation = Quaternion.Inverse(Quaternion.LookRotation(front, up)) * model.localRotation;
+            const float unit = 1.5f / 845;
+            model.localScale *= 31 * unit / up.magnitude;
+            model.localPosition += Vector3.up * (335 * unit) - Local(waist);
+        }
 
         Joint Pivot(string name) => new Joint(parts[name], transform);
         hips = new Joint(waist, transform);
@@ -77,10 +88,13 @@ public sealed class ExplorerArt : MonoBehaviour
         pack = Pivot("Pack");
         hipRest = waist.localPosition;
         hipUp = waist.parent.InverseTransformVector(transform.TransformVector(Vector3.up));
-        open = eyes.localScale;
-        var vertical = eyes.InverseTransformDirection(transform.up);
-        closed = open;
-        closed[Mathf.Abs(vertical.y) > .7f ? 1 : 2] *= .07f;
+        if(!skin)
+        {
+            open = eyes.localScale;
+            var vertical = eyes.InverseTransformDirection(transform.up);
+            closed = open;
+            closed[Mathf.Abs(vertical.y) > .7f ? 1 : 2] *= .07f;
+        }
         for (int i = 0; i < sides.Length; i++)
         {
             string suffix = i == 0 ? "A" : "B";
@@ -142,7 +156,8 @@ public sealed class ExplorerArt : MonoBehaviour
         sprout.Turn(4 * breath + 11 * bounce - 12 * air + 14 * landing, 0, 6 * sway);
         if (clock > blinkAt + .1f) blinkAt = clock + 3.6f + Mathf.Sin(clock);
         float blink = Mathf.SmoothStep(1, 0, Mathf.Abs(clock - blinkAt) / .085f);
-        eyes.localScale = Vector3.Lerp(open, closed, Mathf.Max(blink,focus));
+        if(skin)skin.Expression(Mathf.Max(blink,focus),0,.095f*Mathf.Sin(clock*1.22f)+.032f*Mathf.Sin(clock*3.7f));
+        else eyes.localScale = Vector3.Lerp(open, closed, Mathf.Max(blink,focus));
 
         foreach (var side in sides)
         {

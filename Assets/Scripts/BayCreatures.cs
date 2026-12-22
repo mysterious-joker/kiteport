@@ -601,6 +601,21 @@ public sealed partial class BayCreatureMotion : MonoBehaviour
 
     public void Init(SkinnedMeshRenderer rendererComponent, Material paint, Mesh shape, Texture2D image)
     {
+        switch(actor){
+            case Actor.Cat:
+                LivingBody.Attach(transform,new Vector3(0,.21f,0),.116f,.57f).Add(new Vector3(0,.319f,.246f),.106f,.226f);break;
+            case Actor.Otter:LivingBody.Attach(transform,new Vector3(0,.689f,0),.313f,1.34f,1);break;
+            case Actor.Spirit:
+                LivingBody.Attach(transform,new Vector3(0,.67f,0),.337f,1.58f)
+                    .Add(new Vector3(0,1.07f,.83f),.242f,.71f,1);break;
+            case Actor.Dinosaur:
+                var giant=LivingBody.Attach(transform,new Vector3(0,3.59f,-.52f),1.66f,5.76f);
+                giant.Add(new Vector3(0,5.27f,3.1f),.86f,2.89f,1);
+                giant.Add(new Vector3(0,7.53f,4.32f),.59f,2.47f,1);
+                giant.Add(new Vector3(0,9.16f,5.09f),.47f,1.83f,1);
+                giant.Add(new Vector3(0,10.29f,6.77f),.511f,2.15f);
+                giant.Add(new Vector3(0,2.86f,-5.4f),.476f,4.61f);break;
+        }
         bones=rendererComponent.bones;
         rest=new Vector3[bones.Length];
         for(int i=0;i<bones.Length;i++) rest[i]=bones[i].localPosition;

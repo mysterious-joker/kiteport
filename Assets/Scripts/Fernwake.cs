@@ -9,7 +9,7 @@ using static BayMesh;
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public sealed partial class Fernwake : MonoBehaviour
 {
-    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag, Book, Talk, Coda, Codex, Inquiry, Garage, FieldLog, Help, Reset, LastChance, Recovery, Repose, Taking }
+    enum Page { Explore, Map, Shop, Ferryman, Menu, Bag, Book, Talk, Coda, Codex, Inquiry, Garage, FieldLog, Help, Reset, LastChance, Recovery, Repose, Taking, Developer }
     Page page;
     Camera eye;
     Light sun;
@@ -34,7 +34,11 @@ public sealed partial class Fernwake : MonoBehaviour
 
     void Awake()
     {
-        testRun=System.Array.Exists(System.Environment.GetCommandLineArgs(),v=>v=="-bayCheck");
+        var args=System.Environment.GetCommandLineArgs();
+        atelierChecks=System.Array.IndexOf(args,"-neralAtelierChecks")>=0;
+        atelierPlay=!atelierChecks && System.Array.IndexOf(args,"-neralAtelier")>=0;
+        // Test isolation must be active before loading language settings or opening a save.
+        testRun=atelierPlay || atelierChecks || System.Array.IndexOf(args,"-bayCheck")>=0;
         QualitySettings.vSyncCount=0;
         Application.targetFrameRate=30;
         Application.runInBackground=testRun;
@@ -86,6 +90,7 @@ public sealed partial class Fernwake : MonoBehaviour
         MakeTrade();
         for(int i=0;i<2;i++)bay.wavePlots[i].gameObject.SetActive((progress.samples&(1<<i))!=0);
         SetLight();
+        if(atelierPlay || atelierChecks){StartAtelier();return;}
         if(returnToBridge){
             returnToBridge=false;
             Follow(.1f);welcome=true;StartJourney();
@@ -97,8 +102,8 @@ public sealed partial class Fernwake : MonoBehaviour
 
     void OnApplicationFocus(bool focus)
     {
-        if(!focus)previewCast=false;
-        Application.targetFrameRate=focus ? 30 : 10;
+        if(!focus){previewCast=false;ClearDeveloperPin();}
+        Application.targetFrameRate=focus || testRun ? 30 : 10;
         if(nativeGestures)KitepadRead(out _,out _,out _);
         gesture=Vector3.zero;
     }
@@ -125,6 +130,7 @@ public sealed partial class Fernwake : MonoBehaviour
 
     void Place(Vector3 p, float heading)
     {
+        atCasement=false;casementBlend=0;
         fallDistance=0;
         seated=false;
         body.enabled=false;
@@ -184,6 +190,7 @@ public sealed partial class Fernwake : MonoBehaviour
     void Notice(string text){message=text;messageUntil=Time.unscaledTime+3.3f;}
     void Show(Page p)
     {
+        if(page==Page.Developer || p==Page.Developer)ChangeDeveloperPage(p);
         if(page==Page.Codex && p!=Page.Codex)PutAway();
         if (building) SetBuild(false);
         if(page==Page.Talk && p!=Page.Talk)

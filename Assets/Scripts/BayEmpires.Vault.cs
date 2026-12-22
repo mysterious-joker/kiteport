@@ -151,6 +151,20 @@ public sealed partial class BayIsland
                             b.Box(plate,V(.041f,.062f,.413f),sun,Quaternion.Euler(-28,0,0));
                             b.Box(plate+V(0,-.15f,0),V(.041f,.062f,.413f),sun,Quaternion.Euler(28,0,0));
                         }
+                        if(width>4 && k%16==8){
+                            // A broken rhythm of black lintels and paired
+                            // bronze oil lamps follows the descending floor.
+                            var jamb=at+V(s*2.302f,1.83f,0);
+                            b.Box(jamb,V(.245f,4.29f,.41f),loam,slope);
+                            b.Box(jamb+V(-s*.058f,.73f,0),V(.274f,.309f,.48f),lapis,slope);
+                            b.Box(jamb+V(-s*.063f,.52f,0),V(.31f,.093f,.533f),sun,slope);
+                            if(s<0)b.Box(at+up*3.417f,V(4.86f,.326f,.57f),basalt,slope);
+                            var wick=at+V(s*1.956f,1.789f,0);
+                            b.Pole(wick+V(s*.37f,-.493f,0),wick-Vector3.up*.126f,.064f,.091f,bronze,8);
+                            b.Pole(wick-Vector3.up*.181f,wick,.093f,.239f,bronze,10);
+                            b.Pole(wick,wick+Vector3.up*.042f,.239f,.236f,sun,10);
+                            b.Pole(wick,wick+V(-s*.046f,.306f,.021f),.073f,.008f,whitegold,7,sun);
+                        }
                         if(k%4!=0)continue;
                         for(int n=0;n<5;n++)
                         {

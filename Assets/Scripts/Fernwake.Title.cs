@@ -12,6 +12,8 @@ public sealed partial class Fernwake
         welcome=false;
         if(progress.health<=0){restAt=Time.unscaledTime;Show(Page.Recovery);}
         else if(!progress.watched)BeginFilm(Prologue);
+        else if(resumedBelowKeep)Notice(KeepRecoveryText);
+        resumedBelowKeep=false;
     }
     void SwitchLabel()
     {

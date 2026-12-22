@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neral · 环境实机对照 0.8.12</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121918;color:#f1ede1;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main,header{max-width:1720px;width:94%;margin:auto}header,.bar,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}header{padding:22px 0;border-bottom:1px solid #43514b;justify-content:space-between}
+b,small,caption,figcaption,em{color:#e4c389;font-weight:500;font-style:normal}small,caption{font-size:.8rem;letter-spacing:.09em;text-transform:uppercase}h1,h2,h3,strong{font-family:Georgia,"Songti SC",serif;font-weight:400;margin:.35rem 0}h1{font-size:clamp(26px,3.2vw,54px);line-height:1.13}h2{font-size:1.75rem}strong{letter-spacing:.22em;font-size:1.5rem}p{max-width:86ch;color:#bfc9c2;margin:.55rem 0 1rem}a{color:#b6e0d1;text-decoration:underline;text-underline-offset:4px}a:hover{color:white}nav a,button,a.button,select{border:1px solid #52645d;padding:.5em .88em;background:#1c2926;border-radius:.26em;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+nav a{border:none;background:transparent;font-size:.92rem}button[aria-pressed="true"],button:hover,a.button:hover,select:focus{background:#f4e6c9;color:#142521}section{padding:1.9rem 0;border-bottom:1px solid #3c4d47}select{max-width:100%;text-overflow:ellipsis}.row{display:flex;gap:1.25rem;justify-content:space-between;align-items:end;flex-wrap:wrap}.row>*{min-width:0}.line{border-top:1px solid #40534a;padding-top:.9rem}.plate{display:grid;grid-template-columns:.79fr 1fr 1fr;gap:12px;margin:1.3rem auto}.plate figure{min-width:0;margin:0}figcaption{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;gap:.25em}figcaption span{font-size:12px;color:#a4b6ab}img,video{display:block;width:100%;object-fit:contain;background:#080e0d}img{height:clamp(180px,20vw,420px);cursor:zoom-in}video{max-height:68vh;aspect-ratio:16/9}#movies button{font-size:.89rem}.spot{display:grid;grid-template-columns:minmax(280px,1.9fr) 1fr;gap:2rem;margin-top:1.1rem}.spot p{font-size:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th{color:#d1dccc;font-weight:500;white-space:nowrap}th,td{border-bottom:1px solid #30403a;padding:.62rem .7rem;vertical-align:top}td:first-child{color:#dfc694;white-space:nowrap}tr:hover{background:#1c2824}#stats td{white-space:nowrap}#book td:nth-child(2){min-width:8em}#book td:nth-child(3){min-width:8em}#book td:last-child{min-width:19em}td button{border:none;padding:0;background:transparent;color:#c1e8dd}#notice{color:#ebc590}footer{color:#adbaad;padding:2rem 0 4rem}.quiet{font-size:13px;color:#a5b5ad}.marg{margin-left:auto}
+@media(max-width:900px){.plate{grid-template-columns:1fr 1fr}.plate figure:first-child{grid-column:1/3}.spot{grid-template-columns:1fr;gap:.8rem}img{height:auto;aspect-ratio:16/9}figure:first-child img{height:27vh;aspect-ratio:auto}section{padding:1.2rem 0}.marg{margin-left:0}}@media(max-width:560px){.plate{display:block}.plate figure{margin-bottom:.8rem}header{padding:.5rem 0}nav a{padding:.25em}.bar{gap:.4rem}.row{gap:.75rem}}
+</style>
+<header><div><strong>NERAL</strong> <small> · The Thirteenth Chime</small></div><nav><a href="#atlas">实机对照</a><a href="#watch">行走记录</a><a href="#route">21 站</a><a href="#films">影片与分镜</a><a href="#stats">测试数据</a></nav></header>
+<main>
+<section id="atlas">
+<div class="row"><div><small id="kicker"></small><h1 id="place"></h1></div>
+<div class="bar"><button id="prev" aria-label="上一站">←</button><select id="town" aria-label="选择地点"></select><button id="next" aria-label="下一站">→</button></div></div>
+<p id="note"></p>
+<div class="bar line"><select id="target" aria-label="选择参考图"></select><select id="angle" aria-label="选择相机"></select><button id="day">正午</button><button id="dusk">傍晚</button>
+<button class="marg" id="star">观星台</button><button id="bay">港口集市</button><button id="well">天阶水池</button><button id="valley">花楸林</button></div>
+<div class="plate">
+<figure><figcaption>方向参考 <span id="refLabel"></span></figcaption><a target="_blank" id="refLink"><img id="ref" alt="本机原始参考图"></a></figure>
+<figure><figcaption>改动前 <span>0.8.10</span></figcaption><a target="_blank" id="beforeLink"><img id="before" alt="0.8.10 原始截图"></a></figure>
+<figure><figcaption>改动后 <span>0.8.12</span></figcaption><a target="_blank" id="afterLink"><img id="after" alt="0.8.12 原始截图"></a></figure>
+</div>
+<div class="quiet" id="pose"></div>
+<div class="quiet">点击图片查看完整原图。左图是构图或材质方向，观星台没有对应的委托原图。成对截图使用同坐标和视野，固定晴天，隐藏角色与 HUD。建筑改动可能让旧机位落进实体模型，遇到这种情况请结合入口与实机录像。参考文件只从此 Mac 的原交付目录读取。</div>
+</section>
+<section id="watch">
+<div class="row"><h2>带角色的路线记录</h2><div class="bar"><a href="Comparison.mp4">21 站同屏对照</a> · <a href="Twilight.mp4">傍晚全程选段</a></div></div>
+<div class="spot">
+<div><video id="video" controls playsinline preload="metadata"></video></div>
+<div><small id="vtitle"></small><h2 id="shot"></h2><div class="bar" id="movies"></div>
+<p id="context"></p><a id="download">打开当前录像</a>
+<p class="quiet">使用 Mac 版 Unity 玩家控制器自动走位。镜头转向、起始位置和飞行状态由检查脚本设置。每秒采样 24 帧，无录音。跨站影片按站点剪接，每段内保留连续帧。转角时可能短暂贴近墙或人物，不能据此判断相机完全无穿插。</p></div></div>
+</section>
+<section id="route"><small>01 — 21 · Journey</small><h2>逐站复核</h2><p>点击地名切换。短程通过只表示抵达设定终点。以下美术评价保持开放，尤其是背街、远坡、人物活动与环境衔接。</p>
+<div class="scroll"><table id="book"><thead><tr><th>路线</th><th>地点</th><th>参考图</th><th>日 / 暮</th><th>本次改动与可见不足</th></tr></thead><tbody id="sites"></tbody></table></div></section>
+<section id="films"><small>Reference studies</small><h2>参考影片与双联画</h2><p>时间指参考片段，游戏内节奏随行走速度变化。对照以能看到的动作和空间为准。保留既有设计的地方单独注明。</p>
+<div class="scroll"><table><thead><tr><th>来源</th><th>地点</th><th>实际呈现</th><th>仍待改进</th></tr></thead><tbody>
+<tr><td>5ceb · 00–05s</td><td>02</td><td>港口坡道和俯瞰水面的斜线</td><td>切壁落差感有限</td></tr>
+<tr><td>05–16s</td><td>02</td><td>花架、窗洞与沿墙浅水槽，回程增添阴影</td><td>部分山墙仍空</td></tr>
+<tr><td>17–23s</td><td>02</td><td>沿用高架过桥段和邮车</td><td>未验证每次交会时机</td></tr>
+<tr><td>24–30s</td><td>02</td><td>条纹棚下有往返顾客，窄巷已可穿行</td><td>市场后部客流少</td></tr>
+<tr><td>31–39s</td><td>02</td><td>沿用邮艇、吊运和屋顶露台</td><td>影子与靠泊未逐帧复核</td></tr>
+<tr><td>01eb · 00–05s</td><td>07</td><td>根洞与岸边垂叶框出水道</td><td>水面波纹仍偏规则</td></tr>
+<tr><td>05–10s</td><td>07</td><td>林缘沙洲、涉禽、分层瀑布</td><td>细水雾还不够柔和</td></tr>
+<tr><td>10–16s</td><td>07</td><td>沙洲旁加入扇冠食草兽</td><td>动物与岸线接触需逐步核查</td></tr>
+<tr><td>16–23s</td><td>07</td><td>飞鳐从水道进入瀑布间隙</td><td>阴影和植被联动不足</td></tr>
+<tr><td>23–30s</td><td>07</td><td>游到对岸，穿过树冠和瀑布折返</td><td>高处仍能看到重复叶片</td></tr>
+<tr><td>3966 · 上 / 下</td><td>12 · 15</td><td>高牧场长毛弯角兽与帐篷 / 云间迁徙和地面象群</td><td>巨兽和营地的距离感需加强</td></tr>
+<tr><td>3967 · 上 / 下</td><td>12</td><td>棚下交易与顾客离场 / 飘带与云隙过渡</td><td>近景搬运动作和远群剪影偏简</td></tr>
+<tr><td>3968 · 上 / 下</td><td>21 · 15</td><td>冰面角兽倒影和涟漪 / 营地沿用原坠落记忆</td><td>未确认倒影触水的每个角度，也未重拍记忆</td></tr>
+<tr><td>3969 · 上 / 下</td><td>12</td><td>牧场风浪与兽群应对 / 平息后的低云远景</td><td>巨浪的厚度和云层明暗仍不足</td></tr>
+</tbody></table></div></section>
+<section id="stats"><small>Apple silicon · Unity URP</small><h2>性能和回归检查</h2>
+<p id="tests"></p><p id="notice"></p>
+<p id="cost"></p>
+<div class="scroll"><table><thead><tr><th>路线</th><th>遍次</th><th>中位 ms</th><th>P95 ms</th><th>最慢 ms</th><th>&gt;50 ms 帧</th><th>Unity 峰值 MiB</th></tr></thead><tbody>$$ROWS$$</tbody></table></div>
+<p>同一台 Mac，1152 × 648 窗口，30 帧目标。左侧 0.8.10，右侧 0.8.12。每条路线两遍，每遍预热 18 帧、记录 120 帧，关闭录制。Unity 分配量与系统进程峰值口径不同。两遍不足以判断长期内存增长，也未验证更高分辨率或长时间连续飞行。</p>
+<a href="StarHouse.jpg">观星台对照</a> · <a href="after/HallFacing.png">二层回望</a> · <a href="TwoCorners.jpg">两处水景</a> · <a href="Valley.jpg">花楸林</a> · <a href="after/Elms.png">低岸新视角（旧版同点在地下）</a> · <a href="Sky.jpg">山门</a> · <a href="Shelters.jpg">菌屋</a><br><a href="Runs.txt">检查记录与失败项</a> · <a href="Views.json">固定机位与视角</a> · <a href="Sources.json">素材版本和帧数</a></section>
+<footer>NERAL · 0.8.12 &nbsp; / &nbsp; 本地实机评审 &nbsp; · &nbsp; 不包含离线渲染或概念图替代帧</footer>
+</main>
+<script>
+const data=$$DATA$$;
+const el=id=>document.getElementById(id),places=data.places;
+const names={Sidereal:'从街口到二层再下楼',LensWork:'绕过折射镜与行星仪',LensRoad:'从街口进出',Mail:'码头往返',Alleyway:'集市窄巷',Arrival:'从林下进村',Highwalk:'高桥回望',Backtrack:'沿低岸折返',Rowan:'树屋环路',Delivery:'蘑菇村',Lagoon:'从根洞游到对岸',FallsReturn:'瀑布上空返程',Soar:'飞过瀑口',ReturnBank:'返岸',Veil:'水帘',Cove:'海湾',Tangerine:'航道',Pilot:'领航员家',SpringBank:'渠边步道',Weir:'天阶桥与池',Pilgrim:'登阶与飞返',KnottedSilk:'集市交接',Market:'穿过市集',Crest:'云浪',MistReturn:'雾中返程',CopperHorn:'牧场兽群',Plains:'古河道',Yard:'港区',Keep:'风车进路',Refuge:'林间小屋',Night:'冰湖',Comparison:'两版同屏',Twilight:'暮色步行'};
+const title={Entrance:'正门',Machine:'穹顶与望远镜',Eyepiece:'镜筒侧面',Gallery:'二层回廊',East:'东立面',Stroll:'街口',Zenith:'从天窗俯看',Spring:'天池与渠口',Alley:'港口喷泉',Portico:'林下远望',Return:'返回河畔',MushroomLane:'菌屋街',ThroughArch:'穿过岩门',Gate:'山门',SnowRoof:'雪中避风屋'};
+let index=0,dark=false,active=null;
+const set=(node,values)=>{node.replaceChildren();for(let v of values)node.add(new Option(title[v]||v,v))};
+const img=(id,path)=>{el(id).src=path;el(id+'Link').href=path};
+function pictures(){
+ const k=el('angle').value, ref=el('target').value, suffix=k+(dark?'-Dusk':'')+'.png';
+ img('before','before/'+suffix);img('after','after/'+suffix);img('ref',data.refs[ref]);
+ el('refLabel').textContent='IMG '+ref;
+ el('day').setAttribute('aria-pressed',!dark);el('dusk').setAttribute('aria-pressed',dark);
+ el('pose').textContent=k+'　·　'+(dark?'18:18':'12:00')+'　·　相机 '+data.poses[k].slice(0,3).join(' / ')+'　·　视野 '+(data.poses[k][6]||56)+'°';
+}
+function playClip(k,button,run){
+ const v=el('video');v.pause();if(active)active.setAttribute('aria-pressed',false);active=button;active.setAttribute('aria-pressed',true);
+ const pair=k==='Comparison', dusk=k==='Twilight', c=pair?data.chapters[index]:dusk?data.evening[index]:null;
+ const f=k+'.mp4'+(c?'#t='+c[0].toFixed(3)+','+(c[0]+c[1]/24).toFixed(3):'');
+ el('vtitle').textContent='Unity · '+(data.sources[k]?.version||'0.8.12')+' · '+(c?c[1]:data.sources[k].frames)+' 帧';
+ el('shot').textContent=names[k]||k;
+ el('download').href=f;
+ el('context').textContent=pair?'左侧为 0.8.10，右侧为 0.8.12。仅保留同一时段，两边地形和走速可能不同。':dusk?'同一天气，18:18。每站按原路线独立起步。':data.sources[k].version==='0.8.11'?'本段来自中间版，保留作路线记录，不能替代最终包的同机位验收。':data.sources[k].stage==='candidate'?'这一段来自 0.8.12 的首个候选包，后续修改的是观星台和酒店。':'这一段在 0.8.12 内连续采集。';
+ v.src=f;if(run)v.play().catch(()=>{});
+}
+function choose(i,key){
+ index=(i+places.length)%places.length; const p=places[index];
+ el('town').selectedIndex=index;el('place').textContent=p.cn+' · '+p.name;
+ el('note').textContent=p.note;el('kicker').textContent=p.n+' / 21　·　'+p.p+'　·　实机评审';
+ set(el('target'),p.r);set(el('angle'),p.views);if(key&&p.views.includes(key))el('angle').value=key;pictures();
+ el('movies').replaceChildren();
+ for(const k of [...p.films,'Comparison','Twilight']){
+  const b=document.createElement('button');b.textContent=names[k]||k;b.onclick=()=>playClip(k,b,true);
+  el('movies').append(b);if(k===(p.films[0]||'Comparison'))playClip(k,b,false);
+ }
+}
+for(const [i,p] of places.entries()){
+ el('town').add(new Option(p.n+'  '+p.cn+' / '+p.name,String(i)));
+ const tr=document.createElement('tr');
+ const day=data.chapters[i][3],dusk=data.evening[i][2];
+ tr.innerHTML='<td>'+p.n+' · '+p.p+'</td><td><button>'+p.cn+'</button><br><span class="quiet">'+p.name+'</span></td><td>'+p.r.join(' · ')+'</td><td>'+day+' / '+dusk+'</td><td>'+p.note+'</td>';
+ tr.querySelector('button').onclick=()=>{choose(i);el('atlas').scrollIntoView()};el('sites').append(tr);
+}
+el('town').onchange=()=>choose(el('town').selectedIndex);el('prev').onclick=()=>choose(index-1);el('next').onclick=()=>choose(index+1);
+el('day').onclick=()=>{dark=false;pictures()};el('dusk').onclick=()=>{dark=true;pictures()};el('angle').onchange=el('target').onchange=pictures;
+el('star').onclick=()=>choose(0,'Entrance');el('well').onclick=()=>choose(10,'Spring');el('bay').onclick=()=>choose(1,'Alley');el('valley').onclick=()=>choose(5,'Portico');
+const a=data.perf[0],b=data.perf[1],stat=i=>a[i]+' → '+b[i];
+el('cost').textContent='六条路线共 1,440 帧。超过 50 ms 的帧数为 '+stat(3)+'，最慢帧 '+stat(2)+' ms。Unity 峰值 '+stat(1)+' MiB，macOS 进程峰值 '+stat(0)+' GiB。';
+el('tests').textContent=Object.entries({REN:'英文',RCN:'简中',RPresence:'身体碰撞'}).map(([key,name])=>name+'通过 '+data.checks[key].ok+' 项，失败 '+data.checks[key].fail+' 项').join('。')+'。脚本测试，未安排真人盲测。';
+el('notice').textContent='首个候选包曾在酒店挡路，一次失败引出六项报错，原包复跑通过。最终包分流了大堂住客。旧版已知的面包托板交接偏差在 0.8.11 约为 69.5 mm，本轮未调整角色动作。';
+choose(0);
+</script></html>

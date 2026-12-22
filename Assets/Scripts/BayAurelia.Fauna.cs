@@ -70,6 +70,7 @@ public sealed partial class BayIsland
             head.Oval(Vector3.zero,V(.125f,.112f,.116f),amber,17,11);
             head.Oval(V(0,-.023f,.139f),V(.018f,.011f,.011f),C(0x86443c));
             var baseT=catBody.Finish("Marmalade",town,paint);
+            LivingBody.Attach(baseT,V(0,.29f,0),.177f,.556f,1);
             muzzle=head.Finish("Marmalade • ears",baseT,paint);
             muzzle.localPosition=V(0,.434f,.116f);
             for(int i=0;i<2;i++)
@@ -154,6 +155,7 @@ public sealed partial class BayIsland
             }
             ripples[i]=ring.Finish("Feather wake",town,paint,false,false);
             var body=m.Finish("Lake duck",town,paint);
+            LivingBody.Attach(body,V(0,.115f,0),.165f,.671f,2,true,true);
             beaks[i]=face.Finish("Dabbling",body,paint);
             beaks[i].localPosition=V(0,.348f,.233f);
             if(young)body.localScale=Vector3.one*.55f;
